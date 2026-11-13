@@ -211,6 +211,8 @@ def validate_wisdm(*, root: Path, repo: Path, now: Clock = _now) -> DatasetRepor
     rows_by_stream: dict[str, int] = {}
     activities: set[str] = set()
     unparsed = mismatched = 0
+    copies: dict[str, int] = {}
+    copied_subjects: set[int] = set()
     for device in ("phone", "watch"):
         for sensor in ("accel", "gyro"):
             stream = f"{device}/{sensor}"
@@ -232,6 +234,10 @@ def validate_wisdm(*, root: Path, repo: Path, now: Clock = _now) -> DatasetRepor
                 )
                 mismatched += int((frame["subject"] != int(path.name.split("_")[1])).sum())
                 activities |= set(frame["activity"].drop_nulls().unique().to_list())
+                extra = frame.height - frame.unique().height
+                if extra:
+                    copies[stream] = copies.get(stream, 0) + extra
+                    copied_subjects.add(int(path.name.split("_")[1]))
             rows_by_stream[stream] = count
     total = sum(rows_by_stream.values())
     checks.append(
@@ -257,6 +263,17 @@ def validate_wisdm(*, root: Path, repo: Path, now: Clock = _now) -> DatasetRepor
         )
     )
     facts = [(f"Readings: {stream}", f"{rows:,}") for stream, rows in rows_by_stream.items()]
+    facts.append(
+        (
+            "Exact duplicate lines (included in the published total)",
+            (
+                ", ".join(f"{s} {n:,}" for s, n in copies.items())
+                + f"; subjects {sorted(copied_subjects)}"
+            )
+            if copies
+            else "none",
+        )
+    )
     return DatasetReport(
         dataset_id="wisdm_2019",
         validated_at=now().replace(microsecond=0),

@@ -19,7 +19,8 @@ crime, and an AI score alone never contacts emergency services.
 | Milestone | State |
 | --- | --- |
 | M0 Research and setup | Done in the repository; remaining team steps in [docs/m0/M0_report.md](docs/m0/M0_report.md) |
-| M1 Data platform | In progress: see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
+| M1 Data platform | In progress: 5 of 7 Tier-1 datasets validated; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
+| M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
 
 ## Quick start
 
@@ -46,6 +47,7 @@ uv run python -m vigilia.data.sf_dispatch verify     # re-check every file again
 uv run python -m vigilia.data.recorder               # one snapshot of the SF real-time feed
 uv run python -m vigilia.data.explore_sf             # training-period exploration report
 uv run python -m vigilia.data.files fetch uci_har    # file datasets listed in configs/sources/
+uv run python -m vigilia.temporal.quality            # stream-quality report on real WISDM streams
 ```
 
 ## Repository layout
@@ -55,16 +57,17 @@ configs/datasets.yaml        Every dataset: source, licence, access, role (singl
 src/vigilia/registry/        Loads and validates the manifest; renders the licence register
 src/vigilia/protocol/        Frozen label definitions for evaluation protocol v1
 src/vigilia/data/            Registry-gated downloads, checksummed locks, validation, feed recorder
+src/vigilia/temporal/        Temporal processing: clean, common clock, gap policy, filters, windows, scaling
 configs/data_locks/          Checksummed lock per downloaded dataset (the data version results cite)
 configs/sources/             File lists (URL, path, publisher checksum) for file-published datasets
-tests/                       Unit and property-based tests
+tests/                       Unit and property-based tests; reference_cases/ for the phone port
 docs/protocol/               Evaluation protocol (frozen before any test data is opened)
 docs/research/               Prior-art and literature search
 docs/legal/                  Law, licence and app-store review
 docs/ethics/                 Ethics application, information sheet, consent form, data plan
 docs/access_requests/        Text for restricted-dataset access requests
 docs/decisions/              Architecture decision records
-docs/m0/                     Milestone reports
+docs/m0/, docs/m1/, docs/m2/   Milestone reports and logs
 docs/data/licence_register.md  Generated from configs/datasets.yaml (do not edit by hand)
 docs/data/validation/        Validation report per dataset
 deploy/systemd/              Scheduler units for the real-time feed recorder
