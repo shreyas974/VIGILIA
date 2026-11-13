@@ -1,0 +1,31 @@
+# Install once with:  uvx pre-commit install
+# The hooks call the project's own pinned tools through uv, so local results match CI.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: licence-register
+        name: licence register matches the dataset manifest
+        entry: uv run python -m vigilia.registry.render --check docs/data/licence_register.md
+        language: system
+        files: ^(configs/datasets\.yaml|src/vigilia/registry/.*)$
+        pass_filenames: false
+      - id: no-large-files
+        name: block files over 1 MB (data belongs in DVC, not Git)
+        entry: python3 -c "import os,sys; big=[f for f in sys.argv[1:] if os.path.getsize(f) > 1_000_000]; print(*big, sep='\n'); sys.exit(1 if big else 0)"
+        language: system

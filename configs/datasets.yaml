@@ -1,0 +1,363 @@
+# VIGILIA dataset manifest: the single source of truth for every dataset the project uses.
+# Rules:
+#   - A dataset must be listed here before any code downloads it.
+#   - commercial_use / redistribution: true, false, or null (not yet confirmed).
+#   - status: registered | access_requested | terms_to_confirm | not_requested
+#   - verified_on: the date the licence and access terms were last checked on the source page.
+# The licence register (docs/data/licence_register.md) is generated from this file.
+version: 1
+datasets:
+  # ---------------------------------------------------------------- place and time
+  - id: sf_dispatch_closed
+    name: "Law Enforcement Dispatched Calls for Service: Closed"
+    owner: San Francisco Department of Emergency Management (DataSF)
+    url: https://data.sfgov.org/d/2zdj-bwza
+    access: open
+    licence: PDDL-1.0
+    licence_url: https://opendatacommons.org/licenses/pddl/1-0/
+    commercial_use: true
+    redistribution: true
+    roles: [place_time]
+    tiers: [T1]
+    status: registered
+    verified_on: 2026-11-13
+    notes: 8,016,007 rows on 11 Nov 2026; locations masked to intersections; sensitive calls carry no location.
+
+  - id: sf_dispatch_realtime
+    name: "Law Enforcement Dispatched Calls for Service: Real-Time"
+    owner: San Francisco Department of Emergency Management (DataSF)
+    url: https://data.sfgov.org/d/gnap-fj3t
+    access: open
+    licence: PDDL-1.0
+    licence_url: https://opendatacommons.org/licenses/pddl/1-0/
+    commercial_use: true
+    redistribution: true
+    roles: [place_time]
+    tiers: [T2]
+    status: registered
+    verified_on: 2026-11-13
+    notes: Rolling 48 hours, updated every 10 minutes with a 10-minute lag; archived by our recorder from M1.
+
+  - id: sf_incident_reports
+    name: Police Department Incident Reports, 2018 to Present
+    owner: San Francisco Police Department (DataSF)
+    url: https://data.sfgov.org/d/wg3w-h783
+    access: open
+    licence: PDDL-1.0
+    licence_url: https://opendatacommons.org/licenses/pddl/1-0/
+    commercial_use: true
+    redistribution: true
+    roles: [place_time]
+    tiers: [T1]
+    status: registered
+    verified_on: 2026-11-13
+    notes: 1,081,214 reports, 1 Jan 2018 to 8 Nov 2026; linked to dispatch records by CAD number.
+
+  - id: chicago_crimes
+    name: Crimes - 2001 to Present
+    owner: Chicago Police Department (City of Chicago Data Portal)
+    url: https://data.cityofchicago.org/d/ijzp-q8t2
+    access: open
+    licence: Chicago-Data-Portal-Terms
+    licence_url: https://data.cityofchicago.org/d/ijzp-q8t2
+    commercial_use: null
+    redistribution: null
+    roles: [place_time]
+    tiers: [T1]
+    status: terms_to_confirm
+    verified_on: 2026-11-13
+    notes: 8,677,723 records, 2001 to 3 Nov 2026; block-level; portal licence field reads "See Terms of Use".
+
+  - id: seattle_call_data
+    name: Call Data
+    owner: Seattle Police Department (data.seattle.gov)
+    url: https://data.seattle.gov/d/33kz-ixgy
+    access: open
+    licence: Public-Domain
+    commercial_use: true
+    redistribution: true
+    roles: [place_time]
+    tiers: [T1]
+    status: registered
+    verified_on: 2026-11-13
+    notes: Initial and final call type, priority, timestamps, dispatch coordinates; size measured in M1.
+
+  - id: nola_calls_for_service
+    name: Calls for Service (yearly datasets; 2016 checked)
+    owner: New Orleans Police Department (data.nola.gov)
+    url: https://data.nola.gov/d/wgrp-d3ma
+    access: open
+    licence: CC0-1.0
+    licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+    commercial_use: true
+    redistribution: true
+    roles: [place_time]
+    tiers: [T1]
+    status: registered
+    verified_on: 2026-11-13
+    notes: One dataset per year; field names differ from San Francisco and are mapped in M1.
+
+  # ---------------------------------------------------------------- sound
+  - id: audioset_strong
+    name: AudioSet with temporally strong labels
+    owner: Google
+    url: https://research.google.com/audioset/download_strong.html
+    access: open
+    licence: CC-BY-4.0
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    commercial_use: null
+    redistribution: false
+    citation: "Hershey et al., The benefit of temporally-strong labels in audio event classification, ICASSP 2021, doi:10.1109/ICASSP39728.2021.9414579"
+    roles: [sound]
+    tiers: [T1, T4]
+    status: registered
+    verified_on: 2026-11-13
+    notes: Labels are CC BY 4.0; the audio itself lives on YouTube under YouTube's terms and is never redistributed. Some clips are no longer available.
+
+  - id: fsd50k
+    name: FSD50K
+    owner: Music Technology Group, Universitat Pompeu Fabra
+    url: https://zenodo.org/records/4060432
+    access: open
+    licence: CC-BY-clip-level
+    licence_url: https://zenodo.org/records/4060432
+    commercial_use: null
+    redistribution: null
+    citation: "Fonseca et al., FSD50K: an open dataset of human-labeled sound events, IEEE/ACM TASLP 30, 2022, doi:10.1109/TASLP.2021.3133208"
+    roles: [sound]
+    tiers: [T1]
+    status: terms_to_confirm
+    verified_on: 2026-11-13
+    notes: Zenodo licence field reads "Other (Attribution)"; each clip carries its own Creative Commons licence, which must be tracked.
+
+  - id: tau_urban_2020_mobile
+    name: TAU Urban Acoustic Scenes 2020 Mobile, Development dataset
+    owner: Tampere University
+    url: https://zenodo.org/records/3819968
+    access: open
+    licence: Tampere-non-commercial
+    licence_url: https://zenodo.org/records/3819968
+    commercial_use: false
+    redistribution: null
+    roles: [sound]
+    tiers: [T3]
+    status: registered
+    verified_on: 2026-11-13
+    notes: 64 hours, 10 scenes, 10 cities, recorded May-Nov 2018; only real-device recordings (A, B, C) count towards false-alarm measurements.
+
+  - id: yamnet
+    name: YAMNet pretrained sound-event model
+    owner: Google (TensorFlow Models repository)
+    url: https://github.com/tensorflow/models/tree/master/research/audioset/yamnet
+    access: open
+    licence: Apache-2.0
+    licence_url: https://github.com/tensorflow/models/blob/master/LICENSE
+    commercial_use: true
+    redistribution: true
+    roles: [sound]
+    tiers: [T1]
+    status: registered
+    verified_on: 2026-11-13
+    notes: A trained model, not a dataset; 521 classes; listed because it carries a licence.
+
+  # ---------------------------------------------------------------- movement
+  - id: extrasensory
+    name: ExtraSensory Dataset
+    owner: University of California San Diego (Vaizman, Ellis, Lanckriet)
+    url: http://extrasensory.ucsd.edu/
+    access: open
+    licence: ExtraSensory-terms
+    licence_url: http://extrasensory.ucsd.edu/
+    commercial_use: null
+    redistribution: null
+    citation: "Vaizman, Ellis, Lanckriet, Recognizing detailed human context in the wild from smartphones and smartwatches, IEEE Pervasive Computing 16(4), 2017, doi:10.1109/MPRV.2017.3971131"
+    roles: [movement, route, sound]
+    tiers: [T1, T3]
+    status: registered
+    verified_on: 2026-11-13
+    notes: Free to use conditioned on citing the original paper; 60 users, over 300,000 labelled minutes; audio only as MFCC features.
+
+  - id: wisdm_2019
+    name: WISDM Smartphone and Smartwatch Activity and Biometrics Dataset
+    owner: Fordham University (UCI Machine Learning Repository)
+    url: https://archive.ics.uci.edu/dataset/507
+    access: open
+    licence: UCI-repository-terms
+    licence_url: https://archive.ics.uci.edu/dataset/507
+    commercial_use: null
+    redistribution: null
+    citation: "doi:10.24432/C5HK59"
+    roles: [movement]
+    tiers: [T1]
+    status: terms_to_confirm
+    verified_on: 2026-11-13
+    notes: 51 people, phone and watch; the UCI API returned no licence field, so the licence is confirmed on the page in M1.
+
+  - id: uci_har
+    name: Human Activity Recognition Using Smartphones
+    owner: UCI Machine Learning Repository (Anguita et al.)
+    url: https://archive.ics.uci.edu/dataset/240
+    access: open
+    licence: UCI-repository-terms
+    licence_url: https://archive.ics.uci.edu/dataset/240
+    commercial_use: null
+    redistribution: null
+    citation: "doi:10.24432/C54S4K"
+    roles: [movement]
+    tiers: [T1]
+    status: terms_to_confirm
+    verified_on: 2026-11-13
+    notes: 30 people, waist-worn phone, 10,299 windows; benchmark only.
+
+  - id: kfall
+    name: KFall
+    owner: Yu, Jang and Xiong (2021)
+    url: https://sites.google.com/view/kfalldataset
+    access: request
+    licence: KFall-request-terms
+    licence_url: https://sites.google.com/view/kfalldataset
+    commercial_use: null
+    redistribution: false
+    citation: "Yu, Jang, Xiong, A large-scale open motion dataset (KFall), Frontiers in Aging Neuroscience 13, 2021, doi:10.3389/fnagi.2021.692865"
+    roles: [movement]
+    tiers: [T1, T4]
+    status: not_requested
+    verified_on: 2026-11-13
+    notes: Access by request form; no transfer to third parties. Request text in docs/access_requests/.
+
+  # ---------------------------------------------------------------- location and route
+  - id: geolife
+    name: GeoLife GPS Trajectories 1.3
+    owner: Microsoft Research Asia
+    url: https://www.microsoft.com/en-us/download/details.aspx?id=52367
+    access: open
+    licence: MSR-non-commercial
+    licence_url: https://www.microsoft.com/en-us/download/details.aspx?id=52367
+    commercial_use: false
+    redistribution: null
+    citation: "Zheng, Zhang, Xie, Ma, Mining interesting locations and travel sequences from GPS trajectories, WWW 2009, doi:10.1145/1526709.1526816"
+    roles: [route]
+    tiers: [T1, T3]
+    status: terms_to_confirm
+    verified_on: 2026-11-13
+    notes: Non-commercial terms are stated for v1.2; confirm the v1.3 package terms at download.
+
+  # ---------------------------------------------------------------- responses to prompts
+  - id: studentlife
+    name: StudentLife dataset
+    owner: Dartmouth College (Wang et al.)
+    url: https://studentlife.cs.dartmouth.edu/dataset.html
+    access: open
+    licence: unknown
+    commercial_use: null
+    redistribution: null
+    citation: "Wang et al., StudentLife, UbiComp 2014, doi:10.1145/2632048.2632054"
+    roles: [response]
+    tiers: [T1]
+    status: terms_to_confirm
+    verified_on: 2026-11-13
+    notes: The dataset page did not load during the M0 check; terms must be read before download.
+
+  - id: k_emophone
+    name: K-EmoPhone
+    owner: KAIST (Kang et al.)
+    url: https://zenodo.org/records/7606611
+    access: restricted
+    licence: restricted-access
+    licence_url: https://zenodo.org/records/7606611
+    commercial_use: null
+    redistribution: false
+    citation: "Kang et al., K-EmoPhone, Scientific Data 10, 2023, doi:10.1038/s41597-023-02248-2"
+    roles: [response]
+    tiers: [T1]
+    status: not_requested
+    verified_on: 2026-11-13
+    notes: Zenodo restricted access; request text in docs/access_requests/.
+
+  # ---------------------------------------------------------------- environment
+  - id: open_meteo_historical
+    name: Open-Meteo Historical Weather API
+    owner: Open-Meteo
+    url: https://open-meteo.com/en/licence
+    access: open
+    licence: CC-BY-4.0
+    licence_url: https://open-meteo.com/en/licence
+    commercial_use: false
+    redistribution: true
+    roles: [environment]
+    tiers: [T1, T2]
+    status: registered
+    verified_on: 2026-11-13
+    notes: Free API is for non-commercial use only, under 10,000 calls a day, 5,000 an hour and 600 a minute.
+
+  - id: openstreetmap
+    name: OpenStreetMap
+    owner: OpenStreetMap Foundation and contributors
+    url: https://www.openstreetmap.org/copyright
+    access: open
+    licence: ODbL-1.0
+    licence_url: https://opendatacommons.org/licenses/odbl/1-0/
+    commercial_use: true
+    redistribution: true
+    roles: [environment, route]
+    tiers: [T1]
+    status: registered
+    verified_on: 2026-11-13
+    notes: Share-alike applies to derived databases that are published.
+
+  # ---------------------------------------------------------------- Indian context
+  - id: ncrb_crime_in_india_2023
+    name: Crime in India 2023
+    owner: National Crime Records Bureau, Government of India
+    url: https://www.ncrb.gov.in/
+    access: open
+    licence: Government-publication
+    commercial_use: null
+    redistribution: null
+    roles: [india_context]
+    tiers: [context]
+    status: terms_to_confirm
+    verified_on: 2026-11-13
+    notes: Yearly aggregate tables; 448,211 crimes against women registered in 2023 (as reported by the press).
+
+  - id: bengaluru_crime_2023
+    name: Bengaluru Crime Data 2023
+    owner: Bengaluru City Police, published via OpenCity
+    url: https://data.opencity.in/dataset/bengaluru-crime-data-2023
+    access: open
+    licence: Public-Domain-as-listed
+    commercial_use: true
+    redistribution: true
+    roles: [india_context]
+    tiers: [context]
+    status: registered
+    verified_on: 2026-11-13
+    notes: City totals by crime type, 2021-2023; no location or time of day.
+
+  - id: karnataka_crime_2022_2025
+    name: Karnataka Crime Data 2022-2025
+    owner: Karnataka State Police, published via OpenCity
+    url: https://data.opencity.in/dataset/karnataka-crime-data-2024
+    access: open
+    licence: Public-Domain-as-listed
+    commercial_use: true
+    redistribution: true
+    roles: [india_context]
+    tiers: [context]
+    status: registered
+    verified_on: 2026-11-13
+    notes: District-wise tables; totals only.
+
+  - id: bengaluru_streetlights_2024
+    name: Bengaluru Zone-wise Streetlights
+    owner: BBMP, published via OpenCity
+    url: https://data.opencity.in/dataset/bengaluru-zone-wise-streetlights
+    access: open
+    licence: Public-Domain-as-listed
+    commercial_use: true
+    redistribution: true
+    roles: [environment, india_context]
+    tiers: [context]
+    status: registered
+    verified_on: 2026-11-13
+    notes: KML maps and PDF lists for some zones; accuracy checked in M1.

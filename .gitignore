@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Data never enters Git: it is fetched by the acquisition module and tracked with DVC.
+data/raw/
+data/interim/
+data/processed/
+data/live/
+*.parquet
+*.wav
+*.flac
+*.zip
+*.tar.gz
+
+# Experiment tracking
+mlruns/
+mlartifacts/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Android (added in M11)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

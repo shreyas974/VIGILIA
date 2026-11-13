@@ -1,0 +1,123 @@
+# VIGILIA evaluation protocol v1: frozen label definitions.
+# Frozen on 2026-11-13, before any model is trained and before any test split is opened.
+# Editing this file changes its SHA-256 digest and fails the test suite until a new protocol
+# version is written with a recorded reason (docs/protocol/evaluation_protocol_v1.md, section 9).
+version: 1
+frozen_on: 2026-11-13
+
+place_time:
+  source_dataset: sf_dispatch_closed
+  description: >-
+    A call raised by a member of the public (onview_flag = N) whose FINAL call type is an
+    incident in which a person is attacked, threatened, harassed, or confronted with a weapon by
+    another person, counted per H3 cell over the next H hours.
+  final_call_type_field: call_type_final
+  public_initiated_field: onview_flag
+  public_initiated_value: "N"
+  include_base_codes:
+    "207": KIDNAPPING
+    "211": ROBBERY
+    "212": STRONGARM ROBBERY
+    "213": PURSE SNATCH
+    "216": SHOTS FIRED
+    "217": SHOOTING
+    "219": STABBING
+    "221": PERSON W/GUN
+    "222": PERSON W/KNIFE
+    "240": ASSAULT / BATTERY
+    "245": AGG ASSAULT / ADW
+    "261": SEXUAL ASSAULT ADULT
+    "288": SEXUAL ASSAULT JUVE
+    "311": INDECENT EXPOSURE
+    "418": FIGHT NO WEAPON
+    "419": FIGHT W/WEAPONS
+    "646": STALKING
+    "650": THREATS / HARASSMENT
+    "918": PERSON SCREAMING
+  exclude_suffixes:
+    DV: domestic violence (household context, not a journey in public)
+    DVL: domestic violence variant
+    EA: elder abuse (care context)
+    CA: child abuse (care context)
+  exclude_codes:
+    "216S": SHOT SPOTTER (automatic acoustic sensor alert, not raised by a person)
+  strict_variant:
+    priority_final: A
+  sensitivity_variants:
+    - name: include_household_suffixes
+      description: Same base codes with the DV, DVL, EA and CA suffixes included.
+    - name: include_minor_public_disorder
+      description: Adds 920 AGGR SOLICITING and 603 PROWLER.
+  horizons_hours: [1, 3]
+
+sound:
+  source_datasets: [audioset_strong, fsd50k]
+  ontology: >-
+    AudioSet ontology (github.com/audioset/ontology). Every MID below was checked on 2026-11-13
+    to be present in the AudioSet strong-label vocabulary.
+  target_groups:
+    distress_vocalisation:
+      "/m/03qc9zr": Screaming
+      "/m/07p6fty": Shout
+      "/m/07sr1lc": Yell
+      "/m/0463cq4": Crying, sobbing
+      "/m/07qz6j3": Whimper
+      "/m/07qw_06": Wail, moan
+      "/m/07s2xch": Groan
+      "/m/07s0dtb": Gasp
+    violent_impact:
+      "/m/032s66": Gunshot, gunfire
+      "/m/04zjc": Machine gun
+      "/m/07rn7sz": Shatter
+      "/m/07pjjrj": Smash, crash
+      "/m/07pc8lb": Breaking
+      "/m/07ryjzk": Slap, smack
+      "/m/014zdl": Explosion
+  hard_negatives:
+    "/t/dd00135": Children shouting
+    "/t/dd00002": Baby cry, infant cry
+    "/m/04gy_2": Battle cry
+    "/m/07qfr4h": Hubbub, speech noise, speech babble
+    "/m/03qtwd": Crowd
+  context_classes:
+    "/m/03kmc9": Siren
+    "/m/04qvtq": Police car (siren)
+    "/m/09x0r": Speech
+    "/m/0btp2": Traffic noise, roadway noise
+    "/m/07pbtc8": Walk, footsteps
+    "/m/06h7j": Run
+    "/m/028v0c": Silence
+  event_matching:
+    onset_collar_s: 0.5
+    offset_collar_s: 1.0
+
+movement:
+  source_datasets: [extrasensory, wisdm_2019, uci_har, kfall]
+  extrasensory_state_labels:
+    [FIX_walking, FIX_running, SITTING, OR_standing, LYING_DOWN, BICYCLING, IN_A_CAR, ON_A_BUS]
+  extrasensory_context_labels: [OR_outside, OR_indoors]
+  phone_position_labels: [PHONE_IN_POCKET, PHONE_IN_HAND, PHONE_IN_BAG, PHONE_ON_TABLE]
+  kfall_onset: Fall-onset frame as labelled in the dataset (from synchronised video).
+  kfall_impact: Fall-impact frame as labelled in the dataset (from synchronised video).
+  lead_time: >-
+    Impact time minus the time of the first decision at or above the operating threshold within
+    the trial; a trial with no such decision before impact has no warning.
+
+route:
+  source_datasets: [geolife, extrasensory]
+  routine_corridor: >-
+    Built only from each user's training-period trips: map-matched road segments used on at
+    least two earlier trips between the same origin and destination stay points.
+  departure_event: >-
+    The user's position moves farther than d metres from the routine corridor and stays beyond
+    it for at least 60 seconds.
+  d_metres_candidates: [100, 200, 400]
+  d_selection: Chosen on validation users only; never on test users.
+  horizons_minutes: [5, 10]
+
+response:
+  source_datasets: [studentlife, k_emophone]
+  reply_delay: >-
+    Time from a prompt being delivered to the first answer, right-censored at the dataset's
+    prompt expiry or at 60 minutes, whichever is earlier.
+  no_reply: No answer before censoring.
