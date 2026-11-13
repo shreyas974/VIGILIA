@@ -1,0 +1,15 @@
+# Records one snapshot of San Francisco's real-time dispatch feed (VIGILIA, tier T2).
+# Install as a user unit together with vigilia-sf-recorder.timer; see deploy/systemd/README.md.
+[Unit]
+Description=VIGILIA: archive one snapshot of the San Francisco real-time dispatch feed
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Set both paths before installing: the repository, and the output of `command -v uv`.
+WorkingDirectory=/path/to/vigilia
+ExecStart=/path/to/uv run --frozen python -m vigilia.data.recorder
+# Optional: keep data outside the repository.
+# Environment=VIGILIA_DATA_DIR=/path/to/vigilia-data
+Nice=10

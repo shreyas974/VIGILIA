@@ -1,0 +1,10 @@
+# Files of the WISDM 2019 dataset (CC BY 4.0), as served by the UCI Machine Learning Repository.
+# The publisher gives no checksum; the dataset's lock records the SHA-256 of what was downloaded.
+# Quote any checksum ("…"): YAML reads an unquoted all-digit value as a number.
+version: 1
+dataset_id: wisdm_2019
+files:
+  - url: https://archive.ics.uci.edu/static/public/507/wisdm+smartphone+and+smartwatch+activity+and+biometrics+dataset.zip
+    path: wisdm_smartphone_and_smartwatch_activity_and_biometrics_dataset.zip
+    unpack: true
+    inner: ["wisdm-dataset.zip"]  # the publisher's original archive, wrapped by UCI

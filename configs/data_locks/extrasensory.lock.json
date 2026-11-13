@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "dataset_id": "extrasensory",
+  "files": [
+    {
+      "path": "raw/extrasensory/ExtraSensory.per_uuid_absolute_location.zip",
+      "url": "https://extrasensory.ucsd.edu/data/additional_data_files/ExtraSensory.per_uuid_absolute_location.zip",
+      "params": {},
+      "retrieved_at": "2026-11-13T15:28:27Z",
+      "size_bytes": 2303359,
+      "sha256": "09d06c2bf1f69d306b2e529d50d5fe2c8c5d56a832ddd3b64c8ee3e4908b750e",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/extrasensory/ExtraSensory.per_uuid_features_labels.zip",
+      "url": "https://extrasensory.ucsd.edu/data/primary_data_files/ExtraSensory.per_uuid_features_labels.zip",
+      "params": {},
+      "retrieved_at": "2026-11-13T15:28:25Z",
+      "size_bytes": 225374973,
+      "sha256": "412d307bdf54a60dff81a705c2f25833889a46dca64a184e3b588ad99c69cb56",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/extrasensory/ExtraSensory.per_uuid_original_labels.zip",
+      "url": "https://extrasensory.ucsd.edu/data/additional_data_files/ExtraSensory.per_uuid_original_labels.zip",
+      "params": {},
+      "retrieved_at": "2026-11-13T15:28:26Z",
+      "size_bytes": 992570,
+      "sha256": "7c017f75cbf3ca6d157a6ecfd8aacb1173493d9864772ab648ba27ac81373e79",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/extrasensory/cv5Folds.zip",
+      "url": "https://extrasensory.ucsd.edu/data/cv5Folds.zip",
+      "params": {},
+      "retrieved_at": "2026-11-13T15:28:26Z",
+      "size_bytes": 10803,
+      "sha256": "66183635452d8c1b250b570fba3000296bf29e4d54eda6af270d2b4f5a3b9ee6",
+      "rows": null,
+      "publisher_rows": null
+    }
+  ]
+}

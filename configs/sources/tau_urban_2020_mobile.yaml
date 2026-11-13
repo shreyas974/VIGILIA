@@ -1,0 +1,64 @@
+# Files of TAU Urban Acoustic Scenes 2020 Mobile, development set (Zenodo record 3819968),
+# with the MD5 checksums the record lists (13 Nov 2026). 27.4 GB in all; research use only.
+# Audio stays packed here: only real-device recordings (A, B, C) are used for false-alarm
+# measurement, and they are selected when unpacking in M4.
+# Quote any checksum ("..."): YAML reads an unquoted all-digit value as a number.
+version: 1
+dataset_id: tau_urban_2020_mobile
+files:
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.1.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.1.zip  # 1.7 GB
+    md5: "b1e85b8a908d3d6a6ab73268f385d5c8"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.2.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.2.zip  # 1.8 GB
+    md5: "4310a13cc2943d6ce3f70eba7ba4c784"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.3.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.3.zip  # 1.9 GB
+    md5: "ed38956c4246abb56190c1e9b602b7b8"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.4.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.4.zip  # 1.9 GB
+    md5: "97ab8560056b6816808dedc044dcc023"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.5.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.5.zip  # 1.8 GB
+    md5: "b50f5e0bfed33cd8e52cb3e7f815c6cb"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.6.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.6.zip  # 1.8 GB
+    md5: "fbf856a3a86fff7520549c899dc94372"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.7.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.7.zip  # 1.7 GB
+    md5: "0dbffe7b6e45564da649378723284062"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.8.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.8.zip  # 1.7 GB
+    md5: "bb6f77832bf0bd9f786f965beb251b2e"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.9.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.9.zip  # 1.8 GB
+    md5: "a65596a5372eab10c78e08a0de797c9e"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.10.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.10.zip  # 1.7 GB
+    md5: "2ad595819ffa1d56d2de4c7ed43205a6"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.11.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.11.zip  # 1.7 GB
+    md5: "0ad29f7040a4e6a22cfd639b3a6738e5"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.12.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.12.zip  # 1.7 GB
+    md5: "e5f4400c6b9697295fab4cf507155a2f"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.13.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.13.zip  # 1.8 GB
+    md5: "8855ab9f9896422746ab4c5d89d8da2f"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.14.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.14.zip  # 1.8 GB
+    md5: "092ad744452cd3e7de78f988a3d13020"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.15.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.15.zip  # 1.9 GB
+    md5: "4b5eb85f6592aebf846088d9df76b420"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.16.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.audio.16.zip  # 437.0 MB
+    md5: "2e0a89723e58a3836be019e6996ae460"
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.doc.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.doc.zip  # 18.1 kB
+    md5: "175f40dc3fec144347abad4d2962b7ae"
+    unpack: true
+  - url: https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.meta.zip?download=1
+    path: TAU-urban-acoustic-scenes-2020-mobile-development.meta.zip  # 214.2 kB
+    md5: "6eae9db553ce48e4ea246e34e50a3cf5"
+    unpack: true

@@ -12,7 +12,7 @@ dist/
 build/
 *.egg-info/
 
-# Data never enters Git: it is fetched by the acquisition module and tracked with DVC.
+# Data never enters Git: it is fetched by code and recorded in configs/data_locks/.
 data/raw/
 data/interim/
 data/processed/
@@ -47,3 +47,7 @@ android/local.properties
 .idea/
 .vscode/
 .DS_Store
+
+# Data-root reports (validation details) and partial downloads
+data/reports/
+*.part

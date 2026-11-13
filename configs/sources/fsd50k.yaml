@@ -1,0 +1,43 @@
+# Files of FSD50K (Zenodo record 4060432), with the MD5 checksums the record lists (13 Nov 2026).
+# 24.7 GB in all. Each clip has its own CC licence; per-clip attribution must be kept.
+# The audio is a split zip archive (.z01... plus .zip); it is merged and unpacked in M4, not here.
+# Quote any checksum ("..."): YAML reads an unquoted all-digit value as a number.
+version: 1
+dataset_id: fsd50k
+files:
+  - url: https://zenodo.org/records/4060432/files/FSD50K.dev_audio.z01?download=1
+    path: FSD50K.dev_audio.z01  # 3.2 GB
+    md5: "faa7cf4cc076fc34a44a479a5ed862a3"
+  - url: https://zenodo.org/records/4060432/files/FSD50K.dev_audio.z02?download=1
+    path: FSD50K.dev_audio.z02  # 3.2 GB
+    md5: "8f9b66153e68571164fb1315d00bc7bc"
+  - url: https://zenodo.org/records/4060432/files/FSD50K.dev_audio.z03?download=1
+    path: FSD50K.dev_audio.z03  # 3.2 GB
+    md5: "1196ef47d267a993d30fa98af54b7159"
+  - url: https://zenodo.org/records/4060432/files/FSD50K.dev_audio.z04?download=1
+    path: FSD50K.dev_audio.z04  # 3.2 GB
+    md5: "d088ac4e11ba53daf9f7574c11cccac9"
+  - url: https://zenodo.org/records/4060432/files/FSD50K.dev_audio.z05?download=1
+    path: FSD50K.dev_audio.z05  # 3.2 GB
+    md5: "81356521aa159accd3c35de22da28c7f"
+  - url: https://zenodo.org/records/4060432/files/FSD50K.dev_audio.zip?download=1
+    path: FSD50K.dev_audio.zip  # 2.3 GB
+    md5: "c480d119b8f7a7e32fdb58f3ea4d6c5a"
+  - url: https://zenodo.org/records/4060432/files/FSD50K.eval_audio.z01?download=1
+    path: FSD50K.eval_audio.z01  # 3.2 GB
+    md5: "3090670eaeecc013ca1ff84fe4442aeb"
+  - url: https://zenodo.org/records/4060432/files/FSD50K.eval_audio.zip?download=1
+    path: FSD50K.eval_audio.zip  # 3.0 GB
+    md5: "6fa47636c3a3ad5c7dfeba99f2637982"
+  - url: https://zenodo.org/records/4060432/files/FSD50K.doc.zip?download=1
+    path: FSD50K.doc.zip  # 7.0 kB
+    md5: "3516162b82dc2945d3e7feba0904e800"
+    unpack: true
+  - url: https://zenodo.org/records/4060432/files/FSD50K.ground_truth.zip?download=1
+    path: FSD50K.ground_truth.zip  # 334.7 kB
+    md5: "ca27382c195e37d2269c4c866dd73485"
+    unpack: true
+  - url: https://zenodo.org/records/4060432/files/FSD50K.metadata.zip?download=1
+    path: FSD50K.metadata.zip  # 6.7 MB
+    md5: "b9ea0c829a411c1d42adb9da539ed237"
+    unpack: true

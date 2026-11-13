@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dataset_id": "wisdm_2019",
+  "files": [
+    {
+      "path": "raw/wisdm_2019/wisdm_smartphone_and_smartwatch_activity_and_biometrics_dataset.zip",
+      "url": "https://archive.ics.uci.edu/static/public/507/wisdm+smartphone+and+smartwatch+activity+and+biometrics+dataset.zip",
+      "params": {},
+      "retrieved_at": "2026-11-13T15:31:23Z",
+      "size_bytes": 310292805,
+      "sha256": "6e0147f181d8f5275918db65eeb9dc842a0185d37cb6b2f30cbf74ee6e205469",
+      "rows": null,
+      "publisher_rows": null
+    }
+  ]
+}

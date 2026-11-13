@@ -26,6 +26,6 @@ repos:
         files: ^(configs/datasets\.yaml|src/vigilia/registry/.*)$
         pass_filenames: false
       - id: no-large-files
-        name: block files over 1 MB (data belongs in DVC, not Git)
+        name: block files over 1 MB (data belongs in the data root, not Git)
         entry: python3 -c "import os,sys; big=[f for f in sys.argv[1:] if os.path.getsize(f) > 1_000_000]; print(*big, sep='\n'); sys.exit(1 if big else 0)"
         language: system

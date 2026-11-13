@@ -1,0 +1,10 @@
+# GeoLife GPS Trajectories 1.3, as served by the Microsoft Download Center (13 Nov 2026).
+# 313,164,406 bytes. Microsoft gives no checksum; the dataset's lock records the SHA-256.
+# Its licence is in the user guide inside the archive; read it before any use.
+# Quote any checksum ("..."): YAML reads an unquoted all-digit value as a number.
+version: 1
+dataset_id: geolife
+files:
+  - url: https://download.microsoft.com/download/f/4/8/f4894aa5-fdbc-481e-9285-d5f8c4c4f039/Geolife%20Trajectories%201.3.zip
+    path: Geolife_Trajectories_1.3.zip
+    unpack: true

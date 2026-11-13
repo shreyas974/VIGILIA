@@ -1,0 +1,10 @@
+# Files of the UCI HAR dataset (CC BY 4.0), as served by the UCI Machine Learning Repository.
+# The publisher gives no checksum; the dataset's lock records the SHA-256 of what was downloaded.
+# Quote any checksum ("…"): YAML reads an unquoted all-digit value as a number.
+version: 1
+dataset_id: uci_har
+files:
+  - url: https://archive.ics.uci.edu/static/public/240/human+activity+recognition+using+smartphones.zip
+    path: human_activity_recognition_using_smartphones.zip
+    unpack: true
+    inner: ["UCI HAR Dataset.zip"]  # the publisher's original archive, wrapped by UCI

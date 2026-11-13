@@ -1,0 +1,23 @@
+# Core files of the ExtraSensory dataset, as listed on http://extrasensory.ucsd.edu (13 Nov 2026).
+# Free to use on condition of citing the original paper (Vaizman, Ellis, Lanckriet 2017).
+# The publisher gives no checksums; the dataset's lock records the SHA-256 of what was downloaded.
+# Quote any checksum ("..."): YAML reads an unquoted all-digit value as a number.
+#
+# Raw sensor archives are listed by the site but left out until the team decides it needs them:
+# phone accelerometer 6.1 GB, calibrated gyroscope 8.7 GB, magnetometer 3.8 GB,
+# watch accelerometer 800 MB, watch compass 88 MB, audio MFCCs, and gravity (about 9 GB).
+version: 1
+dataset_id: extrasensory
+files:
+  - url: https://extrasensory.ucsd.edu/data/primary_data_files/ExtraSensory.per_uuid_features_labels.zip
+    path: ExtraSensory.per_uuid_features_labels.zip  # 215 MB: features and labels per person
+    unpack: true
+  - url: https://extrasensory.ucsd.edu/data/cv5Folds.zip
+    path: cv5Folds.zip  # the published 5-fold split by person (protocol v1, section 3)
+    unpack: true
+  - url: https://extrasensory.ucsd.edu/data/additional_data_files/ExtraSensory.per_uuid_original_labels.zip
+    path: ExtraSensory.per_uuid_original_labels.zip  # 970 KB
+    unpack: true
+  - url: https://extrasensory.ucsd.edu/data/additional_data_files/ExtraSensory.per_uuid_absolute_location.zip
+    path: ExtraSensory.per_uuid_absolute_location.zip  # 2.2 MB: latitude and longitude per minute
+    unpack: true

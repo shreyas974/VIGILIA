@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dataset_id": "uci_har",
+  "files": [
+    {
+      "path": "raw/uci_har/human_activity_recognition_using_smartphones.zip",
+      "url": "https://archive.ics.uci.edu/static/public/240/human+activity+recognition+using+smartphones.zip",
+      "params": {},
+      "retrieved_at": "2026-11-13T15:28:57Z",
+      "size_bytes": 61005872,
+      "sha256": "c00b803081a5c797cd5e4b83700a9810b38d53d9d84e01917e090e1fdbc81031",
+      "rows": null,
+      "publisher_rows": null
+    }
+  ]
+}

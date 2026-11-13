@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dataset_id": "geolife",
+  "files": [
+    {
+      "path": "raw/geolife/Geolife_Trajectories_1.3.zip",
+      "url": "https://download.microsoft.com/download/f/4/8/f4894aa5-fdbc-481e-9285-d5f8c4c4f039/Geolife%20Trajectories%201.3.zip",
+      "params": {},
+      "retrieved_at": "2026-11-13T15:33:04Z",
+      "size_bytes": 313164406,
+      "sha256": "1107c5ac064d0a23c8d021a8736a77e53abc75b227062e6260342c6a8d86bdb6",
+      "rows": null,
+      "publisher_rows": null
+    }
+  ]
+}

@@ -11,7 +11,7 @@ datasets:
   - id: sf_dispatch_closed
     name: "Law Enforcement Dispatched Calls for Service: Closed"
     owner: San Francisco Department of Emergency Management (DataSF)
-    url: https://data.sfgov.org/d/2zdj-bwza
+    url: https://data.sf.gov/d/2zdj-bwza
     access: open
     licence: PDDL-1.0
     licence_url: https://opendatacommons.org/licenses/pddl/1-0/
@@ -26,7 +26,7 @@ datasets:
   - id: sf_dispatch_realtime
     name: "Law Enforcement Dispatched Calls for Service: Real-Time"
     owner: San Francisco Department of Emergency Management (DataSF)
-    url: https://data.sfgov.org/d/gnap-fj3t
+    url: https://data.sf.gov/d/gnap-fj3t
     access: open
     licence: PDDL-1.0
     licence_url: https://opendatacommons.org/licenses/pddl/1-0/
@@ -41,7 +41,7 @@ datasets:
   - id: sf_incident_reports
     name: Police Department Incident Reports, 2018 to Present
     owner: San Francisco Police Department (DataSF)
-    url: https://data.sfgov.org/d/wg3w-h783
+    url: https://data.sf.gov/d/wg3w-h783
     access: open
     licence: PDDL-1.0
     licence_url: https://opendatacommons.org/licenses/pddl/1-0/
@@ -58,15 +58,15 @@ datasets:
     owner: Chicago Police Department (City of Chicago Data Portal)
     url: https://data.cityofchicago.org/d/ijzp-q8t2
     access: open
-    licence: Chicago-Data-Portal-Terms
-    licence_url: https://data.cityofchicago.org/d/ijzp-q8t2
-    commercial_use: null
-    redistribution: null
+    licence: City-of-Chicago-Data-Terms-of-Use
+    licence_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+    commercial_use: true
+    redistribution: true
     roles: [place_time]
     tiers: [T1]
-    status: terms_to_confirm
+    status: registered
     verified_on: 2026-11-13
-    notes: 8,677,723 records, 2001 to 3 Nov 2026; block-level; portal licence field reads "See Terms of Use".
+    notes: 8,677,723 records, 2001 to 3 Nov 2026; block-level. Terms read 13 Nov 2026 - any application using the data must show the City's disclaimer, users indemnify the City, and the City may require use to stop.
 
   - id: seattle_call_data
     name: Call Data
@@ -119,16 +119,16 @@ datasets:
     owner: Music Technology Group, Universitat Pompeu Fabra
     url: https://zenodo.org/records/4060432
     access: open
-    licence: CC-BY-clip-level
+    licence: Per-clip-CC-plus-dataset-CC-BY-4.0
     licence_url: https://zenodo.org/records/4060432
-    commercial_use: null
-    redistribution: null
+    commercial_use: false
+    redistribution: true
     citation: "Fonseca et al., FSD50K: an open dataset of human-labeled sound events, IEEE/ACM TASLP 30, 2022, doi:10.1109/TASLP.2021.3133208"
     roles: [sound]
     tiers: [T1]
-    status: terms_to_confirm
+    status: registered
     verified_on: 2026-11-13
-    notes: Zenodo licence field reads "Other (Attribution)"; each clip carries its own Creative Commons licence, which must be tracked.
+    notes: 24.7 GB. Each clip has its own CC licence and the dataset as a whole is CC BY 4.0 (read 13 Nov 2026). Development 40,966 clips - CC0 14,959, CC-BY 20,017, CC-BY-NC 4,616, CC Sampling+ 1,374; evaluation 10,231 - CC0 4,914, CC-BY 3,489, CC-BY-NC 1,425, CC Sampling+ 403. The non-commercial clips make it research-only as a whole; per-clip attribution must be kept.
 
   - id: tau_urban_2020_mobile
     name: TAU Urban Acoustic Scenes 2020 Mobile, Development dataset
@@ -182,32 +182,32 @@ datasets:
     owner: Fordham University (UCI Machine Learning Repository)
     url: https://archive.ics.uci.edu/dataset/507
     access: open
-    licence: UCI-repository-terms
-    licence_url: https://archive.ics.uci.edu/dataset/507
-    commercial_use: null
-    redistribution: null
+    licence: CC-BY-4.0
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    commercial_use: true
+    redistribution: true
     citation: "doi:10.24432/C5HK59"
     roles: [movement]
     tiers: [T1]
-    status: terms_to_confirm
+    status: registered
     verified_on: 2026-11-13
-    notes: 51 people, phone and watch; the UCI API returned no licence field, so the licence is confirmed on the page in M1.
+    notes: 51 people, phone and watch. CC BY 4.0 as shown on the dataset page (read 13 Nov 2026); the server does not report the archive size in advance.
 
   - id: uci_har
     name: Human Activity Recognition Using Smartphones
     owner: UCI Machine Learning Repository (Anguita et al.)
     url: https://archive.ics.uci.edu/dataset/240
     access: open
-    licence: UCI-repository-terms
-    licence_url: https://archive.ics.uci.edu/dataset/240
-    commercial_use: null
-    redistribution: null
+    licence: CC-BY-4.0
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    commercial_use: true
+    redistribution: true
     citation: "doi:10.24432/C54S4K"
     roles: [movement]
     tiers: [T1]
-    status: terms_to_confirm
+    status: registered
     verified_on: 2026-11-13
-    notes: 30 people, waist-worn phone, 10,299 windows; benchmark only.
+    notes: 30 people, waist-worn phone, 10,299 windows; benchmark only. CC BY 4.0 as shown on the dataset page (read 13 Nov 2026).
 
   - id: kfall
     name: KFall
@@ -231,16 +231,16 @@ datasets:
     owner: Microsoft Research Asia
     url: https://www.microsoft.com/en-us/download/details.aspx?id=52367
     access: open
-    licence: MSR-non-commercial
+    licence: MSR-LA-non-commercial
     licence_url: https://www.microsoft.com/en-us/download/details.aspx?id=52367
     commercial_use: false
-    redistribution: null
-    citation: "Zheng, Zhang, Xie, Ma, Mining interesting locations and travel sequences from GPS trajectories, WWW 2009, doi:10.1145/1526709.1526816"
+    redistribution: false
+    citation: "Zheng, Zhang, Xie, Ma, Mining interesting locations and travel sequences from GPS trajectories, WWW 2009, doi:10.1145/1526709.1526816 (the user guide asks for two further papers too)"
     roles: [route]
     tiers: [T1, T3]
-    status: terms_to_confirm
+    status: registered
     verified_on: 2026-11-13
-    notes: Non-commercial terms are stated for v1.2; confirm the v1.3 package terms at download.
+    notes: Terms read in the v1.3 user guide on 13 Nov 2026 (Microsoft Research License Agreement, non-commercial use only) - academic research allowed; the data and any derivative works may not be distributed in any form; Microsoft receives a licence to derivative works; the licence ends if the user sues over patents reading on the dataset. Times are GMT. 182 users, 18,670 trajectories, 24,876,978 points; transport-mode labels for 73 users.
 
   # ---------------------------------------------------------------- responses to prompts
   - id: studentlife
@@ -256,7 +256,7 @@ datasets:
     tiers: [T1]
     status: terms_to_confirm
     verified_on: 2026-11-13
-    notes: The dataset page did not load during the M0 check; terms must be read before download.
+    notes: The dataset site refused connections on 11 and 13 Nov 2026; terms must be read before download. Without it, the response model (O2.3) depends on K-EmoPhone.
 
   - id: k_emophone
     name: K-EmoPhone
@@ -361,3 +361,17 @@ datasets:
     status: registered
     verified_on: 2026-11-13
     notes: KML maps and PDF lists for some zones; accuracy checked in M1.
+
+  - id: safecity_reports
+    name: Safecity crowdsourced reports (Bengaluru)
+    owner: Red Dot Foundation (Safecity)
+    url: https://safecity.in/
+    access: request
+    licence: unknown
+    commercial_use: null
+    redistribution: null
+    roles: [place_time, india_context]
+    tiers: [context]
+    status: not_requested
+    verified_on: 2026-11-13
+    notes: Report-level data is not public; monthly PDF dashboards are (Bengaluru, Feb-Jul 2023). Request text in docs/access_requests/safecity_request.md. Self-reported, so it shows where people report, not where incidents happen.
