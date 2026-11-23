@@ -1,0 +1,71 @@
+{
+  "recordings": 988,
+  "hours": 2.7444444444444445,
+  "detections": 3,
+  "frame_llr_threshold": 1.5642301767569575,
+  "false_alarms_per_hour": 1.0931174089068827,
+  "interval_by_location": {
+    "estimate": 1.0931174089068827,
+    "low": 0.0,
+    "high": 2.9978256316687975,
+    "p_value": 0.14042978510744628,
+    "units": 144,
+    "margin": 0.0
+  },
+  "by_device": {
+    "a": {
+      "recordings": 330,
+      "false_alarms_per_hour": 0.0
+    },
+    "b": {
+      "recordings": 329,
+      "false_alarms_per_hour": 2.188449848024316
+    },
+    "c": {
+      "recordings": 329,
+      "false_alarms_per_hour": 1.094224924012158
+    }
+  },
+  "by_scene": {
+    "airport": {
+      "recordings": 98,
+      "false_alarms_per_hour": 7.346938775510203
+    },
+    "bus": {
+      "recordings": 99,
+      "false_alarms_per_hour": 0.0
+    },
+    "metro": {
+      "recordings": 99,
+      "false_alarms_per_hour": 0.0
+    },
+    "metro_station": {
+      "recordings": 99,
+      "false_alarms_per_hour": 3.6363636363636362
+    },
+    "park": {
+      "recordings": 99,
+      "false_alarms_per_hour": 0.0
+    },
+    "public_square": {
+      "recordings": 99,
+      "false_alarms_per_hour": 0.0
+    },
+    "shopping_mall": {
+      "recordings": 99,
+      "false_alarms_per_hour": 0.0
+    },
+    "street_pedestrian": {
+      "recordings": 99,
+      "false_alarms_per_hour": 0.0
+    },
+    "street_traffic": {
+      "recordings": 99,
+      "false_alarms_per_hour": 0.0
+    },
+    "tram": {
+      "recordings": 98,
+      "false_alarms_per_hour": 0.0
+    }
+  }
+}

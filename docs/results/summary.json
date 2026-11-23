@@ -1,0 +1,79 @@
+{
+  "H1": {
+    "claim": "Place-and-time forecasts beat seasonal history (deviance gain)",
+    "estimate": 0.006619721648578761,
+    "low": 0.006493956859030606,
+    "high": 0.0067391971284467165,
+    "p_value": 0.0004997501249375312,
+    "blocks": 53,
+    "holm_rejects": true,
+    "passes": true
+  },
+  "H2": {
+    "claim": "Sound expert beats raw YAMNet (clip AUPRC difference, 8 classes)",
+    "estimate": 0.19981678670030395,
+    "low": 0.1670388159923638,
+    "high": 0.23295191449840327,
+    "p_value": 0.0004997501249375312,
+    "units": 10231,
+    "margin": 0.0,
+    "holm_rejects": true,
+    "passes": true
+  },
+  "H3": {
+    "claim": "Movement expert beats the rule baseline",
+    "estimate": -0.008709620960903053,
+    "low": -0.026430853635680734,
+    "high": 0.01141953019334654,
+    "p_value": 0.7776111944027986,
+    "units": 60,
+    "margin": 0.0,
+    "holm_rejects": false,
+    "passes": false
+  },
+  "H5": {
+    "claim": "Fusion is non-inferior to the joint model (mean AUPRC, margin -0.05)",
+    "estimate": 0.020119547135320714,
+    "low": 0.006360705726678706,
+    "high": 0.03198293642700652,
+    "p_value": 0.0004997501249375312,
+    "units": 60,
+    "margin": -0.05,
+    "holm_rejects": true,
+    "passes": true
+  },
+  "H4a": {
+    "claim": "Route expert beats the distance baseline (5-minute departures, AUPRC)",
+    "estimate": 0.002881992545689438,
+    "low": -0.02062953106276596,
+    "high": 0.010195271833842416,
+    "p_value": 0.31384307846076964,
+    "units": 11,
+    "margin": 0.0,
+    "holm_rejects": false,
+    "passes": false
+  },
+  "H4b": {
+    "claim": "Route expert beats the distance baseline (10-minute departures, AUPRC)",
+    "estimate": 0.005727760555295475,
+    "low": -0.018064190108193226,
+    "high": 0.02271517337147718,
+    "p_value": 0.3498250874562719,
+    "units": 11,
+    "margin": 0.0,
+    "holm_rejects": false,
+    "passes": false
+  },
+  "H6": {
+    "claim": "Warnings come before falls",
+    "not_run": "KFall access not granted",
+    "holm_rejects": false,
+    "passes": false
+  },
+  "H7": {
+    "claim": "Engine beats fixed rules on false contact alerts",
+    "not_run": "no reply-delay data (StudentLife unreachable, K-EmoPhone not granted)",
+    "holm_rejects": false,
+    "passes": false
+  }
+}

@@ -21,7 +21,7 @@ crime, and an AI score alone never contacts emergency services.
 | M0 Research and setup | Done in the repository; remaining team steps in [docs/m0/M0_report.md](docs/m0/M0_report.md) |
 | M1 Data platform | Tier-1 datasets validated; splits in `configs/splits/`; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
 | M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
-| M3-M13 Experts, fusion, engine, server, phone port | Built and tested on development data; **no test split opened yet**; see [docs/software_status.md](docs/software_status.md) |
+| M3-M13 Experts, fusion, engine, server, phone port | Done; confirmatory tests run once on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md); hardware handover: [docs/hardware_handover.md](docs/hardware_handover.md) |
 
 ## Quick start
 

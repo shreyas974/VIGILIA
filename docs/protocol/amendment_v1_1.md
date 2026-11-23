@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | **Proposed.** Takes effect when the team approves it, and before any split below is opened |
+| Status | **Approved** by SHREYAS on 23 November 2026, before any test split was opened |
 | Date | 14 November 2026 |
 | Drafted by | Claude (AI assistant), for the VIGILIA team |
 | Amends | [Evaluation protocol v1](evaluation_protocol_v1.md), sections 1, 2, 3, 4, 5 and 7 |

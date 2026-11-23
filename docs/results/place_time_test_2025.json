@@ -1,0 +1,610 @@
+{
+  "resolution": 9,
+  "cells": 997,
+  "outside_study_area": {
+    "primary": 0,
+    "strict": 0,
+    "include_household_suffixes": 0,
+    "include_minor_public_disorder": 0
+  },
+  "primary_1h": {
+    "rows": 8733720,
+    "calls": 57148.0,
+    "seasonal": {
+      "deviance": 0.05804751634137325,
+      "hit_rate_1%": 0.17626163645271925,
+      "pai_1%": 17.57328515433611,
+      "hit_rate_5%": 0.3705116539511444,
+      "pai_5%": 7.388002379785819,
+      "hit_rate_10%": 0.4824315811576958,
+      "pai_10%": 4.809842864142227,
+      "calibration_slope": 0.897512272630395,
+      "observed_over_predicted": 0.7205661647516431
+    },
+    "self_exciting": {
+      "deviance": 0.052323726367594456,
+      "hit_rate_1%": 0.19491495765381114,
+      "pai_1%": 19.433021278084972,
+      "hit_rate_5%": 0.42990130888220063,
+      "pai_5%": 8.57223209911108,
+      "hit_rate_10%": 0.5780954714075733,
+      "pai_10%": 5.763611849933506,
+      "calibration_slope": 1.0185562938030994,
+      "observed_over_predicted": 0.9701757663741073
+    },
+    "gbm": {
+      "deviance": 0.051427794692794467,
+      "hit_rate_1%": 0.19641982221600057,
+      "pai_1%": 19.58305627493526,
+      "hit_rate_5%": 0.4313536781689648,
+      "pai_5%": 8.601192342689158,
+      "hit_rate_10%": 0.5803352698257157,
+      "pai_10%": 5.785942640162386,
+      "calibration_slope": 0.9959893229691728,
+      "observed_over_predicted": 0.9780315840647219
+    },
+    "gbm_minus_seasonal_deviance_gain": {
+      "estimate": 0.006619721648578761,
+      "low": 0.006493956859030606,
+      "high": 0.0067391971284467165,
+      "p_value": 0.0004997501249375312,
+      "blocks": 53
+    }
+  },
+  "neighbourhood_audit": [
+    {
+      "name": "Bayview Hunters Point",
+      "observed": 3364,
+      "predicted": 3273.9488894411093,
+      "ratio": 1.0275053501443827,
+      "low": 0.9930735927979798,
+      "high": 1.062826296943492,
+      "flagged": false
+    },
+    {
+      "name": "Bernal Heights",
+      "observed": 1374,
+      "predicted": 1326.9331745055624,
+      "ratio": 1.0354703811757329,
+      "low": 0.9814365863587562,
+      "high": 1.0917052223326467,
+      "flagged": false
+    },
+    {
+      "name": "Castro/Upper Market",
+      "observed": 1362,
+      "predicted": 1401.7643263963632,
+      "ratio": 0.971632659179886,
+      "low": 0.9207102147366124,
+      "high": 1.0246387325528399,
+      "flagged": false
+    },
+    {
+      "name": "Chinatown",
+      "observed": 1265,
+      "predicted": 1249.8623891752986,
+      "ratio": 1.0121114219899758,
+      "low": 0.957099134352206,
+      "high": 1.069461365329992,
+      "flagged": false
+    },
+    {
+      "name": "Excelsior",
+      "observed": 1115,
+      "predicted": 1107.5477203268279,
+      "ratio": 1.0067286307726524,
+      "low": 0.9484971683888225,
+      "high": 1.0675997334764908,
+      "flagged": false
+    },
+    {
+      "name": "Financial District/South Beach",
+      "observed": 3803,
+      "predicted": 3978.109600443958,
+      "ratio": 0.9559817053747298,
+      "low": 0.9258372232466188,
+      "high": 0.9868577310795764,
+      "flagged": false
+    },
+    {
+      "name": "Glen Park",
+      "observed": 222,
+      "predicted": 222.19911867255132,
+      "ratio": 0.999103872806783,
+      "low": 0.8719907265293366,
+      "high": 1.1395357792935592,
+      "flagged": false
+    },
+    {
+      "name": "Golden Gate Park",
+      "observed": 330,
+      "predicted": 333.0003109764614,
+      "ratio": 0.9909900655417903,
+      "low": 0.8869417929757528,
+      "high": 1.1038906212624338,
+      "flagged": false
+    },
+    {
+      "name": "Haight Ashbury",
+      "observed": 760,
+      "predicted": 786.7296665327852,
+      "ratio": 0.9660243312666902,
+      "low": 0.898556201961716,
+      "high": 1.037216315058191,
+      "flagged": false
+    },
+    {
+      "name": "Hayes Valley",
+      "observed": 1201,
+      "predicted": 1266.9774303178426,
+      "ratio": 0.9479253309971819,
+      "low": 0.8950661649562062,
+      "high": 1.0030911415466868,
+      "flagged": false
+    },
+    {
+      "name": "Inner Richmond",
+      "observed": 593,
+      "predicted": 581.7071878361562,
+      "ratio": 1.0194132243850227,
+      "low": 0.9390048236179135,
+      "high": 1.1048659298206256,
+      "flagged": false
+    },
+    {
+      "name": "Inner Sunset",
+      "observed": 406,
+      "predicted": 459.99863762303437,
+      "ratio": 0.8826113096724302,
+      "low": 0.798835703224387,
+      "high": 0.9727838628602385,
+      "flagged": false
+    },
+    {
+      "name": "Japantown",
+      "observed": 206,
+      "predicted": 197.34101886223874,
+      "ratio": 1.0438782630579504,
+      "low": 0.9061877607947993,
+      "high": 1.196577657027108,
+      "flagged": false
+    },
+    {
+      "name": "Lakeshore",
+      "observed": 864,
+      "predicted": 802.266440123492,
+      "ratio": 1.0769489496120583,
+      "low": 1.0063265051352723,
+      "high": 1.1512204083382678,
+      "flagged": false
+    },
+    {
+      "name": "Lincoln Park",
+      "observed": 3,
+      "predicted": 7.876986917301899,
+      "ratio": 0.38085628826048484,
+      "low": 0.07854172279208442,
+      "high": 1.1130236931693893,
+      "flagged": false
+    },
+    {
+      "name": "Lone Mountain/USF",
+      "observed": 585,
+      "predicted": 632.3040143750087,
+      "ratio": 0.9251878632752859,
+      "low": 0.8517246879121018,
+      "high": 1.003292127548665,
+      "flagged": false
+    },
+    {
+      "name": "Marina",
+      "observed": 1110,
+      "predicted": 1159.8688709358462,
+      "ratio": 0.9570047337371773,
+      "low": 0.9015267326299399,
+      "high": 1.0150033586307272,
+      "flagged": false
+    },
+    {
+      "name": "McLaren Park",
+      "observed": 34,
+      "predicted": 36.39927894224528,
+      "ratio": 0.9340844376051455,
+      "low": 0.6468806270017787,
+      "high": 1.3052893759403779,
+      "flagged": false
+    },
+    {
+      "name": "Mission",
+      "observed": 7299,
+      "predicted": 7430.315932359919,
+      "ratio": 0.9823270055330995,
+      "low": 0.959918971851435,
+      "high": 1.0051261070508637,
+      "flagged": false
+    },
+    {
+      "name": "Mission Bay",
+      "observed": 1295,
+      "predicted": 1291.0421509795615,
+      "ratio": 1.0030656233938107,
+      "low": 0.9491714896868743,
+      "high": 1.0592226030774876,
+      "flagged": false
+    },
+    {
+      "name": "Nob Hill",
+      "observed": 1964,
+      "predicted": 2088.725401409079,
+      "ratio": 0.9402863577352304,
+      "low": 0.8991565838767956,
+      "high": 0.9828123647667237,
+      "flagged": false
+    },
+    {
+      "name": "Noe Valley",
+      "observed": 387,
+      "predicted": 481.776328351512,
+      "ratio": 0.8032773244052754,
+      "low": 0.7252300767311596,
+      "high": 0.8874347694879949,
+      "flagged": false
+    },
+    {
+      "name": "North Beach",
+      "observed": 1043,
+      "predicted": 1047.911099356539,
+      "ratio": 0.9953134389362279,
+      "low": 0.9358182906475011,
+      "high": 1.0575993915334947,
+      "flagged": false
+    },
+    {
+      "name": "Oceanview/Merced/Ingleside",
+      "observed": 557,
+      "predicted": 591.4955839108578,
+      "ratio": 0.9416807414135208,
+      "low": 0.8650909950351243,
+      "high": 1.0232334538291767,
+      "flagged": false
+    },
+    {
+      "name": "Outer Mission",
+      "observed": 717,
+      "predicted": 734.9308452698278,
+      "ratio": 0.9756019965888837,
+      "low": 0.9054890125889694,
+      "high": 1.0497027105855874,
+      "flagged": false
+    },
+    {
+      "name": "Outer Richmond",
+      "observed": 932,
+      "predicted": 951.8766806794862,
+      "ratio": 0.9791184288018302,
+      "low": 0.9172591634704444,
+      "high": 1.0440518891572883,
+      "flagged": false
+    },
+    {
+      "name": "Pacific Heights",
+      "observed": 577,
+      "predicted": 601.7570387800922,
+      "ratio": 0.9588587466624724,
+      "low": 0.8822069481627763,
+      "high": 1.0403876889499366,
+      "flagged": false
+    },
+    {
+      "name": "Portola",
+      "observed": 539,
+      "predicted": 514.1109135729153,
+      "ratio": 1.0484119005646333,
+      "low": 0.9617597324816687,
+      "high": 1.1407753875225737,
+      "flagged": false
+    },
+    {
+      "name": "Potrero Hill",
+      "observed": 552,
+      "predicted": 565.0920774301362,
+      "ratio": 0.9768319572100976,
+      "low": 0.8970318982447737,
+      "high": 1.0618272009370466,
+      "flagged": false
+    },
+    {
+      "name": "Presidio",
+      "observed": 3,
+      "predicted": 34.51282975409358,
+      "ratio": 0.08692419663572121,
+      "low": 0.01792585908787211,
+      "high": 0.25402938942444825,
+      "flagged": true
+    },
+    {
+      "name": "Presidio Heights",
+      "observed": 282,
+      "predicted": 272.3978578053012,
+      "ratio": 1.035250432114492,
+      "low": 0.9179358231213479,
+      "high": 1.163402669108692,
+      "flagged": false
+    },
+    {
+      "name": "Russian Hill",
+      "observed": 706,
+      "predicted": 667.8173416416394,
+      "ratio": 1.0571753022533068,
+      "low": 0.9806214184385404,
+      "high": 1.1381180907166297,
+      "flagged": false
+    },
+    {
+      "name": "Seacliff",
+      "observed": 25,
+      "predicted": 29.333820389084146,
+      "ratio": 0.8522585762236116,
+      "low": 0.5515368142722324,
+      "high": 1.2581017817666744,
+      "flagged": false
+    },
+    {
+      "name": "South of Market",
+      "observed": 6880,
+      "predicted": 7086.601768222123,
+      "ratio": 0.9708461438952912,
+      "low": 0.9480395149917935,
+      "high": 0.9940628565925361,
+      "flagged": false
+    },
+    {
+      "name": "Sunset/Parkside",
+      "observed": 1475,
+      "predicted": 1566.7881498143033,
+      "ratio": 0.9414163619853889,
+      "low": 0.8939802989280976,
+      "high": 0.9907159362659556,
+      "flagged": false
+    },
+    {
+      "name": "Tenderloin",
+      "observed": 9166,
+      "predicted": 9500.168108639195,
+      "ratio": 0.9648250320607157,
+      "low": 0.9451731167150882,
+      "high": 0.9847826816583501,
+      "flagged": false
+    },
+    {
+      "name": "Treasure Island",
+      "observed": 326,
+      "predicted": 312.3682899668568,
+      "ratio": 1.0436398650919065,
+      "low": 0.9334122582785704,
+      "high": 1.1633054895854467,
+      "flagged": false
+    },
+    {
+      "name": "Twin Peaks",
+      "observed": 157,
+      "predicted": 170.89226037937638,
+      "ratio": 0.9187074923783212,
+      "low": 0.7806213461982062,
+      "high": 1.0741821932295845,
+      "flagged": false
+    },
+    {
+      "name": "Visitacion Valley",
+      "observed": 636,
+      "predicted": 606.6708986257502,
+      "ratio": 1.0483443353565944,
+      "low": 0.9684417906961036,
+      "high": 1.133081363895346,
+      "flagged": false
+    },
+    {
+      "name": "West of Twin Peaks",
+      "observed": 813,
+      "predicted": 917.6018670987652,
+      "ratio": 0.8860051719058822,
+      "low": 0.8261408015736166,
+      "high": 0.9490610145942914,
+      "flagged": false
+    },
+    {
+      "name": "Western Addition",
+      "observed": 2214,
+      "predicted": 2136.0801622405543,
+      "ratio": 1.0364779558074801,
+      "low": 0.9937493509132811,
+      "high": 1.0805712426155871,
+      "flagged": false
+    },
+    {
+      "name": "unknown",
+      "observed": 6,
+      "predicted": 6.548339670530239,
+      "ratio": 0.9162627936058426,
+      "low": 0.3362522966546964,
+      "high": 1.9943183584826503,
+      "flagged": false
+    }
+  ],
+  "primary_3h": {
+    "rows": 8731726,
+    "calls": 171375.0,
+    "seasonal": {
+      "deviance": 0.12463145638418324,
+      "hit_rate_1%": 0.19057038657913933,
+      "pai_1%": 18.99986754194019,
+      "hit_rate_5%": 0.4071305616338439,
+      "pai_5%": 8.118183398978848,
+      "hit_rate_10%": 0.5362975929978118,
+      "pai_10%": 5.346887002188184,
+      "calibration_slope": 0.8739846595968446,
+      "observed_over_predicted": 0.8970401299839952
+    },
+    "self_exciting": {
+      "deviance": 0.11646910538408248,
+      "hit_rate_1%": 0.19466083150984684,
+      "pai_1%": 19.40768490153173,
+      "hit_rate_5%": 0.42979431072210067,
+      "pai_5%": 8.570098555798687,
+      "hit_rate_10%": 0.5768577680525164,
+      "pai_10%": 5.7512719474835885,
+      "calibration_slope": 1.0219917714953926,
+      "observed_over_predicted": 0.9684869712032075
+    },
+    "gbm": {
+      "deviance": 0.11425901804132411,
+      "hit_rate_1%": 0.19603792851932897,
+      "pai_1%": 19.5449814733771,
+      "hit_rate_5%": 0.4318366156090445,
+      "pai_5%": 8.610822115244348,
+      "hit_rate_10%": 0.5788650619985413,
+      "pai_10%": 5.771284668125456,
+      "calibration_slope": 0.9955412113592893,
+      "observed_over_predicted": 0.9757159331330358
+    },
+    "gbm_minus_seasonal_deviance_gain": {
+      "estimate": 0.010372438342859116,
+      "low": 0.010120554365130329,
+      "high": 0.01061768279565901,
+      "p_value": 0.0004997501249375312,
+      "blocks": 53
+    }
+  },
+  "strict_1h": {
+    "rows": 8733720,
+    "calls": 25848.0,
+    "seasonal": {
+      "deviance": 0.032756512486669526,
+      "hit_rate_1%": 0.15792324357783968,
+      "pai_1%": 15.744947384710617,
+      "hit_rate_5%": 0.3347260909935005,
+      "pai_5%": 6.6744382544104,
+      "hit_rate_10%": 0.4533426183844011,
+      "pai_10%": 4.519825905292479,
+      "calibration_slope": 0.6573652278602864,
+      "observed_over_predicted": 0.7510287888331014
+    },
+    "self_exciting": {
+      "deviance": 0.02820660125003769,
+      "hit_rate_1%": 0.19931909625502942,
+      "pai_1%": 19.872113896626434,
+      "hit_rate_5%": 0.4375193438563912,
+      "pai_5%": 8.72413571649644,
+      "hit_rate_10%": 0.578884246363355,
+      "pai_10%": 5.771475936242649,
+      "calibration_slope": 1.0271684786974427,
+      "observed_over_predicted": 0.9557747456379154
+    },
+    "gbm": {
+      "deviance": 0.02778125947264424,
+      "hit_rate_1%": 0.20225936242649334,
+      "pai_1%": 20.165258433921387,
+      "hit_rate_5%": 0.4388347260909935,
+      "pai_5%": 8.75036443825441,
+      "hit_rate_10%": 0.5812441968430826,
+      "pai_10%": 5.795004642525534,
+      "calibration_slope": 1.002043634762775,
+      "observed_over_predicted": 0.9714892360733841
+    },
+    "gbm_minus_seasonal_deviance_gain": {
+      "estimate": 0.004975253014025287,
+      "low": 0.004849546016641196,
+      "high": 0.005098031676894481,
+      "p_value": 0.0004997501249375312,
+      "blocks": 53
+    }
+  },
+  "include_household_suffixes_1h": {
+    "rows": 8733720,
+    "calls": 57148.0,
+    "seasonal": {
+      "deviance": 0.05804751634137325,
+      "hit_rate_1%": 0.17626163645271925,
+      "pai_1%": 17.57328515433611,
+      "hit_rate_5%": 0.3705116539511444,
+      "pai_5%": 7.388002379785819,
+      "hit_rate_10%": 0.4824315811576958,
+      "pai_10%": 4.809842864142227,
+      "calibration_slope": 0.897512272630395,
+      "observed_over_predicted": 0.7205661647516431
+    },
+    "self_exciting": {
+      "deviance": 0.052324024009527494,
+      "hit_rate_1%": 0.1949324560789529,
+      "pai_1%": 19.434765871071605,
+      "hit_rate_5%": 0.4298663120319171,
+      "pai_5%": 8.571534261916426,
+      "hit_rate_10%": 0.5781479666829985,
+      "pai_10%": 5.764135227829495,
+      "calibration_slope": 1.018348147285209,
+      "observed_over_predicted": 0.9694942833810607
+    },
+    "gbm": {
+      "deviance": 0.051432718294841084,
+      "hit_rate_1%": 0.19608735213830755,
+      "pai_1%": 19.549909008189264,
+      "hit_rate_5%": 0.43119619234268913,
+      "pai_5%": 8.598052075313221,
+      "hit_rate_10%": 0.579915307622314,
+      "pai_10%": 5.781755616994471,
+      "calibration_slope": 0.997959926161286,
+      "observed_over_predicted": 0.978219895826754
+    },
+    "gbm_minus_seasonal_deviance_gain": {
+      "estimate": 0.006614798046532143,
+      "low": 0.006490775392272947,
+      "high": 0.006730765697558115,
+      "p_value": 0.0004997501249375312,
+      "blocks": 53
+    }
+  },
+  "include_minor_public_disorder_1h": {
+    "rows": 8733720,
+    "calls": 58349.0,
+    "seasonal": {
+      "deviance": 0.0591379588009069,
+      "hit_rate_1%": 0.1746216730363845,
+      "pai_1%": 17.409780801727536,
+      "hit_rate_5%": 0.367478448645221,
+      "pai_5%": 7.327520265985706,
+      "hit_rate_10%": 0.4792712814272738,
+      "pai_10%": 4.77833467582992,
+      "calibration_slope": 0.8902980446237935,
+      "observed_over_predicted": 0.7255174987928209
+    },
+    "self_exciting": {
+      "deviance": 0.05337142165596799,
+      "hit_rate_1%": 0.19306243466040549,
+      "pai_1%": 19.248324735642427,
+      "hit_rate_5%": 0.42631407564825446,
+      "pai_5%": 8.500702668426193,
+      "hit_rate_10%": 0.5736516478431507,
+      "pai_10%": 5.719306928996212,
+      "calibration_slope": 1.0189108995024425,
+      "observed_over_predicted": 0.9681859854404041
+    },
+    "gbm": {
+      "deviance": 0.05250444078643912,
+      "hit_rate_1%": 0.1944677715127937,
+      "pai_1%": 19.388436819825532,
+      "hit_rate_5%": 0.4282849748924575,
+      "pai_5%": 8.540002399355602,
+      "hit_rate_10%": 0.5757425148674356,
+      "pai_10%": 5.7401528732283325,
+      "calibration_slope": 1.0010341214311969,
+      "observed_over_predicted": 0.9817784582562834
+    },
+    "gbm_minus_seasonal_deviance_gain": {
+      "estimate": 0.006633518014467777,
+      "low": 0.006508605311128773,
+      "high": 0.006756586220609429,
+      "p_value": 0.0004997501249375312,
+      "blocks": 53
+    }
+  }
+}

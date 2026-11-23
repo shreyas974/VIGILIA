@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | **Proposed.** Must be approved before any replay uses test people (protocol v1, section 8) |
+| Status | **Approved** by SHREYAS on 23 November 2026, before any test split was opened |
 | Date | 14 November 2026 |
 | Drafted by | Claude (AI assistant), for the VIGILIA team |
 | Amends | [Evaluation protocol v1](evaluation_protocol_v1.md), section 8, as amended by [v1.1](amendment_v1_1.md) |

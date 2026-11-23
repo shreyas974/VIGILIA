@@ -1,9 +1,27 @@
 # Software status (milestones M3-M13)
 
-**Date:** 15 November 2026. **No test split has been opened**: every number below comes from
-training or validation data, and is labelled *development*. The confirmatory tests (H1-H5) run
-once each, after the team approves amendments v1.1 and v1.2, commits the frozen code, and records
-each opening in the [test opening log](protocol/test_opening_log.md).
+**Date:** 23 November 2026. **The software phase is complete.** The five test splits were opened
+once each, after approval of amendments v1.1 and v1.2 and after logging each opening against
+commit a29091f. Confirmatory results: [results/summary.md](results/summary.md). Hardware
+handover: [hardware_handover.md](hardware_handover.md). Development numbers below come from
+training and validation data only.
+
+## Confirmatory results (test data, Holm over 8 tests)
+
+| Test | Result |
+| --- | --- |
+| H1 place and time beats seasonal history | **Passes**: deviance gain 0.0066 (0.0065-0.0067); calibration slope 0.996, observed/predicted 0.978 |
+| H2 sound expert beats raw YAMNet | **Passes**: AUPRC 0.623 vs 0.423 on 10,231 FSD50K clips (8 of 15 classes); Cllr 0.69 |
+| H3 movement expert beats simple baselines | Does not pass: macro-F1 0.424 vs 0.432 for the rule baseline |
+| H4a, H4b route expert | Does not pass: +0.003 and +0.006 AUPRC over the distance score, 11 test people |
+| H5 fusion non-inferior to joint model | **Passes**: mean AUPRC 0.534 vs 0.514; fused calibration error 0.028 |
+| H6, H7 | Not run: no KFall access; no reply-delay data |
+
+Also measured: 1.09 sound false alarms per hour on 2.7 hours of held-out TAU audio (set at 1.0);
+with sensors removed, fused AUPRC fell slightly more than the joint model's (O1.6, not met); the
+neighbourhood audit flags Presidio (observed 9% of predicted); the household-suffix label variant
+counted the same calls as the primary label, consistent with domestic-violence calls being
+published without a location.
 
 ## What is built
 
