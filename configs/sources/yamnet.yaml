@@ -1,0 +1,17 @@
+# YAMNet (Apache 2.0): Google's published weights and the reference code and class map from
+# github.com/tensorflow/models, checked 14 Nov 2026. The code is stored as data and read, not run;
+# the project's own copy lives in src/vigilia/third_party/yamnet with its licence notice.
+# Quote any checksum ("..."): YAML reads an unquoted all-digit value as a number.
+version: 1
+dataset_id: yamnet
+files:
+  - url: https://storage.googleapis.com/audioset/yamnet.h5
+    path: yamnet.h5  # 15,296,092 bytes
+  - url: https://raw.githubusercontent.com/tensorflow/models/master/research/audioset/yamnet/yamnet_class_map.csv
+    path: yamnet_class_map.csv
+  - url: https://raw.githubusercontent.com/tensorflow/models/master/research/audioset/yamnet/yamnet.py
+    path: reference_code/yamnet.py
+  - url: https://raw.githubusercontent.com/tensorflow/models/master/research/audioset/yamnet/params.py
+    path: reference_code/params.py
+  - url: https://raw.githubusercontent.com/tensorflow/models/master/research/audioset/yamnet/features.py
+    path: reference_code/features.py

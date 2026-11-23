@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "frozen_at": "2026-11-15T14:39:34+00:00",
+  "code_sha256": "3eb1a5477982d0bdff40808c088c413c47a91a61f7ad7e374a88049d1ba5ddd4",
+  "data_lock_sha256": {
+    "geolife": "37b536e13363dfbcd34f56a62a7efd5a87a64e7d1510ef900e36be004fee0073",
+    "openstreetmap": "6cf5b7713d11968cb67166f6e33bd21f084976169f92ab21adae6e963f5ca533"
+  },
+  "split_sha256": "3176ce935629e6f05ee538e2ab5bf38f169248ce3a3a2333929f85fb2c6f5038",
+  "d_metres": 100.0,
+  "d_selection": [
+    {
+      "d": 100,
+      "following_trips": 3,
+      "departed": 0,
+      "share": 0.0
+    },
+    {
+      "d": 200,
+      "following_trips": 3,
+      "departed": 0,
+      "share": 0.0
+    },
+    {
+      "d": 400,
+      "following_trips": 3,
+      "departed": 0,
+      "share": 0.0
+    }
+  ],
+  "counts": {
+    "trips_in_road_extract": 9554,
+    "people_with_a_corridor": {
+      "train": 43,
+      "validation": 10,
+      "test": 13
+    },
+    "corridors": 469,
+    "train_rows": 18072,
+    "validation_rows": 2858
+  },
+  "features": [
+    "dist_now",
+    "dist_mean_60",
+    "dist_max_60",
+    "dist_change_60",
+    "dist_change_120"
+  ],
+  "design_history": [
+    {
+      "design": "all 15 features, sensor-expert LightGBM settings",
+      "validation_auprc": {
+        "5min": 0.15,
+        "10min": 0.164
+      },
+      "outcome": "below the distance score on validation (0.238, 0.262): replaced"
+    },
+    {
+      "design": "9 corridor-relative features, smaller trees",
+      "validation_auprc": {
+        "5min": 0.154,
+        "10min": 0.193
+      },
+      "outcome": "still below the distance score: compared by grouped CV instead"
+    },
+    {
+      "design": "grouped 5-fold CV on training people (AUPRC 5 min / 10 min)",
+      "distance_score": [
+        0.262,
+        0.35
+      ],
+      "model_distance_and_trend": [
+        0.24,
+        0.315
+      ],
+      "model_9_features": [
+        0.237,
+        0.304
+      ],
+      "monotone_distance_and_trend": [
+        0.258,
+        0.339
+      ],
+      "outcome": "monotone distance-and-trend model frozen; no design beat distance"
+    }
+  ],
+  "models": {
+    "departs_5min": {
+      "file": "models/route_departs_5min.txt",
+      "sha256": "d49fb5a8eed8a24a387931964c2d5431d98fef6ec1430fb6c4bd08f27a3a2f1a",
+      "platt": {
+        "a": 0.756012242869165,
+        "b": -0.38100038641152145
+      },
+      "train_positives": 2007
+    },
+    "departs_10min": {
+      "file": "models/route_departs_10min.txt",
+      "sha256": "bf9c2fbd1596aa5c7031f090473fc2b4af8bf13cb4cc993c906a6acb8b937871",
+      "platt": {
+        "a": 0.6428304169571513,
+        "b": -0.5774991071840734
+      },
+      "train_positives": 3038
+    }
+  },
+  "validation": {
+    "departs_5min": {
+      "positives": 323,
+      "rows": 2858,
+      "auprc": {
+        "model": 0.22134273550569258,
+        "base_rate": 0.11301609517144856,
+        "distance": 0.2383026977734518,
+        "markov": 0.15675689194564302
+      }
+    },
+    "departs_10min": {
+      "positives": 441,
+      "rows": 2858,
+      "auprc": {
+        "model": 0.23862214623740907,
+        "base_rate": 0.1543037088873338,
+        "distance": 0.262152736440698,
+        "markov": 0.2050302199503944
+      }
+    }
+  }
+}

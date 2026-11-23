@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "dataset_id": "open_meteo_historical",
+  "files": [
+    {
+      "path": "raw/open_meteo_historical/sf_2014.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2014-01-01",
+        "end_date": "2014-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:27Z",
+      "size_bytes": 387035,
+      "sha256": "78df289ae534dd936dd43690930dcf31669545fd60101084a02462b0d67ccad3",
+      "rows": 8760,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2015.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2015-01-01",
+        "end_date": "2015-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:27Z",
+      "size_bytes": 386394,
+      "sha256": "c95ee1352ba18779db3e6c34c26dca04f981d2d5011ef2d82bbb80b2b724701a",
+      "rows": 8760,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2016.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2016-01-01",
+        "end_date": "2016-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:27Z",
+      "size_bytes": 388416,
+      "sha256": "54432b8936cb5b8355ff533482d799ce0f670b6572c95f7bfebfc9c2d9ca36b2",
+      "rows": 8784,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2017.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2017-01-01",
+        "end_date": "2017-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:27Z",
+      "size_bytes": 389615,
+      "sha256": "4bbc0d5c3c78f29b0d204792853c5ddd0345140b99e156882463d640718a5009",
+      "rows": 8760,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2018.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2018-01-01",
+        "end_date": "2018-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:28Z",
+      "size_bytes": 389418,
+      "sha256": "9a52818d8124cefced43405cbf7ebf8eef6b6c602e8251c20aa29ea72e6afa2b",
+      "rows": 8760,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2019.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2019-01-01",
+        "end_date": "2019-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:28Z",
+      "size_bytes": 390002,
+      "sha256": "83523ecf4f9b8d4c932351eb5b3176cd06d3583ae83ab89ab6f4315a9c53cc75",
+      "rows": 8760,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2020.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2020-01-01",
+        "end_date": "2020-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:28Z",
+      "size_bytes": 389969,
+      "sha256": "ba0444d8adcbb7f7f6685b4b889703ebfd0299293dfde660126bd7a584bf988d",
+      "rows": 8784,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2021.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2021-01-01",
+        "end_date": "2021-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:28Z",
+      "size_bytes": 389990,
+      "sha256": "2ccdb4af007f9fba1f43e583360ac38f5f316bfc63405b2f476c07c27b56eed9",
+      "rows": 8760,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2022.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2022-01-01",
+        "end_date": "2022-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:29Z",
+      "size_bytes": 390143,
+      "sha256": "2e13931581b0411df0eb5604b78483937016ad8fd40715a0d7fe3da2eedf0063",
+      "rows": 8760,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2023.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2023-01-01",
+        "end_date": "2023-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:29Z",
+      "size_bytes": 390489,
+      "sha256": "d24eab9793bfed170e3e0253e9625e056acc1564d909dd1aa20d1cf48ed287a9",
+      "rows": 8760,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2024.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2024-01-01",
+        "end_date": "2024-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:30Z",
+      "size_bytes": 390694,
+      "sha256": "3e45c5b48bc4e25ac99b908659d0147ba2cb06fa21f6fb19f6ad3c60f4799f7d",
+      "rows": 8784,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2025.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:30Z",
+      "size_bytes": 389174,
+      "sha256": "889e89c06473f80be196ae78e8ffb3a20f0e81299e8259175a8d7a7e2d19110a",
+      "rows": 8760,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/open_meteo_historical/sf_2026.json",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "params": {
+        "latitude": "37.7749",
+        "longitude": "-122.4194",
+        "start_date": "2026-01-01",
+        "end_date": "2026-10-31",
+        "hourly": "temperature_2m,precipitation,cloud_cover,wind_speed_10m,relative_humidity_2m",
+        "timezone": "UTC"
+      },
+      "retrieved_at": "2026-11-14T03:04:30Z",
+      "size_bytes": 324441,
+      "sha256": "40a1827c08f2629e387396d3ca81cad3ce9660927cef7f1c0c063396132a7770",
+      "rows": 7296,
+      "publisher_rows": null
+    }
+  ]
+}

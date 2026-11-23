@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "dataset_id": "openstreetmap",
+  "files": [
+    {
+      "path": "raw/openstreetmap/Beijing.osm.pbf",
+      "url": "https://download.bbbike.org/osm/bbbike/Beijing/Beijing.osm.pbf",
+      "params": {},
+      "retrieved_at": "2026-11-14T03:03:27Z",
+      "size_bytes": 22606132,
+      "sha256": "23a55c14deaf4730fc6e5ac7ba83feae20ed8dc10011c83ab1928bb83eaf3bb5",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/openstreetmap/SanFrancisco.osm.pbf",
+      "url": "https://download.bbbike.org/osm/bbbike/SanFrancisco/SanFrancisco.osm.pbf",
+      "params": {},
+      "retrieved_at": "2026-11-14T03:03:16Z",
+      "size_bytes": 33070058,
+      "sha256": "a107571cb50ba450719ff3cea53eb3d02021fd6dce55b5335dab1e3dca629c1d",
+      "rows": null,
+      "publisher_rows": null
+    }
+  ]
+}

@@ -19,8 +19,9 @@ crime, and an AI score alone never contacts emergency services.
 | Milestone | State |
 | --- | --- |
 | M0 Research and setup | Done in the repository; remaining team steps in [docs/m0/M0_report.md](docs/m0/M0_report.md) |
-| M1 Data platform | In progress: 5 of 7 Tier-1 datasets validated; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
+| M1 Data platform | Tier-1 datasets validated; splits in `configs/splits/`; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
 | M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
+| M3-M13 Experts, fusion, engine, server, phone port | Built and tested on development data; **no test split opened yet**; see [docs/software_status.md](docs/software_status.md) |
 
 ## Quick start
 
@@ -50,6 +51,34 @@ uv run python -m vigilia.data.files fetch uci_har    # file datasets listed in c
 uv run python -m vigilia.temporal.quality            # stream-quality report on real WISDM streams
 ```
 
+## Models: develop, then test once
+
+Each expert has a `develop` step (training and validation data only; freezes the models and writes
+a card in `docs/models/`) and a `test` step that records the opening in
+[docs/protocol/test_opening_log.md](docs/protocol/test_opening_log.md) before reading any test
+data. Run `test` only after the team approves it and the frozen code is committed.
+
+```bash
+uv run python -m vigilia.data.splits check           # splits still match the data and digests
+uv run python -m vigilia.place.run develop           # place and time (H1), 2015-2024 only
+uv run python -m vigilia.movement.run develop        # movement experts and fusion (H3, H5)
+uv run python -m vigilia.route.run develop           # route expert (H4a, H4b)
+uv run python -m vigilia.sound.embed ARCHIVE OUT --prefix FSD50K.dev_audio/   # YAMNet frames
+uv run python -m vigilia.sound.run develop           # sound expert (H2, as amended in v1.1)
+uv run python -m vigilia.place.run test --opened-by "Name, role"              # once, after approval
+```
+
+## Decision engine, server and phone port
+
+```bash
+uv run pytest tests/test_engine_properties.py        # safety properties P1-P9 (2,000 cases each)
+VIGILIA_PROPERTY_EXAMPLES=100000 uv run pytest tests/test_engine_properties.py   # CI budget
+uv run python -m vigilia.engine.reference engine-kotlin/src/test/resources/reference_cases.json.gz
+(cd engine-kotlin && GRADLE_USER_HOME=../.cache/gradle gradle test)   # Kotlin port vs Python
+VIGILIA_API_KEY=... uv run uvicorn vigilia.server.app:app --port 8000
+uv run python -m vigilia.server.loadtest http://127.0.0.1:8000 --key ...    # 50 requests/s
+```
+
 ## Repository layout
 
 ```text
@@ -58,6 +87,18 @@ src/vigilia/registry/        Loads and validates the manifest; renders the licen
 src/vigilia/protocol/        Frozen label definitions for evaluation protocol v1
 src/vigilia/data/            Registry-gated downloads, checksummed locks, validation, feed recorder
 src/vigilia/temporal/        Temporal processing: clean, common clock, gap policy, filters, windows, scaling
+src/vigilia/place/           Place-and-time expert: H3 cells, features, seasonal, self-exciting, LightGBM
+src/vigilia/movement/        ExtraSensory sensor-group experts, movement baselines (H3), fusion test (H5)
+src/vigilia/sound/           YAMNet frames, the sound head, calibration (H2)
+src/vigilia/route/           Stay points, HMM map matching, corridors, departure forecasts (H4)
+src/vigilia/fusion/          Likelihood-ratio fusion and the stacking rule
+src/vigilia/engine/          Decision engine and safety guard (P1-P9), reference cases for Kotlin
+src/vigilia/replay/          Replay harness and fixed-rule baselines (T3, T4, H7)
+src/vigilia/server/          FastAPI server: place tiles, contacts, alert relay, decision log
+src/vigilia/evaluation/      Shared metrics (AUPRC, F1, calibration, Cllr) and the person bootstrap
+src/vigilia/third_party/     Vendored YAMNet code (Apache 2.0) with its notice
+engine-kotlin/               The decision engine for the phone, with Python-Kotlin conformance tests
+configs/splits/              Data splits by person or time, with SHA-256 digests
 configs/data_locks/          Checksummed lock per downloaded dataset (the data version results cite)
 configs/sources/             File lists (URL, path, publisher checksum) for file-published datasets
 tests/                       Unit and property-based tests; reference_cases/ for the phone port

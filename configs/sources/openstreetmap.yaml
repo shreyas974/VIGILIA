@@ -1,0 +1,10 @@
+# OpenStreetMap extracts (ODbL) from BBBike, checked 14 Nov 2026. BBBike gives no checksum here;
+# the dataset's lock records the SHA-256 of what was downloaded.
+# Quote any checksum ("..."): YAML reads an unquoted all-digit value as a number.
+version: 1
+dataset_id: openstreetmap
+files:
+  - url: https://download.bbbike.org/osm/bbbike/SanFrancisco/SanFrancisco.osm.pbf
+    path: SanFrancisco.osm.pbf  # 33.1 MB: map context for the place-and-time model
+  - url: https://download.bbbike.org/osm/bbbike/Beijing/Beijing.osm.pbf
+    path: Beijing.osm.pbf  # 22.6 MB: road network for GeoLife map matching

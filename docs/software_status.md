@@ -1,0 +1,111 @@
+# Software status (milestones M3-M13)
+
+**Date:** 15 November 2026. **No test split has been opened**: every number below comes from
+training or validation data, and is labelled *development*. The confirmatory tests (H1-H5) run
+once each, after the team approves amendments v1.1 and v1.2, commits the frozen code, and records
+each opening in the [test opening log](protocol/test_opening_log.md).
+
+## What is built
+
+| Part | Module | State | Evidence |
+| --- | --- | --- | --- |
+| Data splits | `vigilia.data.splits` | Written with SHA-256 digests | `configs/splits/`; `splits check` passes |
+| Place and time (M07, H1) | `vigilia.place` | Frozen at H3 resolution 9 (997 hexagons) | [card](models/place_time_v1.json) |
+| Movement and sensor-group experts (M05, M08; H3, H5) | `vigilia.movement`, `vigilia.fusion` | Frozen: 5 folds x 10 labels x (3 groups + 3 joint models) | [card](models/extrasensory_experts_v1.json) |
+| Route (M06, H4a, H4b) | `vigilia.route` | Frozen; d = 100 m | [card](models/route_v1.json) |
+| Sound (M04, H2) | `vigilia.sound` | Head and threshold frozen | [card](models/sound_v1.json) |
+| Decision engine and safety guard (M09, M11, M12) | `vigilia.engine` | Done; properties P1-P9 as property tests | `tests/test_engine_properties.py` |
+| Phone engine (M11) | `engine-kotlin/` | Done; matches Python on 6,463 reference decisions (largest difference 7e-15) | `ConformanceTest` |
+| Replays and engine tuning (M09, H7) | `vigilia.replay` | Engine tuned on validation replays; test replays wait for amendment v1.2 | [engine card](models/engine_v1.json) |
+| Server (M13) | `vigilia.server` | Done: tiles, contact opt-in, alert relay (log only in pilot), decision log, live forecaster | p95 22 ms at 50 requests/s ([load test](#server)) |
+| Raw-data archive in Google Drive | `vigilia.data.archive` | Code and guide done; needs rclone installed and Drive connected by the account owner | [guide](data/archive.md) |
+
+## Development results
+
+### Place and time (2024 tuning year)
+
+| Resolution | Horizon | Deviance: seasonal | self-exciting | LightGBM | PAI at 5%, LightGBM | Calibration slope |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7 (33 cells) | 1 h | 0.4694 | 0.4613 | 0.4508 | 7.03 | 1.007 |
+| 8 (172 cells) | 1 h | 0.1945 | 0.1866 | 0.1824 | 8.35 | 1.004 |
+| 9 (997 cells) | 1 h | 0.0588 | 0.0531 | 0.0522 | **8.70** (chosen) | 1.006 |
+| 9 | 3 h | 0.1260 | 0.1178 | 0.1156 | 8.70 | 1.004 |
+
+Observed over predicted calls is 0.988-0.993 at every resolution. All three label variants at
+resolution 9 also improve on the seasonal baseline (strict 0.0288 vs 0.0339).
+
+### ExtraSensory (inner validation people)
+
+Mean AUPRC over the 10 labels: **likelihood-ratio fusion 0.550, joint model 0.535** (no drop-out).
+Learned stacking weights did not improve Cllr (gain -0.006 bits, rule threshold 0.05), so the
+engine adds the ratios with equal weight. Per-label results are in the card.
+
+### Route (GeoLife)
+
+- 9,554 trips inside the Beijing road extract from 147 people; map matching matches 99% of fixes
+  (median 4.8 m from the matched road).
+- **People with at least one routine corridor** (M1 open item): 43 training, 10 validation and 13
+  test people; 469 corridors. This sets the size of H4.
+- d = 100 m, but the selection rule rests on only 3 corridor-following validation trips.
+- **The learned forecast does not beat the distance baseline in development.** In 5-fold
+  cross-validation grouped by person within the training people, the plain distance score had
+  AUPRC 0.262 (5 min) and 0.350 (10 min); the best learned design (monotone in distance and its
+  trend) reached 0.258 and 0.339. On validation people the frozen model has 0.221 vs 0.238 and 0.239
+  vs 0.262. H4a and H4b are therefore expected to fail; they will be reported as pre-registered.
+
+### Sound
+
+- All 15 target classes are in YAMNet's class map, but only 8 are labelled in FSD50K (amendment
+  v1.1): H2 covers Screaming, Shout, Yell, Crying/sobbing, Gasp, Gunshot/gunfire, Shatter and
+  Explosion.
+- FSD50K development: 36,796 training clips (1,825 with a target sound) and 4,170 validation clips
+  (306 with a target sound).
+- Validation clips: AUPRC **0.748 for the expert**, 0.599 for raw YAMNet (same 8 classes) and 0.160
+  for loudness; ROC AUC 0.946, 0.908 and 0.671. Cllr 0.472 (after fitting the calibration on these
+  same clips, so optimistic; the test uses the evaluation split), minimum Cllr 0.406.
+- Operating threshold: frame log-likelihood ratio 1.56, giving 0.98 false alarms per hour on
+  32.5 hours of TAU validation audio (11,712 real-device recordings; target 1.0).
+
+### Decision engine (validation replays, *estimated*)
+
+Built from validation data only: 120 everyday sessions (60 hours of TAU outdoor and bus audio)
+and 150 timed events (FSD50K validation target sounds spliced into that audio), with GeoLife
+validation route evidence and the 2024 place forecast. Replies follow the engine's assumed curve
+(no reply data); movement gives no concern evidence (no fall data); assumption A1 applies.
+
+- Two engine faults were found and fixed before tuning. Summing overlapping per-update
+  evidence let ordinary audio drive the belief to log-odds near -43, burying events (98% missed);
+  accumulated evidence now has a floor of 0. And a stronger case could alert contacts without
+  starting the silence clock, which broke property P4 in a generated case; every contact alert
+  now also sends the user a check. P1-P9 pass at 2,000 cases each (P3-P5 also at 10,000), and the
+  Kotlin port still matches on all 6,463 reference decisions.
+- Chosen setting (cost of a missed concern x300, false-alert cost 60, check cost 1, persistence
+  threshold 16): **0.55 discreet checks and 0 contact alerts per session-hour** (budget 0.67 and
+  0.011), **38% of timed events missed** within 60 s; caught events are caught in the same
+  5-second update (90th percentile 5 s).
+- Zero contact alerts in 60 hours cannot confirm the 0.011-per-hour budget (the upper 95% bound
+  is about 0.05 per hour); the field pilot measures it properly.
+
+## Server
+
+Load test on this laptop (Intel i5-11400H, 12 threads) while training ran, 1,000 requests at 50 per
+second for a 997-hexagon tile set: p50 6.7 ms, **p95 21.7 ms**, p99 115 ms, no failures. Target: 95%
+within 300 ms.
+
+## Waiting on the team
+
+| Item | Why |
+| --- | --- |
+| Approve [amendment v1.1](protocol/amendment_v1_1.md) and [v1.2](protocol/amendment_v1_2.md) | Required before the affected test splits are opened |
+| Commit the frozen code | The opening log records the commit |
+| Open each test split, with a named person | SF 2025 (H1), ExtraSensory outer folds (H3, H5), GeoLife test people (H4), FSD50K evaluation (H2), TAU evaluation list |
+| KFall access | H6 and timed falls cannot run without it |
+| StudentLife or K-EmoPhone access | Response model (O2.3) and H7 replays need real reply delays |
+| Android SDK and two test phones | The app around the Kotlin engine (M11 end-to-end flows, SC8) |
+
+## Limitations known now
+
+- The road network is today's OpenStreetMap; GeoLife was recorded in 2007-2012.
+- Live forecasts pass weather as missing after 31 October 2026 until a weather feed is added.
+- The engine's reply curve is an assumption until a response model is fitted.
+- Sound frame calibration is fitted on clip labels; checking it needs event-time annotations.

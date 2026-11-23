@@ -1,0 +1,3153 @@
+{
+  "version": 1,
+  "tuned_at": "2026-11-23T13:31:26+00:00",
+  "evidence_label": "estimated (validation replays; assumed reply curve; assumption A1)",
+  "budget": {
+    "checks_per_hour": 0.67,
+    "alerts_per_hour": 0.011
+  },
+  "budget_met": true,
+  "chosen": {
+    "miss_cost": 30000.0,
+    "false_alert_cost": 60.0,
+    "check_cost": 1.0,
+    "cusum_threshold": 16.0,
+    "session_hours": 60.0,
+    "checks_per_hour": 0.55,
+    "alerts_per_hour": 0.0,
+    "within_budget": true,
+    "W30": {
+      "events": 150,
+      "missed_rate": 0.38,
+      "median_s": 0.0,
+      "p90_s": 5.0
+    },
+    "W60": {
+      "events": 150,
+      "missed_rate": 0.38,
+      "median_s": 0.0,
+      "p90_s": 5.0
+    },
+    "W120": {
+      "events": 150,
+      "missed_rate": 0.3733333333333333,
+      "median_s": 0.0,
+      "p90_s": 5.0
+    }
+  },
+  "config": {
+    "experts": [
+      "sound",
+      "movement",
+      "route"
+    ],
+    "base_log_odds": -9.0,
+    "place_cap": 3.0,
+    "leak_tau_s": 60.0,
+    "evidence_floor": 0.0,
+    "cusum_drift": 0.5,
+    "cusum_threshold": 16.0,
+    "available_sd": 0.5,
+    "missing_sd": 2.0,
+    "interval_z": 1.0,
+    "check_cooldown_s": 600.0,
+    "ask_horizon_s": 120.0,
+    "monitoring_loss_s": 30.0,
+    "costs": {
+      "concern": [
+        30000.0,
+        3000.0,
+        1500.0,
+        600.0
+      ],
+      "no_concern": [
+        0.0,
+        1.0,
+        60.0,
+        80.0
+      ],
+      "delay_per_s": 15.0
+    },
+    "reply_model": {
+      "scale_s": 300.0,
+      "shape": 0.8,
+      "censor_s": 3600.0
+    },
+    "thresholds": {
+      "l1": -6.43,
+      "l2": -5.390000000000001,
+      "l3": -3.8000000000000007
+    }
+  },
+  "sessions": {
+    "everyday": 120,
+    "everyday_hours": 60.0,
+    "timed_events": 150
+  },
+  "movement_evidence": "none (no fall data); channel available with zero evidence",
+  "grid": [
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8133333333333334,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8133333333333334,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8133333333333334,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8133333333333334,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8133333333333334,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8133333333333334,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8133333333333334,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8133333333333334,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8133333333333334,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      }
+    },
+    {
+      "miss_cost": 100.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8733333333333333,
+        "median_s": 5.0,
+        "p90_s": 15.999999999999996
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.016666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.016666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.016666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.7,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.7,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.7,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.7,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.7,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.7,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.7,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.7,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.7,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 1000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.0,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.8066666666666666,
+        "median_s": 5.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.26666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.26666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.26666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.18333333333333332,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5066666666666666,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5066666666666666,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5066666666666666,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.18333333333333332,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5066666666666666,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5066666666666666,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5066666666666666,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.18333333333333332,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5066666666666666,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5066666666666666,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5066666666666666,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.016666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.016666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.016666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.016666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.016666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 10000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.016666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6799999999999999,
+        "median_s": 2.5,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.45,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.43333333333333335,
+        "median_s": 0.0,
+        "p90_s": 8.000000000000043
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.43333333333333335,
+        "median_s": 0.0,
+        "p90_s": 8.000000000000043
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.42666666666666664,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.45,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.43333333333333335,
+        "median_s": 0.0,
+        "p90_s": 8.000000000000043
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.43333333333333335,
+        "median_s": 0.0,
+        "p90_s": 8.000000000000043
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.42666666666666664,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.45,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.43333333333333335,
+        "median_s": 0.0,
+        "p90_s": 8.000000000000043
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.43333333333333335,
+        "median_s": 0.0,
+        "p90_s": 8.000000000000043
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.42666666666666664,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.4,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.45999999999999996,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.45999999999999996,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.45333333333333337,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.4,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.45999999999999996,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.45999999999999996,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.45333333333333337,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.4,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.45999999999999996,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.45999999999999996,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.45333333333333337,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 20000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.6066666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.55,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.38,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.38,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.3733333333333333,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.55,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.38,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.38,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.3733333333333333,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.55,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.38,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.38,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.3733333333333333,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.48333333333333334,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4066666666666666,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4066666666666666,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4,
+        "median_s": 0.0,
+        "p90_s": 5.500000000000043
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.48333333333333334,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4066666666666666,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4066666666666666,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4,
+        "median_s": 0.0,
+        "p90_s": 5.500000000000043
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.48333333333333334,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4066666666666666,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4066666666666666,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4,
+        "median_s": 0.0,
+        "p90_s": 5.500000000000043
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 30000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.03333333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5666666666666667,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.9166666666666666,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.33333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.31999999999999995,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.31333333333333335,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.9166666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.33333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.31999999999999995,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.31333333333333335,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.9166666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.33333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.31999999999999995,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.31333333333333335,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.7833333333333333,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.3533333333333334,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.3533333333333334,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.3466666666666667,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.7833333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.3533333333333334,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.3533333333333334,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.3466666666666667,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.7833333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.3533333333333334,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.3533333333333334,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.3466666666666667,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.11666666666666667,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.11666666666666667,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.11666666666666667,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.1,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.1,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 50000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.1,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.5333333333333333,
+        "median_s": 0.0,
+        "p90_s": 15.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.6833333333333333,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 2.5
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.21999999999999997,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.21333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.6833333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 2.5
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.21999999999999997,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.21333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.6833333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 2.5
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.21999999999999997,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.21333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.4,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.23333333333333328,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.4,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.23333333333333328,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.4,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.23333333333333328,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.26666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.26666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.26666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.26666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.26666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 100000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 0.26666666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": true,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.4933333333333333,
+        "median_s": 0.0,
+        "p90_s": 10.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.8,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 2.5
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.21999999999999997,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.21333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.8,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 2.5
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.21999999999999997,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.21333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.8,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 2.5
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.21999999999999997,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.21333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.6833333333333333,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 2.5
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.21999999999999997,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.21333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.6833333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 2.5
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.21999999999999997,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.21333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 1000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 1.6833333333333333,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.22666666666666668,
+        "median_s": 0.0,
+        "p90_s": 2.5
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.21999999999999997,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.21333333333333337,
+        "median_s": 0.0,
+        "p90_s": 5.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 60.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 1.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 4.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.016666666666666666,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 8.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    },
+    {
+      "miss_cost": 10000000.0,
+      "false_alert_cost": 600.0,
+      "check_cost": 10.0,
+      "cusum_threshold": 16.0,
+      "session_hours": 60.0,
+      "checks_per_hour": 5.116666666666666,
+      "alerts_per_hour": 0.0,
+      "within_budget": false,
+      "W30": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W60": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      },
+      "W120": {
+        "events": 150,
+        "missed_rate": 0.0,
+        "median_s": 0.0,
+        "p90_s": 0.0
+      }
+    }
+  ],
+  "default_config": {
+    "experts": [
+      "sound",
+      "movement",
+      "route"
+    ],
+    "base_log_odds": -9.0,
+    "place_cap": 3.0,
+    "leak_tau_s": 60.0,
+    "evidence_floor": 0.0,
+    "cusum_drift": 0.5,
+    "cusum_threshold": 4.0,
+    "available_sd": 0.5,
+    "missing_sd": 2.0,
+    "interval_z": 1.0,
+    "check_cooldown_s": 600.0,
+    "ask_horizon_s": 120.0,
+    "monitoring_loss_s": 30.0,
+    "costs": {
+      "concern": [
+        100.0,
+        10.0,
+        5.0,
+        2.0
+      ],
+      "no_concern": [
+        0.0,
+        1.0,
+        60.0,
+        80.0
+      ],
+      "delay_per_s": 0.05
+    },
+    "reply_model": {
+      "scale_s": 300.0,
+      "shape": 0.8,
+      "censor_s": 3600.0
+    }
+  }
+}

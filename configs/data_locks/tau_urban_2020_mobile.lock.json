@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "dataset_id": "tau_urban_2020_mobile",
+  "files": [
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.1.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.1.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-14T05:03:41Z",
+      "size_bytes": 1726039031,
+      "sha256": "aa3871ce000005a412da1b592768069855cd12cc284f33ea870435a28e62f07d",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.10.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.10.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-15T14:57:42Z",
+      "size_bytes": 1726068853,
+      "sha256": "5666b40bb119f6d4aaee81574043d78141ab2c30b5236fbbcceb1a512bea59ed",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.11.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.11.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-15T15:21:22Z",
+      "size_bytes": 1744480272,
+      "sha256": "c93262b3bd046622806547a9c4adbadcbe0f4f1826c41aeeb6fb5fcdaf8178dd",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.12.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.12.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-15T15:44:54Z",
+      "size_bytes": 1738707195,
+      "sha256": "221124522e024328c6aa18bdb7584d92d512a32d14ff79646f6236d4fbe016e2",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.13.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.13.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-15T16:09:27Z",
+      "size_bytes": 1835797785,
+      "sha256": "fdf82978d2a33aca1060d64d461a3193b192275ecb01252dd28a29583ca14493",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.14.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.14.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-15T16:34:11Z",
+      "size_bytes": 1846390881,
+      "sha256": "766718270225da7ee89ff2828c10a7e8843de934663add99ea1fa7c60a18d231",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.15.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.15.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-15T16:58:03Z",
+      "size_bytes": 1869032508,
+      "sha256": "0c3c234daa71f9063627bccb59d424c5ce52c997e785befe93e0716646fb9313",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.16.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.16.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-22T07:03:26Z",
+      "size_bytes": 436971777,
+      "sha256": "f2b93455072ef07fe1b7549c7f875deda2a17d04c21d9eb64830391c7bf25bbb",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.2.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.2.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-14T05:19:37Z",
+      "size_bytes": 1782268370,
+      "sha256": "5e456af17dffd5965b31957ddc9f513b046c8ce1990832e82e23cbb6adb98af1",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.3.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.3.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-14T05:32:12Z",
+      "size_bytes": 1870468865,
+      "sha256": "9c767db50b154dab59b5ef98f5d6f7076b17ef32fec07d606f4139d6aedb952f",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.4.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.4.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-14T05:43:45Z",
+      "size_bytes": 1879413176,
+      "sha256": "98b794bafddfab901e8def0a8d85d7b746d86b265cc758f9b8e11b5d9f721167",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.5.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.5.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-14T05:56:20Z",
+      "size_bytes": 1823936584,
+      "sha256": "a2cbf1fff6536a0dd2df58607fecc61519776ff7f6d14ff44ee15ece013b82a2",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.6.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.6.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-14T06:12:19Z",
+      "size_bytes": 1827246144,
+      "sha256": "741a91721ef457f8eb85c2da499918bb13eb00a9258c6411707dcdd7cea8caf6",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.7.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.7.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-14T06:25:32Z",
+      "size_bytes": 1728630243,
+      "sha256": "d7c362af3eb975d832d6846d64054d89887465b06658e752889b1cf6852eb393",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.8.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.8.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-14T06:38:48Z",
+      "size_bytes": 1748646043,
+      "sha256": "e02e1eec7bcbe99730a7c67f453f9a3afb99f97c9cf5016a3e2e59eb4959cf06",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.audio.9.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.audio.9.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-14T06:52:25Z",
+      "size_bytes": 1780487215,
+      "sha256": "1680da34bb25834262a52ae97c88536583c12c3c51e94e52bf3bf62cb5fbd414",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.doc.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.doc.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-22T07:03:27Z",
+      "size_bytes": 18066,
+      "sha256": "1e468dccf6b4033c63f0c633eb66a8d327130c1d6d54768acf92e57334d2973e",
+      "rows": null,
+      "publisher_rows": null
+    },
+    {
+      "path": "raw/tau_urban_2020_mobile/TAU-urban-acoustic-scenes-2020-mobile-development.meta.zip",
+      "url": "https://zenodo.org/records/3819968/files/TAU-urban-acoustic-scenes-2020-mobile-development.meta.zip?download=1",
+      "params": {},
+      "retrieved_at": "2026-11-22T07:03:27Z",
+      "size_bytes": 214159,
+      "sha256": "56daaeb5590823ae31e91c741c738352b1c00e637302a6bcbe09697259e641a4",
+      "rows": null,
+      "publisher_rows": null
+    }
+  ]
+}

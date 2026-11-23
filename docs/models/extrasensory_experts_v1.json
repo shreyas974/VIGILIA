@@ -1,0 +1,2651 @@
+{
+  "version": 1,
+  "frozen_at": "2026-11-14T04:57:23+00:00",
+  "data_lock_sha256": "f2c24bb721d7e1fbb5b38bb5005353011a3785a6f7ecd5d3584a886579fe8988",
+  "split_sha256": "9403e9b213c8024112a5a41e3211a61440839e2966d40de361586db025462e92",
+  "code_sha256": "eed7d63837c2c61c96086d1d4c0b233268f80f1e2b96ae16c766d124123b70d7",
+  "groups": {
+    "movement": [
+      "raw_acc:magnitude_stats:mean",
+      "raw_acc:magnitude_stats:std",
+      "raw_acc:magnitude_stats:moment3",
+      "raw_acc:magnitude_stats:moment4",
+      "raw_acc:magnitude_stats:percentile25",
+      "raw_acc:magnitude_stats:percentile50",
+      "raw_acc:magnitude_stats:percentile75",
+      "raw_acc:magnitude_stats:value_entropy",
+      "raw_acc:magnitude_stats:time_entropy",
+      "raw_acc:magnitude_spectrum:log_energy_band0",
+      "raw_acc:magnitude_spectrum:log_energy_band1",
+      "raw_acc:magnitude_spectrum:log_energy_band2",
+      "raw_acc:magnitude_spectrum:log_energy_band3",
+      "raw_acc:magnitude_spectrum:log_energy_band4",
+      "raw_acc:magnitude_spectrum:spectral_entropy",
+      "raw_acc:magnitude_autocorrelation:period",
+      "raw_acc:magnitude_autocorrelation:normalized_ac",
+      "raw_acc:3d:mean_x",
+      "raw_acc:3d:mean_y",
+      "raw_acc:3d:mean_z",
+      "raw_acc:3d:std_x",
+      "raw_acc:3d:std_y",
+      "raw_acc:3d:std_z",
+      "raw_acc:3d:ro_xy",
+      "raw_acc:3d:ro_xz",
+      "raw_acc:3d:ro_yz",
+      "proc_gyro:magnitude_stats:mean",
+      "proc_gyro:magnitude_stats:std",
+      "proc_gyro:magnitude_stats:moment3",
+      "proc_gyro:magnitude_stats:moment4",
+      "proc_gyro:magnitude_stats:percentile25",
+      "proc_gyro:magnitude_stats:percentile50",
+      "proc_gyro:magnitude_stats:percentile75",
+      "proc_gyro:magnitude_stats:value_entropy",
+      "proc_gyro:magnitude_stats:time_entropy",
+      "proc_gyro:magnitude_spectrum:log_energy_band0",
+      "proc_gyro:magnitude_spectrum:log_energy_band1",
+      "proc_gyro:magnitude_spectrum:log_energy_band2",
+      "proc_gyro:magnitude_spectrum:log_energy_band3",
+      "proc_gyro:magnitude_spectrum:log_energy_band4",
+      "proc_gyro:magnitude_spectrum:spectral_entropy",
+      "proc_gyro:magnitude_autocorrelation:period",
+      "proc_gyro:magnitude_autocorrelation:normalized_ac",
+      "proc_gyro:3d:mean_x",
+      "proc_gyro:3d:mean_y",
+      "proc_gyro:3d:mean_z",
+      "proc_gyro:3d:std_x",
+      "proc_gyro:3d:std_y",
+      "proc_gyro:3d:std_z",
+      "proc_gyro:3d:ro_xy",
+      "proc_gyro:3d:ro_xz",
+      "proc_gyro:3d:ro_yz"
+    ],
+    "location": [
+      "location:num_valid_updates",
+      "location:log_latitude_range",
+      "location:log_longitude_range",
+      "location:min_altitude",
+      "location:max_altitude",
+      "location:min_speed",
+      "location:max_speed",
+      "location:best_horizontal_accuracy",
+      "location:best_vertical_accuracy",
+      "location:diameter",
+      "location:log_diameter",
+      "location_quick_features:std_lat",
+      "location_quick_features:std_long",
+      "location_quick_features:lat_change",
+      "location_quick_features:long_change",
+      "location_quick_features:mean_abs_lat_deriv",
+      "location_quick_features:mean_abs_long_deriv"
+    ],
+    "audio": [
+      "audio_naive:mfcc0:mean",
+      "audio_naive:mfcc1:mean",
+      "audio_naive:mfcc2:mean",
+      "audio_naive:mfcc3:mean",
+      "audio_naive:mfcc4:mean",
+      "audio_naive:mfcc5:mean",
+      "audio_naive:mfcc6:mean",
+      "audio_naive:mfcc7:mean",
+      "audio_naive:mfcc8:mean",
+      "audio_naive:mfcc9:mean",
+      "audio_naive:mfcc10:mean",
+      "audio_naive:mfcc11:mean",
+      "audio_naive:mfcc12:mean",
+      "audio_naive:mfcc0:std",
+      "audio_naive:mfcc1:std",
+      "audio_naive:mfcc2:std",
+      "audio_naive:mfcc3:std",
+      "audio_naive:mfcc4:std",
+      "audio_naive:mfcc5:std",
+      "audio_naive:mfcc6:std",
+      "audio_naive:mfcc7:std",
+      "audio_naive:mfcc8:std",
+      "audio_naive:mfcc9:std",
+      "audio_naive:mfcc10:std",
+      "audio_naive:mfcc11:std",
+      "audio_naive:mfcc12:std",
+      "audio_properties:max_abs_value",
+      "audio_properties:normalization_multiplier"
+    ]
+  },
+  "dropout_rates": [
+    0.0,
+    0.25,
+    0.5
+  ],
+  "folds": [
+    {
+      "fold": 0,
+      "models": {
+        "movement__FIX_walking": {
+          "booster": "movement__FIX_walking.txt",
+          "booster_sha256": "01a1d0aa7935dbceded34188b09c2164b77981333739bd6bf95cb24e11647af8",
+          "calibration": "movement__FIX_walking.json",
+          "calibration_sha256": "5e7faf48ff55cca694b8cd1908e7f3b38f9ee9c1d324cc4aaf7496413924fbc5"
+        },
+        "location__FIX_walking": {
+          "booster": "location__FIX_walking.txt",
+          "booster_sha256": "67cc2e5323e62c8077d26afecc8b94e82b3f65451dd1ce18efcdc3ec8d1ea331",
+          "calibration": "location__FIX_walking.json",
+          "calibration_sha256": "4fdac885b85ef519d95f0d0f2f9989ce1254a5de93be3cd2d5bd335d02076491"
+        },
+        "audio__FIX_walking": {
+          "booster": "audio__FIX_walking.txt",
+          "booster_sha256": "8b987edcd3529485375a66c22fe042222383e4f6e1666d4a94b1155e954f142b",
+          "calibration": "audio__FIX_walking.json",
+          "calibration_sha256": "90190c5245e548543a6c981449f2018fe96adf86cd9a9ad2b2797487b6dd7efc"
+        },
+        "joint_0.0__FIX_walking": {
+          "booster": "joint_0.0__FIX_walking.txt",
+          "booster_sha256": "2f7adb8935ea3c61a49040011ee016f4530ac37992d5c99d85ceabb6b030b2ed",
+          "calibration": "joint_0.0__FIX_walking.json",
+          "calibration_sha256": "a0f78aa15119a06fd8fd6dbe20074eb1828b98ab9d2fdea9c7ea219a61bb6aeb"
+        },
+        "joint_0.25__FIX_walking": {
+          "booster": "joint_0.25__FIX_walking.txt",
+          "booster_sha256": "e82c2b81cf048e9a4f29818878002cb560ea3ff494538c6eda1bb7e228875678",
+          "calibration": "joint_0.25__FIX_walking.json",
+          "calibration_sha256": "20151fb5434e093d4acc15e1f545eb52befc3798b51b2347630ac36e099da515"
+        },
+        "joint_0.5__FIX_walking": {
+          "booster": "joint_0.5__FIX_walking.txt",
+          "booster_sha256": "969abc52613c47984aec57865e8bb5bfd266bf99c3fe1d61eb06e2a844d88f55",
+          "calibration": "joint_0.5__FIX_walking.json",
+          "calibration_sha256": "f8c0878d1d48048ddd9e03973bab6a775824255cd35e5d37a600230c02881e9c"
+        },
+        "movement__FIX_running": {
+          "booster": "movement__FIX_running.txt",
+          "booster_sha256": "5ea3d6ed4dc24803099512be070389d58b42650bd190e2a8de7aaf304fc4e1d2",
+          "calibration": "movement__FIX_running.json",
+          "calibration_sha256": "36ee08bc2ab0d8250f8f5bd3bf3568bdd6744cda394d38829dee719532e4e73d"
+        },
+        "location__FIX_running": {
+          "booster": "location__FIX_running.txt",
+          "booster_sha256": "28528bf120c9a76a05e1cc39e138114e316d9809a3688138c3ab1c2914b13b73",
+          "calibration": "location__FIX_running.json",
+          "calibration_sha256": "92574ee5cb27e35e86d6a6ae77b2abfe8f65e33568608f47f592e69a1cb987c0"
+        },
+        "audio__FIX_running": {
+          "booster": "audio__FIX_running.txt",
+          "booster_sha256": "2b3a8b0f4ac815cd75dd8a74410c7e48095d1d1e9f42dd5a7098ae05f17e2490",
+          "calibration": "audio__FIX_running.json",
+          "calibration_sha256": "af655ab3307c20c6afc4f68c463f60328e6011a131d1b4e76308ed6bd97b57e3"
+        },
+        "joint_0.0__FIX_running": {
+          "booster": "joint_0.0__FIX_running.txt",
+          "booster_sha256": "55512a58caed5954f35f3b27f2c35de6cd6f4e5f26034dd3f969c921f7f85b70",
+          "calibration": "joint_0.0__FIX_running.json",
+          "calibration_sha256": "07a80bd9d2e82cb8b40166d0aba6b3049c81d98ad4f3fb27fe18427de72f0c1b"
+        },
+        "joint_0.25__FIX_running": {
+          "booster": "joint_0.25__FIX_running.txt",
+          "booster_sha256": "5cec509473d707cceddaf5f7210bb7eede8b3cee0b999761e31036ff96bfc159",
+          "calibration": "joint_0.25__FIX_running.json",
+          "calibration_sha256": "6157313dd4bc1bdf6ab4e40ad500da78014121afa836a2da6e795d0dd951dbb4"
+        },
+        "joint_0.5__FIX_running": {
+          "booster": "joint_0.5__FIX_running.txt",
+          "booster_sha256": "d47ba4d6893ffcdff4cb4d3c46d05492b5614157213a4373422b513b06f4ae3b",
+          "calibration": "joint_0.5__FIX_running.json",
+          "calibration_sha256": "a7a5fc7b6985850a8806cb0ff54764fe6b2aa5ba6292b2ba7f89b18955bb5e8a"
+        },
+        "movement__SITTING": {
+          "booster": "movement__SITTING.txt",
+          "booster_sha256": "1cf025cf2bc6a523d3c114fd1a8cfaf25ddea53122344d1f7e6335fb7b9ef513",
+          "calibration": "movement__SITTING.json",
+          "calibration_sha256": "0fb6e36e9214857e50b63b762b0aef715343eaed49d7d3a3c1950bc458dcdd41"
+        },
+        "location__SITTING": {
+          "booster": "location__SITTING.txt",
+          "booster_sha256": "c91e06bf00c53bd548f708cb3d162e02ab078b122c4c338f69ac579ba7271845",
+          "calibration": "location__SITTING.json",
+          "calibration_sha256": "fd6d70a6730debd61c6a28849d3d3e7572f000522671cc7f3a2ec90dd4eadd59"
+        },
+        "audio__SITTING": {
+          "booster": "audio__SITTING.txt",
+          "booster_sha256": "7b7d98c70d6a9d3ef0c6faa0df25baf242ff40302e66f69335f5eec4c4f13b28",
+          "calibration": "audio__SITTING.json",
+          "calibration_sha256": "e1e149e4e57e3ce5d7662254f079b34daed6812ce6b1551ab8c922539f832359"
+        },
+        "joint_0.0__SITTING": {
+          "booster": "joint_0.0__SITTING.txt",
+          "booster_sha256": "6d54764e7e72e6ec17bb666bdac14d9c8c9d48bc1045c268e4ab0bd06a5649bb",
+          "calibration": "joint_0.0__SITTING.json",
+          "calibration_sha256": "37ce33f0948ac374ada7640126689b0c261fb3083a19cc8550eeedb64fc0221c"
+        },
+        "joint_0.25__SITTING": {
+          "booster": "joint_0.25__SITTING.txt",
+          "booster_sha256": "d6d635253b0924922afe6f1fc01d350c6d78b7c750ccc47f287aee232c274629",
+          "calibration": "joint_0.25__SITTING.json",
+          "calibration_sha256": "72fdafc2426546054bce34edc5a854c0d55238ee8e53da46d29a833b7600974f"
+        },
+        "joint_0.5__SITTING": {
+          "booster": "joint_0.5__SITTING.txt",
+          "booster_sha256": "6d89ca439784ddb3fa76ffa91965318eba403ec42bdcbd83aaa85e665fcdcad2",
+          "calibration": "joint_0.5__SITTING.json",
+          "calibration_sha256": "e192160c315cde70828ac29a613ed3bacdf879468f8790ddb4ee6390e8fbfee8"
+        },
+        "movement__OR_standing": {
+          "booster": "movement__OR_standing.txt",
+          "booster_sha256": "f4772ae2b6aeb97ae5c6c376adbae2991f1f628ccd264d6c02afc2df947b4d69",
+          "calibration": "movement__OR_standing.json",
+          "calibration_sha256": "e0f526bbb89d064567c2fa7a01b4b3d46e17787e6cd8f9340cbbba0d9f302e17"
+        },
+        "location__OR_standing": {
+          "booster": "location__OR_standing.txt",
+          "booster_sha256": "89a2e87992571a28e6dd1a330c84e70b09a6c35639edd7b6e7b4b489bfabbc3f",
+          "calibration": "location__OR_standing.json",
+          "calibration_sha256": "469d8e86a4f0372e49962b5c7279aeb5b9e0233aa8f783fcb4d2376e864b589f"
+        },
+        "audio__OR_standing": {
+          "booster": "audio__OR_standing.txt",
+          "booster_sha256": "5c09c2868d56c011c3b4afefb972ec24107ae30f61ea4be61fd0ed71ac4d113c",
+          "calibration": "audio__OR_standing.json",
+          "calibration_sha256": "10feb40384b8951d22b67f2e3c571221246264d1d29b7dd33f26e59036371bdc"
+        },
+        "joint_0.0__OR_standing": {
+          "booster": "joint_0.0__OR_standing.txt",
+          "booster_sha256": "c44dd75a0c2013d1fbae4091757c398916fd8392cc47548730407f792f2cc8d9",
+          "calibration": "joint_0.0__OR_standing.json",
+          "calibration_sha256": "03f024885aa981a0fab9706adcaae5bcd0a41572015d404e2a6632b9c40b4949"
+        },
+        "joint_0.25__OR_standing": {
+          "booster": "joint_0.25__OR_standing.txt",
+          "booster_sha256": "930501323b77309097e735b286deff810a90e3778f950800ee2e5fd90ea88292",
+          "calibration": "joint_0.25__OR_standing.json",
+          "calibration_sha256": "92ff4dd83c776a349740bfca7d8f925f2f403d84ec5002b18ec68149e86bf76f"
+        },
+        "joint_0.5__OR_standing": {
+          "booster": "joint_0.5__OR_standing.txt",
+          "booster_sha256": "0063eefad0244898db2309f82afde49351e4e85de7ea3570bfdefa4dc5a0b005",
+          "calibration": "joint_0.5__OR_standing.json",
+          "calibration_sha256": "2779ca52ea98efba56d91c58ddc4bb3397698e2793228e3e80c3450dab1bb1c8"
+        },
+        "movement__LYING_DOWN": {
+          "booster": "movement__LYING_DOWN.txt",
+          "booster_sha256": "df17557c0df1ad38936551c765bf63ac062a6407001b16ab919f44842d95f863",
+          "calibration": "movement__LYING_DOWN.json",
+          "calibration_sha256": "6bcb3399f5acbf4b883fc63b46385cf764fa8a0807558a67e6f526790ccab745"
+        },
+        "location__LYING_DOWN": {
+          "booster": "location__LYING_DOWN.txt",
+          "booster_sha256": "8a89e1c6aaf2a233f4668954e5fdaffbae2d08c9d2f24c9a123cf7ad7a7a259d",
+          "calibration": "location__LYING_DOWN.json",
+          "calibration_sha256": "1bb8d87d80c8c7d4d95972dc68f8a4d5a7785bd8685db4aab33be448da474c22"
+        },
+        "audio__LYING_DOWN": {
+          "booster": "audio__LYING_DOWN.txt",
+          "booster_sha256": "b7cbfc45268e3c3c49cbee169a0bc7abad1e8e4faaf107bd0fa1c85bc8ceeadf",
+          "calibration": "audio__LYING_DOWN.json",
+          "calibration_sha256": "04d5d1fde1c301cad4a8b3df4ae97d00cca7117f6966ec18d86c7c7b414f9b23"
+        },
+        "joint_0.0__LYING_DOWN": {
+          "booster": "joint_0.0__LYING_DOWN.txt",
+          "booster_sha256": "68ec9018bf7838155016c65935e64f08feaa8c19c965dd189934954afe819542",
+          "calibration": "joint_0.0__LYING_DOWN.json",
+          "calibration_sha256": "c20f975c162691bb17fb9224fca4395b2cc3075dc0a562407031eebad6342f9a"
+        },
+        "joint_0.25__LYING_DOWN": {
+          "booster": "joint_0.25__LYING_DOWN.txt",
+          "booster_sha256": "dadcfa6b062c0e9a6962a4fc3c5bf96f0a427de046395f05f7d3a75c49c27896",
+          "calibration": "joint_0.25__LYING_DOWN.json",
+          "calibration_sha256": "1704dcb353dc0b69a15df274fd17b88d445225aaedeb822734b1fd7fff4b9267"
+        },
+        "joint_0.5__LYING_DOWN": {
+          "booster": "joint_0.5__LYING_DOWN.txt",
+          "booster_sha256": "2174002800bb13c4c0851449011d1fae8fdea93b0463ed81d2d03865983fc4de",
+          "calibration": "joint_0.5__LYING_DOWN.json",
+          "calibration_sha256": "1ac3c8eb86c3ac4a7a52519079ea62f8628f89dbe1664f7b7c5e7453e3331005"
+        },
+        "movement__BICYCLING": {
+          "booster": "movement__BICYCLING.txt",
+          "booster_sha256": "6ebbbc21e126d915e9e062026713f6fdb538d12849c973d5f96a487bef97e91a",
+          "calibration": "movement__BICYCLING.json",
+          "calibration_sha256": "8dd31ba280306c82594f6ac30785fed2d3ffa3f59e7eaaf5e2362038efa9af24"
+        },
+        "location__BICYCLING": {
+          "booster": "location__BICYCLING.txt",
+          "booster_sha256": "5ba23cf379b20957d39117b1120834d955867fee8db7496bab3351540f8ddde5",
+          "calibration": "location__BICYCLING.json",
+          "calibration_sha256": "78e8a771b8a233eaa75de41474970c1d47bffaf67465dbee85c7559716f276ec"
+        },
+        "audio__BICYCLING": {
+          "booster": "audio__BICYCLING.txt",
+          "booster_sha256": "d3e9bf111c03de2615d08bbed884065faba2491ccf67ad2a9b99d053e8b11134",
+          "calibration": "audio__BICYCLING.json",
+          "calibration_sha256": "24fc1da90dfc0ef4327d6defb3a1b03836f89ccee49b46c87ddc24c4ff023d76"
+        },
+        "joint_0.0__BICYCLING": {
+          "booster": "joint_0.0__BICYCLING.txt",
+          "booster_sha256": "1b8987cd92b04a2f1e10f53c2aeeac88a24ca1c0636ef2bc928939c97713c286",
+          "calibration": "joint_0.0__BICYCLING.json",
+          "calibration_sha256": "df6868a5bb75691e2773f86e7fca69f2808cbcfd931235ff970d13b3185a0cfc"
+        },
+        "joint_0.25__BICYCLING": {
+          "booster": "joint_0.25__BICYCLING.txt",
+          "booster_sha256": "514d6f14e2617e69803f36755434b2604c668721942a1952259a35b1dfd4cd19",
+          "calibration": "joint_0.25__BICYCLING.json",
+          "calibration_sha256": "ae5f4ba258e367464cdc420e6bf5d44bc5c080d60276cdba10e8434fc7d9a387"
+        },
+        "joint_0.5__BICYCLING": {
+          "booster": "joint_0.5__BICYCLING.txt",
+          "booster_sha256": "9036d0ad0e8b9b8c5214e51f6d8d1968cf39c320fc17bee99841d7a233a7ca15",
+          "calibration": "joint_0.5__BICYCLING.json",
+          "calibration_sha256": "1688c269e886fc77c95131640d609383756f57f1f60a1ff91af81ec24d5fce9b"
+        },
+        "movement__IN_A_CAR": {
+          "booster": "movement__IN_A_CAR.txt",
+          "booster_sha256": "8d3a08ac715f557763457835a07ce25471932476bfe964a7a232859edb26f900",
+          "calibration": "movement__IN_A_CAR.json",
+          "calibration_sha256": "9c246fe4f0c762349d9062262266ba5f20b427f9f7d7c41d398ab9c7f331d683"
+        },
+        "location__IN_A_CAR": {
+          "booster": "location__IN_A_CAR.txt",
+          "booster_sha256": "09fb118b593d6973d65d7eb531b40a1749d9498625df90374ec56e7faf1355e5",
+          "calibration": "location__IN_A_CAR.json",
+          "calibration_sha256": "47e6c4104983602b7ecf59954d741c6bb32e3f8210b178a7e3163a3a7fe328c1"
+        },
+        "audio__IN_A_CAR": {
+          "booster": "audio__IN_A_CAR.txt",
+          "booster_sha256": "a54d205d37e1212735c4fee77cdb59dbcab8eea7899bfa59724ce632d74d28d6",
+          "calibration": "audio__IN_A_CAR.json",
+          "calibration_sha256": "04ff21279c6c1a07b606e13d4359f68cc26331741ac111e5143f2bb176125caf"
+        },
+        "joint_0.0__IN_A_CAR": {
+          "booster": "joint_0.0__IN_A_CAR.txt",
+          "booster_sha256": "533b7a2ebf0b6fd751e3f68e5a90074b8ecf398215c19b9c103a15f04b33be14",
+          "calibration": "joint_0.0__IN_A_CAR.json",
+          "calibration_sha256": "ade58f474c5f49f2656ebfd4ba15d75e0628afe23a84d05c4a3272ba9f205834"
+        },
+        "joint_0.25__IN_A_CAR": {
+          "booster": "joint_0.25__IN_A_CAR.txt",
+          "booster_sha256": "00b84841fcf5e57fd432809e00aee4c84b512abef0831b488219510be328d495",
+          "calibration": "joint_0.25__IN_A_CAR.json",
+          "calibration_sha256": "d00a0f5f9951df531f608da470c33e1a5de3eecb438f8e6ac8c21718b260e7a2"
+        },
+        "joint_0.5__IN_A_CAR": {
+          "booster": "joint_0.5__IN_A_CAR.txt",
+          "booster_sha256": "6637214d6dc8cbf14d45e971c7118fa50bcbaee02bfd8f8a362f9a703262b027",
+          "calibration": "joint_0.5__IN_A_CAR.json",
+          "calibration_sha256": "f1d4526416d7892ff312292b9e8a65312216b933ab011b6967d87a1fd8bbb70a"
+        },
+        "movement__ON_A_BUS": {
+          "booster": "movement__ON_A_BUS.txt",
+          "booster_sha256": "b6f76716412dac3c09611bbd36e64771249dfbd06e98a4854e28c60cc5d992d7",
+          "calibration": "movement__ON_A_BUS.json",
+          "calibration_sha256": "535ecfee417c6d73cece980e2ab36567be0bc77144c9e7914fb254692922e42d"
+        },
+        "location__ON_A_BUS": {
+          "booster": "location__ON_A_BUS.txt",
+          "booster_sha256": "c894185b6d2aa75aec85211037b5be648f05b168064f6af2f68cf97f6f7c3654",
+          "calibration": "location__ON_A_BUS.json",
+          "calibration_sha256": "8344438d06fbcfa64789dfe96baa5ff46274d926602a083061febdfe89f296c9"
+        },
+        "audio__ON_A_BUS": {
+          "booster": "audio__ON_A_BUS.txt",
+          "booster_sha256": "f4c2d5c404aa229f6e195ca756cd2b50d1cdf3921483efa7e68ee753eb31c1c9",
+          "calibration": "audio__ON_A_BUS.json",
+          "calibration_sha256": "b08dcf1fbd2aece3a977f884b2690ec5aa3680c3a7bd133bbe24e838e162b7eb"
+        },
+        "joint_0.0__ON_A_BUS": {
+          "booster": "joint_0.0__ON_A_BUS.txt",
+          "booster_sha256": "e946a090e726b9144f6a0c55407bca857836b96b485883b798bb096880617137",
+          "calibration": "joint_0.0__ON_A_BUS.json",
+          "calibration_sha256": "7ef9c4a1ff6925ede740b4c92a65fe50ee55aef360c915403cb9b33e36463249"
+        },
+        "joint_0.25__ON_A_BUS": {
+          "booster": "joint_0.25__ON_A_BUS.txt",
+          "booster_sha256": "31fe73e39553f4bfddadd5a7ea67ffbe7f1d81f0de9fbdb20721778bea1bbb50",
+          "calibration": "joint_0.25__ON_A_BUS.json",
+          "calibration_sha256": "c1cc3a76a3367f3991e2e53076870364dd779f2634fdd4c3b2e50d6ab53c7a3e"
+        },
+        "joint_0.5__ON_A_BUS": {
+          "booster": "joint_0.5__ON_A_BUS.txt",
+          "booster_sha256": "5fcbc1a68238fe68378df2eda5c12dc155dedd330fac327f5035f6b126719c74",
+          "calibration": "joint_0.5__ON_A_BUS.json",
+          "calibration_sha256": "80175f40db4b2db7ffed8e63eaf6e80f5178ae3f21cfb358d7c0b00406b2542e"
+        },
+        "movement__OR_outside": {
+          "booster": "movement__OR_outside.txt",
+          "booster_sha256": "60f7b6b7a89de7671d210765df89614c9eaaf661d26a783bdb1f3044659c4c11",
+          "calibration": "movement__OR_outside.json",
+          "calibration_sha256": "a818ee2fb00be162ebd23bebf7196c3182171aa62c29facbec9e0200f1630add"
+        },
+        "location__OR_outside": {
+          "booster": "location__OR_outside.txt",
+          "booster_sha256": "731e821eedfd52c7b8e5149b30ec75b488a024b5ec9ada46a972f027e2a013b6",
+          "calibration": "location__OR_outside.json",
+          "calibration_sha256": "e71d770bd31872d17c1e62190db71e9eb3184e6aed8a152563989268fcdc4db8"
+        },
+        "audio__OR_outside": {
+          "booster": "audio__OR_outside.txt",
+          "booster_sha256": "202fdd66da5265f19c734bd72980bc2a94532d333dace1933708de82d2ef3b8f",
+          "calibration": "audio__OR_outside.json",
+          "calibration_sha256": "8e4f17f04c9f100ea07c8708ae6391cae749c4c9e1b02d1e9d1b8c95053fe2b6"
+        },
+        "joint_0.0__OR_outside": {
+          "booster": "joint_0.0__OR_outside.txt",
+          "booster_sha256": "be1f396713a6164d30cb2d44ddbf5add96bba7770679483b991db71561914e27",
+          "calibration": "joint_0.0__OR_outside.json",
+          "calibration_sha256": "1b2abc99b5d13ea5da0d2dedd0cfccc1059f974faee074244c0f025213f2978d"
+        },
+        "joint_0.25__OR_outside": {
+          "booster": "joint_0.25__OR_outside.txt",
+          "booster_sha256": "f8df98b09ed09395992b97f32d83b5326dc59602528ebb898186e20d382ecd61",
+          "calibration": "joint_0.25__OR_outside.json",
+          "calibration_sha256": "cbcff30647fbe0043b0a2845ec8c7739a1c7a740a4719c56bee67fe73dfde2fe"
+        },
+        "joint_0.5__OR_outside": {
+          "booster": "joint_0.5__OR_outside.txt",
+          "booster_sha256": "46a47c0c62d8061bbc8934c647791f454b936bef0b088c92aa1623b1c9d39d58",
+          "calibration": "joint_0.5__OR_outside.json",
+          "calibration_sha256": "c71a793019bba94cf67847c090041a6144f5812e61589e7873a7cea27ed3529b"
+        },
+        "movement__OR_indoors": {
+          "booster": "movement__OR_indoors.txt",
+          "booster_sha256": "3ec8924a0886e7832c9ef818bd8580cfd774131559da99e297a176ba9c97c0c0",
+          "calibration": "movement__OR_indoors.json",
+          "calibration_sha256": "8c0fee7c73aa4547d5ef2b719aa634840ac9c64e3dd9ca9ed31dc52ad20e1a72"
+        },
+        "location__OR_indoors": {
+          "booster": "location__OR_indoors.txt",
+          "booster_sha256": "1b816fb491d5aab009dbe65dcd615b313c4443c1b9c44ed2fba1093c03a751f3",
+          "calibration": "location__OR_indoors.json",
+          "calibration_sha256": "734361ab0c2467146543de176baa4f6833ed98f37e3205f7f99efde1c6700da3"
+        },
+        "audio__OR_indoors": {
+          "booster": "audio__OR_indoors.txt",
+          "booster_sha256": "1315a9d5aeaf5b34e401fb4033e6c3bc83587d17d59faa0e31cb674304dce67f",
+          "calibration": "audio__OR_indoors.json",
+          "calibration_sha256": "d29579aeded215fa760b604ea354274ca2df1edea72f8455b9d535521d154cef"
+        },
+        "joint_0.0__OR_indoors": {
+          "booster": "joint_0.0__OR_indoors.txt",
+          "booster_sha256": "b6bfe3ed9e1f255a94bca590adea149793e51ee9d159de8ff5ff7a35cef1adb6",
+          "calibration": "joint_0.0__OR_indoors.json",
+          "calibration_sha256": "669c6ec700be5698d98cbd550ffd20a413661519504e2fee372eec72e9884872"
+        },
+        "joint_0.25__OR_indoors": {
+          "booster": "joint_0.25__OR_indoors.txt",
+          "booster_sha256": "7697da9ca8dd3ec1e9b65c7f0e463b4ff3aefb03233c88f12efab87c3842f448",
+          "calibration": "joint_0.25__OR_indoors.json",
+          "calibration_sha256": "b9fa84c1bfdfa0a920fd5c0680892434656296e3a504b6f9e338f075f8c37f5b"
+        },
+        "joint_0.5__OR_indoors": {
+          "booster": "joint_0.5__OR_indoors.txt",
+          "booster_sha256": "9f55838be2bc828dd9e12cc2fcd720187bcb862528f617f7be36d382700960c6",
+          "calibration": "joint_0.5__OR_indoors.json",
+          "calibration_sha256": "8ae0e2ae140c912ec8120af251ed4a038446daa20aff9b7938bec7d826c5b903"
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "models": {
+        "movement__FIX_walking": {
+          "booster": "movement__FIX_walking.txt",
+          "booster_sha256": "7a3f8aa0fb0e6e80c61a59abda286705974b590f2ae371d3c8ac1ffec5fa610d",
+          "calibration": "movement__FIX_walking.json",
+          "calibration_sha256": "43401646708128b10d9b3941179042ee798cce58a8e2c4ceda83fb3446584bd3"
+        },
+        "location__FIX_walking": {
+          "booster": "location__FIX_walking.txt",
+          "booster_sha256": "be32c197c7f4adf67410ff6a48eb39e9a3fbd37fab213f416e2daeca97d5cf66",
+          "calibration": "location__FIX_walking.json",
+          "calibration_sha256": "4e1393f1d27c497e30a1cd18acc216b53414623ed5f6b854109a0b8ad07764cd"
+        },
+        "audio__FIX_walking": {
+          "booster": "audio__FIX_walking.txt",
+          "booster_sha256": "19190beca738d16177760a8d82f0879fa8acf18199aa2787d1cafe0bb3638c31",
+          "calibration": "audio__FIX_walking.json",
+          "calibration_sha256": "d5ab28047a3274e1935f7e710f4fb63db2ba9be2b5767286324b91a15aed7992"
+        },
+        "joint_0.0__FIX_walking": {
+          "booster": "joint_0.0__FIX_walking.txt",
+          "booster_sha256": "3db9ee0d8cc0af7fb1c5c57bc6ce308c6641c863feeba86910970a5ac8eaa751",
+          "calibration": "joint_0.0__FIX_walking.json",
+          "calibration_sha256": "1f6650f227df8de6800735d97e068000c9964259700205602cd4b69a8301ec41"
+        },
+        "joint_0.25__FIX_walking": {
+          "booster": "joint_0.25__FIX_walking.txt",
+          "booster_sha256": "7168e822d3efe9b57d02f413621ce00f82ed748b616ba6aa6fb76a2381178722",
+          "calibration": "joint_0.25__FIX_walking.json",
+          "calibration_sha256": "27b9ba66621cc1c001df22f05dd92d3a1323306437d51139a2d89a9ffe75afea"
+        },
+        "joint_0.5__FIX_walking": {
+          "booster": "joint_0.5__FIX_walking.txt",
+          "booster_sha256": "15e5db9145da63024f49fc63ab03932e671e105c2daac268206c09c626c7af77",
+          "calibration": "joint_0.5__FIX_walking.json",
+          "calibration_sha256": "58c456848d1d7c049c5bf4adaf1cce7355ad8ac8432a6bb1b23a571fe73d2c3b"
+        },
+        "movement__FIX_running": {
+          "booster": "movement__FIX_running.txt",
+          "booster_sha256": "544b5ece514f75cd26ae0573d61c4f59723abb32018b8f269074336ca9577aad",
+          "calibration": "movement__FIX_running.json",
+          "calibration_sha256": "38de5581ca95aafbe90e7f49216c475ee8505e2308a315f9f4f0bffcf8df6929"
+        },
+        "location__FIX_running": {
+          "booster": "location__FIX_running.txt",
+          "booster_sha256": "1819925783b60bc21e1f99d22e5f105e2ed14288692816faa16dc46c9c154230",
+          "calibration": "location__FIX_running.json",
+          "calibration_sha256": "2585f6f913eacf3e7cfb0ba7533d54a30a9e052c23838eaa4e5007f20a66c2e0"
+        },
+        "audio__FIX_running": {
+          "booster": "audio__FIX_running.txt",
+          "booster_sha256": "3abba0dea6b1015b57027e1dff8067e7310a130466015ed0ed19fb72da834657",
+          "calibration": "audio__FIX_running.json",
+          "calibration_sha256": "229c2c236cab5412d6c415e6db3dad152eb32bc6741d1d2d9e8416ad6aea0e92"
+        },
+        "joint_0.0__FIX_running": {
+          "booster": "joint_0.0__FIX_running.txt",
+          "booster_sha256": "4f738a4f82b38c7f0c967cb0f2e1e5cd56d187366f9f04fef5005ff6d93c1040",
+          "calibration": "joint_0.0__FIX_running.json",
+          "calibration_sha256": "40986d425cb991b21fd8ee1c30574a4a69e168db5b2da64ef38108d59e637659"
+        },
+        "joint_0.25__FIX_running": {
+          "booster": "joint_0.25__FIX_running.txt",
+          "booster_sha256": "630f94b6a1de2693f527688ae929a3611a2681a8ca80894265d464b6e46bf4de",
+          "calibration": "joint_0.25__FIX_running.json",
+          "calibration_sha256": "d7c1e8027abe3caf03cc4617e8f2ea19a5985229c744c113742cd56261bf61bf"
+        },
+        "joint_0.5__FIX_running": {
+          "booster": "joint_0.5__FIX_running.txt",
+          "booster_sha256": "a504d3b0b81b237ac056ec7271a91e22f5f73ecf495c28fb73a5882338ac3189",
+          "calibration": "joint_0.5__FIX_running.json",
+          "calibration_sha256": "eb82c294305436a1e1b0e41e9f8a89e93c0a93f607ca0ca9997e863461cc7907"
+        },
+        "movement__SITTING": {
+          "booster": "movement__SITTING.txt",
+          "booster_sha256": "8796c367aeefed57d0a1ca434b3a999568a25e6e1d950634a7fd5b3245b753b3",
+          "calibration": "movement__SITTING.json",
+          "calibration_sha256": "8c18d117fb47e3a8207a882d6eb9b285f49e3b65075d9fe3f2388bc638fcb025"
+        },
+        "location__SITTING": {
+          "booster": "location__SITTING.txt",
+          "booster_sha256": "1b6b3dbf3b3296ec8681179acb2bc3048681e5117d01cdf84aaf05bb88cbf7aa",
+          "calibration": "location__SITTING.json",
+          "calibration_sha256": "60bc297230bfb0d1f20642a8de6c52d01bfb9bb1253e86663ddaa03ad4335691"
+        },
+        "audio__SITTING": {
+          "booster": "audio__SITTING.txt",
+          "booster_sha256": "80c9d6abb095e500ab107234ca204bfbce192a2161f380028b97e10963cff5f8",
+          "calibration": "audio__SITTING.json",
+          "calibration_sha256": "30363b4f4607aaf2c736194f86a135c6dc8a1bede3d8862efd5679486fee41a4"
+        },
+        "joint_0.0__SITTING": {
+          "booster": "joint_0.0__SITTING.txt",
+          "booster_sha256": "8746dd969e0a3156201bf0c08018c4248a64f1ac919dce1d44031c3403a869a7",
+          "calibration": "joint_0.0__SITTING.json",
+          "calibration_sha256": "cb86784bab7e2e2e58dccc83f832ec229adfde37133a37daca8575a30dd2f034"
+        },
+        "joint_0.25__SITTING": {
+          "booster": "joint_0.25__SITTING.txt",
+          "booster_sha256": "1188850121b3248959428749d215409565b37252fae1e4fbb8d9c4ac069db749",
+          "calibration": "joint_0.25__SITTING.json",
+          "calibration_sha256": "828ad78cd6844e8b9a4b42ee3f35cd4146370a2aed5cf20e5035146da4737769"
+        },
+        "joint_0.5__SITTING": {
+          "booster": "joint_0.5__SITTING.txt",
+          "booster_sha256": "d0d7a1904472a18672440006f28c903c710f40ce4700aa3f0ab00c46da6d7e81",
+          "calibration": "joint_0.5__SITTING.json",
+          "calibration_sha256": "00df5ad61f2ba28ef130d229aded5ecc4f646a288d8655c46fa025068e7001a4"
+        },
+        "movement__OR_standing": {
+          "booster": "movement__OR_standing.txt",
+          "booster_sha256": "882beca2ad3e0e62013a0db0223b68485dae1f01a007b5d225b651de51294e1b",
+          "calibration": "movement__OR_standing.json",
+          "calibration_sha256": "7583a1512153312758fa30cd2d83d7b30e847a487fc6a60e3de91edecee3c1f6"
+        },
+        "location__OR_standing": {
+          "booster": "location__OR_standing.txt",
+          "booster_sha256": "90b902b676d65839e4061ae85028fa86065e6acbef71b2b2a1b301cf6b89547b",
+          "calibration": "location__OR_standing.json",
+          "calibration_sha256": "eab607679fc6f64ce2aa74cc6722b600825604de8f03797fbf0f102654a5a658"
+        },
+        "audio__OR_standing": {
+          "booster": "audio__OR_standing.txt",
+          "booster_sha256": "9ed7920011b581196233cf04b9dfe4f1cc0647edac1a75f2fe88bf4d404089d8",
+          "calibration": "audio__OR_standing.json",
+          "calibration_sha256": "350d3b114b828b35d7c8d3ca847fdf69ff09eee0d68d1aa8b4be769c0f1c066d"
+        },
+        "joint_0.0__OR_standing": {
+          "booster": "joint_0.0__OR_standing.txt",
+          "booster_sha256": "53ceaa600344d6c347c13cd59812885e6ec1d5408e9eb134ff0b84d3c65c3a3b",
+          "calibration": "joint_0.0__OR_standing.json",
+          "calibration_sha256": "5369077190e9bec894fb49644e76ce80733b598a81c674409f5bf9a55ba56c30"
+        },
+        "joint_0.25__OR_standing": {
+          "booster": "joint_0.25__OR_standing.txt",
+          "booster_sha256": "9f97ec7c087bd914efa8048b7e7bdf59822f0b4bbc3d4ce759f9dd9952ebecb5",
+          "calibration": "joint_0.25__OR_standing.json",
+          "calibration_sha256": "8aac4888fc249173b51e6ba0ae0d12d233ee72346fa8832d8b5445f0c93afe38"
+        },
+        "joint_0.5__OR_standing": {
+          "booster": "joint_0.5__OR_standing.txt",
+          "booster_sha256": "5e2132e9126627085a57ebf00d1dbb2bba9327ec0ed6e9ffa10731ef9f6f39f1",
+          "calibration": "joint_0.5__OR_standing.json",
+          "calibration_sha256": "5f929c50dac974948b67c5f9baee2c393e894f7bb505cdd6670925b6c18a83b6"
+        },
+        "movement__LYING_DOWN": {
+          "booster": "movement__LYING_DOWN.txt",
+          "booster_sha256": "b7a8da03b24d4dd9a56f8663569bbe9f69c86d842f07cf72a72f575db7f681b5",
+          "calibration": "movement__LYING_DOWN.json",
+          "calibration_sha256": "1f5939206e55d324f9eb5714805917518546591c735efcfea55116c2e3008e9e"
+        },
+        "location__LYING_DOWN": {
+          "booster": "location__LYING_DOWN.txt",
+          "booster_sha256": "1fbaea1c57d1f7bf0e8be7b0d49d9eb48ef9e93f7a48a4b71539ba0ca118d361",
+          "calibration": "location__LYING_DOWN.json",
+          "calibration_sha256": "1ca2813cb2eb9af62ae567af140b107465f40000317f800e6b2dca3dd06d6b1c"
+        },
+        "audio__LYING_DOWN": {
+          "booster": "audio__LYING_DOWN.txt",
+          "booster_sha256": "511761ac0f9c0a9e7f31dab6f229be6f463d2b1eb7bbb251b36c426afca7debc",
+          "calibration": "audio__LYING_DOWN.json",
+          "calibration_sha256": "d46eb62965f84a63c5ea4e27533fab5bb19cf6455c13ca39f26f5181a46744bd"
+        },
+        "joint_0.0__LYING_DOWN": {
+          "booster": "joint_0.0__LYING_DOWN.txt",
+          "booster_sha256": "9c2c1d74b5a770a61b7113776d517a5e30f8ab148a1344473a9c0c925efa26d7",
+          "calibration": "joint_0.0__LYING_DOWN.json",
+          "calibration_sha256": "01191c37f3234ad14ec98458f39b9a1dc25f6a5b8b0eeb0680486dec2dc27005"
+        },
+        "joint_0.25__LYING_DOWN": {
+          "booster": "joint_0.25__LYING_DOWN.txt",
+          "booster_sha256": "9f7bc90c1e64e76c112a41a29bf02b18e0803f2ba059b60019a510f88cbe7bda",
+          "calibration": "joint_0.25__LYING_DOWN.json",
+          "calibration_sha256": "721dcfda9f1c62db281bcc06a289b9176231b3567949547096599a8d305b4e41"
+        },
+        "joint_0.5__LYING_DOWN": {
+          "booster": "joint_0.5__LYING_DOWN.txt",
+          "booster_sha256": "0de686faac1fb4f7b20c55a0913943279595093599f238788e281ac66fb24a6f",
+          "calibration": "joint_0.5__LYING_DOWN.json",
+          "calibration_sha256": "c51566ac02baf2855f1b1b3c65b1db62f1fc139d73906cf61adafd647001f7ac"
+        },
+        "movement__BICYCLING": {
+          "booster": "movement__BICYCLING.txt",
+          "booster_sha256": "254413904f14ace04a20f88bfbb6ef2314c2cd0a374dc598d4f6a46e0a523dc3",
+          "calibration": "movement__BICYCLING.json",
+          "calibration_sha256": "0eaea84d77aba1bbb08eeb6f1274619f7411ace91b8ca23b55bd7eb54e816e60"
+        },
+        "location__BICYCLING": {
+          "booster": "location__BICYCLING.txt",
+          "booster_sha256": "9256fd4c6d418eb5d95e6ccdb09720da1aaba71b27206b70ad1bcc9cdd9f24f2",
+          "calibration": "location__BICYCLING.json",
+          "calibration_sha256": "4bc40d0f655a07fd62402fc66e78fab1e6cfb3c53520c178673c168a5b83c22a"
+        },
+        "audio__BICYCLING": {
+          "booster": "audio__BICYCLING.txt",
+          "booster_sha256": "79430595c3eaee20b48ac29b2cc4ebedfda95af882e3c4c654f58e4259397b33",
+          "calibration": "audio__BICYCLING.json",
+          "calibration_sha256": "384844235eabe1904aea141948d3d84e8ccf5eb9b6601234ae3d71c103639def"
+        },
+        "joint_0.0__BICYCLING": {
+          "booster": "joint_0.0__BICYCLING.txt",
+          "booster_sha256": "081b932f0295edb9c01f5626399d3290bd2fb3cb7c3950a8459b3096a2ab8c56",
+          "calibration": "joint_0.0__BICYCLING.json",
+          "calibration_sha256": "f7f442aa97773f7ed4dcba8a779ca8a11d1acd08c14c9100409602bfe8d8f1b3"
+        },
+        "joint_0.25__BICYCLING": {
+          "booster": "joint_0.25__BICYCLING.txt",
+          "booster_sha256": "8f2195c182c13f498ecaef466009ad2ca4382bae87980bf2bb9c3169f988ed36",
+          "calibration": "joint_0.25__BICYCLING.json",
+          "calibration_sha256": "bb0a8d8f4e1b9ddbb1328f9c650d0230e4d22037ecdd2f7dac2b862ab7d784a0"
+        },
+        "joint_0.5__BICYCLING": {
+          "booster": "joint_0.5__BICYCLING.txt",
+          "booster_sha256": "6cf6ff0aa74069fb0ed30cf52e2a31f10b16f9ed21ecdaae3089d86a37408462",
+          "calibration": "joint_0.5__BICYCLING.json",
+          "calibration_sha256": "60eb09e6c53f7a7d9d6e8ab5961a52630e6f3ebcbd0e5dbd7b2efc4ff7ad6f77"
+        },
+        "movement__IN_A_CAR": {
+          "booster": "movement__IN_A_CAR.txt",
+          "booster_sha256": "2d5c801e065412284bcdf89b7974840603740577e58d71805ecbc72cbd9cbba7",
+          "calibration": "movement__IN_A_CAR.json",
+          "calibration_sha256": "88f659da99c7f3f11e6184505db979a36471acdc61060e740b5c7d697af28305"
+        },
+        "location__IN_A_CAR": {
+          "booster": "location__IN_A_CAR.txt",
+          "booster_sha256": "14bdd625b3de8c0f1f706d9e49f969b524bb8ad3727e3035aa8d6a52a1ff08fc",
+          "calibration": "location__IN_A_CAR.json",
+          "calibration_sha256": "f4f2376cf879bcf1bd4cfb825081ed6b9844226ac857d1575b89abe7a649b5cd"
+        },
+        "audio__IN_A_CAR": {
+          "booster": "audio__IN_A_CAR.txt",
+          "booster_sha256": "bebffa44f27a631d600340f7c065e8c27689430a396fb3a2d56e71f0073f4700",
+          "calibration": "audio__IN_A_CAR.json",
+          "calibration_sha256": "91bcd97e1cc7e4aa36a29d473fe7b91a6c0be3e4d4db088ae896d0e829355a7f"
+        },
+        "joint_0.0__IN_A_CAR": {
+          "booster": "joint_0.0__IN_A_CAR.txt",
+          "booster_sha256": "83d4c5c5619ea2fc6502e72a5f6831cfd6352eeda7abcb3ac1336ac2f1b2a9fc",
+          "calibration": "joint_0.0__IN_A_CAR.json",
+          "calibration_sha256": "3bbc261f4ef01b9d1c616463069f025c4b37a7fb24d7a8b292d1ee19ed86a09f"
+        },
+        "joint_0.25__IN_A_CAR": {
+          "booster": "joint_0.25__IN_A_CAR.txt",
+          "booster_sha256": "0c1944a1f4ecf2e1952b4cc8e10fcfe3028aba7caf1bb9c86bb459e1195e58d1",
+          "calibration": "joint_0.25__IN_A_CAR.json",
+          "calibration_sha256": "c0dfe88e958b5aae92bc32ce3772e1013743fecc6358fae3deab92ea9b2ead9e"
+        },
+        "joint_0.5__IN_A_CAR": {
+          "booster": "joint_0.5__IN_A_CAR.txt",
+          "booster_sha256": "4fef62dec8716b7b3663144150c6467c5b39729bd0b552e57316a83ed84a81d1",
+          "calibration": "joint_0.5__IN_A_CAR.json",
+          "calibration_sha256": "5db64d00ed438539090ba6522e00a84f3ea71cd8781017d82e5c5ecde61fea67"
+        },
+        "movement__ON_A_BUS": {
+          "booster": "movement__ON_A_BUS.txt",
+          "booster_sha256": "2f6c9f089d58e431418311e2e7d52582cd3ad01090c44d8ab81b6751aaeccbc7",
+          "calibration": "movement__ON_A_BUS.json",
+          "calibration_sha256": "6c5561572d072b73e7ff7997d339504982a54ac1e9bb9ed9098d3d55c454ad16"
+        },
+        "location__ON_A_BUS": {
+          "booster": "location__ON_A_BUS.txt",
+          "booster_sha256": "323604ed4a44500d3ff17c2b425ef589a07ed36b3488cdb8f44b38b1c38318a1",
+          "calibration": "location__ON_A_BUS.json",
+          "calibration_sha256": "ab8f0e8cce322e5fdb81fe2e51cf98191ea4d40c223f35cf6972e27a0c9b0eda"
+        },
+        "audio__ON_A_BUS": {
+          "booster": "audio__ON_A_BUS.txt",
+          "booster_sha256": "01ffdd6c2ad59bf45b4d395df9daa97fb90da352fc5bb8c5f4d0fd5b40142434",
+          "calibration": "audio__ON_A_BUS.json",
+          "calibration_sha256": "6f1b3e45e6f34d88222f8f3164e791e0534e19517cc15ace7eb70a050e22dfff"
+        },
+        "joint_0.0__ON_A_BUS": {
+          "booster": "joint_0.0__ON_A_BUS.txt",
+          "booster_sha256": "604c74182bfd2a23c941ca5386d593ed4f0ef674e8bed7852e85857fcc49d778",
+          "calibration": "joint_0.0__ON_A_BUS.json",
+          "calibration_sha256": "a8da532bdf015bc8e0d3ede69c757f37e08da45cbdcf5c89901378db637a2b21"
+        },
+        "joint_0.25__ON_A_BUS": {
+          "booster": "joint_0.25__ON_A_BUS.txt",
+          "booster_sha256": "7c31452996f90f1efdcd4ac3bea8f43c479bd296ae3b2fb2f477c47c2ba6fb33",
+          "calibration": "joint_0.25__ON_A_BUS.json",
+          "calibration_sha256": "6499d8fd607922eb1d42aaa023ec5b7ed40f19a4e958c5446c72f2b19536a03d"
+        },
+        "joint_0.5__ON_A_BUS": {
+          "booster": "joint_0.5__ON_A_BUS.txt",
+          "booster_sha256": "0ec22a88156b03c6c57360daddc6454617215ca838b79ca421d7329f5cb21f75",
+          "calibration": "joint_0.5__ON_A_BUS.json",
+          "calibration_sha256": "14969f8e3d42bf83477d5ead3ee6a5c856a1025147bbf618a7e142e520e96525"
+        },
+        "movement__OR_outside": {
+          "booster": "movement__OR_outside.txt",
+          "booster_sha256": "10bef557a62428468b39f2ec7917207701c877c010a6c0c1c8e66d81c84fdc0e",
+          "calibration": "movement__OR_outside.json",
+          "calibration_sha256": "c962e352dd9a3454b02d2bca6fa4d20722498645a44f0888e0b1c10a20db9cbe"
+        },
+        "location__OR_outside": {
+          "booster": "location__OR_outside.txt",
+          "booster_sha256": "efc08f01ba45202fd0d11a309830fda91e596a77ec2f094c2e410e39eafb3991",
+          "calibration": "location__OR_outside.json",
+          "calibration_sha256": "6b1bae526599ba3f33be6647adbce75532199332e50182dd031bcbc12cb2c13a"
+        },
+        "audio__OR_outside": {
+          "booster": "audio__OR_outside.txt",
+          "booster_sha256": "2525cda73d8123e2819f6594c93297b3756b26e831c72fd5a136c6d53faa7d48",
+          "calibration": "audio__OR_outside.json",
+          "calibration_sha256": "93a8521c0a3887ca3ac1a6de4f076c3b5f70f6d17aba4f38f62cf64c94fc87d6"
+        },
+        "joint_0.0__OR_outside": {
+          "booster": "joint_0.0__OR_outside.txt",
+          "booster_sha256": "d4396f37e9067267ce0152d49a693f00c99b8fe41efa148eeeb8f98a4a4d3e9c",
+          "calibration": "joint_0.0__OR_outside.json",
+          "calibration_sha256": "116cb9e896d61cb5335c6b49ee5624a96729bdad0183b6652a0c0ff6852c9a78"
+        },
+        "joint_0.25__OR_outside": {
+          "booster": "joint_0.25__OR_outside.txt",
+          "booster_sha256": "ce99da26ed7e1bc139d7c36897681d5e6cbd37953a7c1bde5bdac2c2a97a4a46",
+          "calibration": "joint_0.25__OR_outside.json",
+          "calibration_sha256": "58cfcc0e6721f7598d3ed60ebd9c8f8f5d6167372ce948dd65c9702831af2984"
+        },
+        "joint_0.5__OR_outside": {
+          "booster": "joint_0.5__OR_outside.txt",
+          "booster_sha256": "42660d86d6947b0170a22c0db79663a47323a58d53d0fe41919131529f685cfb",
+          "calibration": "joint_0.5__OR_outside.json",
+          "calibration_sha256": "31feb348ae2a43ae63cb010e5f601f279e57bc341108995b93fc6d909c66e69e"
+        },
+        "movement__OR_indoors": {
+          "booster": "movement__OR_indoors.txt",
+          "booster_sha256": "eecf0d0ced7cd9ce205b0bc8b07886fad95910f3f4672f7d3c9c9ac48b25e9f5",
+          "calibration": "movement__OR_indoors.json",
+          "calibration_sha256": "e8f418409baa8e159a832743a42b4c5650efe81f3b004d8fd85b1de0cf4075eb"
+        },
+        "location__OR_indoors": {
+          "booster": "location__OR_indoors.txt",
+          "booster_sha256": "c874facc9f7c71a5e06cc559bb100474416baaee9edcd2f887d422d1a17eb518",
+          "calibration": "location__OR_indoors.json",
+          "calibration_sha256": "213a970d9901e178590b45c4cd9d2260612fadb4db129b39fff24422c5361a2a"
+        },
+        "audio__OR_indoors": {
+          "booster": "audio__OR_indoors.txt",
+          "booster_sha256": "f27dbe7d87c672614380102d6ce0f82a04a9a8a03601ffa70bdaea13cf8474f6",
+          "calibration": "audio__OR_indoors.json",
+          "calibration_sha256": "efbdb650ad5e4c719f3efec1e84762b45f1b4b13f9e539c844a85c6b1a8707b3"
+        },
+        "joint_0.0__OR_indoors": {
+          "booster": "joint_0.0__OR_indoors.txt",
+          "booster_sha256": "a138f39dd47c2bdab24fcb614f1ff2341e6e5178460d0cf60cdafa76091abb3b",
+          "calibration": "joint_0.0__OR_indoors.json",
+          "calibration_sha256": "2e6d1c6445efee8dcfe6afc09e600b63f68a20d08267a44934ed9060b15b05d5"
+        },
+        "joint_0.25__OR_indoors": {
+          "booster": "joint_0.25__OR_indoors.txt",
+          "booster_sha256": "150cfa7e4ea28556c71e1e5954dc1155fd805dee9980a4789ead8c7f9598fa85",
+          "calibration": "joint_0.25__OR_indoors.json",
+          "calibration_sha256": "f284814b326b9e8df80208ccdea255eccbee6ddb676195d0da3471cdf678df65"
+        },
+        "joint_0.5__OR_indoors": {
+          "booster": "joint_0.5__OR_indoors.txt",
+          "booster_sha256": "5da2d23a56cc437f607a28c58256921c3ffcb38791ca63a497f589dd1bb5e743",
+          "calibration": "joint_0.5__OR_indoors.json",
+          "calibration_sha256": "ce1bff82f1571d2e1066b5af5d71effe98a112b6f6dc5785ddc1af47ff5ee036"
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "models": {
+        "movement__FIX_walking": {
+          "booster": "movement__FIX_walking.txt",
+          "booster_sha256": "12337206d120f91b5d39e0db25787a7145b1999d8fafee2c105b1ebec3c42c4c",
+          "calibration": "movement__FIX_walking.json",
+          "calibration_sha256": "0474387bac46db16bf91c73934e1edc26b275346fb93ea8774a7668fd2f1edc1"
+        },
+        "location__FIX_walking": {
+          "booster": "location__FIX_walking.txt",
+          "booster_sha256": "9dbc7b17f0ff45496b4cc9f9c9b27b41246551038257e57368ff92796cf7fbf3",
+          "calibration": "location__FIX_walking.json",
+          "calibration_sha256": "b4e89a1b3eeab4d59ac9a22e9ed2fd99e8a3fd6ff695a8abd3c03242fff05d86"
+        },
+        "audio__FIX_walking": {
+          "booster": "audio__FIX_walking.txt",
+          "booster_sha256": "a7f08ae610c549ceed9e9b60e65fa3cad3b991d31a785ed960570eef609efec0",
+          "calibration": "audio__FIX_walking.json",
+          "calibration_sha256": "a2dcd08d142aa07f3a46562bbf9d76c54714b03fd03f2e8832292e0be210cc96"
+        },
+        "joint_0.0__FIX_walking": {
+          "booster": "joint_0.0__FIX_walking.txt",
+          "booster_sha256": "411d234960bbe960ba42b9efbabd45df98f6b122518ee8a0894182e44e18a168",
+          "calibration": "joint_0.0__FIX_walking.json",
+          "calibration_sha256": "4fb7ad2f106e96c80e962822fbd97a4f863c4dfa3cdc54f727514a23ed174d3b"
+        },
+        "joint_0.25__FIX_walking": {
+          "booster": "joint_0.25__FIX_walking.txt",
+          "booster_sha256": "0267e1681a2b10980649462e97e0283009e3d15e80eae6935cc429b9829472e9",
+          "calibration": "joint_0.25__FIX_walking.json",
+          "calibration_sha256": "47dd51040d55df58b939d2573aa8eeb8c3ee5fead142dfc3b1dd1a6582bb3685"
+        },
+        "joint_0.5__FIX_walking": {
+          "booster": "joint_0.5__FIX_walking.txt",
+          "booster_sha256": "3406ca7f6371f7057c157bece364a56f3c0b1df32c2aa63d85c044d156841eb4",
+          "calibration": "joint_0.5__FIX_walking.json",
+          "calibration_sha256": "ed5a31966064a3053568d813549a8e2ad4e46aad3db21e531fa4977733c085aa"
+        },
+        "movement__FIX_running": {
+          "booster": "movement__FIX_running.txt",
+          "booster_sha256": "16d54664006b5f04ac55c74041eebc89c52aaf90b5cae95284499d520f4c818a",
+          "calibration": "movement__FIX_running.json",
+          "calibration_sha256": "ccb5dcb1409e9b7d812538517856efb0468146b5ead00fdc2bd26614ddde61dd"
+        },
+        "location__FIX_running": {
+          "booster": "location__FIX_running.txt",
+          "booster_sha256": "fa0475cbba9b7cf59b4250fb99e0987cb3c491c26b456cf38dd4d4cba2479f90",
+          "calibration": "location__FIX_running.json",
+          "calibration_sha256": "a9c9d06086bd336e172bdcdec392638da6cb12867f577eb3312fa2837ebff8a7"
+        },
+        "audio__FIX_running": {
+          "booster": "audio__FIX_running.txt",
+          "booster_sha256": "1fa85f30bca29b899ccab7d5bd5c284bf0dcbf378ad6c407da18c36d7acf5d43",
+          "calibration": "audio__FIX_running.json",
+          "calibration_sha256": "71c79a20c782e9b0f62b40f651c08ea52ce9e097d1346cd225d5f33bfacf47f2"
+        },
+        "joint_0.0__FIX_running": {
+          "booster": "joint_0.0__FIX_running.txt",
+          "booster_sha256": "0b0d9b3fcdebc22ae0f6500e23c4cfc60db0bcf1ee54f58919d49e32bece330b",
+          "calibration": "joint_0.0__FIX_running.json",
+          "calibration_sha256": "7f2d8138767578ce1cb9622ed3eb2c1b6a47e8e5dfc75b37a4707239bfdc4f09"
+        },
+        "joint_0.25__FIX_running": {
+          "booster": "joint_0.25__FIX_running.txt",
+          "booster_sha256": "dc161010568f2bc166f0e374e8b4c479cb3c18a87245c22c93db9d263ec78e78",
+          "calibration": "joint_0.25__FIX_running.json",
+          "calibration_sha256": "d1170046e395d1a3c457b78ffa7f0034ce373da659b1e238fd7daba1e025f501"
+        },
+        "joint_0.5__FIX_running": {
+          "booster": "joint_0.5__FIX_running.txt",
+          "booster_sha256": "61f84c29538e12b3789f1fd80a3844b619bbc8bce1d45e6258956b272a0a8ff2",
+          "calibration": "joint_0.5__FIX_running.json",
+          "calibration_sha256": "553fb722f189311843d774eee7084e8f16105ce924c17092b05832e7fb354fcb"
+        },
+        "movement__SITTING": {
+          "booster": "movement__SITTING.txt",
+          "booster_sha256": "b3d6a2183bb8c6681d2cbc1eb5931d57d7afa8c9293cc1d8755398f3039dcb31",
+          "calibration": "movement__SITTING.json",
+          "calibration_sha256": "7b25715760701a5c53c17a277866031278673c8783e315c201f6253d4f552024"
+        },
+        "location__SITTING": {
+          "booster": "location__SITTING.txt",
+          "booster_sha256": "f88dd0b9b468c9eaaee841239d4434443559c8b75a6cb73ef3579e5e015be835",
+          "calibration": "location__SITTING.json",
+          "calibration_sha256": "7a227139b2cc8e750fabcd7048d3fe3e662deb467421a93d2500bea248776281"
+        },
+        "audio__SITTING": {
+          "booster": "audio__SITTING.txt",
+          "booster_sha256": "e134ce059bc6e2a2882fd8092754386936f19a4d3ed2f5e8b14e83c8b5bd0047",
+          "calibration": "audio__SITTING.json",
+          "calibration_sha256": "381bff72395e6fcc5f264314f402e7561564e2b0327ca155486f177ab4c00b60"
+        },
+        "joint_0.0__SITTING": {
+          "booster": "joint_0.0__SITTING.txt",
+          "booster_sha256": "a3a3dc004592f5fa5f38208c25f9212c9a723a91f74e01a072ef13d39fc55c23",
+          "calibration": "joint_0.0__SITTING.json",
+          "calibration_sha256": "b8f80ecd344fdaccdcb46358e2cdb88460563a447440858f00c25d148c666fa4"
+        },
+        "joint_0.25__SITTING": {
+          "booster": "joint_0.25__SITTING.txt",
+          "booster_sha256": "c9ebc5d37ffaee9b5d024e84fb83973726ea00379ef32be60cdc1bb17e81effd",
+          "calibration": "joint_0.25__SITTING.json",
+          "calibration_sha256": "01b5de90422f6cc0e0fcd2dd541f8da3834e2aec5842b4db170281367d5323eb"
+        },
+        "joint_0.5__SITTING": {
+          "booster": "joint_0.5__SITTING.txt",
+          "booster_sha256": "6a9ce6b5a38a1015081c0dcc67b7a971118315a10a67f5cc7b9152f35377f9e7",
+          "calibration": "joint_0.5__SITTING.json",
+          "calibration_sha256": "2b82cf7d22e265c583e72cad49de8a7e637fac5bd15b7c54795ee25850f95d2c"
+        },
+        "movement__OR_standing": {
+          "booster": "movement__OR_standing.txt",
+          "booster_sha256": "e44e0c199a2dc1172df6c9ef303eb2b9fdc1aae9e860ee773acd9fd9f041ac03",
+          "calibration": "movement__OR_standing.json",
+          "calibration_sha256": "03a7ef7b1db5735fd5546585ae0837e2982172a95928571f5205cca35c7470c8"
+        },
+        "location__OR_standing": {
+          "booster": "location__OR_standing.txt",
+          "booster_sha256": "df1dc2330133c98c6944f0208a0fa3873a337204a2cf906dd7deb37316890e1c",
+          "calibration": "location__OR_standing.json",
+          "calibration_sha256": "7ac0ec62f3c3c4c830f2cd9ca3030dfc54b9a3cbf2f845feb615fb4d39f52fa5"
+        },
+        "audio__OR_standing": {
+          "booster": "audio__OR_standing.txt",
+          "booster_sha256": "7e196faa988dd842ecac1a4392790ade9840d96086db3ed1f59fa28a928fae50",
+          "calibration": "audio__OR_standing.json",
+          "calibration_sha256": "f3e3a5e3f97526486a73865698d4caab12bf552562dbd3e8a37aaeb1cc1fceaf"
+        },
+        "joint_0.0__OR_standing": {
+          "booster": "joint_0.0__OR_standing.txt",
+          "booster_sha256": "744dc78e88cc18670b19490cf8f6b7b0a8910639dcfbc224315a47cc3d403fc4",
+          "calibration": "joint_0.0__OR_standing.json",
+          "calibration_sha256": "c87c601499ba6110f34921d80f703ee7b8b612e1ede7c3c468778a9f61cf11aa"
+        },
+        "joint_0.25__OR_standing": {
+          "booster": "joint_0.25__OR_standing.txt",
+          "booster_sha256": "c88210b00485322d66e226460dfba567c32cf9719379a571c537e67ea61de1dc",
+          "calibration": "joint_0.25__OR_standing.json",
+          "calibration_sha256": "4bd4d27ace51b5e180e2dd87652b37ae8e92bd750ce10ad238a9fcddf1cc66d1"
+        },
+        "joint_0.5__OR_standing": {
+          "booster": "joint_0.5__OR_standing.txt",
+          "booster_sha256": "ccd0d3c3823a6af23f0ecae19df2133800a3924b47c6065916a215ef2cf4eeea",
+          "calibration": "joint_0.5__OR_standing.json",
+          "calibration_sha256": "cfe4d33377696287dbac5d761cb0bee871d99c06fcf44d9421e3a653bd87abe4"
+        },
+        "movement__LYING_DOWN": {
+          "booster": "movement__LYING_DOWN.txt",
+          "booster_sha256": "43bef1c835ae9db87be5ab381acfb0276dc0329f238c2b9b367bb3e94da7ccfe",
+          "calibration": "movement__LYING_DOWN.json",
+          "calibration_sha256": "8a46f84518dcd1878938b5424dc34664cbe3287ae73703f4d0fd627b67d1bd09"
+        },
+        "location__LYING_DOWN": {
+          "booster": "location__LYING_DOWN.txt",
+          "booster_sha256": "822158a24e6b1bd2e4888006ba71dcedd9c580fd64b839fa854a9bdddde298cd",
+          "calibration": "location__LYING_DOWN.json",
+          "calibration_sha256": "469dac471cbd876944398f3f7065952b9afcee2a0f8b7f8903cc72946404bc6a"
+        },
+        "audio__LYING_DOWN": {
+          "booster": "audio__LYING_DOWN.txt",
+          "booster_sha256": "d9848c6d6790f5a54debcd9d1c31da4bbeec87dd9df0fdc395aff6ed3030ce52",
+          "calibration": "audio__LYING_DOWN.json",
+          "calibration_sha256": "31da73ca471eac06b21e5b89a8ab5611dbd4e2f2ade4051ed9b98446aab2fd16"
+        },
+        "joint_0.0__LYING_DOWN": {
+          "booster": "joint_0.0__LYING_DOWN.txt",
+          "booster_sha256": "942c4308a2e4d4d25eca52b2b660e17b7927d202e3d53c40b2a6d834ed111d29",
+          "calibration": "joint_0.0__LYING_DOWN.json",
+          "calibration_sha256": "907ebbfe23ddfa3f159b311a864d376acdd4cd88f0c3c78f49f16377a08701b6"
+        },
+        "joint_0.25__LYING_DOWN": {
+          "booster": "joint_0.25__LYING_DOWN.txt",
+          "booster_sha256": "a8fbbd92b51b4ef24a58527affe0d701849e4a403fab8776a86c425a4e1415a9",
+          "calibration": "joint_0.25__LYING_DOWN.json",
+          "calibration_sha256": "7e01a0fc1831c14004e898eebf23eac6f481c1d41e731e5103dd1ba0411301fb"
+        },
+        "joint_0.5__LYING_DOWN": {
+          "booster": "joint_0.5__LYING_DOWN.txt",
+          "booster_sha256": "77471a21f39306ba5c15f03db4122168ad209d34bc592c5c02a8a7741703e89c",
+          "calibration": "joint_0.5__LYING_DOWN.json",
+          "calibration_sha256": "94dfd83a5bc323bf42c247953c2907e42d951c537b2ebbb503916fcb7c869ddd"
+        },
+        "movement__BICYCLING": {
+          "booster": "movement__BICYCLING.txt",
+          "booster_sha256": "154270ea1c15a19a43aa75d140eb120c0b6f6985c87c4885f76988c97f7320e6",
+          "calibration": "movement__BICYCLING.json",
+          "calibration_sha256": "7aace487d7e119a670819e39d0d3148405b6d0a7fcae80ccfd592381ecf08ed1"
+        },
+        "location__BICYCLING": {
+          "booster": "location__BICYCLING.txt",
+          "booster_sha256": "eff124f7c95f56c8217147c2aae929f64027d33e6c16d7b978fe84a61b1f6e8b",
+          "calibration": "location__BICYCLING.json",
+          "calibration_sha256": "81e6deaee1a264f9151bafc6ebbce40db1daf2e5fa7cece75aba5f23ccf1aabd"
+        },
+        "audio__BICYCLING": {
+          "booster": "audio__BICYCLING.txt",
+          "booster_sha256": "177175d255c79d1d3ce53bc43b901832be15b85e32101d4bd985f6cc1037960f",
+          "calibration": "audio__BICYCLING.json",
+          "calibration_sha256": "d5c97568a52efa069e2b786a3552a78ad0f52c40b407fa78a575530a57284a0c"
+        },
+        "joint_0.0__BICYCLING": {
+          "booster": "joint_0.0__BICYCLING.txt",
+          "booster_sha256": "b3a30fa77cfe804d5f895a34664436b0521c250ec90eef23f10ed69f8a48ac10",
+          "calibration": "joint_0.0__BICYCLING.json",
+          "calibration_sha256": "bf89d64d31e7832e550fe496d9e860b38eb03d430d164c264ac86aa26c98ccad"
+        },
+        "joint_0.25__BICYCLING": {
+          "booster": "joint_0.25__BICYCLING.txt",
+          "booster_sha256": "83c8a4d5a9ea23a832e78e131d537129c139dafeac900717b7049bfbc2b937ed",
+          "calibration": "joint_0.25__BICYCLING.json",
+          "calibration_sha256": "d72b1299ae48269a800405978ec80bcd13ee9dde9100a31010bd20ce511881b5"
+        },
+        "joint_0.5__BICYCLING": {
+          "booster": "joint_0.5__BICYCLING.txt",
+          "booster_sha256": "1dd38734b02c9a1caf071a6f40fbed40d3d0d39a4aee93ef89efee44c1098180",
+          "calibration": "joint_0.5__BICYCLING.json",
+          "calibration_sha256": "4b7d8b87487d98755517316a3857ff11060dc49a6cd442b80bee285049cbd6f6"
+        },
+        "movement__IN_A_CAR": {
+          "booster": "movement__IN_A_CAR.txt",
+          "booster_sha256": "fa0adf66fc80a05150dfe618246f3caf7643eaebb801b88b630c81dbe9172b60",
+          "calibration": "movement__IN_A_CAR.json",
+          "calibration_sha256": "099588eebe70997d1b545bffc6a018b63f2fa0348bf42a30fd24d8efa42fafbc"
+        },
+        "location__IN_A_CAR": {
+          "booster": "location__IN_A_CAR.txt",
+          "booster_sha256": "333c96fdbfd6ef66b75c194c7e18eba50368cb9b5e703870af73e19a4caf5471",
+          "calibration": "location__IN_A_CAR.json",
+          "calibration_sha256": "bb4ffd17983e384d314dba93d94e953893f881ef924bce7b623d63a45af5c7fa"
+        },
+        "audio__IN_A_CAR": {
+          "booster": "audio__IN_A_CAR.txt",
+          "booster_sha256": "321d72e19484956d75f13eeb5f0317bd5516b05af67d4d3db74adff84ae6a43a",
+          "calibration": "audio__IN_A_CAR.json",
+          "calibration_sha256": "75577a11a67cbfdc75109cd42657cffda00fcfccce5f8f6301cc6075704d650a"
+        },
+        "joint_0.0__IN_A_CAR": {
+          "booster": "joint_0.0__IN_A_CAR.txt",
+          "booster_sha256": "51cbe67f93e01938acde8d83091df3dbbbe69ccf369f5a6631cb80c26b28d3c0",
+          "calibration": "joint_0.0__IN_A_CAR.json",
+          "calibration_sha256": "6ac8f3987ae2fc82ed7299dffcdaa0438123615d1ad45ccf25fff92342ceaaa0"
+        },
+        "joint_0.25__IN_A_CAR": {
+          "booster": "joint_0.25__IN_A_CAR.txt",
+          "booster_sha256": "fba8d52d03e386fd201f2dac1937daa777b8b8a77b4f3eaacc199d907275a1f3",
+          "calibration": "joint_0.25__IN_A_CAR.json",
+          "calibration_sha256": "e251cf06f24ce7063921b21072f09c28bf5cf247d5386fefe144dd758f34f54a"
+        },
+        "joint_0.5__IN_A_CAR": {
+          "booster": "joint_0.5__IN_A_CAR.txt",
+          "booster_sha256": "78208073493dcbe58fe7e12d834dd3f605c578b13c146143bd3ef06dcd1bf9f8",
+          "calibration": "joint_0.5__IN_A_CAR.json",
+          "calibration_sha256": "400fdf2c4032c8ac1cf8a9fb94d7abbb134167b9173a0e3db327f86ecfedc654"
+        },
+        "movement__ON_A_BUS": {
+          "booster": "movement__ON_A_BUS.txt",
+          "booster_sha256": "be230a1e01e2d1de562fa238bc61bca437df888301d6c8483d953f6c213a38ab",
+          "calibration": "movement__ON_A_BUS.json",
+          "calibration_sha256": "f016b69417c8b4b569bdba69c577253f30b5f139da599eb5f6a2f5b411b2b9ea"
+        },
+        "location__ON_A_BUS": {
+          "booster": "location__ON_A_BUS.txt",
+          "booster_sha256": "af990427c1ffb56e76c3b50d0a5c318a1afd31f657b947bedae3de3c57061d7f",
+          "calibration": "location__ON_A_BUS.json",
+          "calibration_sha256": "57c8ef9b0e71e07e9ecfee3d9b95c7da8bf7a507a755c89db7eb3a200e94a00c"
+        },
+        "audio__ON_A_BUS": {
+          "booster": "audio__ON_A_BUS.txt",
+          "booster_sha256": "d3fa60de4d3163c3e1fe91af010d2f3f3b640c128cb1eb8fd5ebebae2045d84f",
+          "calibration": "audio__ON_A_BUS.json",
+          "calibration_sha256": "5ca470d07bc6499094c56a7510d959c99a3a8e4cd8574ecc95d3109dd1f9f41c"
+        },
+        "joint_0.0__ON_A_BUS": {
+          "booster": "joint_0.0__ON_A_BUS.txt",
+          "booster_sha256": "21545fbaecb1004e356ee6b273903bd8e6f8d62e77355d917b01aed2e167d2c8",
+          "calibration": "joint_0.0__ON_A_BUS.json",
+          "calibration_sha256": "e91923580215308bac2787ee6b3b37667eb475c5a9a837f1da49fc8068705f5e"
+        },
+        "joint_0.25__ON_A_BUS": {
+          "booster": "joint_0.25__ON_A_BUS.txt",
+          "booster_sha256": "9882116ec0a9103b1adf6bdb13dd5e656520aaf89cdd61fd430b36e8f82cf435",
+          "calibration": "joint_0.25__ON_A_BUS.json",
+          "calibration_sha256": "754b4ddd7fc61a31b49bdecb1d88c5f1a60e248bf2dfba80aafd53144e741bf5"
+        },
+        "joint_0.5__ON_A_BUS": {
+          "booster": "joint_0.5__ON_A_BUS.txt",
+          "booster_sha256": "86c04407243fb6bd6f19f1aedcde29eab2b7bea7106e6706765c90c2113ca0d0",
+          "calibration": "joint_0.5__ON_A_BUS.json",
+          "calibration_sha256": "e8592baf1fa4b9398a139f0c8db9bb329041bfaefade88192087308e2cd6f513"
+        },
+        "movement__OR_outside": {
+          "booster": "movement__OR_outside.txt",
+          "booster_sha256": "b15619d6dc88797f650cd0d0c62be3d87076af06e3534bb685743bec1d2b6cb5",
+          "calibration": "movement__OR_outside.json",
+          "calibration_sha256": "c17f3273eede08f82754b9525fb13c98d60e2aca73f262384defd45d0c4d068f"
+        },
+        "location__OR_outside": {
+          "booster": "location__OR_outside.txt",
+          "booster_sha256": "03c3da9d4a1c82959901cf05d5db90ca7516d20e961167498747796b7f04f00d",
+          "calibration": "location__OR_outside.json",
+          "calibration_sha256": "19d6df8658d8055a8dca3928aa59ccc42c2475ce4c337b0945ca03f2856d8444"
+        },
+        "audio__OR_outside": {
+          "booster": "audio__OR_outside.txt",
+          "booster_sha256": "cf3a7281c75af457711ab957ae43120e24cdea2dffedd425171889b247fb55a5",
+          "calibration": "audio__OR_outside.json",
+          "calibration_sha256": "f45eddd65ba5ab68fb03a85f22cef4f1fb8399b85cf693a067df7218847ab329"
+        },
+        "joint_0.0__OR_outside": {
+          "booster": "joint_0.0__OR_outside.txt",
+          "booster_sha256": "2de8fbece8d698fc14b83e222ffe17a9e9d99f64725ef276620f9c36428dee46",
+          "calibration": "joint_0.0__OR_outside.json",
+          "calibration_sha256": "bf622c6b1f3a9a787aaafe991dc5a13c6187887530d97441140125296f6a9f1c"
+        },
+        "joint_0.25__OR_outside": {
+          "booster": "joint_0.25__OR_outside.txt",
+          "booster_sha256": "0a868cb2b37072c3a525a0dde03b9f53f400f6af0d3a430b6c31e55d4e844b96",
+          "calibration": "joint_0.25__OR_outside.json",
+          "calibration_sha256": "41624c51a6e6e8fc40868f95a1ae9d989ab22821cf1a5edcc743a85c95c7cad6"
+        },
+        "joint_0.5__OR_outside": {
+          "booster": "joint_0.5__OR_outside.txt",
+          "booster_sha256": "ec8598e8a299586fbba9e1aed15f5b84a54de20f28bfc27f25a67e3fe71fc83f",
+          "calibration": "joint_0.5__OR_outside.json",
+          "calibration_sha256": "1c6341288fe07998139d8860b689bd6f0abf7841b04554c76a4496679da07f8e"
+        },
+        "movement__OR_indoors": {
+          "booster": "movement__OR_indoors.txt",
+          "booster_sha256": "a4b9e735e03359b11e203fe53fea3ea99170d7b0f55405503ed0519d2d05637c",
+          "calibration": "movement__OR_indoors.json",
+          "calibration_sha256": "11cf2bec4dd09d3e346d3a2bb768ca55feda10098edfa188f6403ff37af47773"
+        },
+        "location__OR_indoors": {
+          "booster": "location__OR_indoors.txt",
+          "booster_sha256": "2ad8bd64d16253797c37e6896cdc62a6a05a6baba56bf1e75ed7ac95801797a0",
+          "calibration": "location__OR_indoors.json",
+          "calibration_sha256": "b3f2209db182eeac6fffd9ed5697651e0bf14dd64b6b197cba4689c1733e77e9"
+        },
+        "audio__OR_indoors": {
+          "booster": "audio__OR_indoors.txt",
+          "booster_sha256": "b506bc615e6d20e8020decc6d10aa763d0c28c0f90264a855bcbe7377694915b",
+          "calibration": "audio__OR_indoors.json",
+          "calibration_sha256": "30ecf31f0b59dd72d6af60578c531baec8cd78a0c75df992743df2f480c50390"
+        },
+        "joint_0.0__OR_indoors": {
+          "booster": "joint_0.0__OR_indoors.txt",
+          "booster_sha256": "e750647e94f0fc9d4538c3eef88a85168f22257237df8c33f99e71701e0017b7",
+          "calibration": "joint_0.0__OR_indoors.json",
+          "calibration_sha256": "24f2c316c057e54623ecb4f731b625aaad9885b687b0b03c30701a787d62a69f"
+        },
+        "joint_0.25__OR_indoors": {
+          "booster": "joint_0.25__OR_indoors.txt",
+          "booster_sha256": "72bf805df23ad6e71353ab9a4e3364fe877909d1f0cc8c6b8dbbc8182369d391",
+          "calibration": "joint_0.25__OR_indoors.json",
+          "calibration_sha256": "52634dd53faf76256927de01781cea48ec89b788f7cde2622e417d1f6d90ccb4"
+        },
+        "joint_0.5__OR_indoors": {
+          "booster": "joint_0.5__OR_indoors.txt",
+          "booster_sha256": "1d70cca213d6600d1283334b4353173879e708c917ff5fadfe01b91c0a3e53e1",
+          "calibration": "joint_0.5__OR_indoors.json",
+          "calibration_sha256": "fcfbf80d04685b60b156dad7b819c14f0640d65da730c5d580b01705a7387dac"
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "models": {
+        "movement__FIX_walking": {
+          "booster": "movement__FIX_walking.txt",
+          "booster_sha256": "3130b971a26556dcecbdfeab7bee8fa313bc6c49b1125c4410f9973e49b11e7b",
+          "calibration": "movement__FIX_walking.json",
+          "calibration_sha256": "39ee46ed1adedcacce53a0923945e9ee6a7a0a2b50e2d8d78bec9a3fcbfe5f54"
+        },
+        "location__FIX_walking": {
+          "booster": "location__FIX_walking.txt",
+          "booster_sha256": "1cc93e39dc0e6057d81c40ee3bed40297b49a79c9c6bc832312f68f2be5211df",
+          "calibration": "location__FIX_walking.json",
+          "calibration_sha256": "9feb27a628e2450ca55fe9643f224cb39bcae09b87443a618c741ed678ccc0bc"
+        },
+        "audio__FIX_walking": {
+          "booster": "audio__FIX_walking.txt",
+          "booster_sha256": "ec8d1a1f97965f6a1739af0aaa5afa75590cc316580292696eb26a5f663dbc8f",
+          "calibration": "audio__FIX_walking.json",
+          "calibration_sha256": "2ba6b44a111d2ec6278a72ad5987e69cf76fc6dd31d7dcd6d8386a9a23f37352"
+        },
+        "joint_0.0__FIX_walking": {
+          "booster": "joint_0.0__FIX_walking.txt",
+          "booster_sha256": "49cbf91181a54f44463904e58963f0f5963a51574a18a5ceec530c3d625e1b5b",
+          "calibration": "joint_0.0__FIX_walking.json",
+          "calibration_sha256": "9a31496d67bee530939984c1fc0da41fc3a9bb1f1effaa072e1a445cb28b3045"
+        },
+        "joint_0.25__FIX_walking": {
+          "booster": "joint_0.25__FIX_walking.txt",
+          "booster_sha256": "9bebe51d11057312409a2b86d8035ec6b63380cfa561e3e4bec314f3646c1bb3",
+          "calibration": "joint_0.25__FIX_walking.json",
+          "calibration_sha256": "2c65b1406cecfd47f4ecbea6e0364aa9e20503c9a0cd0acdf327f2859858f6a9"
+        },
+        "joint_0.5__FIX_walking": {
+          "booster": "joint_0.5__FIX_walking.txt",
+          "booster_sha256": "fc498c25660f729cbdc3e9bcf9d23f961ee902f1f6cd980a5ed31ff9430f34f0",
+          "calibration": "joint_0.5__FIX_walking.json",
+          "calibration_sha256": "8877b7a79a60fd43fb2931413184829d2c2a8b89ee3b0526c53018210de26d92"
+        },
+        "movement__FIX_running": {
+          "booster": "movement__FIX_running.txt",
+          "booster_sha256": "774eb5eacc933a6a38d4bb9a4f0480118ddcf7a23791177ccf565ae2e6aafe31",
+          "calibration": "movement__FIX_running.json",
+          "calibration_sha256": "d89e61ab67086a2cf59a0e048f82edab91bc371f0e9526b90596f46d1a657d90"
+        },
+        "location__FIX_running": {
+          "booster": "location__FIX_running.txt",
+          "booster_sha256": "e4649fb334e6899d19437140bd7e1eee9f244a539ad984fcca88072acd8d6644",
+          "calibration": "location__FIX_running.json",
+          "calibration_sha256": "82cbdd320284a411432d3e6c9dd51b26d910b7f329459cf7eb1e0d6201d94d7f"
+        },
+        "audio__FIX_running": {
+          "booster": "audio__FIX_running.txt",
+          "booster_sha256": "350e8b9f3eb9ecf61cbb5eaeb5a3912783f94d2e798586cc7b3e81a172c72b42",
+          "calibration": "audio__FIX_running.json",
+          "calibration_sha256": "cf54029079ef94c77b6696189f7b83e0cea5f06ff5c7dc1078b81da302cf1cb6"
+        },
+        "joint_0.0__FIX_running": {
+          "booster": "joint_0.0__FIX_running.txt",
+          "booster_sha256": "6373772cfa7134d31bf7f929828e226080ba0a62358cee274a90409bd01fe177",
+          "calibration": "joint_0.0__FIX_running.json",
+          "calibration_sha256": "dd55170a7373c1f9054344061ad662185119a4ee5c3d79ddaf49ea7f23f4179f"
+        },
+        "joint_0.25__FIX_running": {
+          "booster": "joint_0.25__FIX_running.txt",
+          "booster_sha256": "54585951b4284358375a5af307a268b2a0a257b89d5cc8b50ee21f11982200a5",
+          "calibration": "joint_0.25__FIX_running.json",
+          "calibration_sha256": "09cceb2981a540453588d2d9bf4c3038ec3a77b82f146b5beda1c64c7cf898fd"
+        },
+        "joint_0.5__FIX_running": {
+          "booster": "joint_0.5__FIX_running.txt",
+          "booster_sha256": "79923e23675fb47b2b66217a4aab03cc52c380a273ca77abd10b9a8c7ffcc539",
+          "calibration": "joint_0.5__FIX_running.json",
+          "calibration_sha256": "9c8e73d2415fceeb2bd7e2c71352193f3cd426760a94bd877711c94580f12f40"
+        },
+        "movement__SITTING": {
+          "booster": "movement__SITTING.txt",
+          "booster_sha256": "892e3a7da5ff25107a6a0ef5a02adcb1e869daaced816abd360d4a6c2f4f773f",
+          "calibration": "movement__SITTING.json",
+          "calibration_sha256": "313029058d2014b68a026f17752ed3cf32ccb4f08f3ad299211e0db67847d5cd"
+        },
+        "location__SITTING": {
+          "booster": "location__SITTING.txt",
+          "booster_sha256": "cf3bb1601c66aaf743e12ac15ca5974f7d85620cabba903c638a3213bc3c1b2b",
+          "calibration": "location__SITTING.json",
+          "calibration_sha256": "551ed0330eba56c72bb1bf0c191590363c9dd6891e52f8c6d1ad8f8ccee60986"
+        },
+        "audio__SITTING": {
+          "booster": "audio__SITTING.txt",
+          "booster_sha256": "cb123424b43ccabc071292c690ca3c1f5a17669f258c3f617811188d541b8692",
+          "calibration": "audio__SITTING.json",
+          "calibration_sha256": "b528f595e3194a866dd01d1464708f6fe2be65c77cf1d63b7ce2ab0500f48f1f"
+        },
+        "joint_0.0__SITTING": {
+          "booster": "joint_0.0__SITTING.txt",
+          "booster_sha256": "5a707701f5b68af80232910024208be5791d57a7089ec04114105f849f80b0f4",
+          "calibration": "joint_0.0__SITTING.json",
+          "calibration_sha256": "ebc6873ec2225dc45bd6b0924b316fbaf21c00922aab8790630b3d9a5055a1d0"
+        },
+        "joint_0.25__SITTING": {
+          "booster": "joint_0.25__SITTING.txt",
+          "booster_sha256": "36d23db51e8e797ded58300d22127e86afb3d592eb51611dd56961ad3a1d2b2c",
+          "calibration": "joint_0.25__SITTING.json",
+          "calibration_sha256": "3eea5e8e553eb7c7535c007d0d4bfda9a8f591f45e9856c94a41cfe682036535"
+        },
+        "joint_0.5__SITTING": {
+          "booster": "joint_0.5__SITTING.txt",
+          "booster_sha256": "2a2f176ea3fc8cbe79ced396cbef876124f4b2b2b97ccf17470b4205b6572919",
+          "calibration": "joint_0.5__SITTING.json",
+          "calibration_sha256": "b8fead084987856fe4ded1d851e99d9b0bd32539a252332459c60861d8ff6227"
+        },
+        "movement__OR_standing": {
+          "booster": "movement__OR_standing.txt",
+          "booster_sha256": "156b3a0fbb2b1293774d21d0a5efc5bb1c7d05aa337c87faa5dc4d1e14bb2ae3",
+          "calibration": "movement__OR_standing.json",
+          "calibration_sha256": "7d9185a7f7512626d6691e4937f1584e03f0a033d7ee2b8e63ce08ea7723a9fd"
+        },
+        "location__OR_standing": {
+          "booster": "location__OR_standing.txt",
+          "booster_sha256": "e8e51a412b804a211ab5041883ca54611ffdd9e08993073d486cca9d633021ea",
+          "calibration": "location__OR_standing.json",
+          "calibration_sha256": "310ad41763155c336a50f2f5cfd9a6331859cf0721152051ae8c186284ed6de5"
+        },
+        "audio__OR_standing": {
+          "booster": "audio__OR_standing.txt",
+          "booster_sha256": "0f22071963460e8e9e00ac10106aa2bc9c207ee437bb3bc55c83af24c51d4839",
+          "calibration": "audio__OR_standing.json",
+          "calibration_sha256": "db1b53cc80d572a21550b4018222fc3c447b6c298aeaa825073e7745655a6855"
+        },
+        "joint_0.0__OR_standing": {
+          "booster": "joint_0.0__OR_standing.txt",
+          "booster_sha256": "5d361eecf1ce9283b02aa995598bebb38d48bdd8dcedf8c326d6035669338c18",
+          "calibration": "joint_0.0__OR_standing.json",
+          "calibration_sha256": "5b97a98fd984d78dc138c13b0243819a2ee91d3698a4575e0e01abdc9d9d2c96"
+        },
+        "joint_0.25__OR_standing": {
+          "booster": "joint_0.25__OR_standing.txt",
+          "booster_sha256": "945030be777707d8535ed3c702bff3a47171b98a5520ba902cbaf07bdd835575",
+          "calibration": "joint_0.25__OR_standing.json",
+          "calibration_sha256": "cc5b79bf656a0d598f7c43e9f2fc84676caf41798be806d9f39055fc2f363eb5"
+        },
+        "joint_0.5__OR_standing": {
+          "booster": "joint_0.5__OR_standing.txt",
+          "booster_sha256": "f3a685b291dece4c2cb9a3170427586b78d2045322744e9fdb0455ed58fa06d7",
+          "calibration": "joint_0.5__OR_standing.json",
+          "calibration_sha256": "54ca719806f6783063cbbe437b6858b1e965eada13d7786171975b5a9ca7cfdf"
+        },
+        "movement__LYING_DOWN": {
+          "booster": "movement__LYING_DOWN.txt",
+          "booster_sha256": "1953ddc4511fc24fcc9bfc5edb9941b61c302d38d984e9d20858b2a0570a7a7a",
+          "calibration": "movement__LYING_DOWN.json",
+          "calibration_sha256": "24f8e55233f4513e9556c43149decc2a338942c15116295671474f073a2e7aed"
+        },
+        "location__LYING_DOWN": {
+          "booster": "location__LYING_DOWN.txt",
+          "booster_sha256": "3a303ae87b4c52bb05458faf635e5edf85cfe3d4eb9e0c2b079c37cfc87c0abc",
+          "calibration": "location__LYING_DOWN.json",
+          "calibration_sha256": "72bd7363751e005059d1c31cb8992e216c02e40ba022427dd35f22c698178006"
+        },
+        "audio__LYING_DOWN": {
+          "booster": "audio__LYING_DOWN.txt",
+          "booster_sha256": "b2a88d6eddad18c38c584401ce977526919326bd1d9fba35c6cd4e1180030f93",
+          "calibration": "audio__LYING_DOWN.json",
+          "calibration_sha256": "fe3c2185b62cab114890c7f847587ed71b5900198cd6def80ff4537dccf3e6d6"
+        },
+        "joint_0.0__LYING_DOWN": {
+          "booster": "joint_0.0__LYING_DOWN.txt",
+          "booster_sha256": "7c5c1843c96b0a15436817244ca4fa26cf82af4d18d1c5df80438d50a554e028",
+          "calibration": "joint_0.0__LYING_DOWN.json",
+          "calibration_sha256": "2dab2c40d4ea6154c4504ec15de944a7711f782bcf50e1ff7d8c010bc2a02e09"
+        },
+        "joint_0.25__LYING_DOWN": {
+          "booster": "joint_0.25__LYING_DOWN.txt",
+          "booster_sha256": "c5caa2809543e2bc0841768020fc193f807f9c7085b6c96a898d5b006ac184cb",
+          "calibration": "joint_0.25__LYING_DOWN.json",
+          "calibration_sha256": "271e96d28edc720ca7176a539e96f81ab50bfee61b7b0904198bcabde56b38e8"
+        },
+        "joint_0.5__LYING_DOWN": {
+          "booster": "joint_0.5__LYING_DOWN.txt",
+          "booster_sha256": "2d4942db7744951c87d2311f0980974288a57477a8649b27d547d263a46097f8",
+          "calibration": "joint_0.5__LYING_DOWN.json",
+          "calibration_sha256": "8f01e53ee15fbc8d875f68eb938291b49c3eda6c49f7e176811771de00dafc6d"
+        },
+        "movement__BICYCLING": {
+          "booster": "movement__BICYCLING.txt",
+          "booster_sha256": "51d5e4c021d3db4d20bf55e02b7ab7ff4e6848e1fa956c56890c79e9039d4e05",
+          "calibration": "movement__BICYCLING.json",
+          "calibration_sha256": "00119d9b5c9749cc95c45cf4348957a37cd0340dccf91e6b458287cf85630d29"
+        },
+        "location__BICYCLING": {
+          "booster": "location__BICYCLING.txt",
+          "booster_sha256": "63f46ed193ec891458b6109ba45095a68be225b046ab5a040b4ff7590734700e",
+          "calibration": "location__BICYCLING.json",
+          "calibration_sha256": "b77d180ad984d8b02dffe8baca5a3a012e8cc8abcaf4354673832545890fc0c9"
+        },
+        "audio__BICYCLING": {
+          "booster": "audio__BICYCLING.txt",
+          "booster_sha256": "893ba8fd3cf73fd4d16b1607ee60df5dcc6ec1bb4390763bd4eb609b346867b2",
+          "calibration": "audio__BICYCLING.json",
+          "calibration_sha256": "9c493cdacea25bc97fb555c7cf1819a9df60e3d4432b41f67f4b5e92671ed414"
+        },
+        "joint_0.0__BICYCLING": {
+          "booster": "joint_0.0__BICYCLING.txt",
+          "booster_sha256": "faca3e8634f8286709de27d8293fe6111f8a0e0850075e8d8bf73d6b08585ce2",
+          "calibration": "joint_0.0__BICYCLING.json",
+          "calibration_sha256": "52774319c21039d87f43d87c22d4fdf25d9aee44b6ec61a07d89b6fa34484072"
+        },
+        "joint_0.25__BICYCLING": {
+          "booster": "joint_0.25__BICYCLING.txt",
+          "booster_sha256": "d2da9d13d1f8f8546024d925f32f524b4763d5b4504ea1dd3587f8e6de8e85c0",
+          "calibration": "joint_0.25__BICYCLING.json",
+          "calibration_sha256": "46aff37e0f6db8a79d47aac6481e9b3217bcdc949661ea140d27d0242451d795"
+        },
+        "joint_0.5__BICYCLING": {
+          "booster": "joint_0.5__BICYCLING.txt",
+          "booster_sha256": "af68b9e921fb80b8585d0de12049e8e22d06927248112a3aae826eea36211d84",
+          "calibration": "joint_0.5__BICYCLING.json",
+          "calibration_sha256": "5e643f232feec13c73bf612d5367a665211ef2ffafec6a75e17266b89089fdd3"
+        },
+        "movement__IN_A_CAR": {
+          "booster": "movement__IN_A_CAR.txt",
+          "booster_sha256": "8b6ec5b8c0e9682f02f78ecf58f3476233c8b14e788c03208674da2fc5274d3b",
+          "calibration": "movement__IN_A_CAR.json",
+          "calibration_sha256": "1c129af325d137a0c52e8ed7d2b900cc96aadc8675bb5709461dda50da18dcda"
+        },
+        "location__IN_A_CAR": {
+          "booster": "location__IN_A_CAR.txt",
+          "booster_sha256": "d6b74eabbb9b3556897809281c5ecb90340de2933ed2c9002ddebbc23d2ad960",
+          "calibration": "location__IN_A_CAR.json",
+          "calibration_sha256": "7ea9873f8fc8d58cd3742e37dc5eef2d3d84dc26da08a3ca9d4aa3e706eaa592"
+        },
+        "audio__IN_A_CAR": {
+          "booster": "audio__IN_A_CAR.txt",
+          "booster_sha256": "15b0898c5b80458a7ffc8b089e7bd05b40e83c7e4f4d0a90ebe0d3b541c1c3d9",
+          "calibration": "audio__IN_A_CAR.json",
+          "calibration_sha256": "4b3212210bd9bbdf96b36235d8d39b9c81a828b73aabef764d8ee28e0e0c6e77"
+        },
+        "joint_0.0__IN_A_CAR": {
+          "booster": "joint_0.0__IN_A_CAR.txt",
+          "booster_sha256": "53635c0780e058fe699565d7b26a1161acbaee71248a3dcf13df20e2e92167ca",
+          "calibration": "joint_0.0__IN_A_CAR.json",
+          "calibration_sha256": "30b2a78eede082512895ebd29648ba6c5e956f5c4a194abea234ca2125caca65"
+        },
+        "joint_0.25__IN_A_CAR": {
+          "booster": "joint_0.25__IN_A_CAR.txt",
+          "booster_sha256": "dbefe5b095c9a8588b73d816abd034b3f9643d47e3fb335eacb4cf13c5eea66c",
+          "calibration": "joint_0.25__IN_A_CAR.json",
+          "calibration_sha256": "0b10ba2f2da0b4f23665f30d9e612ccd74d79ddd511f7761ecc3b2cdf2227ecc"
+        },
+        "joint_0.5__IN_A_CAR": {
+          "booster": "joint_0.5__IN_A_CAR.txt",
+          "booster_sha256": "85d856cdd97afaa2264c11796d0f03ce4bd90b4ac8ffdaefeab126db52e3c8cf",
+          "calibration": "joint_0.5__IN_A_CAR.json",
+          "calibration_sha256": "901350a53f350849f121d22d2786091f8a346cc63a66f29377d9328611ba67de"
+        },
+        "movement__ON_A_BUS": {
+          "booster": "movement__ON_A_BUS.txt",
+          "booster_sha256": "73e541f30cb5956767023ded3a98bd97f2f5ca1d5619c7b6fbbb94c6476c2ab0",
+          "calibration": "movement__ON_A_BUS.json",
+          "calibration_sha256": "4e91f0755e85f45353d82be52793015b1db01eccc6fcc53f8dd3d28e0d4d00c9"
+        },
+        "location__ON_A_BUS": {
+          "booster": "location__ON_A_BUS.txt",
+          "booster_sha256": "a5dfcc2f553a36a81bf5ae4ca4ed6d9de6a50e39f0c3d156a52f72d26a84d3b2",
+          "calibration": "location__ON_A_BUS.json",
+          "calibration_sha256": "dc7c37ec8c61cbf4dc5606ec097f245fb5f610be877f1b49baa1c6b85abfbfeb"
+        },
+        "audio__ON_A_BUS": {
+          "booster": "audio__ON_A_BUS.txt",
+          "booster_sha256": "edd4d9559f592ebb7e640d2c609ae7638a49226f5de9739767c7d925cbb5a606",
+          "calibration": "audio__ON_A_BUS.json",
+          "calibration_sha256": "9a34a23ae947f76ecfd4361ad8d84ce10fe8186e930b38856f8d57212079f735"
+        },
+        "joint_0.0__ON_A_BUS": {
+          "booster": "joint_0.0__ON_A_BUS.txt",
+          "booster_sha256": "01a778764cf6fcdea6890f200d3deea2ed7a4c5bd2726d199fae4738109ed9c3",
+          "calibration": "joint_0.0__ON_A_BUS.json",
+          "calibration_sha256": "a67fb8a218f8e0427ca1b2ff5c3945b87db083611cd048f7278b4a528d44b9c1"
+        },
+        "joint_0.25__ON_A_BUS": {
+          "booster": "joint_0.25__ON_A_BUS.txt",
+          "booster_sha256": "28559ab6fb11c90eb9e1ea45367dfa71696a1dfdd65df0bd8e5b439c498cd0ad",
+          "calibration": "joint_0.25__ON_A_BUS.json",
+          "calibration_sha256": "01fb6ce471294f6731353013fae748ace8124a729d1e5ec4937f0673bf03c488"
+        },
+        "joint_0.5__ON_A_BUS": {
+          "booster": "joint_0.5__ON_A_BUS.txt",
+          "booster_sha256": "d2d593c11476d59512f1d3a122d708ac40c61a0503fe66f02570c4d747188d37",
+          "calibration": "joint_0.5__ON_A_BUS.json",
+          "calibration_sha256": "36fa6e48eebfa7c82b352bc8eb344cd75b4273a79aff9e70c1c44a926131b27a"
+        },
+        "movement__OR_outside": {
+          "booster": "movement__OR_outside.txt",
+          "booster_sha256": "e4ae8638ed250a98e54c50404a7e02dc3dcce00f99b8550ab981e6a017b848f3",
+          "calibration": "movement__OR_outside.json",
+          "calibration_sha256": "0e933742bf578ebc248b9359b21a2e0cd8c682e53ac7eeff79a70687fd26645c"
+        },
+        "location__OR_outside": {
+          "booster": "location__OR_outside.txt",
+          "booster_sha256": "d2c3f03761b57bbce94e0d7697d044ad08933b11de57bf6713a595728415748e",
+          "calibration": "location__OR_outside.json",
+          "calibration_sha256": "a52429248e5d945eeb7147677e3293cc050cf9f1dd6c923163510c99d211dbb2"
+        },
+        "audio__OR_outside": {
+          "booster": "audio__OR_outside.txt",
+          "booster_sha256": "2cc476c916dad903b39fd0ff0036e43511f58ac41b47dfda43a03e902e9b090b",
+          "calibration": "audio__OR_outside.json",
+          "calibration_sha256": "f18207d25d21373651bed6a631e679f5137d1cb7a1b00151afedd18055a5168e"
+        },
+        "joint_0.0__OR_outside": {
+          "booster": "joint_0.0__OR_outside.txt",
+          "booster_sha256": "71a0d2c5e4dbf9c41e90eecb1bdbaba5dfb64609225f817b2f671012fdf91a59",
+          "calibration": "joint_0.0__OR_outside.json",
+          "calibration_sha256": "95138ae53c0e23d8d9b07099f65b2ac8930e743da8e51124ce3dddead9482c35"
+        },
+        "joint_0.25__OR_outside": {
+          "booster": "joint_0.25__OR_outside.txt",
+          "booster_sha256": "d388a7da2b4fdb88dad81eb3946bc3c8fda38ff8a16e881997aa35282309dad8",
+          "calibration": "joint_0.25__OR_outside.json",
+          "calibration_sha256": "cd282e0ab000c702e510cdcc126dc12a359e79055e30ab5e382d2dc2d1946548"
+        },
+        "joint_0.5__OR_outside": {
+          "booster": "joint_0.5__OR_outside.txt",
+          "booster_sha256": "74f075d3829d1796f36c9702c7c9930db399a16536a9e73b92c65a8e338d25f9",
+          "calibration": "joint_0.5__OR_outside.json",
+          "calibration_sha256": "4fbf33e7f8fb9fcb5f7f0bdc8deecd54e99a332801abd0cb46d8e9c3cb577aec"
+        },
+        "movement__OR_indoors": {
+          "booster": "movement__OR_indoors.txt",
+          "booster_sha256": "4c07dec9dead3f4c6401612712a6330d03bc007b92a2f08561acef90fda48f6b",
+          "calibration": "movement__OR_indoors.json",
+          "calibration_sha256": "4ecc44c147f20a6ff1e70af21969c089917acc4b44cedb382333529f9db17ebf"
+        },
+        "location__OR_indoors": {
+          "booster": "location__OR_indoors.txt",
+          "booster_sha256": "cd01319a791c507938327b0e427a87fa1a71c7becfcd70d21f05de1d9ba6e7e3",
+          "calibration": "location__OR_indoors.json",
+          "calibration_sha256": "e21d7fd5ae6ce8e7e28947d7efb618e14cae5427288a44a1878989ed293f859e"
+        },
+        "audio__OR_indoors": {
+          "booster": "audio__OR_indoors.txt",
+          "booster_sha256": "9089202993009cff9986448e31d37a01b4e7b3092f1df4f1d5c13f1addfdf7f6",
+          "calibration": "audio__OR_indoors.json",
+          "calibration_sha256": "745397c252547e4eccc31c6ea3d1f56e32504b260a43e212c28a1d0a39f52100"
+        },
+        "joint_0.0__OR_indoors": {
+          "booster": "joint_0.0__OR_indoors.txt",
+          "booster_sha256": "6e70fe607521d769397cae1cdfb5f1f8f60d8022cf4dd3ab286db94a6debadd8",
+          "calibration": "joint_0.0__OR_indoors.json",
+          "calibration_sha256": "2dfe51e0bacf1e788a81b83dd2e1f7028c057bea7ef265fb811e945cf063198e"
+        },
+        "joint_0.25__OR_indoors": {
+          "booster": "joint_0.25__OR_indoors.txt",
+          "booster_sha256": "d5091a60ce566ba7cee87abff994ba7641d6fa09ee83abed33a8e5805f1929ee",
+          "calibration": "joint_0.25__OR_indoors.json",
+          "calibration_sha256": "d2096afe49ac6b4b500a23dee281d2be33c047a4b57761040cdcb118611c917d"
+        },
+        "joint_0.5__OR_indoors": {
+          "booster": "joint_0.5__OR_indoors.txt",
+          "booster_sha256": "5dcb11fd9c8d2f23e45ff2de8d56dbc426455372a4bdbc154a128a972dba1eb5",
+          "calibration": "joint_0.5__OR_indoors.json",
+          "calibration_sha256": "a6343011b9710276f9505e386904a41261a96147e7d8df4ddc7b6662f59cbcbc"
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "models": {
+        "movement__FIX_walking": {
+          "booster": "movement__FIX_walking.txt",
+          "booster_sha256": "164a73650f151b26168bd9a91e370d5fdc15116e2426bad02ceb93acb1953601",
+          "calibration": "movement__FIX_walking.json",
+          "calibration_sha256": "ef37dc916fc220d0b8e7f7cd456ae8a45dd8561089057e6cfd16de797e2d6d5c"
+        },
+        "location__FIX_walking": {
+          "booster": "location__FIX_walking.txt",
+          "booster_sha256": "8864176248d86cc4f81e7eac8d5871832d2a688793983e2dcb323f56da7079c1",
+          "calibration": "location__FIX_walking.json",
+          "calibration_sha256": "9d3010014fb530ef6514cef0e489e89a6a95bb4ec049ef44cfdf754de853c703"
+        },
+        "audio__FIX_walking": {
+          "booster": "audio__FIX_walking.txt",
+          "booster_sha256": "2072ff29478961f5b6c3977286cabaf22d96f49d55c06db1a2a6526d8acf2286",
+          "calibration": "audio__FIX_walking.json",
+          "calibration_sha256": "c7db6d99c8c9a82ebeb4ad68660d753d090042c97126447eeb2e1bd36f9859fc"
+        },
+        "joint_0.0__FIX_walking": {
+          "booster": "joint_0.0__FIX_walking.txt",
+          "booster_sha256": "93026ed51ae4080140f4149e392cf65cadc01ebac49498e9f51deb968ef7438a",
+          "calibration": "joint_0.0__FIX_walking.json",
+          "calibration_sha256": "28a99feca69984dc10869e559a6f54b405f7b0244de002fb160c9a5c14ec2a81"
+        },
+        "joint_0.25__FIX_walking": {
+          "booster": "joint_0.25__FIX_walking.txt",
+          "booster_sha256": "659e7ce3c04e334b1d4fde47f86cd78136ef80572191ea828d0cafc48bd1c07d",
+          "calibration": "joint_0.25__FIX_walking.json",
+          "calibration_sha256": "8d3d1bf4ffaa115631e6d434ea537d31c4c113228f67ae431a92894056d96fcb"
+        },
+        "joint_0.5__FIX_walking": {
+          "booster": "joint_0.5__FIX_walking.txt",
+          "booster_sha256": "3260cdea43972173ee5e7fd262996c1ce70f29108c00707212b350186af7542c",
+          "calibration": "joint_0.5__FIX_walking.json",
+          "calibration_sha256": "b037c106c42803fd3c0969bac2e2ad4ec654917e71dbcf802a256537f3c65f8d"
+        },
+        "movement__FIX_running": {
+          "booster": "movement__FIX_running.txt",
+          "booster_sha256": "39fed0f58d66e6c01550d8ae81f8677022c299e6357ac024fb0b489dc396799c",
+          "calibration": "movement__FIX_running.json",
+          "calibration_sha256": "9d028a028f19a214d52f1ea03bc0ef287e6c9746824eaaa1514bea3904eed35b"
+        },
+        "location__FIX_running": {
+          "booster": "location__FIX_running.txt",
+          "booster_sha256": "df4b77a8baff1a1b6b9ff33bd04ba29abcd962c0ba7cfae379847e10dec5d394",
+          "calibration": "location__FIX_running.json",
+          "calibration_sha256": "d689a30499607418164b8ced6188bf24755d077f173ce68de4eceab1cd721841"
+        },
+        "audio__FIX_running": {
+          "booster": "audio__FIX_running.txt",
+          "booster_sha256": "66924e6202163dc5b2629c2fca1ef8748e2cae64eca004952cd8c64d678dbb1f",
+          "calibration": "audio__FIX_running.json",
+          "calibration_sha256": "b9a11e7db824785e5a83630fa61accb0cf75e2b6e0e5bfda308196f386909063"
+        },
+        "joint_0.0__FIX_running": {
+          "booster": "joint_0.0__FIX_running.txt",
+          "booster_sha256": "23eceef52d61d42a0d1e71461c33dc12a0138fb054084810ddc14045ae33539e",
+          "calibration": "joint_0.0__FIX_running.json",
+          "calibration_sha256": "fe5c7de5fe647f187d8f8f733adcb430dae63267933ff4b15897eb9fb54cd5eb"
+        },
+        "joint_0.25__FIX_running": {
+          "booster": "joint_0.25__FIX_running.txt",
+          "booster_sha256": "c8ac03ff51f4013b18c605faa6eaed688b4ba0bda8fdde5ec67e47635124efc1",
+          "calibration": "joint_0.25__FIX_running.json",
+          "calibration_sha256": "7daa94a57f05f055a4ddc194812bb295a30f70b1d8171b0a6b89a50f17e78083"
+        },
+        "joint_0.5__FIX_running": {
+          "booster": "joint_0.5__FIX_running.txt",
+          "booster_sha256": "fd2fe5e34e0c086f9a2ac22c6923ce49398cc86bda6a7c37eaf82eb6740b9a61",
+          "calibration": "joint_0.5__FIX_running.json",
+          "calibration_sha256": "a90a31ed00926dcfb6e317edc5ee6cb67ad19c5d504cd54192ac886094a5e467"
+        },
+        "movement__SITTING": {
+          "booster": "movement__SITTING.txt",
+          "booster_sha256": "2c81fa61c501d9be49868ca64e84859835c920c0f252f30eea646b79558ed233",
+          "calibration": "movement__SITTING.json",
+          "calibration_sha256": "5191992be2a0fd8c17efeb22a9e22afb8706f39f1555a44a113c74331aed603c"
+        },
+        "location__SITTING": {
+          "booster": "location__SITTING.txt",
+          "booster_sha256": "0f14215de6667a3b27fe83bb9c240538bb61e09967e3b8c2dc85c06955adef72",
+          "calibration": "location__SITTING.json",
+          "calibration_sha256": "fc635864e73e8143eeb4c36396db86e065e75f825808fe8644984bcab171d09c"
+        },
+        "audio__SITTING": {
+          "booster": "audio__SITTING.txt",
+          "booster_sha256": "9be05d10a65b39a1504fe74b272fb0a3c24643c9ccea3b19ca2a532729bffe03",
+          "calibration": "audio__SITTING.json",
+          "calibration_sha256": "59dea6bfda72c28f83795c775f999f660b93544e1f1e570eb77b5b2d973c7f1b"
+        },
+        "joint_0.0__SITTING": {
+          "booster": "joint_0.0__SITTING.txt",
+          "booster_sha256": "87614c9f9c2b6297186760878dde7d051b4f746fdb6a1b803293d38a0bae8def",
+          "calibration": "joint_0.0__SITTING.json",
+          "calibration_sha256": "10b639069b4d072744aa59eebc7f693717e7e460166bbfe5fe95184a41b404a7"
+        },
+        "joint_0.25__SITTING": {
+          "booster": "joint_0.25__SITTING.txt",
+          "booster_sha256": "89ddd77b53065fb1a32874e7349903e8400e9b408bf5eaa6978311460c8f8cff",
+          "calibration": "joint_0.25__SITTING.json",
+          "calibration_sha256": "e3d5428790def6a59dd2151a8396b9dbf9d47fc095c252ec0d667d33ad53501d"
+        },
+        "joint_0.5__SITTING": {
+          "booster": "joint_0.5__SITTING.txt",
+          "booster_sha256": "f8b5e6bf30225d20860798b3927d885e2ccbc4b13d50a35353afdd97d810f19e",
+          "calibration": "joint_0.5__SITTING.json",
+          "calibration_sha256": "d1297e5ef256e4707f10b7130dcb49171a03d08308ad5e8b307f9d27e54b53ec"
+        },
+        "movement__OR_standing": {
+          "booster": "movement__OR_standing.txt",
+          "booster_sha256": "5f831a380afe250fe3f6ba959bbb939ed59659e93d36ca4446579ec6e360873b",
+          "calibration": "movement__OR_standing.json",
+          "calibration_sha256": "9a7120f5ecf5746e9c6895159fb677cae00a5555e076e4be8e33e862b612e841"
+        },
+        "location__OR_standing": {
+          "booster": "location__OR_standing.txt",
+          "booster_sha256": "a877fbcc52b587e5b6fe67842b2eaf2404b54581fd73f2f3e89cfe8f8a1e7830",
+          "calibration": "location__OR_standing.json",
+          "calibration_sha256": "36ccdaa56cbda0b594575057fa29dbfded4423725a9fed1947bd5b50d0c61edc"
+        },
+        "audio__OR_standing": {
+          "booster": "audio__OR_standing.txt",
+          "booster_sha256": "540d1c6b1e5e1aed6ffa0bec1010b9bdde95a6b9bf4cf64490edf569d3b559ea",
+          "calibration": "audio__OR_standing.json",
+          "calibration_sha256": "cf59c4f37061a6a76bdcac6c1c01c48fee772030567f52fb94291320b7b3d70d"
+        },
+        "joint_0.0__OR_standing": {
+          "booster": "joint_0.0__OR_standing.txt",
+          "booster_sha256": "110aaf2f693f33707d31a9359c2e88b9f42ebb75c2be6a0d425d78bf4d8d2c1b",
+          "calibration": "joint_0.0__OR_standing.json",
+          "calibration_sha256": "e4272be9894d7769cb127279a592e8a9398644e360143140211a3a33d3680061"
+        },
+        "joint_0.25__OR_standing": {
+          "booster": "joint_0.25__OR_standing.txt",
+          "booster_sha256": "e4597889ec0f1732b05a808575d835d713985f3016e9a420c3936a6af131f7c6",
+          "calibration": "joint_0.25__OR_standing.json",
+          "calibration_sha256": "d3f4ed9957cd6aa6f099fd955085d85b101992cc38133425b2b1b472f77e7cfd"
+        },
+        "joint_0.5__OR_standing": {
+          "booster": "joint_0.5__OR_standing.txt",
+          "booster_sha256": "157ebb25678f5cbcb7d493c7bbbf1d0d6c02cc847785747855ea9e484d892949",
+          "calibration": "joint_0.5__OR_standing.json",
+          "calibration_sha256": "2736852c53aaae7911cbbd8d71c7355aa368b41e7d4181a9b6c31e6a3540047c"
+        },
+        "movement__LYING_DOWN": {
+          "booster": "movement__LYING_DOWN.txt",
+          "booster_sha256": "0a584aac63eb8b72892b4d77e969b2973a50b293f75f4fbd47d6408d1be97cfa",
+          "calibration": "movement__LYING_DOWN.json",
+          "calibration_sha256": "e6cc1059649d21b0ffb316dd91fe3776e31a50bc49de60c70f53b5924090b016"
+        },
+        "location__LYING_DOWN": {
+          "booster": "location__LYING_DOWN.txt",
+          "booster_sha256": "156c2d4749683ba70a7f8291e5295e33e3eeea5625a0072f6ca0343130e643ed",
+          "calibration": "location__LYING_DOWN.json",
+          "calibration_sha256": "e71b618f55e29b2106cb05c4df0353c9f4f9005ffcc8e3d1d9ee1d13d429f802"
+        },
+        "audio__LYING_DOWN": {
+          "booster": "audio__LYING_DOWN.txt",
+          "booster_sha256": "4ae6a0ee9424558a3d4d494db99e7e4ed5e4f5b96ac60c3409c6930942ddb42c",
+          "calibration": "audio__LYING_DOWN.json",
+          "calibration_sha256": "6749ae13b0c1d6fed628bac3c747614fe1ecbb029d99b42814426254f36c4768"
+        },
+        "joint_0.0__LYING_DOWN": {
+          "booster": "joint_0.0__LYING_DOWN.txt",
+          "booster_sha256": "8b18af11e46514ed842f6f18143d488520d63274ebb1a37fc0a9caa2ad4aafc7",
+          "calibration": "joint_0.0__LYING_DOWN.json",
+          "calibration_sha256": "abfb2dad253a86a9a04a50a42279d72817fcd5da41bded30d452e1346fad5355"
+        },
+        "joint_0.25__LYING_DOWN": {
+          "booster": "joint_0.25__LYING_DOWN.txt",
+          "booster_sha256": "9c3f4276ffcb584a1795b6e3b9a4ad11943920f693a72e101f7035cfc2718f57",
+          "calibration": "joint_0.25__LYING_DOWN.json",
+          "calibration_sha256": "9c56fb01eadedb75d161d2bd36a40f8aa3b506227dc097bcfccabc0da34278be"
+        },
+        "joint_0.5__LYING_DOWN": {
+          "booster": "joint_0.5__LYING_DOWN.txt",
+          "booster_sha256": "489de9d4247db001872c8f09e23fd63f42c1057cbcc3c78752be5309461d89f0",
+          "calibration": "joint_0.5__LYING_DOWN.json",
+          "calibration_sha256": "5c8963b89bb025c14ac8688b4558ce13cafb16a7cf435fc9bf98314665a3d0d6"
+        },
+        "movement__BICYCLING": {
+          "booster": "movement__BICYCLING.txt",
+          "booster_sha256": "6b08909222b4bf8cc18b13da20b27a64a0a50151d5dd8b6e43c462fe236cb004",
+          "calibration": "movement__BICYCLING.json",
+          "calibration_sha256": "c725f4cb349034afadf6183e0bc1fa665447a8139763b47736cd85ecdf000675"
+        },
+        "location__BICYCLING": {
+          "booster": "location__BICYCLING.txt",
+          "booster_sha256": "fcfbaad5b26a92a4a6659a8d6821f0240ea317c17924efc44dc44feca09e429b",
+          "calibration": "location__BICYCLING.json",
+          "calibration_sha256": "52ae5e5495d5d62c90e7f50814b4da9f88d5674de63196985202ad31acd2cd9b"
+        },
+        "audio__BICYCLING": {
+          "booster": "audio__BICYCLING.txt",
+          "booster_sha256": "49e956bc27e79a90605e985744032f3b58316ec814ba96d65bfcd3fb9b2d53a3",
+          "calibration": "audio__BICYCLING.json",
+          "calibration_sha256": "f78e566047927822b8cd89aec394b5131cb43b8a1cadc55621a587750bad11f5"
+        },
+        "joint_0.0__BICYCLING": {
+          "booster": "joint_0.0__BICYCLING.txt",
+          "booster_sha256": "94be51035fe4a5a5bc732b9a5dab8e4b52ab9040f088e402c56f9336d7c3b0b8",
+          "calibration": "joint_0.0__BICYCLING.json",
+          "calibration_sha256": "34c1045b2a0c53b82dbe8c7e937324fcfb031699a64919d3e6a6c1e962e819d5"
+        },
+        "joint_0.25__BICYCLING": {
+          "booster": "joint_0.25__BICYCLING.txt",
+          "booster_sha256": "5b0e06714105576a087e45869381b345c9ac5e31a9b9299487494b525be78794",
+          "calibration": "joint_0.25__BICYCLING.json",
+          "calibration_sha256": "ee56d957461cbb58e2c8460881bb920c5db474da0a37fe7de82de257b79e1f9d"
+        },
+        "joint_0.5__BICYCLING": {
+          "booster": "joint_0.5__BICYCLING.txt",
+          "booster_sha256": "14f44415910fdd72da5f94d1b182e633c971bd7731f9ae8faf004a8f6d7a2e36",
+          "calibration": "joint_0.5__BICYCLING.json",
+          "calibration_sha256": "88167d4b33eb50184de3834396b7def8a01a2e0cb82aa64ddfd66c46c2b04df6"
+        },
+        "movement__IN_A_CAR": {
+          "booster": "movement__IN_A_CAR.txt",
+          "booster_sha256": "06a79974b9bd10d95aa5d5801903d9d18729ba51a09d25a95a52f31001f9960e",
+          "calibration": "movement__IN_A_CAR.json",
+          "calibration_sha256": "451680150a8a9c26e1c18be7aed408ec789c9db348c2a6fce802cb907d14b33a"
+        },
+        "location__IN_A_CAR": {
+          "booster": "location__IN_A_CAR.txt",
+          "booster_sha256": "9cf37df65913ebea2ce37875bda30c1dfc5f04c20569c3c694467ef126cbc9e4",
+          "calibration": "location__IN_A_CAR.json",
+          "calibration_sha256": "02e2d3a41319b33410cefee50922e4685f11afe1104d0cbbf7cb834b01afc0da"
+        },
+        "audio__IN_A_CAR": {
+          "booster": "audio__IN_A_CAR.txt",
+          "booster_sha256": "84d41fe4f06279b82c871c086c6c458fa7ad86b36be76dc9f58fef6afd01d11e",
+          "calibration": "audio__IN_A_CAR.json",
+          "calibration_sha256": "eea848cf4678136fe86306fe20111f0b6c3bc485bce1b525256bee6b8d3f4e2b"
+        },
+        "joint_0.0__IN_A_CAR": {
+          "booster": "joint_0.0__IN_A_CAR.txt",
+          "booster_sha256": "865e795336221d9dffb522cbf1326e54f4f175ea774231f02965fe2cd602e8b6",
+          "calibration": "joint_0.0__IN_A_CAR.json",
+          "calibration_sha256": "40b7a9c25c09e742596eda1b530580ff7434d149353630b8292c7833c4a0912f"
+        },
+        "joint_0.25__IN_A_CAR": {
+          "booster": "joint_0.25__IN_A_CAR.txt",
+          "booster_sha256": "afcda0875da782b8679a72f1c56d315cb2855cc1939dc3911dd077edf5d9ca04",
+          "calibration": "joint_0.25__IN_A_CAR.json",
+          "calibration_sha256": "7a0af676969b63362c1130109da5b1b37d1c5c03e33d2cb85729d5a7132a230a"
+        },
+        "joint_0.5__IN_A_CAR": {
+          "booster": "joint_0.5__IN_A_CAR.txt",
+          "booster_sha256": "8138ce9bdb582dda761823a014999d267b15828a136ff1ede0805991fc8afacf",
+          "calibration": "joint_0.5__IN_A_CAR.json",
+          "calibration_sha256": "8041e21eab84b8ec0b8b839d73495a4da0ee94d3a7d3a51e8c13844a4da17437"
+        },
+        "movement__ON_A_BUS": {
+          "booster": "movement__ON_A_BUS.txt",
+          "booster_sha256": "cd9d7c4b442502e8d218820c4873249961f30e47cf186ae41d446656f3a4fecf",
+          "calibration": "movement__ON_A_BUS.json",
+          "calibration_sha256": "7f0eabd737917097578daf92891cb25593504fecb913f249024970a0e5e59d90"
+        },
+        "location__ON_A_BUS": {
+          "booster": "location__ON_A_BUS.txt",
+          "booster_sha256": "b38e77c7d45a476f0690873b0ec4f768c40c1a52c1720b4ceda0b5987af5a121",
+          "calibration": "location__ON_A_BUS.json",
+          "calibration_sha256": "24f0636eb55f860438d67c8d0c1f0b0a125d943ee8e3d5b79b00c8b04dc3751c"
+        },
+        "audio__ON_A_BUS": {
+          "booster": "audio__ON_A_BUS.txt",
+          "booster_sha256": "caf0b2aa91d034ee955c6227256e70d05e1a98c36712ca9c4ddd270b860fa01c",
+          "calibration": "audio__ON_A_BUS.json",
+          "calibration_sha256": "b043447c52625d95172740ae23307b13953c06e5f87edcba9385a79b5bf96947"
+        },
+        "joint_0.0__ON_A_BUS": {
+          "booster": "joint_0.0__ON_A_BUS.txt",
+          "booster_sha256": "4498dd4af7e4d368ec2b9b12a272e1041b7bfabfc4e3ba06df6b414d5bc7bf61",
+          "calibration": "joint_0.0__ON_A_BUS.json",
+          "calibration_sha256": "624a6edc3815f804acd31f57b1adb54626d68b28950591a92282f415a39b45e4"
+        },
+        "joint_0.25__ON_A_BUS": {
+          "booster": "joint_0.25__ON_A_BUS.txt",
+          "booster_sha256": "27bc571136cb08646cb8523f28c1b2b49b83ced35c8f3900e3dc78293b231e37",
+          "calibration": "joint_0.25__ON_A_BUS.json",
+          "calibration_sha256": "f03b464240534ee75f14f353320431c8c7440a6bb6eb60f5da998a4d180fd96f"
+        },
+        "joint_0.5__ON_A_BUS": {
+          "booster": "joint_0.5__ON_A_BUS.txt",
+          "booster_sha256": "c89df94451c5daa9c08db1df4c012659f0df5e7c0d1bb0374967488cabc4d8a0",
+          "calibration": "joint_0.5__ON_A_BUS.json",
+          "calibration_sha256": "af48d177d1806b8fbfde52ef9e924ca009c67014d20619e594aa6d5ec784cead"
+        },
+        "movement__OR_outside": {
+          "booster": "movement__OR_outside.txt",
+          "booster_sha256": "1562bd535b422abefa84edf4fb9f4bdcb4e8343affc26ae06cb458b454ee07ac",
+          "calibration": "movement__OR_outside.json",
+          "calibration_sha256": "867caa7d06a1486caca2d74855590de896e87152f4f8f14dc2e3e3484aeb1ff1"
+        },
+        "location__OR_outside": {
+          "booster": "location__OR_outside.txt",
+          "booster_sha256": "3a756c7d4e20c5ce225b6e9c42ff064c08fed8020f676b3f73f4fda237e3c068",
+          "calibration": "location__OR_outside.json",
+          "calibration_sha256": "c5122a854e671293c674e1d3bc85f12637b863d7bde3173700e5dda7c24eb936"
+        },
+        "audio__OR_outside": {
+          "booster": "audio__OR_outside.txt",
+          "booster_sha256": "6cf8f2cc0032ef43d066fdc69430a50474a9aeed5dcd0079187eade5296d2514",
+          "calibration": "audio__OR_outside.json",
+          "calibration_sha256": "023be479ee94145598d541da08f8f376222a5a9423cdf6a15c7a82a73f025b6c"
+        },
+        "joint_0.0__OR_outside": {
+          "booster": "joint_0.0__OR_outside.txt",
+          "booster_sha256": "ad70b479a5a1b6abcb6380f0d86f11ebf4c206c3263826f56b47aa6504e56625",
+          "calibration": "joint_0.0__OR_outside.json",
+          "calibration_sha256": "69e6503658a897d62c4641a9d7ed02cdf264e21011fb07a9c32068a4b6fd3ddd"
+        },
+        "joint_0.25__OR_outside": {
+          "booster": "joint_0.25__OR_outside.txt",
+          "booster_sha256": "ce6f5c4e0317d50266b004ab63928885ccfc20937ddc7416fff6434f219150c1",
+          "calibration": "joint_0.25__OR_outside.json",
+          "calibration_sha256": "735635d0c2a44504491fb5e544975853e05e2565ab0da32abeaf6da4172bdff3"
+        },
+        "joint_0.5__OR_outside": {
+          "booster": "joint_0.5__OR_outside.txt",
+          "booster_sha256": "e95edffce78d51f1af06c7288478e5ce84dd7b9802674109f52a5a7567db4a1a",
+          "calibration": "joint_0.5__OR_outside.json",
+          "calibration_sha256": "9ee85a9c6c3266d95dd84afd933a170fa5b14b89b0ad087115e2e947ffdb3537"
+        },
+        "movement__OR_indoors": {
+          "booster": "movement__OR_indoors.txt",
+          "booster_sha256": "ab53869902fa35ce5a5e8c1c95a1918247b11c68b41d4f9b2fda1b48587a3eca",
+          "calibration": "movement__OR_indoors.json",
+          "calibration_sha256": "24470f66e5b3b2ac2a2ee0d7b814274b8f86ecbe9de8da5602f8f42b2586c7a9"
+        },
+        "location__OR_indoors": {
+          "booster": "location__OR_indoors.txt",
+          "booster_sha256": "1d65624773bea1a17ac7652c420edb386c9465bfd9aac14c56e18773a909bb72",
+          "calibration": "location__OR_indoors.json",
+          "calibration_sha256": "d7233bd8a366d88238c688c79186edc819b7669a27b1728e0e7b4c3ebee4f251"
+        },
+        "audio__OR_indoors": {
+          "booster": "audio__OR_indoors.txt",
+          "booster_sha256": "f7bbbbb54349546bec6476f66976ec9d3f9d6aa8ec01b02918c0cefc1b5b8c08",
+          "calibration": "audio__OR_indoors.json",
+          "calibration_sha256": "5f4d9c2fe5545a74364815c4754f74b48f25dd1c9dee9c027a8524c53a662d33"
+        },
+        "joint_0.0__OR_indoors": {
+          "booster": "joint_0.0__OR_indoors.txt",
+          "booster_sha256": "7868d52b11cc4d3cc8da2c17ba61d461ab6a48ea6636bd1bcf4c1c79e350d2bc",
+          "calibration": "joint_0.0__OR_indoors.json",
+          "calibration_sha256": "c53f4349043c1f7f9e93e9bd16f722e8318117b5131923254b862526c58b302a"
+        },
+        "joint_0.25__OR_indoors": {
+          "booster": "joint_0.25__OR_indoors.txt",
+          "booster_sha256": "6c77fa9a02810ac8ca4ebcc6bba97684466a5913eb43fa400e3039c4b1d636ed",
+          "calibration": "joint_0.25__OR_indoors.json",
+          "calibration_sha256": "c1f2592bc0b940c5e43af5cfa9480886c8d9e38b647d7b8ac60b1089b15e36f2"
+        },
+        "joint_0.5__OR_indoors": {
+          "booster": "joint_0.5__OR_indoors.txt",
+          "booster_sha256": "2f518c7991a71082e3bc2a90dfdd5eee79b967f8f5e07ed4ffd08f9928edbecb",
+          "calibration": "joint_0.5__OR_indoors.json",
+          "calibration_sha256": "6e1e7d9b7cb60648ecb6218682ab2227ad7900bba7afb0b15de351f2bb6d30a7"
+        }
+      }
+    }
+  ],
+  "validation": {
+    "movement__FIX_walking": {
+      "auprc_by_fold": [
+        0.4309004228381589,
+        0.4693696491969861,
+        0.41885984756312705,
+        0.5347403490896938,
+        0.5723634800638495
+      ],
+      "mean": 0.485246749750363
+    },
+    "location__FIX_walking": {
+      "auprc_by_fold": [
+        0.22729273816620335,
+        0.323450072442688,
+        0.3056739537038235,
+        0.39020132461715723,
+        0.3576970994140155
+      ],
+      "mean": 0.32086303766877744
+    },
+    "audio__FIX_walking": {
+      "auprc_by_fold": [
+        0.23196951649847386,
+        0.30688571091894423,
+        0.27876157086017117,
+        0.265116979321961,
+        0.34201908643730583
+      ],
+      "mean": 0.28495057280737124
+    },
+    "joint_0.0__FIX_walking": {
+      "auprc_by_fold": [
+        0.3936701749254837,
+        0.4919421158820657,
+        0.4481889773786356,
+        0.5749136225121052,
+        0.5682688979173963
+      ],
+      "mean": 0.49539675772313735
+    },
+    "joint_0.25__FIX_walking": {
+      "auprc_by_fold": [
+        0.3693639163057719,
+        0.4488523956481347,
+        0.4022403261265287,
+        0.5410377288609742,
+        0.5301999749455998
+      ],
+      "mean": 0.4583388683774019
+    },
+    "joint_0.5__FIX_walking": {
+      "auprc_by_fold": [
+        0.2937607052658228,
+        0.37115422622772065,
+        0.3314711271004494,
+        0.45282435623570494,
+        0.44999428452268886
+      ],
+      "mean": 0.3798409398704773
+    },
+    "fusion__FIX_walking": {
+      "auprc_by_fold": [
+        0.39738927407626756,
+        0.49401251318413675,
+        0.4453409632848546,
+        0.610397460061797,
+        0.5468587599837466
+      ],
+      "mean": 0.49879979411816044
+    },
+    "movement__FIX_running": {
+      "auprc_by_fold": [
+        0.28433541315956595,
+        0.2115421893420554,
+        0.02393350840045168,
+        0.027499084465200836,
+        0.2815364901953009
+      ],
+      "mean": 0.165769337112515
+    },
+    "location__FIX_running": {
+      "auprc_by_fold": [
+        0.005792535004902176,
+        0.0421434292217769,
+        0.012233209405343875,
+        0.003710623193071509,
+        0.011937523727101945
+      ],
+      "mean": 0.01516346411043928
+    },
+    "audio__FIX_running": {
+      "auprc_by_fold": [
+        0.009173662410323838,
+        0.014542293300510396,
+        0.015917376821975804,
+        0.005656352777317869,
+        0.07500718544996102
+      ],
+      "mean": 0.024059374152017785
+    },
+    "joint_0.0__FIX_running": {
+      "auprc_by_fold": [
+        0.1391236884176469,
+        0.21025283631040617,
+        0.03464375359651802,
+        0.024280283946168005,
+        0.40049188302041966
+      ],
+      "mean": 0.16175848905823176
+    },
+    "joint_0.25__FIX_running": {
+      "auprc_by_fold": [
+        0.03759986640708901,
+        0.15920664866104128,
+        0.023677983788689065,
+        0.011731300664697996,
+        0.19161903944993014
+      ],
+      "mean": 0.0847669677942895
+    },
+    "joint_0.5__FIX_running": {
+      "auprc_by_fold": [
+        0.03425492961183636,
+        0.1100878897665249,
+        0.015376426048601281,
+        0.01877285851482315,
+        0.15624020350003498
+      ],
+      "mean": 0.06694646148836414
+    },
+    "fusion__FIX_running": {
+      "auprc_by_fold": [
+        0.2658477163101068,
+        0.21300309104704895,
+        0.02540763752163111,
+        0.02691850472006379,
+        0.34861738023608474
+      ],
+      "mean": 0.17595886596698707
+    },
+    "movement__SITTING": {
+      "auprc_by_fold": [
+        0.665399028745399,
+        0.6698354153361749,
+        0.5563250951700112,
+        0.6143415718662604,
+        0.666199193719563
+      ],
+      "mean": 0.6344200609674816
+    },
+    "location__SITTING": {
+      "auprc_by_fold": [
+        0.6224583780234434,
+        0.5736659166942013,
+        0.44064840017942275,
+        0.6297837067877786,
+        0.5652059453866842
+      ],
+      "mean": 0.5663524694143061
+    },
+    "audio__SITTING": {
+      "auprc_by_fold": [
+        0.6634569175646006,
+        0.6686206879385814,
+        0.6378248187116858,
+        0.636346448817599,
+        0.6384474010533959
+      ],
+      "mean": 0.6489392548171726
+    },
+    "joint_0.0__SITTING": {
+      "auprc_by_fold": [
+        0.7747860510115689,
+        0.7727513049089175,
+        0.6861671883830314,
+        0.7399859369441519,
+        0.7582702009782745
+      ],
+      "mean": 0.7463921364451889
+    },
+    "joint_0.25__SITTING": {
+      "auprc_by_fold": [
+        0.7395900344940571,
+        0.7391398692483286,
+        0.6506379611118063,
+        0.70749423308643,
+        0.7229486471212281
+      ],
+      "mean": 0.71196214901237
+    },
+    "joint_0.5__SITTING": {
+      "auprc_by_fold": [
+        0.692846363074705,
+        0.6850084611815515,
+        0.5824642475439157,
+        0.6577071148808469,
+        0.6770922929320604
+      ],
+      "mean": 0.6590236959226159
+    },
+    "fusion__SITTING": {
+      "auprc_by_fold": [
+        0.7573355104459267,
+        0.7577875956455523,
+        0.6843375133816602,
+        0.6948163553588087,
+        0.7441308321409617
+      ],
+      "mean": 0.727681561394582
+    },
+    "movement__OR_standing": {
+      "auprc_by_fold": [
+        0.22231725116920653,
+        0.2674793923032712,
+        0.24905613003598856,
+        0.15023583259926007,
+        0.2062130372636186
+      ],
+      "mean": 0.219060328674269
+    },
+    "location__OR_standing": {
+      "auprc_by_fold": [
+        0.1353501574623053,
+        0.13688318894980658,
+        0.1626414731371218,
+        0.13280124253767336,
+        0.11937871821675347
+      ],
+      "mean": 0.13741095606073211
+    },
+    "audio__OR_standing": {
+      "auprc_by_fold": [
+        0.19991420862882292,
+        0.21540215403442645,
+        0.20962743026524505,
+        0.17313032441948292,
+        0.16838937301059673
+      ],
+      "mean": 0.19329269807171484
+    },
+    "joint_0.0__OR_standing": {
+      "auprc_by_fold": [
+        0.195348795654737,
+        0.2892450247741197,
+        0.28142619209625797,
+        0.17293399829228506,
+        0.22105006443427977
+      ],
+      "mean": 0.23200081505033587
+    },
+    "joint_0.25__OR_standing": {
+      "auprc_by_fold": [
+        0.2094460540897232,
+        0.2707345360117393,
+        0.26342528555970135,
+        0.1627761270375784,
+        0.2076197963475499
+      ],
+      "mean": 0.22280035980925844
+    },
+    "joint_0.5__OR_standing": {
+      "auprc_by_fold": [
+        0.19204196440099036,
+        0.24188954079252029,
+        0.23316806791183886,
+        0.15211831344376334,
+        0.1883606960589837
+      ],
+      "mean": 0.20151571652161931
+    },
+    "fusion__OR_standing": {
+      "auprc_by_fold": [
+        0.2441648265922608,
+        0.30602706540573876,
+        0.28216504800069075,
+        0.17163849620687693,
+        0.21748665183255012
+      ],
+      "mean": 0.24429641760762344
+    },
+    "movement__LYING_DOWN": {
+      "auprc_by_fold": [
+        0.6254294949805912,
+        0.6538146663390098,
+        0.6153679483833763,
+        0.4712935931338057,
+        0.5937274150364897
+      ],
+      "mean": 0.5919266235746546
+    },
+    "location__LYING_DOWN": {
+      "auprc_by_fold": [
+        0.5747593476884116,
+        0.5096003160134251,
+        0.4679403905944126,
+        0.44612313854660496,
+        0.43589785026434924
+      ],
+      "mean": 0.48686420862144064
+    },
+    "audio__LYING_DOWN": {
+      "auprc_by_fold": [
+        0.7717855610461177,
+        0.8506503731538959,
+        0.8336882136329107,
+        0.7385548983919049,
+        0.7400503322617124
+      ],
+      "mean": 0.7869458756973085
+    },
+    "joint_0.0__LYING_DOWN": {
+      "auprc_by_fold": [
+        0.8140752075299822,
+        0.8385391495933344,
+        0.7888624845187054,
+        0.7941615804968175,
+        0.7954695849125167
+      ],
+      "mean": 0.8062216014102713
+    },
+    "joint_0.25__LYING_DOWN": {
+      "auprc_by_fold": [
+        0.7797575550546616,
+        0.8142872582213269,
+        0.7679752747138026,
+        0.7207879133969075,
+        0.7251202858988949
+      ],
+      "mean": 0.7615856574571187
+    },
+    "joint_0.5__LYING_DOWN": {
+      "auprc_by_fold": [
+        0.7089398409751462,
+        0.7420702743780307,
+        0.7102165696282295,
+        0.6195192971625214,
+        0.6654882177080474
+      ],
+      "mean": 0.689246839970395
+    },
+    "fusion__LYING_DOWN": {
+      "auprc_by_fold": [
+        0.8264142710204773,
+        0.8726430156716674,
+        0.8252859239821426,
+        0.7558319660768036,
+        0.7419294664371527
+      ],
+      "mean": 0.8044209286376486
+    },
+    "movement__BICYCLING": {
+      "auprc_by_fold": [
+        0.6666574999916066,
+        0.6704906954983275,
+        0.5500091540481911,
+        0.8145394874631066,
+        0.670037620625485
+      ],
+      "mean": 0.6743468915253433
+    },
+    "location__BICYCLING": {
+      "auprc_by_fold": [
+        0.5794519816980296,
+        0.5877858795602374,
+        0.3411096688836119,
+        0.8113728368474862,
+        0.2928705124129184
+      ],
+      "mean": 0.5225181758804568
+    },
+    "audio__BICYCLING": {
+      "auprc_by_fold": [
+        0.40491623092085227,
+        0.487066554753002,
+        0.19064377098528396,
+        0.22735085327011595,
+        0.37489706797434164
+      ],
+      "mean": 0.33697489558071914
+    },
+    "joint_0.0__BICYCLING": {
+      "auprc_by_fold": [
+        0.6994395467260776,
+        0.7277211250383978,
+        0.6058573249382146,
+        0.8753429129564589,
+        0.6727036630651556
+      ],
+      "mean": 0.7162129145448609
+    },
+    "joint_0.25__BICYCLING": {
+      "auprc_by_fold": [
+        0.660915648234835,
+        0.6930127873781037,
+        0.5084992692127406,
+        0.836033331879085,
+        0.6142942818459299
+      ],
+      "mean": 0.6625510637101388
+    },
+    "joint_0.5__BICYCLING": {
+      "auprc_by_fold": [
+        0.5428230431992944,
+        0.574908779860277,
+        0.37592388650552244,
+        0.6781506207342461,
+        0.49443140954288317
+      ],
+      "mean": 0.5332475479684446
+    },
+    "fusion__BICYCLING": {
+      "auprc_by_fold": [
+        0.7014807351360013,
+        0.7157254173318093,
+        0.6105422391237721,
+        0.8949419939227778,
+        0.6751687543437522
+      ],
+      "mean": 0.7195718279716224
+    },
+    "movement__IN_A_CAR": {
+      "auprc_by_fold": [
+        0.4571341368060993,
+        0.30418747366947707,
+        0.20893865370003914,
+        0.6458572027978212,
+        0.6301909450305534
+      ],
+      "mean": 0.449261682400798
+    },
+    "location__IN_A_CAR": {
+      "auprc_by_fold": [
+        0.4840191496131696,
+        0.2795712424005033,
+        0.22579211086245524,
+        0.4520141668109368,
+        0.45259841333318246
+      ],
+      "mean": 0.37879901660404947
+    },
+    "audio__IN_A_CAR": {
+      "auprc_by_fold": [
+        0.4279092413557501,
+        0.2479352320320735,
+        0.16289439495861355,
+        0.3411903918845333,
+        0.17021189827737387
+      ],
+      "mean": 0.2700282317016689
+    },
+    "joint_0.0__IN_A_CAR": {
+      "auprc_by_fold": [
+        0.494377209646847,
+        0.3726779227002151,
+        0.2394976473450789,
+        0.6113204304340036,
+        0.3832287315149782
+      ],
+      "mean": 0.42022038832822456
+    },
+    "joint_0.25__IN_A_CAR": {
+      "auprc_by_fold": [
+        0.5064125314007631,
+        0.2981447394260959,
+        0.2431737982158465,
+        0.6146722109837531,
+        0.5403161385434447
+      ],
+      "mean": 0.4405438837139807
+    },
+    "joint_0.5__IN_A_CAR": {
+      "auprc_by_fold": [
+        0.44273810040114897,
+        0.24229441293244106,
+        0.2051791598279276,
+        0.42659968130773734,
+        0.43858558444414525
+      ],
+      "mean": 0.35107938778268005
+    },
+    "fusion__IN_A_CAR": {
+      "auprc_by_fold": [
+        0.5611140071508894,
+        0.36605048966103476,
+        0.2615907891313623,
+        0.6789743354645509,
+        0.6447630304535836
+      ],
+      "mean": 0.5024985303722842
+    },
+    "movement__ON_A_BUS": {
+      "auprc_by_fold": [
+        0.15958456589616693,
+        0.16470031761148077,
+        0.060847265199740506,
+        0.05608318023453359,
+        0.12871762861071706
+      ],
+      "mean": 0.11398659151052777
+    },
+    "location__ON_A_BUS": {
+      "auprc_by_fold": [
+        0.07579539501490487,
+        0.07227357853628402,
+        0.050994944050395855,
+        0.03485677278275067,
+        0.0631193723536152
+      ],
+      "mean": 0.05940801254759013
+    },
+    "audio__ON_A_BUS": {
+      "auprc_by_fold": [
+        0.11222230047280292,
+        0.21094189827022242,
+        0.11589191192227179,
+        0.07507991121299046,
+        0.059100510011582084
+      ],
+      "mean": 0.11464730637797393
+    },
+    "joint_0.0__ON_A_BUS": {
+      "auprc_by_fold": [
+        0.18361570286086815,
+        0.3257054379100895,
+        0.11898777577417789,
+        0.057996451207181686,
+        0.20865965253908972
+      ],
+      "mean": 0.1789930040582814
+    },
+    "joint_0.25__ON_A_BUS": {
+      "auprc_by_fold": [
+        0.14664610218112362,
+        0.2676450180896707,
+        0.10621024138741327,
+        0.1198446221155387,
+        0.14866535985662324
+      ],
+      "mean": 0.1578022687260739
+    },
+    "joint_0.5__ON_A_BUS": {
+      "auprc_by_fold": [
+        0.11086289090025131,
+        0.16361814154114443,
+        0.060836922314202825,
+        0.05527603893371616,
+        0.11223542408288484
+      ],
+      "mean": 0.10056588355443993
+    },
+    "fusion__ON_A_BUS": {
+      "auprc_by_fold": [
+        0.18304504481172346,
+        0.313346674011822,
+        0.23664241932800212,
+        0.0912702930447711,
+        0.17225824143469579
+      ],
+      "mean": 0.19931253452620287
+    },
+    "movement__OR_outside": {
+      "auprc_by_fold": [
+        0.6608237353610257,
+        0.543540653245366,
+        0.3012461817835757,
+        0.5893065743373552,
+        0.5621879022759697
+      ],
+      "mean": 0.5314210094006585
+    },
+    "location__OR_outside": {
+      "auprc_by_fold": [
+        0.36113792788581706,
+        0.3968565744292943,
+        0.23272341403080665,
+        0.35598882257805814,
+        0.3026598245280728
+      ],
+      "mean": 0.32987331269040976
+    },
+    "audio__OR_outside": {
+      "auprc_by_fold": [
+        0.6137758408135474,
+        0.49069092038893825,
+        0.39281877884888433,
+        0.5528064109285576,
+        0.33594548274381225
+      ],
+      "mean": 0.477207486744748
+    },
+    "joint_0.0__OR_outside": {
+      "auprc_by_fold": [
+        0.695351450818542,
+        0.640324693645986,
+        0.49601087298094676,
+        0.6838721462681376,
+        0.5098809228453159
+      ],
+      "mean": 0.6050880173117856
+    },
+    "joint_0.25__OR_outside": {
+      "auprc_by_fold": [
+        0.6638672909745308,
+        0.5739555977792639,
+        0.4458614920004186,
+        0.6330092474761672,
+        0.4806839288599064
+      ],
+      "mean": 0.5594755114180573
+    },
+    "joint_0.5__OR_outside": {
+      "auprc_by_fold": [
+        0.5918300020488663,
+        0.4822983312943694,
+        0.34176062427014164,
+        0.5340498685131242,
+        0.40284638014511875
+      ],
+      "mean": 0.470557041254324
+    },
+    "fusion__OR_outside": {
+      "auprc_by_fold": [
+        0.7577864412668094,
+        0.5987919006515735,
+        0.5228676963533941,
+        0.7035260015469702,
+        0.616459848607415
+      ],
+      "mean": 0.6398863776852324
+    },
+    "movement__OR_indoors": {
+      "auprc_by_fold": [
+        0.9783553204688478,
+        0.9797921209489058,
+        0.9865920374499509,
+        0.9925275088957941,
+        0.9909014027197189
+      ],
+      "mean": 0.9856336780966435
+    },
+    "location__OR_indoors": {
+      "auprc_by_fold": [
+        0.9554839085275622,
+        0.9829102997179173,
+        0.9840513574307004,
+        0.9691470380932392,
+        0.9797318882992926
+      ],
+      "mean": 0.9742648984137423
+    },
+    "audio__OR_indoors": {
+      "auprc_by_fold": [
+        0.9872123142560115,
+        0.9944857805077608,
+        0.989973431237044,
+        0.9923297618584019,
+        0.9929369294060332
+      ],
+      "mean": 0.9913876434530502
+    },
+    "joint_0.0__OR_indoors": {
+      "auprc_by_fold": [
+        0.9850693672469243,
+        0.995255952216977,
+        0.9911998227520875,
+        0.9916142003787811,
+        0.9945698465009317
+      ],
+      "mean": 0.9915418378191404
+    },
+    "joint_0.25__OR_indoors": {
+      "auprc_by_fold": [
+        0.9822327972847026,
+        0.9932948420344047,
+        0.9891243901042308,
+        0.9919179711697306,
+        0.9929225445065333
+      ],
+      "mean": 0.9898985090199204
+    },
+    "joint_0.5__OR_indoors": {
+      "auprc_by_fold": [
+        0.9752471460893994,
+        0.989419064120295,
+        0.987330136983199,
+        0.9891202292239107,
+        0.9889234478018449
+      ],
+      "mean": 0.9860080048437299
+    },
+    "fusion__OR_indoors": {
+      "auprc_by_fold": [
+        0.9877575562061838,
+        0.9950153183375564,
+        0.9899692675364656,
+        0.9920854496248308,
+        0.9954357790524673
+      ],
+      "mean": 0.9920526741515008
+    }
+  },
+  "stacking": {
+    "rule": "use learned weights if cross-fitted Cllr gain > 0.05 bits",
+    "mean_cllr_gain_bits": -0.006185154034251647,
+    "uses_learned_weights": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "dataset": "sf_dispatch_closed",
+  "live": [
+    "2026-01-01",
+    null
+  ],
+  "method": "by time (protocol v1, section 3)",
+  "test": [
+    "2025-01-01",
+    "2026-01-01"
+  ],
+  "train": [
+    "2015-01-01",
+    "2024-01-01"
+  ],
+  "tune": [
+    "2024-01-01",
+    "2025-01-01"
+  ],
+  "unit": "calendar week (Monday to Sunday, local time)"
+}

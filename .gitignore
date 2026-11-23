@@ -51,3 +51,5 @@ android/local.properties
 # Data-root reports (validation details) and partial downloads
 data/reports/
 *.part
+.cache/
+presentations/

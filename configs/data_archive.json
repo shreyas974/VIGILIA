@@ -1,0 +1,7 @@
+{
+  "open_meteo_historical": {
+    "checked_at": "2026-11-22T07:00:51+00:00",
+    "lock_sha256": "de1e63ca0494351ea7ad8c1ecccd5ddae5e330290a574c0f6b9b5fcb31f611af",
+    "remote": "gdrive:VIGILIA-archive/raw/open_meteo_historical"
+  }
+}
