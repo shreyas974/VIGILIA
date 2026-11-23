@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vigilia-server",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "VIGILIA_API_KEY=local-dev-key VIGILIA_PUBLIC_DASHBOARD=1 uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8000"
+      ],
+      "port": 8000,
+      "url": "http://127.0.0.1:8000"
+    }
+  ]
+}

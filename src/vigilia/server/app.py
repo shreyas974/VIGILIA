@@ -11,7 +11,8 @@ Endpoints:
   contacts of that user are kept. In pilot mode nothing is delivered and the request is logged
   (ADR-0002); push delivery is not built yet and the response always says so.
 - ``POST /v1/decisions``: the phone uploads decision records to the research log.
-- ``GET /dashboard``: counts and the latest forecast, for the team.
+- ``GET /dashboard``: forecast map, confirmatory results, frozen models and activity, for the
+  team (without the key only when ``VIGILIA_PUBLIC_DASHBOARD=1``, for a local server).
 
 Requests other than ``/health`` need the header ``X-API-Key`` matching ``VIGILIA_API_KEY``.
 
@@ -22,7 +23,6 @@ Run with::
 
 from __future__ import annotations
 
-import html
 import os
 import secrets
 from pathlib import Path
@@ -32,8 +32,9 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from vigilia.data.paths import data_root
+from vigilia.data.paths import data_root, repo_root
 from vigilia.server import tiles
+from vigilia.server.dashboard import render
 from vigilia.server.store import Store
 
 Mode = Literal["pilot", "live"]
@@ -68,8 +69,20 @@ class DecisionBatch(BaseModel):
     decisions: list[dict[str, Any]] = Field(max_length=5000)
 
 
-def create_app(*, root: Path, database: Path | str, api_key: str, mode: Mode = "pilot") -> FastAPI:
-    """Build the application (tests pass their own folders and key)."""
+def create_app(
+    *,
+    root: Path,
+    database: Path | str,
+    api_key: str,
+    mode: Mode = "pilot",
+    repo: Path | None = None,
+    public_dashboard: bool = False,
+) -> FastAPI:
+    """Build the application (tests pass their own folders and key).
+
+    ``public_dashboard`` lets a browser open ``/dashboard`` without the key; use it only for a
+    server bound to this computer.
+    """
     store = Store(database)
     app = FastAPI(title="VIGILIA", version="1.0.0")
 
@@ -128,26 +141,13 @@ def create_app(*, root: Path, database: Path | str, api_key: str, mode: Mode = "
                 )
         return {"stored": store.log_decisions(body.user_code, body.session_id, body.decisions)}
 
-    @app.get("/dashboard", dependencies=guarded, response_class=HTMLResponse)
+    @app.get(
+        "/dashboard",
+        dependencies=[] if public_dashboard else guarded,
+        response_class=HTMLResponse,
+    )
     def dashboard() -> str:
-        counts = store.counts()
-        rows = "".join(f"<tr><td>{html.escape(k)}</td><td>{v}</td></tr>" for k, v in counts.items())
-        forecast = tiles.latest(root, 1)
-        summary = "no forecast yet"
-        if forecast is not None:
-            rr = [c["relative_risk"] for c in forecast["cells"]]
-            summary = (
-                f"window {html.escape(forecast['window_start'])}, {len(rr)} hexagons, "
-                f"relative risk {min(rr):.2f}-{max(rr):.2f}"
-            )
-        return (
-            "<!doctype html><html><head><meta charset='utf-8'><title>VIGILIA server</title>"
-            "<meta name='viewport' content='width=device-width, initial-scale=1'></head>"
-            "<body style='font-family:system-ui;margin:16px'><h1>VIGILIA server</h1>"
-            f"<p>Mode: <b>{mode}</b>. Latest 1-hour forecast: {summary}.</p>"
-            f"<table border='1' cellpadding='6'><tr><th>Table</th><th>Rows</th></tr>{rows}</table>"
-            "</body></html>"
-        )
+        return render(mode=mode, counts=store.counts(), tiles=tiles.latest(root, 1), repo=repo)
 
     return app
 
@@ -160,7 +160,14 @@ def _from_environment() -> FastAPI:
     database = Path(os.environ.get("VIGILIA_SERVER_DB", str(root / "live" / "server.sqlite3")))
     database.parent.mkdir(parents=True, exist_ok=True)
     mode: Mode = "live" if os.environ.get("VIGILIA_MODE") == "live" else "pilot"
-    return create_app(root=root, database=database, api_key=key, mode=mode)
+    return create_app(
+        root=root,
+        database=database,
+        api_key=key,
+        mode=mode,
+        repo=repo_root(),
+        public_dashboard=os.environ.get("VIGILIA_PUBLIC_DASHBOARD") == "1",
+    )
 
 
 def __getattr__(name: str) -> FastAPI:

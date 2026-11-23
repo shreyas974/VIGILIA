@@ -110,4 +110,36 @@ def test_decision_log_and_dashboard(client: TestClient) -> None:
     batch["decisions"] = [{"time_s": 5.0}]
     assert client.post("/v1/decisions", json=batch, headers=HEADERS).status_code == 422
     page = client.get("/dashboard", headers=HEADERS)
-    assert page.status_code == 200 and "decisions" in page.text and "no forecast yet" in page.text
+    assert page.status_code == 200 and "Decisions" in page.text and "No forecast yet" in page.text
+
+
+def test_dashboard_page(tmp_path: Path, repo_root: Path) -> None:
+    from vigilia.server.dashboard import _colour
+
+    closed = TestClient(create_app(root=tmp_path, database=tmp_path / "a.db", api_key=KEY))
+    assert closed.get("/dashboard").status_code == 401  # the key is needed by default
+    app = create_app(
+        root=tmp_path,
+        database=tmp_path / "b.db",
+        api_key=KEY,
+        repo=repo_root,
+        public_dashboard=True,
+    )
+    client = TestClient(app)
+    empty = client.get("/dashboard")
+    assert empty.status_code == 200 and "No forecast yet" in empty.text
+    cells = ["8928308280fffff", "8928308283bffff"]
+    doc = tiles.tile_set(
+        window_start=dt.datetime(2026, 11, 23, 16, tzinfo=dt.UTC),
+        horizon_h=1,
+        resolution=9,
+        cells=cells,
+        expected=[0.01, 0.2],
+        model_sha256="x",
+        issued_at=dt.datetime(2026, 11, 23, 15, tzinfo=dt.UTC),
+    )
+    tiles.write(tmp_path, doc)
+    page = client.get("/dashboard").text
+    assert page.count("<polygon") == 2 and "8928308280fffff" in page
+    assert "Frozen models" in page
+    assert _colour(1.0) == "rgb(241,239,232)" and _colour(3.0) == "rgb(234,88,12)"
