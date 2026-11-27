@@ -9,6 +9,7 @@ import datetime as dt
 from pathlib import Path
 
 import numpy as np
+import polars as pl
 import pytest
 from fastapi.testclient import TestClient
 
@@ -109,15 +110,18 @@ def test_decision_log_and_dashboard(client: TestClient) -> None:
     assert client.post("/v1/decisions", json=batch, headers=HEADERS).json() == {"stored": 1}
     batch["decisions"] = [{"time_s": 5.0}]
     assert client.post("/v1/decisions", json=batch, headers=HEADERS).status_code == 422
+    team = client.get("/team", headers=HEADERS)
+    assert team.status_code == 200 and "Decisions" in team.text
     page = client.get("/dashboard", headers=HEADERS)
-    assert page.status_code == 200 and "Decisions" in page.text and "No forecast yet" in page.text
+    assert page.status_code == 200 and "No forecast yet" in page.text
 
 
 def test_dashboard_page(tmp_path: Path, repo_root: Path) -> None:
-    from vigilia.server.dashboard import _colour
+    from vigilia.server.dashboard import depth_colour, verdict
 
     closed = TestClient(create_app(root=tmp_path, database=tmp_path / "a.db", api_key=KEY))
     assert closed.get("/dashboard").status_code == 401  # the key is needed by default
+    assert closed.get("/team").status_code == 401
     app = create_app(
         root=tmp_path,
         database=tmp_path / "b.db",
@@ -129,6 +133,7 @@ def test_dashboard_page(tmp_path: Path, repo_root: Path) -> None:
     empty = client.get("/dashboard")
     assert empty.status_code == 200 and "No forecast yet" in empty.text
     cells = ["8928308280fffff", "8928308283bffff"]
+    usual = {"weekday": "Monday", "local_hour": 8, "weeks": 52, "calls_per_hour": [1.0] * 24}
     doc = tiles.tile_set(
         window_start=dt.datetime(2026, 11, 23, 16, tzinfo=dt.UTC),
         horizon_h=1,
@@ -137,9 +142,23 @@ def test_dashboard_page(tmp_path: Path, repo_root: Path) -> None:
         expected=[0.01, 0.2],
         model_sha256="x",
         issued_at=dt.datetime(2026, 11, 23, 15, tzinfo=dt.UTC),
+        usual=usual,
     )
     tiles.write(tmp_path, doc)
     page = client.get("/dashboard").text
-    assert page.count("<polygon") == 2 and "8928308280fffff" in page
-    assert "Frozen models" in page
-    assert _colour(1.0) == "rgb(241,239,232)" and _colour(3.0) == "rgb(234,88,12)"
+    assert page.count("<polygon") == 2 and "8928308280fffff" not in page  # no cell labels
+    assert "Quieter than usual" in page and "08:00" in page  # 16:00 UTC is 08:00 in the city
+    assert "Emergency call (112)" in page and "does not predict crime" in page
+    assert "Frozen models" in client.get("/team").text
+    assert depth_colour(1.0) == "rgb(234,242,244)" and depth_colour(3.0) == "rgb(217,146,46)"
+    assert depth_colour(1 / 3) == "rgb(43,125,140)" and depth_colour(9.0) == depth_colour(3.0)
+    assert verdict(1.1, 1.0)[0] == "About usual" and verdict(2.0, 1.0)[0] == "Busier than usual"
+
+
+def test_join_calls_keeps_the_whole_history() -> None:
+    from vigilia.server.forecast import join_calls
+
+    closed = pl.DataFrame({"utc_s": [100, 200, 300]})
+    recent = pl.DataFrame({"utc_s": [50, 250, 400, 500]})  # 50 is a call still open since long ago
+    assert join_calls(closed, recent)["utc_s"].to_list() == [100, 200, 300, 400, 500]
+    assert join_calls(closed, pl.DataFrame())["utc_s"].to_list() == [100, 200, 300]

@@ -45,8 +45,13 @@ def tile_set(
     expected: npt.ArrayLike,
     model_sha256: str,
     issued_at: dt.datetime,
+    usual: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """The JSON document for one forecast window."""
+    """The JSON document for one forecast window.
+
+    ``usual`` optionally carries the city's usual rhythm for the window's local weekday: mean
+    calls per local hour over the previous 52 weeks, for the public dashboard.
+    """
     mu = np.asarray(expected, dtype=np.float64)
     rr = relative_risk(mu)
     return {
@@ -57,6 +62,7 @@ def tile_set(
         "h3_resolution": resolution,
         "model_sha256": model_sha256,
         "place_cap": PLACE_CAP,
+        **({"usual": usual} if usual is not None else {}),
         "cells": [
             {"h3": c, "expected_calls": round(float(m), 6), "relative_risk": round(float(r), 6)}
             for c, m, r in zip(cells, mu, rr, strict=True)

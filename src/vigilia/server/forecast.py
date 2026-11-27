@@ -23,11 +23,13 @@ import hashlib
 import json
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import polars as pl
 
 from vigilia.data import weather as weather_data
+from vigilia.data.explore_sf import target_expr
 from vigilia.data.opening import require_logged
 from vigilia.data.paths import data_root, dataset_dir, repo_root
 from vigilia.data.recorder import DATASET_ID as REALTIME_ID
@@ -37,6 +39,7 @@ from vigilia.place.cells import StudyArea
 from vigilia.place.features import (
     CALL_COLUMNS,
     HOUR,
+    LOCAL_ZONE,
     TEST_SPLIT,
     Grid,
     Tables,
@@ -87,6 +90,39 @@ def closed_calls(root: Path, repo: Path, before_utc_s: int) -> pl.DataFrame:
     return calls.filter(pl.col("utc_s") < before_utc_s)
 
 
+def join_calls(closed: pl.DataFrame, recent: pl.DataFrame) -> pl.DataFrame:
+    """The closed history, then live calls received after it ends.
+
+    An older call can stay open in the live feed for months; it must not cut the history short.
+    """
+    if not recent.height:
+        return closed
+    if closed.height:
+        recent = recent.filter(pl.col("utc_s") > closed["utc_s"].max())
+    return pl.concat([closed, recent], how="vertical_relaxed")
+
+
+def usual_rhythm(calls: pl.DataFrame, window_start: dt.datetime) -> dict[str, Any]:
+    """Mean located target calls per local hour on the window's weekday, previous 52 weeks."""
+    local = window_start.astimezone(ZoneInfo(LOCAL_ZONE)).replace(tzinfo=None)
+    since = local - dt.timedelta(weeks=52)
+    history = calls.filter(
+        target_expr(load_labels().place_time)
+        & pl.col("lat").is_not_null()
+        & (pl.col("received_datetime") >= since)
+        & (pl.col("received_datetime") < local)
+        & (pl.col("received_datetime").dt.weekday() == local.isoweekday())
+    )
+    counts = history.group_by(pl.col("received_datetime").dt.hour().alias("h")).len()
+    by_hour = dict(zip(counts["h"].to_list(), counts["len"].to_list(), strict=True))
+    return {
+        "weekday": local.strftime("%A"),
+        "local_hour": local.hour,
+        "weeks": 52,
+        "calls_per_hour": [round(by_hour.get(h, 0) / 52, 3) for h in range(24)],
+    }
+
+
 def forecast(root: Path, repo: Path, window_start: dt.datetime, horizon: int) -> dict[str, Any]:
     """The tile set for the window starting at ``window_start`` (a UTC hour)."""
     card = json.loads((repo / CARD).read_text(encoding="utf-8"))
@@ -100,11 +136,9 @@ def forecast(root: Path, repo: Path, window_start: dt.datetime, horizon: int) ->
         cells=tuple(card["cells"]),
         neighbourhood=tuple(card["neighbourhood"]),
     )
-    recent = realtime_calls(root)
-    cutoff = (
-        int(recent["utc_s"].to_numpy().min()) if recent.height else int(window_start.timestamp())
+    calls = join_calls(
+        closed_calls(root, repo, int(window_start.timestamp())), realtime_calls(root)
     )
-    calls = pl.concat([closed_calls(root, repo, cutoff), recent], how="vertical_relaxed")
     local_day = (window_start.astimezone(dt.UTC) + dt.timedelta(hours=horizon)).date()
     grid = Grid.covering(dt.date(2014, 12, 1), local_day + dt.timedelta(days=1))
     tables = Tables.build(calls, area, grid, load_labels().place_time, "primary")
@@ -121,6 +155,7 @@ def forecast(root: Path, repo: Path, window_start: dt.datetime, horizon: int) ->
     hours = np.full(cells.size, hour)
     expected = PoissonGBM.load(model_path).predict(prepared.features(hours, cells, horizon))
     return tiles.tile_set(
+        usual=usual_rhythm(calls, window_start),
         window_start=window_start,
         horizon_h=horizon,
         resolution=area.resolution,

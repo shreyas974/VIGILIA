@@ -51,12 +51,16 @@ def _fake_examples(columns: list[str], people: list[str], rng: np.random.Generat
 def test_develop_then_test(
     tmp_path: Path, fake_repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    for rel in (
-        "configs/data_locks/extrasensory.lock.json",
-        "docs/protocol/test_opening_log.md",
-    ):
-        (fake_repo / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(REPO / rel, fake_repo / rel)
+    lock = "configs/data_locks/extrasensory.lock.json"
+    (fake_repo / lock).parent.mkdir(parents=True)
+    shutil.copy(REPO / lock, fake_repo / lock)
+    log = fake_repo / "docs" / "protocol" / "test_opening_log.md"
+    log.parent.mkdir(parents=True)
+    log.write_text(  # an empty log: the real one already records the real opening
+        "| Date | Dataset | Split | Protocol version | Commit | Opened by | Reason |\n"
+        "| --- | --- | --- | --- | --- | --- | --- |\n",
+        encoding="utf-8",
+    )
     for package in ("movement", "fusion", "evaluation"):
         shutil.copytree(REPO / "src" / "vigilia" / package, fake_repo / "src" / "vigilia" / package)
     people = [f"P{i}" for i in range(10)]
