@@ -1,6 +1,6 @@
 """Shared reference cases for the temporal module: inputs, parameters and expected outputs.
 
-The phone port (Kotlin, milestone M11) must reproduce every case to within 1e-9. The file
+The browser port (JavaScript) must reproduce every case to within 1e-9. The file
 ``tests/reference_cases/temporal.json`` is generated from the Python reference implementation and
 checked by the test suite, so it can never drift from the code. Missing values are written as
 ``null``.

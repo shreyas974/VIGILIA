@@ -1,5 +1,9 @@
 # Ethics application: VIGILIA field pilot (draft for submission)
 
+> **Not in use.** The field pilot was withdrawn by [amendment v1.3](../protocol/amendment_v1_3.md) on 27 November 2026
+> (software only, no phones). This draft is kept as the starting point for a revised application
+> if people outside the team ever try the browser web app.
+
 **This draft asks the college's ethics committee to approve a 4-week, phone-only pilot in which 12
 adult volunteers use the VIGILIA prototype in ordinary life. The pilot measures how often the app
 interrupts people, how quickly they reply, battery use and how often monitoring stays on. It never

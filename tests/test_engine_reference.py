@@ -1,4 +1,4 @@
-"""The Kotlin conformance cases must match what the Python engine produces today.
+"""The browser-port conformance cases must match what the Python engine produces today.
 
 SYNTHETIC DATA: the sessions are generated from a fixed seed.
 """
@@ -11,9 +11,7 @@ from pathlib import Path
 
 from vigilia.engine.reference import cases
 
-CASES = (
-    Path(__file__).resolve().parents[1] / "engine-kotlin/src/test/resources/reference_cases.json.gz"
-)
+CASES = Path(__file__).resolve().parent / "reference_cases" / "engine.json.gz"
 
 
 def test_reference_cases_are_current() -> None:

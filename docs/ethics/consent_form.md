@@ -1,5 +1,9 @@
 # Consent form: VIGILIA field pilot
 
+> **Not in use.** The field pilot was withdrawn by [amendment v1.3](../protocol/amendment_v1_3.md) on 27 November 2026
+> (software only, no phones). This draft is kept as the starting point for a revised application
+> if people outside the team ever try the browser web app.
+
 Study approved by [committee name], reference [number]. Participant code: [code]
 
 Please initial each box you agree with.

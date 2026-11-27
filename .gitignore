@@ -17,6 +17,7 @@ data/raw/
 data/interim/
 data/processed/
 data/live/
+data/archive/
 *.parquet
 *.wav
 *.flac
@@ -35,13 +36,6 @@ mlartifacts/
 *.key
 secrets/
 
-# Android (added in M11)
-android/.gradle/
-android/build/
-android/app/build/
-android/local.properties
-*.apk
-*.aab
 
 # Editors and OS
 .idea/

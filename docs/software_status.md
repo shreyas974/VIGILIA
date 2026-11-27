@@ -2,8 +2,9 @@
 
 **Date:** 23 November 2026. **The software phase is complete.** The five test splits were opened
 once each, after approval of amendments v1.1 and v1.2 and after logging each opening against
-commit a29091f. Confirmatory results: [results/summary.md](results/summary.md). Hardware
-handover: [hardware_handover.md](hardware_handover.md). Development numbers below come from
+commit a29091f. Confirmatory results: [results/summary.md](results/summary.md). Since 27 November
+the project is software only ([amendment v1.3](protocol/amendment_v1_3.md)); next is the browser
+web app ([software_plan.md](software_plan.md)). Development numbers below come from
 training and validation data only.
 
 ## Confirmatory results (test data, Holm over 8 tests)
@@ -33,7 +34,7 @@ published without a location.
 | Route (M06, H4a, H4b) | `vigilia.route` | Frozen; d = 100 m | [card](models/route_v1.json) |
 | Sound (M04, H2) | `vigilia.sound` | Head and threshold frozen | [card](models/sound_v1.json) |
 | Decision engine and safety guard (M09, M11, M12) | `vigilia.engine` | Done; properties P1-P9 as property tests | `tests/test_engine_properties.py` |
-| Phone engine (M11) | `engine-kotlin/` | Done; matches Python on 6,463 reference decisions (largest difference 7e-15) | `ConformanceTest` |
+| Phone engine (M11) | `archive/hardware/engine-kotlin/` | Archived on 27 Nov 2026 (software only); it matched Python on all 6,463 reference decisions (largest difference 7e-15) | Reference cases kept in `tests/reference_cases/engine.json.gz` |
 | Replays and engine tuning (M09, H7) | `vigilia.replay` | Engine tuned on validation replays; test replays wait for amendment v1.2 | [engine card](models/engine_v1.json) |
 | Server (M13) | `vigilia.server` | Done: tiles, contact opt-in, alert relay (log only in pilot), decision log, live forecaster | p95 22 ms at 50 requests/s ([load test](#server)) |
 | Raw-data archive in Google Drive | `vigilia.data.archive` | Code and guide done; needs rclone installed and Drive connected by the account owner | [guide](data/archive.md) |
@@ -102,7 +103,8 @@ validation route evidence and the 2024 place forecast. Replies follow the engine
   0.011), **38% of timed events missed** within 60 s; caught events are caught in the same
   5-second update (90th percentile 5 s).
 - Zero contact alerts in 60 hours cannot confirm the 0.011-per-hour budget (the upper 95% bound
-  is about 0.05 per hour); the field pilot measures it properly.
+  is about 0.05 per hour); the field pilot that would have measured it was withdrawn in v1.3, so it
+  stays an estimate.
 
 ## Server
 
@@ -119,7 +121,7 @@ within 300 ms.
 | Open each test split, with a named person | SF 2025 (H1), ExtraSensory outer folds (H3, H5), GeoLife test people (H4), FSD50K evaluation (H2), TAU evaluation list |
 | KFall access | H6 and timed falls cannot run without it |
 | StudentLife or K-EmoPhone access | Response model (O2.3) and H7 replays need real reply delays |
-| Android SDK and two test phones | The app around the Kotlin engine (M11 end-to-end flows, SC8) |
+| Firefox on the reference laptop | End-to-end tests of the browser app in two browser engines (SC8, amendment v1.3) |
 
 ## Limitations known now
 

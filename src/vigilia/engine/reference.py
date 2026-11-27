@@ -1,17 +1,17 @@
-"""Reference cases for the Kotlin port of the decision engine (protocol v1, section 11).
+"""Reference cases for the browser port of the decision engine (protocol v1.3, section 11).
 
 Generates seeded sessions, runs the Python engine on them, and writes the inputs and every
-decision to JSON. The Kotlin tests replay the same inputs and must reproduce every log-odds and
+decision to JSON. The JavaScript tests replay the same inputs and must reproduce every log-odds and
 probability to within 1e-6 and every level, reason and action exactly.
 
-The level thresholds are written into the cases: the phone receives them as configuration rather
+The level thresholds are written into the cases: the browser receives them as configuration rather
 than recomputing them, so both implementations compare against the same numbers. Cases whose
 log-odds land within 1e-9 of a threshold are regenerated, because a rounding difference there
 could flip a level legitimately.
 
 Usage::
 
-    python -m vigilia.engine.reference engine-kotlin/src/test/resources/reference_cases.json.gz
+    python -m vigilia.engine.reference tests/reference_cases/engine.json.gz
 """
 
 from __future__ import annotations

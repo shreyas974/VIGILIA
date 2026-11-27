@@ -1,5 +1,10 @@
 # ADR-0002: How alerts reach trusted contacts
 
+> **27 November 2026:** VIGILIA is now software only, a browser web app with no Android app
+> ([amendment v1.3](../protocol/amendment_v1_3.md)). The Android-specific parts below are
+> historical. What still holds: alerts go only to contacts who accepted, and contact alerts are
+> logged, never delivered, until a delivery channel is chosen for the browser app.
+
 | Field | Value |
 | --- | --- |
 | Status | Proposed in M0; becomes accepted when the team confirms it (plan, decision 7) |

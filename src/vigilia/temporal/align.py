@@ -7,8 +7,8 @@ period, so every stream sampled at the same period shares the same grid points) 
 interpolation between the two neighbouring readings, but only when they are at most the gap
 policy's maximum apart; across longer gaps the grid points are left missing (NaN).
 
-These functions are the reference implementation for the phone port (protocol v1, section 11):
-the Kotlin version must reproduce ``tests/reference_cases/temporal.json``.
+These functions are the reference implementation for the browser port (protocol v1.3, section
+11): the JavaScript version must reproduce ``tests/reference_cases/temporal.json``.
 """
 
 from __future__ import annotations

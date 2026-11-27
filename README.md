@@ -21,7 +21,8 @@ crime, and an AI score alone never contacts emergency services.
 | M0 Research and setup | Done in the repository; remaining team steps in [docs/m0/M0_report.md](docs/m0/M0_report.md) |
 | M1 Data platform | Tier-1 datasets validated; splits in `configs/splits/`; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
 | M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
-| M3-M13 Experts, fusion, engine, server, phone port | Done; confirmatory tests run once on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md); hardware handover: [docs/hardware_handover.md](docs/hardware_handover.md) |
+| M3-M13 Experts, fusion, engine, server | Done; confirmatory tests run once on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md) |
+| Browser web app (software only, [amendment v1.3](docs/protocol/amendment_v1_3.md)) | Planned: [docs/software_plan.md](docs/software_plan.md); the phone work is archived in `archive/hardware/` |
 
 ## Quick start
 
@@ -68,14 +69,16 @@ uv run python -m vigilia.sound.run develop           # sound expert (H2, as amen
 uv run python -m vigilia.place.run test --opened-by "Name, role"              # once, after approval
 ```
 
-## Decision engine, server and phone port
+## Decision engine and server
 
 ```bash
 uv run pytest tests/test_engine_properties.py        # safety properties P1-P9 (2,000 cases each)
 VIGILIA_PROPERTY_EXAMPLES=100000 uv run pytest tests/test_engine_properties.py   # CI budget
-uv run python -m vigilia.engine.reference engine-kotlin/src/test/resources/reference_cases.json.gz
-(cd engine-kotlin && GRADLE_USER_HOME=../.cache/gradle gradle test)   # Kotlin port vs Python
+uv run python -m vigilia.engine.reference tests/reference_cases/engine.json.gz   # browser-port cases
 VIGILIA_API_KEY=... uv run uvicorn vigilia.server.app:app --port 8000
+VIGILIA_API_KEY=local-dev-key VIGILIA_PUBLIC_DASHBOARD=1 uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8000   # /dashboard and /team open locally
+uv run python -m vigilia.data.recorder               # archive the live dispatch feed (every 10 minutes)
+uv run python -m vigilia.server.forecast --horizon 1  # forecast the next hour
 uv run python -m vigilia.server.loadtest http://127.0.0.1:8000 --key ...    # 50 requests/s
 ```
 
@@ -92,16 +95,16 @@ src/vigilia/movement/        ExtraSensory sensor-group experts, movement baselin
 src/vigilia/sound/           YAMNet frames, the sound head, calibration (H2)
 src/vigilia/route/           Stay points, HMM map matching, corridors, departure forecasts (H4)
 src/vigilia/fusion/          Likelihood-ratio fusion and the stacking rule
-src/vigilia/engine/          Decision engine and safety guard (P1-P9), reference cases for Kotlin
+src/vigilia/engine/          Decision engine and safety guard (P1-P9), reference cases for the browser port
 src/vigilia/replay/          Replay harness and fixed-rule baselines (T3, T4, H7)
 src/vigilia/server/          FastAPI server: place tiles, contacts, alert relay, decision log
 src/vigilia/evaluation/      Shared metrics (AUPRC, F1, calibration, Cllr) and the person bootstrap
 src/vigilia/third_party/     Vendored YAMNet code (Apache 2.0) with its notice
-engine-kotlin/               The decision engine for the phone, with Python-Kotlin conformance tests
+archive/hardware/            The archived phone phase: Kotlin engine, TFLite export, handover
 configs/splits/              Data splits by person or time, with SHA-256 digests
 configs/data_locks/          Checksummed lock per downloaded dataset (the data version results cite)
 configs/sources/             File lists (URL, path, publisher checksum) for file-published datasets
-tests/                       Unit and property-based tests; reference_cases/ for the phone port
+tests/                       Unit and property-based tests; reference_cases/ for the browser port
 docs/protocol/               Evaluation protocol (frozen before any test data is opened)
 docs/research/               Prior-art and literature search
 docs/legal/                  Law, licence and app-store review

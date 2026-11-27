@@ -1,5 +1,9 @@
 # Participant information sheet: VIGILIA field pilot
 
+> **Not in use.** The field pilot was withdrawn by [amendment v1.3](../protocol/amendment_v1_3.md) on 27 November 2026
+> (software only, no phones). This draft is kept as the starting point for a revised application
+> if people outside the team ever try the browser web app.
+
 **You are invited to try a research phone app for up to 4 weeks. It is not a safety service: it
 never calls for help or contacts anyone. In an emergency, call 112.** Please read this sheet and
 ask us anything before you decide. You have at least 24 hours to decide.

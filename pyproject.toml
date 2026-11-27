@@ -45,7 +45,7 @@ line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
 # Vendored code stays as close to its original as possible (see its NOTICE.md).
-extend-exclude = ["src/vigilia/third_party"]
+extend-exclude = ["src/vigilia/third_party", "archive"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF"]
