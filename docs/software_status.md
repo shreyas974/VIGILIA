@@ -35,6 +35,7 @@ published without a location.
 | Sound (M04, H2) | `vigilia.sound` | Head and threshold frozen | [card](models/sound_v1.json) |
 | Decision engine and safety guard (M09, M11, M12) | `vigilia.engine` | Done; properties P1-P9 as property tests | `tests/test_engine_properties.py` |
 | Phone engine (M11) | `archive/hardware/engine-kotlin/` | Archived on 27 Nov 2026 (software only); it matched Python on all 6,463 reference decisions (largest difference 7e-15) | Reference cases kept in `tests/reference_cases/engine.json.gz` |
+| Browser engine (W1) | `web/src/` | Done on 27 Nov 2026; matches Python on all 6,463 reference decisions (largest difference 1.4e-14) and on every temporal case; P1-P9 hold under four configurations | `web/test/`, run by `tests/test_web.py` |
 | Replays and engine tuning (M09, H7) | `vigilia.replay` | Engine tuned on validation replays; test replays wait for amendment v1.2 | [engine card](models/engine_v1.json) |
 | Server (M13) | `vigilia.server` | Done: tiles, contact opt-in, alert relay (log only in pilot), decision log, live forecaster | p95 22 ms at 50 requests/s ([load test](#server)) |
 | Raw-data archive in Google Drive | `vigilia.data.archive` | Code and guide done; needs rclone installed and Drive connected by the account owner | [guide](data/archive.md) |

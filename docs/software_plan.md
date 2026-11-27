@@ -9,7 +9,7 @@ app, on their own devices.
 
 | Part | Runs in | Ready now | Still to build |
 | --- | --- | --- | --- |
-| Decision engine and safety guard | Browser (JavaScript) | Python engine, P1-P9 property tests, 6,463 reference decisions in `tests/reference_cases/engine.json.gz` | JavaScript port that reproduces every reference decision (within 1e-6, identical levels) |
+| Decision engine and safety guard | Browser (JavaScript) | Done (W1): `web/src/engine.js`, `guard.js`, `types.js`; matches all 6,463 reference decisions | Nothing for the engine itself |
 | Engine settings | Browser, loaded at start | `docs/models/engine_v1.json` (tuned costs, persistence threshold 16, level thresholds) | Serve them with the app; never edited in the browser |
 | Sound expert | Browser (microphone, 16 kHz mono) | Frozen YAMNet head, calibration and threshold (`docs/models/sound_v1.json`); YAMNet's log-mel front end in `src/vigilia/third_party/yamnet/` | Log-mel front end and YAMNet inference in plain JavaScript (no external runtime), checked against Python on fixed clips; no audio, features or embeddings leave the page |
 | Place prior | Server forecast, browser lookup | `GET /v1/place/tiles/latest` (whole city), hourly forecaster | Hexagon outlines served with the tiles so the browser finds its own hexagon; the position is never sent |
@@ -20,9 +20,11 @@ app, on their own devices.
 
 ## Build order
 
-1. **W1 Engine in JavaScript.** Port `vigilia.engine` and `vigilia.temporal` to plain JavaScript
-   modules; conformance tests with Node's built-in test runner against both reference files;
-   seeded property tests for P1-P9.
+1. **W1 Engine in JavaScript. Done 27 November 2026.** `web/src/` (`engine.js`, `guard.js`,
+   `types.js`, `temporal.js`, no dependencies) reproduces all 6,463 reference decisions (largest
+   difference 1.4e-14) and every temporal case; seeded property tests show P1-P9 under four
+   configurations, and deliberately broken copies of the guard and engine fail them. `pytest`
+   runs these tests through `tests/test_web.py`.
 2. **W2 App shell and place prior.** `/app` page served by FastAPI with the same look as the
    dashboard; tiles with hexagon outlines; local hexagon lookup.
 3. **W3 Sound in the browser.** Log-mel front end and YAMNet inference in JavaScript, then the

@@ -22,7 +22,7 @@ crime, and an AI score alone never contacts emergency services.
 | M1 Data platform | Tier-1 datasets validated; splits in `configs/splits/`; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
 | M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
 | M3-M13 Experts, fusion, engine, server | Done; confirmatory tests run once on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md) |
-| Browser web app (software only, [amendment v1.3](docs/protocol/amendment_v1_3.md)) | Planned: [docs/software_plan.md](docs/software_plan.md); the phone work is archived in `archive/hardware/` |
+| Browser web app (software only, [amendment v1.3](docs/protocol/amendment_v1_3.md)) | W1 done: the engine and temporal processing run in JavaScript and match Python; plan in [docs/software_plan.md](docs/software_plan.md); the phone work is archived in `archive/hardware/` |
 
 ## Quick start
 
@@ -75,6 +75,7 @@ uv run python -m vigilia.place.run test --opened-by "Name, role"              # 
 uv run pytest tests/test_engine_properties.py        # safety properties P1-P9 (2,000 cases each)
 VIGILIA_PROPERTY_EXAMPLES=100000 uv run pytest tests/test_engine_properties.py   # CI budget
 uv run python -m vigilia.engine.reference tests/reference_cases/engine.json.gz   # browser-port cases
+(cd web && node --test test/*.test.js)              # browser engine vs Python, P1-P9 (also run by pytest)
 VIGILIA_API_KEY=... uv run uvicorn vigilia.server.app:app --port 8000
 VIGILIA_API_KEY=local-dev-key VIGILIA_PUBLIC_DASHBOARD=1 uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8000   # /dashboard and /team open locally
 uv run python -m vigilia.data.recorder               # archive the live dispatch feed (every 10 minutes)
@@ -100,6 +101,7 @@ src/vigilia/replay/          Replay harness and fixed-rule baselines (T3, T4, H7
 src/vigilia/server/          FastAPI server: place tiles, contacts, alert relay, decision log
 src/vigilia/evaluation/      Shared metrics (AUPRC, F1, calibration, Cllr) and the person bootstrap
 src/vigilia/third_party/     Vendored YAMNet code (Apache 2.0) with its notice
+web/                         The browser app: engine, safety guard and temporal processing in plain JavaScript
 archive/hardware/            The archived phone phase: Kotlin engine, TFLite export, handover
 configs/splits/              Data splits by person or time, with SHA-256 digests
 configs/data_locks/          Checksummed lock per downloaded dataset (the data version results cite)
