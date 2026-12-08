@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f2f45">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<title>VIGILIA · Session</title>
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/session/session.css">
+<script type="module" src="/assets/session/page.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="identity" href="/start" aria-label="VIGILIA home"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 27 9v12l-12 7-12-7V9Z"/><path d="m7 16 5 4 11-10"/></svg>VIGILIA</a><nav aria-label="Main navigation"><a href="/app" aria-current="page">Session</a><a href="/app/contacts">Contacts</a><a href="/start">Explore</a><a href="/privacy">Privacy</a></nav></header>
+<noscript><p>The session needs JavaScript. Nothing is being monitored.</p></noscript>
+<main id="main" tabindex="-1">
+
+<section id="setup" aria-labelledby="setup-title">
+ <h1 id="setup-title">Start a monitoring session</h1>
+ <p>VIGILIA listens, follows your route and checks on you while this page is open. Sound, motion and your position are processed on this device; only decision records (time, level, reason and the estimate) can be sent to the team's server, and only if you connect below and choose to.</p>
+ <div class="notice" role="note">
+  <p><strong>Research prototype for the project team.</strong> Alerts to your contacts are recorded on the server but <strong>not delivered</strong>. Nothing contacts emergency services by itself: after SOS or your confirmation, VIGILIA shows a button that opens your phone's dialler with 112, and you press call.</p>
+  <p>Keep this page open and on screen. Browsers pause hidden pages and may stop the microphone when the screen turns off; VIGILIA counts that time as monitoring lost and tells you.</p>
+ </div>
+ <form id="setup-form">
+  <fieldset class="sensors">
+   <legend>What VIGILIA may use</legend>
+   <label class="choice"><input type="checkbox" name="sound" checked> Microphone <span class="muted">(sound expert; 8 of its 15 target sounds were testable)</span></label>
+   <label class="choice"><input type="checkbox" name="location" checked> Location <span class="muted">(your remembered route and the city forecast)</span></label>
+   <label class="choice"><input type="checkbox" name="motion"> Motion <span class="muted">(watched for availability only: no fall model yet)</span></label>
+  </fieldset>
+  <label>Remembered route
+   <select name="corridor" id="corridor"><option value="">None</option></select>
+  </label>
+  <p class="muted small" id="corridor-help">Routes are kept in this browser only. Finish a session with location on to remember its route.</p>
+  <details id="team">
+   <summary>Connect to the team server (optional)</summary>
+   <p class="muted small">Needed for contacts and to send decision records. The key stays in this tab and is forgotten when it closes.</p>
+   <label>Team key <input name="key" type="password" autocomplete="off"></label>
+   <label>Your user code <input name="user" pattern="[A-Za-z0-9_-]{4,64}" autocomplete="off" spellcheck="false"></label>
+   <label class="choice"><input type="checkbox" name="upload"> Send this session's decision records to the research log</label>
+  </details>
+  <p id="setup-error" class="error" role="alert" hidden></p>
+  <button class="primary" type="submit" id="start">Start session</button>
+ </form>
+</section>
+
+<section id="live" aria-labelledby="live-title" hidden>
+ <div class="live-head">
+  <h1 id="live-title">Session running</h1>
+  <p class="elapsed"><span id="elapsed">0:00</span> · monitoring active <span id="share">100%</span></p>
+ </div>
+ <div class="level" id="level" aria-live="polite"><span class="tag">L0</span><span class="label">Keep monitoring</span></div>
+ <div class="belief"><span>Concern estimate</span><strong id="belief">—</strong><span class="muted" id="interval"></span></div>
+ <ul class="experts" id="experts"></ul>
+ <div class="actions-row">
+  <button type="button" id="sos" class="sos">SOS</button>
+  <button type="button" id="end">End session</button>
+ </div>
+ <section id="check" class="check" role="alertdialog" aria-labelledby="check-title" aria-describedby="check-text" hidden>
+  <h2 id="check-title">Quick check</h2>
+  <p id="check-text">Are you all right?</p>
+  <div class="actions-row"><button type="button" id="ok" class="primary">I'm OK</button><button type="button" id="help">I need help</button></div>
+ </section>
+ <section id="escalation" class="escalation" aria-labelledby="escalation-title" hidden>
+  <h2 id="escalation-title">Emergency</h2>
+  <p>Only you decide whether to call. The button opens your phone's dialler with 112; you still press call. Confirming records that this is an emergency (level L4).</p>
+  <div class="actions-row"><a class="button primary" id="dial" href="tel:112">Call 112</a><button type="button" id="confirm">I confirm this is an emergency</button></div>
+ </section>
+ <section id="location-ask" class="check" aria-labelledby="location-title" hidden>
+  <h2 id="location-title">Share your location with your contacts?</h2>
+  <p>Sharing is not built yet: approving records your choice, but nothing is sent.</p>
+  <div class="actions-row"><button type="button" id="share-yes">Approve</button><button type="button" id="share-no">Not now</button></div>
+ </section>
+ <h2 class="log-title">What VIGILIA did</h2>
+ <ol class="log" id="log" aria-live="polite"></ol>
+</section>
+
+<section id="summary" aria-labelledby="summary-title" hidden>
+ <h1 id="summary-title">Session ended</h1>
+ <dl class="facts" id="facts"></dl>
+ <p id="upload-status" class="muted"></p>
+ <form id="remember" hidden>
+  <label>Remember this route as <input name="name" maxlength="40" required placeholder="Home to college"></label>
+  <button type="submit">Remember route</button>
+ </form>
+ <p id="remember-status" role="status"></p>
+ <button type="button" id="again" class="primary">Start another session</button>
+</section>
+
+<section id="routes" class="section" aria-labelledby="routes-title">
+ <h2 id="routes-title">Routes remembered in this browser</h2>
+ <ul id="route-list" class="route-list"></ul>
+</section>
+</main>
+<footer><p>VIGILIA is a research prototype. It does not guarantee anyone's safety, and an AI score alone never contacts emergency services.</p></footer>
+</body>
+</html>

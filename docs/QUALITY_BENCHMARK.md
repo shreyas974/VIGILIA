@@ -15,7 +15,8 @@ A perfect score is not an acceptance criterion. Each gate needs reproducible evi
 | Karnataka relevance | Licensed usable local records and appropriate evaluation | BLOCKED: identified annual totals, acquisition failed; no hourly evidence |
 | Accessibility | Keyboard, responsive, contrast, screen-reader and zoom checks | Partial; functional checks and viewport captures, no certification |
 | Consumer security | Per-user authorization, revocation, audit, advisory scan, external review | NOT MET: research shared-key API, not consumer account infrastructure |
-| Live assistance | Delivery acknowledgement, failure notices, jurisdictional integration | NOT IMPLEMENTED; no dispatch represented as active |
+| Live assistance | Delivery acknowledgement, failure notices, jurisdictional integration | NOT IMPLEMENTED; sessions record alerts (pilot mode) and show a 112 dialler button the person must press; no dispatch represented as active |
+| Browser session | Engine, sound and route in the browser; conformance; flows in two browser engines | Built 8 Dec 2026; conformance passes; flows pass in Chrome; Firefox NOT TESTED; sound compute per 5-s update about 0.96 s in a worker (100 ms target not met) |
 | Adoption | Non-leading task study with target segment, willingness-to-use evidence | NOT MEASURED |
 
 ## Product decision

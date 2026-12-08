@@ -12,6 +12,16 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from vigilia.server.dashboard import READOUT_SCRIPT
 
+SENSING_POLICY = (
+    b"camera=(), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self)"
+)
+NO_SENSING_POLICY = b"camera=(), microphone=(), geolocation=()"
+
+
+def permissions(path: str) -> bytes:
+    """Only the session page may ask for the microphone, location and motion sensors."""
+    return SENSING_POLICY if path == "/app" or path.startswith("/app/") else NO_SENSING_POLICY
+
 
 class SecurityMiddleware:
     """No tracking cookies; each request gets a server-generated correlation identifier.
@@ -50,10 +60,10 @@ class SecurityMiddleware:
                         (b"x-content-type-options", b"nosniff"),
                         (b"x-frame-options", b"DENY"),
                         (b"referrer-policy", b"no-referrer"),
-                        (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+                        (b"permissions-policy", permissions(scope["path"])),
                     ]
                 )
-                if not scope["path"].startswith(("/api/v1/cities", "/assets/")):
+                if not scope["path"].startswith(("/api/v1/cities", "/assets/", "/models/")):
                     headers.append((b"cache-control", b"no-store"))
                 message["headers"] = headers
             await send(message)

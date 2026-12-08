@@ -10,6 +10,16 @@
       ],
       "port": 8000,
       "url": "http://127.0.0.1:8000"
+    },
+    {
+      "name": "vigilia-local",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "VIGILIA_API_KEY=local-dev-key uv run python -m vigilia.server.local --port 8010"
+      ],
+      "port": 8010,
+      "url": "http://127.0.0.1:8010"
     }
   ]
 }

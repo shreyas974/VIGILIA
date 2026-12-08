@@ -38,6 +38,7 @@ published without a location.
 | Decision engine and safety guard (M09, M11, M12) | `vigilia.engine` | Done; properties P1-P9 as property tests | `tests/test_engine_properties.py` |
 | Phone engine (M11) | `archive/hardware/engine-kotlin/` | Archived on 27 Nov 2026 (software only); it matched Python on all 6,463 reference decisions (largest difference 7e-15) | Reference cases kept in `tests/reference_cases/engine.json.gz` |
 | Browser engine (W1) | `web/src/` | Done on 27 Nov 2026; matches Python on all 6,463 reference decisions (largest difference 1.4e-14) and on every temporal case; P1-P9 hold under four configurations | `web/test/`, run by `tests/test_web.py` |
+| Browser session (W2-W6) | `web/session.html`, `web/src/session/`, `web/src/sound/` | Done on 8 Dec 2026: `/app` runs the engine every 5 s with the frozen sound expert (YAMNet, head, smoothing and calibration in plain JavaScript, in a worker), the route expert on a corridor kept in the browser, motion availability and the local place lookup; checks, SOS, help, confirmation, contacts (`/app/contacts`), decision upload by choice; delivery off | Sound matches Python on fixed signals (largest LLR difference 8e-5); route matches the frozen model (1e-9); headless Chrome runs: [browser_e2e](results/browser_e2e_2026_12_08.json) |
 | Replays and engine tuning (M09, H7) | `vigilia.replay` | Engine tuned on validation replays; test replays wait for amendment v1.2 | [engine card](models/engine_v1.json) |
 | Server (M13) | `vigilia.server` | Done: tiles, contact opt-in, alert relay (log only in pilot), decision log, live forecaster | p95 22 ms at 50 requests/s ([load test](#server)) |
 | Raw-data archive in Google Drive | `vigilia.data.archive` | Code and guide done; needs rclone installed and Drive connected by the account owner | [guide](data/archive.md) |
@@ -124,7 +125,8 @@ within 300 ms.
 | Open each test split, with a named person | SF 2025 (H1), ExtraSensory outer folds (H3, H5), GeoLife test people (H4), FSD50K evaluation (H2), TAU evaluation list |
 | KFall access | H6 and timed falls cannot run without it |
 | StudentLife or K-EmoPhone access | Response model (O2.3) and H7 replays need real reply delays |
-| Firefox on the reference laptop | End-to-end tests of the browser app in two browser engines (SC8, amendment v1.3) |
+| Firefox on the reference laptop | End-to-end tests of the browser app in a second browser engine (SC8, amendment v1.3); the Chrome runs are done |
+| A phone over HTTPS | Microphone and location need HTTPS off `localhost`; sessions on team phones, screen-off behaviour and long-session monitoring share are not measured |
 
 ## Limitations known now
 

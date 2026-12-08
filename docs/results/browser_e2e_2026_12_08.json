@@ -1,0 +1,161 @@
+{
+ "run_at": "2026-12-08T15:14:25+00:00",
+ "browser": "Chrome/156.0.8078.79",
+ "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+ "machine": {
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "processor": "x86_64",
+  "cpus": 12
+ },
+ "seed": 20261208,
+ "data": "development only: TAU development-fold training recordings and FSD50K dev 'val' clips; no test split read",
+ "not_covered": "Firefox (not installed); real phones; screen-off and background-tab behaviour; delivery (not built)",
+ "runs": [
+  {
+   "scene": "public_square",
+   "fsd50k_val_clip": "65620",
+   "target_groups": [
+    "distress_vocalisation"
+   ],
+   "event_s": [
+    27.53,
+    29.17
+   ],
+   "session_s": 71.6,
+   "browser_sample_rate": 16000,
+   "frames_scored": 159,
+   "compute_ms_per_frame": {
+    "p50": 79.8,
+    "p95": 91.8,
+    "max": 95.2
+   },
+   "per_update_compute_ms_estimate_p95": 956.0,
+   "engine_update_ms": {
+    "p95": 0.36,
+    "max": 0.5
+   },
+   "monitoring_share": 1,
+   "frame_llr_threshold": 1.5642301767569575,
+   "max_llr_during_event": 0.266,
+   "max_llr_outside_event": -0.714,
+   "frames_over_threshold_outside_event": 0,
+   "checks": [],
+   "first_check_after_event_start_s": null,
+   "highest_level": 0,
+   "route_available_updates": 15,
+   "updates": 15,
+   "python_agreement": {
+    "lag_frames": 1,
+    "offset_s": 0.32,
+    "frames": 148,
+    "correlation": 0.8306,
+    "median_abs_difference": 0.7945,
+    "p95_abs_difference": 2.4149
+   },
+   "page_log": [
+    "0:00The city forecast is out of date, so the place term is neutral.",
+    "0:00Session started."
+   ]
+  },
+  {
+   "scene": "bus",
+   "fsd50k_val_clip": "401630",
+   "target_groups": [
+    "violent_impact"
+   ],
+   "event_s": [
+    28.63,
+    36.12
+   ],
+   "session_s": 77.5,
+   "browser_sample_rate": 16000,
+   "frames_scored": 169,
+   "compute_ms_per_frame": {
+    "p50": 79.8,
+    "p95": 91.7,
+    "max": 97.8
+   },
+   "per_update_compute_ms_estimate_p95": 955.0,
+   "engine_update_ms": {
+    "p95": 0.42,
+    "max": 0.5
+   },
+   "monitoring_share": 1,
+   "frame_llr_threshold": 1.5642301767569575,
+   "max_llr_during_event": 3.432,
+   "max_llr_outside_event": 1.102,
+   "frames_over_threshold_outside_event": 0,
+   "checks": [
+    10.13
+   ],
+   "first_check_after_event_start_s": null,
+   "highest_level": 1,
+   "route_available_updates": 17,
+   "updates": 17,
+   "python_agreement": {
+    "lag_frames": 0,
+    "offset_s": 0.04,
+    "frames": 161,
+    "correlation": 0.9794,
+    "median_abs_difference": 0.6864,
+    "p95_abs_difference": 2.1429
+   },
+   "page_log": [
+    "0:00The city forecast is out of date, so the place term is neutral.",
+    "0:00Session started.",
+    "0:10Asked you a discreet check.",
+    "0:11You answered: OK."
+   ]
+  },
+  {
+   "scene": "public_square",
+   "fsd50k_val_clip": "430977",
+   "target_groups": [
+    "violent_impact"
+   ],
+   "event_s": [
+    35.34,
+    40.77
+   ],
+   "session_s": 75.4,
+   "browser_sample_rate": 16000,
+   "frames_scored": 165,
+   "compute_ms_per_frame": {
+    "p50": 76.2,
+    "p95": 91.7,
+    "max": 94.8
+   },
+   "per_update_compute_ms_estimate_p95": 955.0,
+   "engine_update_ms": {
+    "p95": 0.48,
+    "max": 1.6
+   },
+   "monitoring_share": 1,
+   "frame_llr_threshold": 1.5642301767569575,
+   "max_llr_during_event": 1.152,
+   "max_llr_outside_event": -0.839,
+   "frames_over_threshold_outside_event": 0,
+   "checks": [
+    40.14
+   ],
+   "first_check_after_event_start_s": 4.8,
+   "highest_level": 1,
+   "route_available_updates": 17,
+   "updates": 17,
+   "python_agreement": {
+    "lag_frames": 0,
+    "offset_s": 0.16,
+    "frames": 156,
+    "correlation": 0.9335,
+    "median_abs_difference": 0.7102,
+    "p95_abs_difference": 1.8513
+   },
+   "page_log": [
+    "0:00The city forecast is out of date, so the place term is neutral.",
+    "0:00Session started.",
+    "0:40Asked you a discreet check.",
+    "0:40You answered: OK."
+   ]
+  }
+ ]
+}

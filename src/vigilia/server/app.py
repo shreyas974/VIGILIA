@@ -14,6 +14,8 @@ Endpoints:
 - ``GET /dashboard``: the page for everyday users: the next-hour city map, how VIGILIA responds,
   what stays on the device and what has been tested.
 - ``GET /team``: confirmatory results, frozen models and server activity, for the research team.
+- ``GET /app``, ``GET /app/contacts``: the monitoring session and trusted contacts (software plan
+  W2-W5); ``GET /models/{name}``: the frozen sound and route models the session runs in the browser.
   Only the public dashboard opens without the key when ``VIGILIA_PUBLIC_DASHBOARD=1``;
   the research workspace always requires authentication. Use a local server
   (publishing the city map more widely waits on the project's ethics review).
@@ -37,12 +39,21 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from vigilia.data.paths import data_root, repo_root
+from vigilia.data.paths import data_root, dataset_dir, repo_root
 from vigilia.server import tiles
 from vigilia.server.dashboard import load_summary, render_public, render_team
 from vigilia.server.public import public_router
 from vigilia.server.security import SecurityMiddleware
 from vigilia.server.store import Store
+
+# Files the browser session loads, from processed/web_models (written by vigilia.sound.web_export
+# and vigilia.route.web_export).
+WEB_MODELS = "web_models"
+MODEL_FILES = {
+    "yamnet_web.json": "application/json",
+    "yamnet_web.bin": "application/octet-stream",
+    "route_web.json": "application/json",
+}
 
 Mode = Literal["pilot", "live"]
 
@@ -176,6 +187,30 @@ def create_app(
     @app.get("/team", dependencies=guarded, response_class=HTMLResponse)
     def team() -> str:
         return render_team(mode=mode, counts=store.counts(), repo=repo)
+
+    models = dataset_dir("processed", WEB_MODELS, root=root)
+
+    @app.get("/models/{name}", dependencies=pages, response_class=FileResponse)
+    def model_file(name: str) -> FileResponse:
+        if name not in MODEL_FILES or not (models / name).is_file():
+            raise HTTPException(status_code=404, detail="model file not available")
+        return FileResponse(models / name, media_type=MODEL_FILES[name])
+
+    if repo is not None and (repo / "web" / "session.html").is_file():
+        session_path = repo / "web" / "session.html"
+
+        def session_page() -> FileResponse:
+            return FileResponse(session_path)
+
+        for route in ("/app", "/app/contacts"):
+            app.add_api_route(
+                route,
+                session_page,
+                response_class=FileResponse,
+                methods=["GET"],
+                include_in_schema=False,
+                dependencies=pages,
+            )
 
     if repo is not None and (repo / "web" / "index.html").is_file():
         app.mount("/assets", StaticFiles(directory=repo / "web" / "src"), name="web-assets")

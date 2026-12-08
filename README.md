@@ -22,14 +22,16 @@ crime, and an AI score alone never contacts emergency services.
 | M1 Data platform | Tier-1 datasets validated; splits in `configs/splits/`; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
 | M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
 | M3-M13 Experts, fusion, engine, server | Research components implemented; failed and deferred hypotheses remain. Recorded evaluations on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md) |
-| Browser web app (software only, [amendment v1.3](docs/protocol/amendment_v1_3.md)) | W1 done: the engine and temporal processing run in JavaScript and match Python; plan in [docs/software_plan.md](docs/software_plan.md); the phone work is archived in `archive/hardware/` |
+| Browser web app (software only, [amendment v1.3](docs/protocol/amendment_v1_3.md)) | W1-W6 built (8 Dec 2026): monitoring sessions at `/app` run the engine, the frozen sound expert (YAMNet in plain JavaScript) and the route expert in the browser; contacts at `/app/contacts`; delivery stays off. Plan and measurements in [docs/software_plan.md](docs/software_plan.md); the phone work is archived in `archive/hardware/` |
 
 ## Current local application
 
 Run `uv run python -m vigilia.server.local --port 8010` and open
 [the start page](http://127.0.0.1:8010/start). Private planning supports validation, optional
 browser-only saving, deletion, and user-initiated copy/text export. The research map, evidence
-and simulator remain separate. No live sensing, timer, reminder or emergency delivery is active.
+and simulator remain separate. The monitoring session at [/app](http://127.0.0.1:8010/app) senses
+only while its page is open and the person started it; alerts are recorded, never delivered, and
+the 112 dialler opens only after the person confirms. It needs the browser models (below).
 See [quality gates](docs/QUALITY_BENCHMARK.md), [research review](docs/RESEARCH_JUDGE_REVIEW.md),
 and [software acceptance](docs/SOFTWARE_ACCEPTANCE.md). Scientific novelty and real-incident
 forecasting are not established by passing software tests.
@@ -85,6 +87,9 @@ uv run python -m vigilia.place.run test --opened-by "Name, role"              # 
 uv run pytest tests/test_engine_properties.py        # safety properties P1-P9 (2,000 cases each)
 VIGILIA_PROPERTY_EXAMPLES=100000 uv run pytest tests/test_engine_properties.py   # optional extended property-test budget; not the current CI default
 uv run python -m vigilia.engine.reference tests/reference_cases/engine.json.gz   # browser-port cases
+uv run python -m vigilia.sound.web_export            # sound expert for the browser (+ reference cases)
+uv run python -m vigilia.route.web_export            # route expert for the browser (+ reference cases)
+uv run python -m vigilia.evaluation.browser_e2e      # session in headless Chrome on development audio
 (cd web && node --test test/*.test.js)              # browser engine vs Python, P1-P9 (also run by pytest)
 VIGILIA_API_KEY=... uv run uvicorn vigilia.server.app:app --port 8000
 VIGILIA_API_KEY=local-dev-key VIGILIA_PUBLIC_DASHBOARD=1 uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8000   # public pages open locally; /team still requires the API key

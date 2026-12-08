@@ -1,0 +1,124 @@
+/**
+ * One monitoring session in the browser (software plan W5): every 5 seconds the experts' readings,
+ * the place prior and anything the person did (a reply to a check, SOS, a confirmation, ending the
+ * session) become one engine update; the engine and its safety guard decide the level and actions.
+ * The page carries the actions out (`page.js`). This module has no browser dependencies, so the
+ * tests drive it with a simulated clock.
+ *
+ * - SOS, replies and confirmations run an update at once instead of waiting for the next tick
+ *   (P2: manual SOS alerts the accepted contacts in the same update).
+ * - A sensor that stops reporting is unavailable; after 30 s the engine asks the page to say so
+ *   (P7). An update that comes late because the browser paused the page counts the gap as time
+ *   without monitoring (SC8 counts monitoring as active only when updates arrive on time).
+ * - Decisions keep only the allowlisted fields the server accepts (time, level, reason, p).
+ */
+
+import { step } from "../engine.js";
+import { initialState } from "../types.js";
+
+export const UPDATE_S = 5;
+const LATE_S = 2 * UPDATE_S; // an update this late means the page was paused
+
+export class SessionController {
+  /**
+   * `experts` maps the engine's expert names to objects with `update(timeS)` returning
+   * { available, llr }; `place(timeS)` returns the place relative risk; `contacts()` returns
+   * [{ id, accepted }].
+   */
+  constructor({ config, experts, place = () => 1, contacts = () => [], onDecision = () => {} }) {
+    const unknown = Object.keys(experts).filter((name) => !config.experts.includes(name));
+    if (unknown.length) throw new Error(`unknown experts: ${unknown.join(", ")}`);
+    this.config = config;
+    this.experts = experts;
+    this.place = place;
+    this.contacts = contacts;
+    this.onDecision = onDecision;
+    this.state = initialState();
+    this.decisions = [];
+    this.stepMs = []; // time spent in the engine per update (the sound worker is measured apart)
+    this.lastTimeS = 0;
+    this.monitoredS = 0;
+    this.ended = false;
+    this.pending = { reply: null, manualSos: false, humanConfirmation: false };
+  }
+
+  /** Readings of every expert the engine knows; experts the page lacks are unavailable. */
+  readings(timeS) {
+    const out = {};
+    for (const name of this.config.experts) {
+      const expert = this.experts[name];
+      out[name] = expert ? expert.update(timeS) : { available: false, llr: 0 };
+    }
+    return out;
+  }
+
+  /** Run one update at `timeS` (seconds since the start); returns the decision. */
+  update(timeS, { sessionEnd = null } = {}) {
+    if (this.ended) throw new Error("the session has ended");
+    const gap = timeS - this.lastTimeS;
+    if (gap < 0) throw new Error("updates must not go back in time");
+    const experts = this.readings(timeS);
+    const anyAvailable = Object.values(experts).some((r) => r.available);
+    if (anyAvailable && gap <= LATE_S) this.monitoredS += gap;
+    const update = {
+      timeS,
+      experts,
+      placeRelativeRisk: this.place(timeS),
+      reply: this.pending.reply,
+      humanConfirmation: this.pending.humanConfirmation,
+      manualSos: this.pending.manualSos,
+      sessionEnd,
+      contacts: this.contacts(),
+    };
+    this.pending = { reply: null, manualSos: false, humanConfirmation: false };
+    const started = globalThis.performance?.now() ?? Date.now();
+    const [state, decision] = step(this.state, update, this.config);
+    this.stepMs.push((globalThis.performance?.now() ?? Date.now()) - started);
+    this.state = state;
+    this.lastTimeS = timeS;
+    this.decisions.push(decision);
+    if (sessionEnd !== null) this.ended = true;
+    this.onDecision(decision);
+    return decision;
+  }
+
+  /** The person answered a discreet check ("ok" or "help"); applied at once. */
+  reply(timeS, answer) {
+    if (answer !== "ok" && answer !== "help") throw new Error("a reply is ok or help");
+    this.pending.reply = answer;
+    return this.update(timeS);
+  }
+
+  /** Manual SOS; `confirmed` when the person also confirmed emergency escalation. */
+  sos(timeS, confirmed = false) {
+    this.pending.manualSos = true;
+    this.pending.humanConfirmation = confirmed;
+    return this.update(timeS);
+  }
+
+  /** The person confirmed escalation after the engine asked (L3) . */
+  confirm(timeS) {
+    this.pending.humanConfirmation = true;
+    return this.update(timeS);
+  }
+
+  /** End the session: "user" when the person ended it, "unexpected" otherwise. */
+  end(timeS, how = "user") {
+    return this.update(timeS, { sessionEnd: how });
+  }
+
+  /** Share of session time with monitoring active (SC8 target: at least 95%). */
+  monitoringShare() {
+    return this.lastTimeS > 0 ? this.monitoredS / this.lastTimeS : 1;
+  }
+
+  /** Decision records in the server's allowlist (`DecisionRecord`). */
+  records() {
+    return this.decisions.map((d) => ({
+      time_s: Math.round(d.timeS * 1000) / 1000,
+      level: d.level,
+      reason: d.reason,
+      p: Math.min(Math.max(d.p, 0), 1),
+    }));
+  }
+}

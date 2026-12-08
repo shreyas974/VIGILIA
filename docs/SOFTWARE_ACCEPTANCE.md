@@ -42,3 +42,19 @@ Everyday-use changes: /start is now the default entry point, /dashboard remains 
 Independent source review cleared four findings after correction: failed deletion warnings, saving-on-review clarity, mobile action button sizing and focus handoff. Implementer browser checks verified invalid-input focus, Kannada save/reload, deletion/reload, narrow-phone review focus and actual clipboard copying of test-only text. At 320px all four plan buttons measured 44px tall and 281px wide, with document scrollWidth 305px. This is not a user study or comprehensive assistive-technology audit. Text download is implemented; the browser download flow was not independently tested.
 
 The H1 API and judge report now state the historical OSM snapshot and archived weather availability limitations. Preserve the original retrospective result; a future as-of-time prospective evaluation is required. No 100/100 product or research score is claimed. See QUALITY_BENCHMARK.md for unmet gates.
+
+## 8 December completion: browser monitoring session (W2-W6)
+**Decision unchanged: a usable local research release, not a personal-safety service.** The browser web app of the software plan is now built: `/app` runs monitoring sessions with the decision engine, the frozen sound expert and the route expert in the browser, and `/app/contacts` manages trusted contacts. Alerts are recorded in pilot mode and never delivered; the 112 dialler button needs the person to press call.
+
+Verified:
+- Sound in plain JavaScript reproduces TensorFlow and NumPy on fixed signals (largest frame-LLR difference 8.1e-5); the route expert reproduces the frozen LightGBM model within 1e-9; the session controller, place lookup, resampler and corridor storage have Node tests.
+- Server: session pages, an allowlist for model files, and a Permissions-Policy that lets only `/app` ask for the microphone, location and motion (`tests/test_session_app.py`).
+- Headless Chrome 156 with a fake microphone and emulated route: a synthetic-audio run in `pytest`, and three development-audio sessions recorded in `results/browser_e2e_2026_12_08.json` (monitoring 100%, engine 0.5 ms per update, sound 92 ms per frame at the 95th percentile in a worker). The full figures and the unmet per-update compute target are in [software_plan.md](software_plan.md#measured-on-the-reference-laptop-8-december-2026).
+- Full regression on 8 Dec: **243 passed** in 160.5 s (log and XML in `results/software_regression_2026_12_08.*`).
+- In-app browser checks: check, OK reply, SOS, confirmation (L4), contact invitation and acceptance, alert recorded in pilot mode, decision upload, and the microphone-denied path.
+
+Still not done (unchanged blockers plus):
+1. Firefox (second browser engine of SC8) is not installed; phones over HTTPS, screen-off behaviour and long sessions are not measured.
+2. Location sharing and alert delivery are not built; contacts have no expiry or revocation.
+3. The browser corridor is one remembered trip line, not map-matched road edges; the route expert still did not beat the distance baseline (H4).
+4. With fewer than two sensors on, the frozen engine asks a discreet check about every 10 minutes; this is the tuned behaviour, not changed.
