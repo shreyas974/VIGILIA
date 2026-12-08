@@ -132,7 +132,7 @@ def depth_chart(tiles: dict[str, Any], width: int = 760) -> str:
         )
     return (
         f'<svg viewBox="0 0 {width} {height}" role="img" aria-labelledby="map-title map-sum">'
-        f'<title id="map-title">Next hour in San Francisco, each area compared with the city average</title>'
+        f'<title id="map-title">Selected forecast window in San Francisco, each area compared with the city average</title>'
         f"{''.join(shapes)}</svg>"
     )
 
@@ -158,7 +158,7 @@ def tide_curve(per_hour: list[float], now_hour: int, width: int = 440, height: i
         f'<line x1="{xs[0]}" y1="{base}" x2="{xs[-1]}" y2="{base}" stroke="var(--rule)"/>'
         f'<line x1="{nx:.1f}" y1="6" x2="{nx:.1f}" y2="{base}" stroke="var(--focus)" stroke-width="2" stroke-dasharray="4 3"/>'
         f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="5.5" fill="var(--focus)" stroke="var(--panel)" stroke-width="2"/>'
-        f'<text class="axis" x="{min(nx + 8, width - 34):.1f}" y="16" fill="var(--ink)">NOW</text>'
+        f'<text class="axis" x="{min(nx + 8, width - 34):.1f}" y="16" fill="var(--ink)">Hour</text>'
         f"{ticks}</svg>"
     )
 
@@ -176,12 +176,12 @@ def verdict(expected: float, usual: float) -> tuple[str, str]:
         word = "About usual"
     return (
         word,
-        f"About {expected:.1f} calls for help are expected city-wide this hour; usually about {usual:.1f}.",
+        f"About {expected:.1f} calls for help are forecast city-wide for the selected window; usually about {usual:.1f}.",
     )
 
 
 LEVELS = (
-    ("Keep watching", "Nothing happens. VIGILIA keeps listening in your browser, quietly."),
+    ("Keep watching", "The engine proposes no action. This dashboard does not listen or monitor."),
     (
         "A discreet check",
         "A quiet “Are you OK?” that only you see. Not answering adds a little concern, "
@@ -189,20 +189,23 @@ LEVELS = (
     ),
     (
         "Tell your contacts",
-        "People you invited, and who accepted, get a notification. During the pilot this is "
+        "The engine can propose notifying accepted contacts. In this prototype the event is "
         "recorded, not sent.",
     ),
     (
         "Ask to share your location",
-        "Your location is shared with your contacts only if you approve.",
+        "A proposed sharing workflow would require your approval. Sharing is not implemented.",
     ),
 )
 
 PRIVATE = (
-    ("Sound", "Analysed in your browser in one-second pieces. Never recorded, never sent."),
+    (
+        "Sound",
+        "This dashboard does not access your microphone. Browser sound analysis is not implemented.",
+    ),
     (
         "Location",
-        "Your routes stay on your device. This map is downloaded whole, so your position is never sent.",
+        "This dashboard does not request your location. The whole city map is shown without sending your position.",
     ),
     ("Contacts", "Only people who accepted your invitation can ever be alerted."),
 )
@@ -246,7 +249,7 @@ def _tested_rows(summary: dict[str, Any] | None) -> str:
     )
     rows.append(
         "<tr><th>Real emergencies</th><td><span class='no'>Not measured</span>: "
-        "no dataset of real incidents exists, so this has never been tested.</td></tr>"
+        "this project has no validated dataset of real incidents, so this has never been tested.</td></tr>"
     )
     return f"<table>{''.join(rows)}</table>"
 
@@ -263,7 +266,7 @@ READOUT_SCRIPT = """
     on = p; p.classList.add('on');
     const rr = parseFloat(p.dataset.rr);
     const word = rr >= 1.25 ? 'above' : rr <= 0.8 ? 'below' : 'close to';
-    out.textContent = 'This area: ' + rr.toFixed(1) + '\\u00d7 the city average, ' + word + ' it for the next hour.';
+    out.textContent = 'This area: ' + rr.toFixed(1) + '\\u00d7 the city average, ' + word + ' it for the selected window.';
   };
   svg.addEventListener('pointerover', (e) => { if (e.target.tagName === 'polygon') show(e.target); });
   svg.addEventListener('click', (e) => { if (e.target.tagName === 'polygon') show(e.target); });
@@ -275,7 +278,15 @@ READOUT_SCRIPT = """
 def load_summary(repo: Path | None) -> dict[str, Any] | None:
     """The confirmatory results, if the repository is at hand."""
     path = None if repo is None else repo / "docs" / "results" / "summary.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path and path.exists() else None
+    if path is None or not path.exists():
+        return None
+    try:
+        result = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(result, dict) or any(not isinstance(v, dict) for v in result.values()):
+            return None
+        return result
+    except (OSError, ValueError):
+        return None
 
 
 def render_public(tiles: dict[str, Any] | None, summary: dict[str, Any] | None) -> str:
@@ -289,7 +300,7 @@ def render_public(tiles: dict[str, Any] | None, summary: dict[str, Any] | None) 
         chart = tide = ""
     else:
         start, end = _local_window(tiles)
-        window = f"{start:%A %-d %B} · next hour {start:%H:%M}\u2013{end:%H:%M}"
+        window = f"{start:%A %d %B %Y} · forecast {start:%H:%M}\u2013{end:%H:%M} Pacific"
         rr = [c["relative_risk"] for c in tiles["cells"]]
         above = sum(r >= 1.25 for r in rr)
         below = sum(r <= 0.8 for r in rr)
@@ -298,7 +309,7 @@ def render_public(tiles: dict[str, Any] | None, summary: dict[str, Any] | None) 
             "<div class='legend'><span>Below the city average</span><div class='scale' aria-hidden='true'></div>"
             "<span>Above it (up to 3&times;)</span></div>"
             f"<p id='map-sum' class='readout' aria-live='polite'><span id='readout'>Of {len(rr)} areas, "
-            f"{above} are above the city average this hour and {below} below. Touch or point at an area "
+            f"{above} are above the city average for this window and {below} below. Touch or point at an area "
             "for its number.</span></p></div>"
         )
         usual = tiles.get("usual")
@@ -314,6 +325,17 @@ def render_public(tiles: dict[str, Any] | None, summary: dict[str, Any] | None) 
                 f"<p class='soft'>The usual rhythm on a {html.escape(usual['weekday'])}, from the last "
                 f"{usual['weeks']} weeks of calls for help with a known location.</p></div>"
             )
+    if tiles is not None:
+        current = dt.datetime.now(dt.UTC)
+        start, end = _local_window(tiles)
+        if current >= end:
+            reading = (
+                "<h1 class='verdict'>Forecast expired</h1><p>This is an archived forecast, not the current outlook.</p>"
+                + reading.replace("<h1", "<h2").replace("</h1>", "</h2>")
+            )
+        elif current < start:
+            reading = "<p>Forecast for a future window; not current monitoring.</p>" + reading
+        reading += "<p class='soft'>Prediction intervals are not available. Call activity is not your personal probability of harm.</p>"
     levels = "".join(
         f"<tr><th><span class='step'>{i}</span>{html.escape(a)}</th><td>{html.escape(b)}</td></tr>"
         for i, (a, b) in enumerate(LEVELS)
@@ -329,15 +351,15 @@ def render_public(tiles: dict[str, Any] | None, summary: dict[str, Any] | None) 
         f"<title>VIGILIA · San Francisco</title><style>{TOKENS}{PUBLIC_CSS}</style></head><body>"
         "<header class='band'><div class='band-in'><span class='mark'>VIGILIA</span>"
         f"<span>San Francisco · {html.escape(window)}</span></div></header><main>"
-        f"<section class='chart' aria-label='The next hour'><div class='reading'>{reading}</div>{chart}{tide}</section>"
+        f"<section class='chart' aria-label='Selected forecast window'><div class='reading'>{reading}</div>{chart}{tide}</section>"
         "<p class='soft note'>Colours compare each area with the city as a whole for "
-        "the next hour, from past calls for help about assaults, robberies, threats and similar incidents. "
+        "the selected forecast window, from past calls for help about assaults, robberies, threats and similar incidents. "
         "They are not a judgement of any neighbourhood or the people who live there.</p>"
         "<hr class='rule'><section class='measure' aria-labelledby='respond'><h2 id='respond'>How VIGILIA responds</h2>"
-        "<p>It always starts with the lightest step that could help, and only goes further when the "
-        f"evidence keeps building.</p><table>{levels}</table>"
-        "<div class='apart'><b>Emergency call (112)</b>Only after a person confirms. VIGILIA never calls "
-        "on its own. Your SOS button always alerts your contacts at once.</div></section>"
+        "<p>The research engine proposes graduated responses. This dashboard does not monitor you. "
+        f"Notifications are logged only, never delivered.</p><table>{levels}</table>"
+        "<div class='apart'><b>Emergency help</b>In San Francisco, call 911 for an emergency. "
+        "Elsewhere, use your local emergency number. VIGILIA does not place calls or deliver contact alerts.</div></section>"
         "<hr class='rule'>"
         f"<section class='measure' aria-labelledby='private'><h2 id='private'>What stays on your device</h2><table>{private}</table></section>"
         "<hr class='rule'><section class='measure' aria-labelledby='tested'><h2 id='tested'>What has been tested</h2>"
@@ -345,8 +367,8 @@ def render_public(tiles: dict[str, Any] | None, summary: dict[str, Any] | None) 
         f"{_tested_rows(summary)}</section>"
         "<footer><p>VIGILIA is a research prototype. It does not guarantee anyone&rsquo;s safety, it does not "
         "predict crime, and an AI score alone never contacts emergency services.</p>"
-        "<p>Forecast from San Francisco&rsquo;s open dispatch data and weather records, refreshed every "
-        "hour. <a href='/team'>Research team page</a></p></footer>"
+        "<p>Forecasts use San Francisco dispatch records. Weather may be unavailable; automatic hourly refresh is not established. "
+        "<a href='/team'>Restricted research workspace</a></p></footer>"
         f"</main>{READOUT_SCRIPT if tiles is not None else ''}</body></html>"
     )
 

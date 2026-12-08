@@ -3,67 +3,38 @@
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
-
-web
+Web: local FastAPI research service, standalone HTML dashboard, expanded native JavaScript application.
 
 ## Users
-Everyday people who use VIGILIA for their own personal safety while travelling (confirmed, 23 Nov
-2026). They open the dashboard on a laptop browser or a phone (confirmed) to understand, at a
-glance, what VIGILIA sees right now and what it will do. The research team has a separate team
-page with test results, frozen models and server activity.
+Everyday readers on phones/laptops and the research team. Public readers can prepare a private check-in plan or explore evidence; they must not infer that the software monitors or protects them. Live human-participant sensing is outside the current approved research use.
 
 ## Product Purpose
-VIGILIA is research software for context-aware personal-safety risk forecasting and adaptive
-intervention. It combines evidence from sound, movement, route and place-and-time forecasts into
-one calibrated risk, and a decision engine chooses the lightest helpful response: keep
-monitoring, a discreet check to the user, notifying the user's accepted trusted contacts, asking
-the user to approve sharing their location, or (only after a human confirms) the emergency
-dialler. Success for the dashboard: an everyday user understands the current place-and-time
-picture and how VIGILIA protects them, without statistics jargon.
+Preserve the two research objectives: temporal multimodal personal-safety forecasting and adaptive intervention. The current release explores aggregate SF call forecasts, recorded benchmark results and the guarded response engine. It does not establish advance warning of real personal danger.
 
 ## Positioning
-Separate, calibrated experts whose evidence is added up and checked by a hard safety guard
-(alerts only to contacts who accepted; emergency calls only after a human confirms; silence alone
-never alerts contacts; sound is analysed on the device and never recorded; location stays on the
-device). Every claim was tested once on held-out data under a pre-registered protocol.
+Calm, inspectable research tools. Explicit distinction between real benchmark data, synthetic simulation inputs, implementation status and unmeasured outcomes. No guaranteed safety, crime prediction or neighbourhood ranking.
 
 ## Operating Context
-- A FastAPI server renders the dashboard as one HTML page. VIGILIA is software only (amendment
-  v1.3, 27 Nov 2026): a browser web app downloads the place-prior tiles and runs the decision
-  engine in the browser. Until a revised ethics application is approved, only team members use it.
-- Place-and-time forecasts cover San Francisco, where open dispatch-call data exists; they are
-  refreshed hourly from the archived real-time feed.
-- Contact alerts are logged but never delivered (ADR-0002). The field pilot was withdrawn.
+- Localhost server; no public deployment, billing or real alert delivery authorized.
+- `/dashboard` remains self-contained inline HTML/CSS/SVG/script.
+- Expanded routes use same-origin local ES modules and system fonts, with no third-party trackers or maps.
+- Forecasts are file-backed snapshots; hourly refresh is not established. Expired windows are explicitly archived. Source cutoff and prediction intervals remain unavailable when absent.
+- Bengaluru is context-only: public Karnataka annual sources identified, downloads blocked, no local incident forecast. Validated import path awaits a real accessible CSV.
 
 ## Capabilities and Constraints
-- Single server-rendered page, no external scripts or fonts, light and dark themes (stated by the
-  team for this surface).
-- The place map shows expected calls for help about assaults, robberies, threats and similar
-  incidents in each hexagon over the next hour, as a multiple of the city average, capped at 1/3x
-  and 3x. It is built from past calls; it is not a prediction of crime and not a judgement of any
-  neighbourhood or its residents.
-- Open: whether a public place map passes the project's ethics review (to raise with the team).
+Implemented: model-cell map with zoom/keyboard/selector, snapshot selection, historical tide and table, research evidence, model-card fingerprints, privacy/status/help, theme preference, local engine simulator, validated private planning with optional local saving and copy/download.
+Not implemented: continuous sensing, browser audio model inference, consumer identity, real notifications, live check-in timers, routing or location sharing. Simulator actions are displayed only; no dialler opens. Journey notes are page-memory by default; explicit opt-in saves unencrypted browser-local data. User-triggered copy/download and deletion are implemented.
+The map compares model-cell call counts to their mean, capped one-third to three times. Model coverage is not an administrative boundary. Call patterns include reporting bias.
 
 ## Brand Commitments
-- Name: VIGILIA.
-- "VIGILIA is a research prototype. It does not guarantee anyone's safety, it does not predict
-  crime, and an AI score alone never contacts emergency services." (README; binding.)
+VIGILIA is a research prototype. It does not guarantee anyone's safety, it does not predict crime, and an AI score alone never contacts emergency services.
+Preserve Harbour navy, teal/water/amber, system font (including user OS preferences), restrained data-first layout. No marketing hype or false emergency controls.
 
 ## Evidence on Hand
-- Confirmatory results in `docs/results/summary.md`: place-and-time forecasts beat seasonal
-  history; the sound expert beats raw YAMNet (8 of 15 target sounds); combining experts is as good
-  as one joint model; the movement and route experts did not beat simple baselines; fall warnings
-  and the engine-versus-fixed-rules test have not been run.
-- No real-incident data exists: sensitivity to real incidents is not measured. No user counts,
-  testimonials or deployment claims exist; never invent them.
+Frozen recorded evaluations: H1/H2 pass; H5 noninferiority passes; H3/H4 do not pass; H6/H7 not run. Failed sensor-dropout target preserved. No project dataset validates real incident sensitivity or effectiveness. Tests verify software properties, not safety outcomes.
 
 ## Product Principles
-1. Plain language first: say what the user can rely on and what they cannot.
-2. Never overclaim: research prototype, tested limits stated next to results.
-3. Privacy is visible: show what never leaves the device.
-4. The lightest helpful response: explain each level and when it happens.
-5. Places are not judged: risk is relative to the city average, never a label on a neighbourhood.
+Plain language; context before detail; uncertainty and availability visible; no invented forecasts; minimum data collection; no account/download button for an absent product.
 
 ## Accessibility & Inclusion
-Readable on phones; works in light and dark; colour is never the only carrier of meaning on the
-map (a text summary accompanies it).
+Keyboard map controls plus cell selector, tide table alternative, visible focus, system/light/dark themes and reduced motion. WCAG 2.2 AA is a target, not certified. Separate detailed publication metadata from mobile first-screen verdict/map/tide.

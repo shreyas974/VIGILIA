@@ -148,8 +148,11 @@ def test_dashboard_page(tmp_path: Path, repo_root: Path) -> None:
     page = client.get("/dashboard").text
     assert page.count("<polygon") == 2 and "8928308280fffff" not in page  # no cell labels
     assert "Quieter than usual" in page and "08:00" in page  # 16:00 UTC is 08:00 in the city
-    assert "Emergency call (112)" in page and "does not predict crime" in page
-    assert "Frozen models" in client.get("/team").text
+    assert "call 911" in page and "does not predict crime" in page
+    assert "Forecast expired" in page
+    assert "always alerts your contacts" not in page
+    assert client.get("/team").status_code == 401
+    assert "Frozen models" in client.get("/team", headers=HEADERS).text
     assert depth_colour(1.0) == "rgb(234,242,244)" and depth_colour(3.0) == "rgb(217,146,46)"
     assert depth_colour(1 / 3) == "rgb(43,125,140)" and depth_colour(9.0) == depth_colour(3.0)
     assert verdict(1.1, 1.0)[0] == "About usual" and verdict(2.0, 1.0)[0] == "Busier than usual"

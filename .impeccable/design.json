@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T05:52:53.209329+00:00",
+  "title": "Design System: VIGILIA Harbour",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Bg"
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line"
+      },
+      "teal": {
+        "role": "primary",
+        "displayName": "Teal"
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Amber"
+      },
+      "band": {
+        "role": "primary",
+        "displayName": "Band"
+      },
+      "focus": {
+        "role": "tertiary",
+        "displayName": "Focus"
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Wash"
+      },
+      "dark-bg": {
+        "role": "neutral",
+        "displayName": "Dark Bg"
+      },
+      "dark-panel": {
+        "role": "neutral",
+        "displayName": "Dark Panel"
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink"
+      },
+      "dark-soft": {
+        "role": "neutral",
+        "displayName": "Dark Soft"
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Line"
+      },
+      "dark-teal": {
+        "role": "primary",
+        "displayName": "Dark Teal"
+      },
+      "dark-amber": {
+        "role": "tertiary",
+        "displayName": "Dark Amber"
+      },
+      "dark-band": {
+        "role": "primary",
+        "displayName": "Dark Band"
+      },
+      "dark-focus": {
+        "role": "tertiary",
+        "displayName": "Dark Focus"
+      },
+      "dark-wash": {
+        "role": "neutral",
+        "displayName": "Dark Wash"
+      },
+      "band-ink": {
+        "role": "neutral",
+        "displayName": "Band Ink"
+      },
+      "band-line": {
+        "role": "neutral",
+        "displayName": "Band Line"
+      },
+      "identity-stroke": {
+        "role": "neutral",
+        "displayName": "Identity Stroke"
+      },
+      "theme-line": {
+        "role": "neutral",
+        "displayName": "Theme Line"
+      },
+      "activity-low": {
+        "role": "secondary",
+        "displayName": "Activity Low"
+      },
+      "activity-mean": {
+        "role": "secondary",
+        "displayName": "Activity Mean"
+      },
+      "activity-high": {
+        "role": "tertiary",
+        "displayName": "Activity High"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page headings."
+      },
+      "title-summary": {
+        "displayName": "Title Summary",
+        "purpose": "Explorer verdict."
+      },
+      "chart-axis": {
+        "displayName": "Chart Axis",
+        "purpose": "Historical tide time labels."
+      },
+      "identity": {
+        "displayName": "Identity",
+        "purpose": "VIGILIA wordmark only."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "button-state",
+        "value": "background 150ms,opacity 150ms",
+        "purpose": "Button states; implicit CSS ease."
+      },
+      {
+        "name": "polygon-opacity",
+        "value": "opacity 150ms",
+        "purpose": "Declared on model-cell polygons."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition:none!important;scroll-behavior:auto!important",
+        "purpose": "All elements and pseudo-elements under prefers-reduced-motion:reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "header-wrap",
+        "value": "1050px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Refresh, reset and review actions.",
+      "html": "<button class=\"ds-button\" type=\"button\">Refresh data</button>",
+      "css": ".ds-button{font:16px/1.55 system-ui,-apple-system,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;min-height:44px;border:1px solid var(--line, #cfdfe5);border-radius:6px;background:var(--panel, #fff);color:var(--ink, #0f2f45);padding:.5rem .75rem;cursor:pointer;transition:background 150ms,opacity 150ms;}.ds-button:hover{background:var(--wash, #e5f0f2);}.ds-button:focus-visible{outline:3px solid var(--focus, #965c10);outline-offset:4px;}.ds-button:disabled{opacity:.5;cursor:wait}@media(prefers-reduced-motion:reduce){.ds-button{transition:none!important;scroll-behavior:auto!important}}"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Response-lab action.",
+      "html": "<button class=\"ds-button\" type=\"button\">Advance by 5 seconds</button>",
+      "css": ".ds-button{font:16px/1.55 system-ui,-apple-system,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;min-height:44px;border:1px solid var(--line, #cfdfe5);border-radius:6px;background:var(--panel, #fff);color:var(--ink, #0f2f45);padding:.5rem .75rem;cursor:pointer;transition:background 150ms,opacity 150ms;background:var(--teal, #1f6c79);color:var(--bg, #f5f9fa);border-color:var(--teal, #1f6c79);}.ds-button:hover{background:var(--ink, #0f2f45);color:var(--bg, #f5f9fa);}.ds-button:focus-visible{outline:3px solid var(--focus, #965c10);outline-offset:4px;}.ds-button:disabled{opacity:.5;cursor:wait}@media(prefers-reduced-motion:reduce){.ds-button{transition:none!important;scroll-behavior:auto!important}}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Private journey worksheet field.",
+      "html": "<label class=\"ds-label\">Starting point<input class=\"ds-input\" autocomplete=\"off\" maxlength=\"160\"></label>",
+      "css": ".ds-label{font:16px/1.55 system-ui,-apple-system,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;display:block;font-size:.9rem;color:var(--ink, #0f2f45);}.ds-input{font:16px/1.55 system-ui,-apple-system,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;min-height:44px;border:1px solid var(--line, #cfdfe5);border-radius:6px;background:var(--panel, #fff);color:var(--ink, #0f2f45);padding:.5rem .75rem;display:block;margin-top:.35rem;width:100%;max-width:100%;accent-color:var(--teal, #1f6c79);caret-color:var(--teal, #1f6c79);}.ds-input:focus-visible{outline:3px solid var(--focus, #965c10);outline-offset:4px;}"
+    },
+    {
+      "name": "Header navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Current-route underline on the navy band.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"/explore\" aria-current=\"page\">Explore</a><a href=\"/research\">Evidence</a><a href=\"/privacy\">Privacy</a></nav>",
+      "css": ".ds-nav{font:16px/1.55 system-ui,-apple-system,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;display:flex;gap:1.4rem;flex-wrap:wrap;padding:1rem;background:var(--band, #0f2f45);}.ds-nav a{color:#eaf2f4;font-size:.9rem;text-decoration:none}.ds-nav a[aria-current=page]{text-decoration:underline;text-underline-offset:.5rem}.ds-nav a:hover{text-decoration-thickness:2px}.ds-nav a:focus-visible{outline:3px solid var(--focus, #965c10);outline-offset:4px;}@media(max-width:1050px){.ds-nav{gap:1rem}}"
+    },
+    {
+      "name": "Notice",
+      "kind": "card",
+      "refersTo": "notice",
+      "description": "A limitation or simulation qualification, not a status badge.",
+      "html": "<div class=\"ds-notice\"><strong>Simulation only. Nothing is sent.</strong><p>No microphone, location, contacts, dialler or notification service is accessed.</p></div>",
+      "css": ".ds-notice{font:16px/1.55 system-ui,-apple-system,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;border:1px solid var(--line, #cfdfe5);border-radius:6px;background:var(--wash, #e5f0f2);color:var(--ink, #0f2f45);padding:1rem;margin:1rem 0;}.ds-notice p{margin:.5rem 0 0;max-width:72ch}"
+    },
+    {
+      "name": "Map container",
+      "kind": "card",
+      "refersTo": "map-panel",
+      "description": "Panel and qualification only; no invented model geometry in this specimen.",
+      "html": "<section class=\"ds-map\" aria-label=\"Geographic forecast\"><p class=\"ds-qualification\">Model coverage cells, not the administrative city boundary.</p></section>",
+      "css": ".ds-map{font:16px/1.55 system-ui,-apple-system,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;border:1px solid var(--line, #cfdfe5);background:var(--panel, #fff);color:var(--ink, #0f2f45);border-radius:8px;padding:1rem;min-width:0;}.ds-qualification{color:var(--soft, #3f5f73);font-size:.8rem;margin:.7rem 0 .3rem}@media(max-width:760px){.ds-map{padding:.65rem;width:100%}}"
+    },
+    {
+      "name": "Publication disclosure",
+      "kind": "custom",
+      "description": "Independent expandable metadata region.",
+      "html": "<details class=\"ds-details\"><summary>Publication time and source details</summary><dl><div><dt>Source data cutoff</dt><dd>Not available</dd></div></dl></details>",
+      "css": ".ds-details{font:16px/1.55 system-ui,-apple-system,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink, #0f2f45);}.ds-details summary{color:var(--teal, #1f6c79);padding:.6rem 0;cursor:pointer}.ds-details summary:focus-visible{outline:3px solid var(--focus, #965c10);outline-offset:4px;}.ds-details dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}.ds-details dt{font-size:.8rem;color:var(--soft, #3f5f73)}.ds-details dd{margin:0;overflow-wrap:anywhere}@media(max-width:760px){.ds-details dl{grid-template-columns:1fr 1fr}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Harbour Tide",
+    "overview": "Harbour Tide gives VIGILIA a navy frame and a quiet chart ground, with teal, water and amber carrying measured activity. The expanded application is a local research explorer in Operate mode: controls, comparisons and their limitations remain readable before decoration.\n\nThe material is code-led: real model-cell geometry and a historical SVG tide, bordered surfaces and plain text. There are no raster assets or third-party maps. The system font deliberately follows the user’s OS preference, including an OS alias to Shantell Sans; the application does not bundle or force that face.",
+    "keyCharacteristics": [
+      "Navy framing with theme-aware chart surfaces.",
+      "Actual H3 model cells and historical tide data.",
+      "Independent summary, map, tide and publication-details regions.",
+      "System typography, visible focus and restrained state transitions."
+    ],
+    "rules": [
+      {
+        "name": "The Measured Colour Rule",
+        "body": "Teal–water–amber encodes relative call activity, never a neighbourhood safety grade. Preserve the same data ramp in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The OS Voice Rule",
+        "body": "Keep the shipped system stack and user OS font preference. Do not introduce a separate display face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bordered Surface Rule",
+        "body": "Use surface tone and thin rules for separation; the expanded app has no box shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve system, light and dark theme choices and tabular numerals.",
+      "Do keep the map selector, keyboard controls and tide data table alongside the graphics.",
+      "Do keep forecast age, missing intervals and unavailable data explicit.",
+      "Do retain the effective mobile order: summary, map, tide, publication details.",
+      "Do preserve visible focus and the reduced-motion override."
+    ],
+    "donts": [
+      "Don't interpret call activity as personal harm probability or neighbourhood safety.",
+      "Don't replace missing data with invented forecasts or a simulated map.",
+      "Don't replace the user-preferred system font or introduce raster decoration.",
+      "Don't imply emergency delivery or monitoring through visual controls."
+    ]
+  }
+}

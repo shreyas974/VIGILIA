@@ -1,0 +1,11 @@
+{
+  "measured_at": "2026-11-29T05:50:19.013724+00:00",
+  "requests": 20,
+  "mode": "20 sequential localhost requests to actual stored SF forecast",
+  "status_codes": {
+    "200": 20
+  },
+  "median_ms": 5.202696500077764,
+  "p95_ms": 6.344205999994301,
+  "scope": "Small local smoke measurement; not a load test, internet latency, LCP, CLS or INP result."
+}

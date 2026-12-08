@@ -14,7 +14,8 @@ Endpoints:
 - ``GET /dashboard``: the page for everyday users: the next-hour city map, how VIGILIA responds,
   what stays on the device and what has been tested.
 - ``GET /team``: confirmatory results, frozen models and server activity, for the research team.
-  Both pages open without the key only when ``VIGILIA_PUBLIC_DASHBOARD=1``, for a local server
+  Only the public dashboard opens without the key when ``VIGILIA_PUBLIC_DASHBOARD=1``;
+  the research workspace always requires authentication. Use a local server
   (publishing the city map more widely waits on the project's ethics review).
 
 Requests other than ``/health`` need the header ``X-API-Key`` matching ``VIGILIA_API_KEY``.
@@ -32,12 +33,15 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
-from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
 
 from vigilia.data.paths import data_root, repo_root
 from vigilia.server import tiles
 from vigilia.server.dashboard import load_summary, render_public, render_team
+from vigilia.server.public import public_router
+from vigilia.server.security import SecurityMiddleware
 from vigilia.server.store import Store
 
 Mode = Literal["pilot", "live"]
@@ -64,12 +68,22 @@ class AlertRequest(BaseModel):
     contact_ids: list[str] = Field(max_length=20)
 
 
+class DecisionRecord(BaseModel):
+    """Minimal telemetry allowlist: raw audio/location and arbitrary payloads are rejected."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    time_s: float = Field(ge=0, le=31536000)
+    level: int = Field(ge=0, le=4)
+    reason: str = Field(min_length=1, max_length=80, pattern=r"^[A-Za-z0-9_ -]+$")
+    p: float | None = Field(default=None, ge=0, le=1)
+
+
 class DecisionBatch(BaseModel):
     """Decision records from one session."""
 
     user_code: str = Field(min_length=4, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     session_id: str = Field(min_length=1, max_length=64)
-    decisions: list[dict[str, Any]] = Field(max_length=5000)
+    decisions: list[DecisionRecord] = Field(max_length=500)
 
 
 def create_app(
@@ -83,11 +97,13 @@ def create_app(
 ) -> FastAPI:
     """Build the application (tests pass their own folders and key).
 
-    ``public_dashboard`` lets a browser open ``/dashboard`` and ``/team`` without the key; use it
+    ``public_dashboard`` opens only the public dashboard without the key; use it
     only for a server bound to this computer.
     """
     store = Store(database)
-    app = FastAPI(title="VIGILIA", version="1.0.0")
+    app = FastAPI(title="VIGILIA", version="2.0.0")
+    app.include_router(public_router(root, repo))
+    app.add_middleware(SecurityMiddleware)
 
     def authorised(x_api_key: Annotated[str | None, Header()] = None) -> None:
         if x_api_key is None or not secrets.compare_digest(x_api_key, api_key):
@@ -137,23 +153,61 @@ def create_app(
 
     @app.post("/v1/decisions", dependencies=guarded)
     def decisions(body: DecisionBatch) -> dict[str, int]:
-        for record in body.decisions:
-            if not {"time_s", "level", "reason"} <= set(record):
-                raise HTTPException(
-                    status_code=422, detail="each decision needs time_s, level, reason"
-                )
-        return {"stored": store.log_decisions(body.user_code, body.session_id, body.decisions)}
+        return {
+            "stored": store.log_decisions(
+                body.user_code,
+                body.session_id,
+                [record.model_dump(exclude_none=True) for record in body.decisions],
+            )
+        }
 
     pages = [] if public_dashboard else guarded
+
+    @app.get("/", dependencies=pages, response_model=None)
+    def home() -> HTMLResponse | RedirectResponse:
+        if repo is not None and (repo / "web" / "index.html").is_file():
+            return RedirectResponse("/start", status_code=307)
+        return HTMLResponse(render_public(tiles.latest(root, 1), load_summary(repo)))
 
     @app.get("/dashboard", dependencies=pages, response_class=HTMLResponse)
     def dashboard() -> str:
         return render_public(tiles.latest(root, 1), load_summary(repo))
 
-    @app.get("/team", dependencies=pages, response_class=HTMLResponse)
+    @app.get("/team", dependencies=guarded, response_class=HTMLResponse)
     def team() -> str:
         return render_team(mode=mode, counts=store.counts(), repo=repo)
 
+    if repo is not None and (repo / "web" / "index.html").is_file():
+        app.mount("/assets", StaticFiles(directory=repo / "web" / "src"), name="web-assets")
+
+        shell_path = repo / "web" / "index.html"
+
+        def application_shell() -> FileResponse:
+            return FileResponse(shell_path)
+
+        for route in (
+            "/start",
+            "/explore",
+            "/timeline",
+            "/research",
+            "/privacy",
+            "/simulator",
+            "/status",
+            "/help",
+            "/accessibility",
+            "/how-it-works",
+            "/journey",
+            "/settings",
+            "/safety",
+        ):
+            app.add_api_route(
+                route,
+                application_shell,
+                response_class=FileResponse,
+                methods=["GET"],
+                include_in_schema=False,
+                dependencies=pages,
+            )
     return app
 
 

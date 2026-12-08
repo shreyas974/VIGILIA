@@ -1,0 +1,22 @@
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 90%]
+......................                                                   [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/shreyas/Documents/VIGILIA/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+28.51s call     tests/test_engine_properties.py::test_p4_more_evidence_never_lowers_risk
+26.68s call     tests/test_engine_properties.py::test_p7_monitoring_loss_is_always_reported
+26.08s call     tests/test_engine_properties.py::test_p2_manual_sos_alerts_contacts_in_the_same_update
+25.13s call     tests/test_engine_properties.py::test_p1_l4_only_with_human_confirmation
+24.60s call     tests/test_engine_properties.py::test_p3_silence_alone_never_reaches_l2
+24.02s call     tests/test_engine_properties.py::test_p6_missing_sensor_adds_nothing_and_never_narrows
+20.06s call     tests/test_engine_properties.py::test_p5_higher_risk_never_selects_a_lower_level
+19.33s call     tests/test_engine_properties.py::test_p8_every_decision_is_logged_with_inputs_and_reason
+19.00s call     tests/test_engine_properties.py::test_p9_alerts_only_reach_accepted_contacts
+5.48s call     tests/test_web.py::test_browser_port_matches_python_and_keeps_p1_to_p9
+238 passed, 1 warning in 241.63s (0:04:01)

@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "H1_arithmetic": true,
+    "H2_arithmetic": true,
+    "H3_arithmetic": true,
+    "TAU_exposure": true,
+    "negative_results_preserved": true
+  },
+  "passes": true,
+  "result_sha256": {
+    "summary.json": "78f1ffee9bfe96c9517d8cb2ae8d8497b846024cd9fd145da630c3f7f9c273da",
+    "place_time_test_2025.json": "5bd3abec04e9d273f09b46ae3b1079b4c7193bffa482fc3df13ec28d8384fd51",
+    "sound_test_fsd50k.json": "ecbeea2e25cfd48e674b400a9c40ad0dbb780ea44d265bbb28222373c1b439eb",
+    "extrasensory_test.json": "8cc24cec573a8ea2d46ffcbaf48baf69a4f66fb821b4c512dea567abfaad63ac",
+    "sound_test_tau.json": "73c56ca1bbb6eeeca434a6197ee3ba735c47bda7ad72ad92efd94cc3f199baf8"
+  },
+  "scope": "Arithmetic and record consistency only; not independent retraining or incident validation."
+}

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-01",
+  "python_regression": {
+    "tests": 238,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "elapsed_seconds": 241.631,
+  "source": "software_regression_2026_12_01.xml",
+  "scope": "Software regression, including browser tests via tests/test_web.py; not model retraining or incident validation."
+}

@@ -21,15 +21,25 @@ crime, and an AI score alone never contacts emergency services.
 | M0 Research and setup | Done in the repository; remaining team steps in [docs/m0/M0_report.md](docs/m0/M0_report.md) |
 | M1 Data platform | Tier-1 datasets validated; splits in `configs/splits/`; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
 | M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
-| M3-M13 Experts, fusion, engine, server | Done; confirmatory tests run once on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md) |
+| M3-M13 Experts, fusion, engine, server | Research components implemented; failed and deferred hypotheses remain. Recorded evaluations on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md) |
 | Browser web app (software only, [amendment v1.3](docs/protocol/amendment_v1_3.md)) | W1 done: the engine and temporal processing run in JavaScript and match Python; plan in [docs/software_plan.md](docs/software_plan.md); the phone work is archived in `archive/hardware/` |
+
+## Current local application
+
+Run `uv run python -m vigilia.server.local --port 8010` and open
+[the start page](http://127.0.0.1:8010/start). Private planning supports validation, optional
+browser-only saving, deletion, and user-initiated copy/text export. The research map, evidence
+and simulator remain separate. No live sensing, timer, reminder or emergency delivery is active.
+See [quality gates](docs/QUALITY_BENCHMARK.md), [research review](docs/RESEARCH_JUDGE_REVIEW.md),
+and [software acceptance](docs/SOFTWARE_ACCEPTANCE.md). Scientific novelty and real-incident
+forecasting are not established by passing software tests.
 
 ## Quick start
 
 Requires [uv](https://docs.astral.sh/uv/). uv installs the pinned Python version (3.12) itself.
 
 ```bash
-uv sync                      # create .venv with locked dependencies
+uv sync --locked             # create .venv with locked dependencies
 uv run pytest                # run the test suite
 uv run ruff check .          # lint
 uv run mypy                  # type check
@@ -73,11 +83,11 @@ uv run python -m vigilia.place.run test --opened-by "Name, role"              # 
 
 ```bash
 uv run pytest tests/test_engine_properties.py        # safety properties P1-P9 (2,000 cases each)
-VIGILIA_PROPERTY_EXAMPLES=100000 uv run pytest tests/test_engine_properties.py   # CI budget
+VIGILIA_PROPERTY_EXAMPLES=100000 uv run pytest tests/test_engine_properties.py   # optional extended property-test budget; not the current CI default
 uv run python -m vigilia.engine.reference tests/reference_cases/engine.json.gz   # browser-port cases
 (cd web && node --test test/*.test.js)              # browser engine vs Python, P1-P9 (also run by pytest)
 VIGILIA_API_KEY=... uv run uvicorn vigilia.server.app:app --port 8000
-VIGILIA_API_KEY=local-dev-key VIGILIA_PUBLIC_DASHBOARD=1 uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8000   # /dashboard and /team open locally
+VIGILIA_API_KEY=local-dev-key VIGILIA_PUBLIC_DASHBOARD=1 uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8000   # public pages open locally; /team still requires the API key
 uv run python -m vigilia.data.recorder               # archive the live dispatch feed (every 10 minutes)
 uv run python -m vigilia.server.forecast --horizon 1  # forecast the next hour
 uv run python -m vigilia.server.loadtest http://127.0.0.1:8000 --key ...    # 50 requests/s

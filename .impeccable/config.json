@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "docs/report/figure_6_1.html"
+        ],
+        "createdAt": "2026-12-07T15:37:39.760Z",
+        "reason": "Claude decided: figure_6_1.html is a diagram rendered to a PNG for the printed report; the 1.22 line height is for short two-line box labels, not body text"
+      }
+    ]
+  }
+}

@@ -1,6 +1,8 @@
 # Software status (milestones M3-M13)
 
-**Date:** 23 November 2026. **The software phase is complete.** The five test splits were opened
+**Research milestone date:** 23 November 2026. **Consumer software is not complete.**
+The earlier component research milestone was completed; browser sensing, consumer identity,
+real delivery and validation remain unfinished. See [the 2.0 feature inventory](FEATURE_INVENTORY.md). The five test splits were opened
 once each, after approval of amendments v1.1 and v1.2 and after logging each opening against
 commit a29091f. Confirmatory results: [results/summary.md](results/summary.md). Since 27 November
 the project is software only ([amendment v1.3](protocol/amendment_v1_3.md)); next is the browser

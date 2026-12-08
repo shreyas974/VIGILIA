@@ -54,6 +54,8 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF"]
 "tests/**" = ["S101"]
 # Page template: long HTML and CSS lines read better unbroken.
 "src/vigilia/server/dashboard.py" = ["E501"]
+# Report builder: inline HTML, CSS and Word XML lines read better unbroken.
+"docs/report/build_report.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"
