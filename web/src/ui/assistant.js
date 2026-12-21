@@ -216,18 +216,33 @@ export function mountAssistant({ page, firebaseApp, local }) {
     return div;
   }
 
+  function scrollBehavior() {
+    return globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
+  }
+
   function open(show) {
-    if (show === !panel.hidden) { if (show) panel.querySelector("#assistant-title").focus(); return; }
+    if (show === !panel.hidden) {
+      if (show) {
+        panel.scrollIntoView?.({ behavior: scrollBehavior(), block: "center" });
+        play(panel, "arrive");
+        panel.querySelector("#assistant-title").focus({ preventScroll: true });
+      }
+      return;
+    }
     panel.hidden = !show;
     launcher.setAttribute("aria-expanded", String(show));
     launcher.classList.toggle("open", show);
     if (show) {
+      if (panel.classList.contains("assistant-inline")) {
+        panel.scrollIntoView?.({ behavior: scrollBehavior(), block: "center" });
+      }
       play(panel, "arrive");
-      panel.querySelector("#assistant-title").focus();
+      panel.querySelector("#assistant-title").focus({ preventScroll: true });
       guide.refresh();
     } else {
       guide.close(); // stops listening and speaking, and forgets what was heard
-      (opener?.isConnected ? opener : launcher).focus();
+      const fallback = home?.querySelector("[data-open-guide]") ?? launcher;
+      (opener?.isConnected && opener !== launcher ? opener : fallback).focus();
     }
   }
   launcher.onclick = () => {
@@ -237,6 +252,8 @@ export function mountAssistant({ page, firebaseApp, local }) {
   document.addEventListener("click", (event) => {
     const button = event.target.closest?.("[data-open-guide]");
     if (!button) return;
+    const menu = button.closest?.(".workspace-menu");
+    if (menu) menu.open = false;
     opener = button;
     open(true);
   });

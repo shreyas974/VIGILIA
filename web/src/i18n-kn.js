@@ -616,6 +616,22 @@ export const KN = {
   "Collar colour": "ಕಾಲರ್ ಬಣ್ಣ",
   "Start again with the dog": "ನಾಯಿಯೊಂದಿಗೆ ಮತ್ತೆ ಆರಂಭಿಸಿ",
   "Your companion is the dog again.": "ನಿಮ್ಮ ಸಹಚರ ಮತ್ತೆ ನಾಯಿ.",
+
+  // Area search, geolocation, and microphone robustness
+  "Couldn't load the area list. Check your connection.": "ಪ್ರದೇಶಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.",
+  "Retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  "Location is not available in this browser. Type your area instead.": "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸ್ಥಳ ಲಭ್ಯವಿಲ್ಲ. ಬದಲಿಗೆ ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ.",
+  "Location is blocked for this site. Allow it in your browser settings, or type your area instead.": "ಈ ತಾಣಕ್ಕೆ ಸ್ಥಳ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ, ಅಥವಾ ಬದಲಿಗೆ ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ.",
+  "Finding your location timed out. Try again, or type your area instead.": "ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಹುಡುಕುವ ಸಮಯ ಮುಗಿಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬದಲಿಗೆ ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ.",
+  "Your location could not be found. Try again outdoors, or type your area instead.": "ನಿಮ್ಮ ಸ್ಥಳ ಕಂಡುಬರಲಿಲ್ಲ. ಹೊರಗೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬದಲಿಗೆ ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ.",
+  "This browser cannot access the microphone.": "ಈ ಬ್ರೌಸರ್‌ಗೆ ಮೈಕ್ರೊಫೋನ್ ಪ್ರವೇಶಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "No microphone was found on this device. Connect a microphone and try again.": "ಈ ಸಾಧನದಲ್ಲಿ ಯಾವುದೇ ಮೈಕ್ರೊಫೋನ್ ಕಂಡುಬಂದಿಲ್ಲ. ಮೈಕ್ರೊಫೋನ್ ಸಂಪರ್ಕಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "The microphone is busy or could not be opened. Close other apps using it and try again.": "ಮೈಕ್ರೊಫೋನ್ ಕಾರ್ಯನಿರತವಾಗಿದೆ ಅಥವಾ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಅದನ್ನು ಬಳಸುತ್ತಿರುವ ಇತರ ಆ್ಯಪ್‌ಗಳನ್ನು ಮುಚ್ಚಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Your microphone does not support the settings needed for a live session.": "ಲೈವ್ ಸೆಷನ್‌ಗೆ ಅಗತ್ಯವಿರುವ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ನಿಮ್ಮ ಮೈಕ್ರೊಫೋನ್ ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.",
+  "The session could not start. Check your microphone and try again.": "ಸೆಷನ್ ಆರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಮೈಕ್ರೊಫೋನ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Could not load the session model. Check your connection and try again.": "ಸೆಷನ್ ಮಾದರಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "That is outside the Bengaluru districts, the only area with places so far.": "ಇದು ಬೆಂಗಳೂರು ಜಿಲ್ಲೆಗಳ ಹೊರಗಿದೆ; ಸದ್ಯಕ್ಕೆ ಸ್ಥಳಗಳು ಇರುವ ಏಕೈಕ ಪ್ರದೇಶ ಇದೇ.",
+  "You seem to be outside the Bengaluru districts (Urban, Rural and South), the only area with places so far. Showing MG Road instead.": "ನೀವು ಬೆಂಗಳೂರು ಜಿಲ್ಲೆಗಳ (ನಗರ, ಗ್ರಾಮಾಂತರ ಮತ್ತು ದಕ್ಷಿಣ) ಹೊರಗಿರುವಂತೆ ಕಾಣುತ್ತದೆ; ಸದ್ಯಕ್ಕೆ ಸ್ಥಳಗಳು ಇರುವ ಏಕೈಕ ಪ್ರದೇಶ ಇದೇ. ಬದಲಿಗೆ ಎಂ.ಜಿ. ರಸ್ತೆಯನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
 };
 
 /** Text that carries numbers or names: [pattern on the English, Kannada from the captures]. */

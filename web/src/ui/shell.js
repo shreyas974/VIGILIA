@@ -10,6 +10,7 @@ import { chosenHere, mountLanguageSwitch, setLanguage } from "../i18n.js";
 import { mountThemeSwitch } from "./theme.js";
 import { PETS, PET_NAMES, choosePet, companion, currentPet, petSvg } from "./pets.js";
 import { mountWorkspace, workspaceLinks } from "./workspace.js";
+import { COMPANION_URL, companionConversationHref } from "./companion-config.js";
 
 const PATHS = {
   home: '<path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z"/>',
@@ -62,7 +63,13 @@ export function icon(name, cls = "icon") {
 
 export const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-export const LOGO = `<span class="logo"><svg viewBox="0 0 40 34" aria-hidden="true"><defs><linearGradient id="lg-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8673a"/><stop offset="1" stop-color="#2f5d4a"/></linearGradient></defs><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="url(#lg-b)"/></svg><b>VIGILIA</b></span>`;
+let logoSerial = 0;
+/** Brand logo with a unique gradient id per inline SVG instance. */
+export function logoHtml() {
+  const id = `lg-b-${++logoSerial}`;
+  return `<span class="logo"><svg viewBox="0 0 40 34" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8673a"/><stop offset="1" stop-color="#2f5d4a"/></linearGradient></defs><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="url(#${id})"/></svg><b>VIGILIA</b></span>`;
+}
+export const LOGO = logoHtml();
 
 // The main links, centred in the top bar on computers (Settings is under the avatar).
 const NAV = [
@@ -138,14 +145,11 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   const links = workspaceLinks(NAV, page, icon, BADGE);
   const petLabel = '<span data-workspace-word="companion" translate="no"></span>';
   // The companion has its own origin and storage, so the customised pet travels in the link.
-  const companionHref = () => {
-    const { pet, name, collar } = companion();
-    return `http://127.0.0.1:5160/conversation?${new URLSearchParams({ pet, collar, ...(name ? { name } : {}) })}`;
-  };
-  const companionItem = LOCAL
+  const companionHref = () => companionConversationHref(COMPANION_URL, companion());
+  const companionItem = COMPANION_URL
     ? `<a class="companion-nav" href="${companionHref()}" data-companion-nav>${icon("pet")}${petLabel}</a>`
     : `<button type="button" class="companion-nav" data-open-guide disabled>${icon("pet")}${petLabel}</button>`;
-  top.innerHTML = `<a class="brand mobile-brand" href="/app" aria-label="VIGILIA overview">${LOGO}</a>
+  top.innerHTML = `<a class="brand mobile-brand" href="/app" aria-label="VIGILIA overview">${logoHtml()}</a>
     <div class="workspace-crumb" aria-hidden="true" translate="no"><span data-workspace-word="eyebrow"></span><b data-workspace-word="page"></b></div>
     <div class="top-right">
       <a class="btn workspace-emergency" href="tel:112">${icon("phone")}<span>Call 112</span></a>
@@ -156,7 +160,7 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
     </div>`;
   const rail = document.createElement("aside");
   rail.className = "workspace-rail";
-  rail.innerHTML = `<a class="brand" href="/app" aria-label="VIGILIA overview">${LOGO}</a>
+  rail.innerHTML = `<a class="brand" href="/app" aria-label="VIGILIA overview">${logoHtml()}</a>
     <p class="rail-label" translate="no" data-workspace-word="eyebrow"></p>
     <nav class="workspace-nav" aria-label="Main">${companionItem}${links}</nav>
     <div class="rail-guide"><a class="rail-pet-art" href="/settings#companion" data-pet-art data-pet-class="rail-pet-svg" data-customise-pet>${petSvg(currentPet(), { className: "rail-pet-svg" })}</a><b class="rail-pet-title"><span data-pet-name translate="no">${esc(companion().name)}</span><span translate="no" data-workspace-word="companion"></span></b>

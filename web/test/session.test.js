@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import { configFromJson, Level } from "../src/types.js";
 import { SessionController } from "../src/session/controller.js";
 import { RouteTracker, corridorStore, distanceToLine, features, routeLlr, simplify } from "../src/session/route.js";
+import { microphoneErrorMessage } from "../src/session/sensors.js";
+import { KN } from "../src/i18n-kn.js";
 import { Resampler } from "../src/sound/resample.js";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -188,4 +190,20 @@ test("session: decision records hold only the server's allowlisted fields", () =
   for (const r of s.records()) assert.deepEqual(Object.keys(r).sort(), ["level", "p", "reason", "time_s"]);
   assert.equal(s.records()[1].time_s, 9.123);
   assert.throws(() => new SessionController({ config, experts: { hearing: scripted([]) } }));
+});
+
+test("microphone error messages cover permission denied, missing mic, busy and unsupported, with Kannada translations", () => {
+  const cases = [
+    [{ name: "NotAllowedError", message: "Permission denied" }, /blocked/i],
+    [{ name: "NotFoundError", message: "Requested device not found" }, /No microphone/i],
+    [{ name: "NotReadableError", message: "Could not start audio source" }, /busy/i],
+    [{ name: "NotSupportedError", message: "No mediaDevices" }, /cannot access/i],
+    [{ name: "OverconstrainedError", message: "Constraint" }, /does not support/i],
+    [new Error("unexpected"), /could not start/i],
+  ];
+  for (const [err, pattern] of cases) {
+    const msg = microphoneErrorMessage(err);
+    assert.match(msg, pattern);
+    assert.ok(msg in KN, `missing Kannada translation: ${msg}`);
+  }
 });

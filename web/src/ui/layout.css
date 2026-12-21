@@ -150,7 +150,23 @@ main.content { max-width: 1180px; margin: 0 auto; padding-bottom: 32px; }
 .table td { padding: 10px 14px; background: var(--surface-table); }
 .table td:first-child { border-radius: 14px 0 0 14px; font-weight: 700; }
 .table td:last-child { border-radius: 0 14px 14px 0; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+@media (max-width: 600px) {
+  .table:not(.activity) { min-width: 460px; }
+  .table.activity { border-spacing: 0; }
+  .table.activity thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .table.activity tbody { display: grid; gap: 10px; }
+  .table.activity tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center;
+    padding: 12px 14px; border-radius: var(--radius-s); background: var(--surface-table); border: 1px solid var(--glass-edge);
+  }
+  .table.activity tbody tr:has(td[colspan]) { display: block; }
+  .table.activity td { padding: 0; background: transparent; border-radius: 0; }
+  .table.activity td:nth-child(2) { grid-column: 1; grid-row: 1; }
+  .table.activity td:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .table.activity td:nth-child(1) { grid-column: 1; grid-row: 2; font-weight: 600; font-size: var(--text-xs); color: var(--ink-2); }
+  .table.activity td:nth-child(4) { grid-column: 2; grid-row: 2; justify-self: end; }
+}
 
 /* FAQ */
 .faq { display: grid; gap: 10px; }
@@ -253,6 +269,7 @@ main.content { max-width: 1180px; margin: 0 auto; padding-bottom: 32px; }
 .chip.wrap { white-space: normal; overflow-wrap: anywhere; height: auto; padding-block: 8px; }
 .wide-note { width: 100%; }
 .places li { align-items: flex-start; flex-wrap: nowrap; } /* the distance stays top-right */
+.places li.active { background: var(--blue-wash); border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-wash); }
 .places li > span:first-child { flex: 1; min-width: 0; }
 .places .row-actions { flex-wrap: wrap; }
 .places .dist { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -278,6 +295,7 @@ main.content { max-width: 1180px; margin: 0 auto; padding-bottom: 32px; }
 
 /* Live street maps (Leaflet + OpenStreetMap tiles) */
 .map-wrap { position: relative; }
+.map-wrap.picking { z-index: 25; }
 .live-map { height: 420px; isolation: isolate; background: var(--sky-2); font: inherit; }
 .live-map.small { height: 260px; }
 @media (max-width: 640px) { .live-map { height: 340px; } }
@@ -356,24 +374,29 @@ button.link:focus-visible { outline: 2.5px solid var(--blue); outline-offset: 2p
   .assistant-launch { right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); min-height: 56px; padding-inline: 16px 20px; }
   .assistant { right: 8px; left: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 16px); padding: 14px; }
 }
+@media (max-width: 600px) {
+  .assistant:not(.assistant-inline) { left: 0; right: 0; bottom: 0; width: 100%; border-radius: var(--radius) var(--radius) 0 0; max-height: min(88dvh, calc(100dvh - 16px)); padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
+}
 
 /* Overview: the live map waits behind a short explanation until the person turns location on */
 .map-gate { position: absolute; z-index: 600; left: 50%; top: 50%; translate: -50% -50%; width: min(340px, calc(100% - 32px)); display: grid; gap: 12px; justify-items: center; padding: 18px; text-align: center; border-radius: var(--radius-m); box-shadow: var(--shadow); }
 .map-gate[hidden] { display: none; }
 .map-gate p { margin: 0; }
+.map-gate-error { width: 100%; text-align: left; }
 .map-me .heading { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -22px 0 0 -6px; border: 6px solid transparent; border-bottom: 11px solid #ff7a66; border-top: 0; transform-origin: 6px 22px; }
 .map-me .heading[hidden] { display: none; }
 .map-me.rough .dot { background: #fff; border-color: #ff7a66; }
 .map-me.rough .pulse { display: none; }
 
 /* "Set where I am": search over the map, or tap it */
-.area-picker { position: absolute; z-index: 650; left: 12px; right: 12px; top: 12px; display: grid; gap: 8px; padding: 14px; border-radius: var(--radius-m); box-shadow: var(--shadow); }
+.area-picker { position: absolute; z-index: 700; left: 12px; right: 12px; top: 12px; display: grid; gap: 8px; padding: 14px; border-radius: var(--radius-m); box-shadow: var(--shadow); }
 .area-row { display: flex; gap: 8px; align-items: center; }
 .area-row .input { flex: 1; min-width: 0; }
-.area-list { margin: 0; padding: 0; list-style: none; max-height: 220px; overflow-y: auto; border-radius: var(--radius-s); background: var(--solid); border: 1px solid var(--glass-edge); }
+.area-list { margin: 0; padding: 0; list-style: none; max-height: min(320px, 50dvh); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-s); background: var(--solid); border: 1px solid var(--glass-edge); }
 .area-list[hidden] { display: none; }
 .area-list li { display: grid; gap: 2px; padding: 9px 12px; cursor: pointer; }
 .area-list li[aria-selected="true"], .area-list li[role="option"]:hover { background: var(--blue-wash); }
+.area-list li.area-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; cursor: default; color: var(--coral); background: var(--coral-chip); }
 .area-hint { margin: 0; }
 .picking .leaflet-container { cursor: crosshair; }
 .map-me.set .dot { background: var(--blue); }

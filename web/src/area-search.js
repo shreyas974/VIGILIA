@@ -5,13 +5,27 @@
  */
 
 let cache = null;
-/** The area list, loaded once per page (the tag changes with the file, cached for a day). */
+
+async function fetchAreasOnce() {
+  const r = await fetch("/models/bengaluru_areas.json?v=districts-1", { credentials: "same-origin" });
+  if (!r.ok) throw new Error("The list of areas is not available on this copy of VIGILIA.");
+  return r.json();
+}
+
+/** The area list, loaded once per page (shared in-flight promise, auto-retried once, never caches failures). */
 export function loadAreas() {
-  cache ??= fetch("/models/bengaluru_areas.json?v=districts-1", { credentials: "same-origin" }).then((r) => {
-    if (!r.ok) throw new Error("The list of areas is not available on this copy of VIGILIA.");
-    return r.json();
-  });
+  cache ??= fetchAreasOnce()
+    .catch(() => fetchAreasOnce())
+    .catch((error) => {
+      cache = null;
+      throw error;
+    });
   return cache;
+}
+
+/** Reset the cached area list (used by tests). */
+export function resetAreasCache() {
+  cache = null;
 }
 
 const KIND_ORDER = ["city", "town", "suburb", "quarter", "neighbourhood", "village", "hamlet", "locality"];

@@ -7,6 +7,28 @@
 /** Seconds without new data after which a sensor counts as unavailable. */
 export const SILENT_S = 3;
 
+/** Friendly, translatable message for microphone start failures (denied, missing, busy, unsupported). */
+export function microphoneErrorMessage(error) {
+  const name = String(error?.name ?? "");
+  const message = String(error?.message ?? "");
+  if (name === "NotSupportedError" || /mediaDevices|getUserMedia|not supported/i.test(message)) {
+    return "This browser cannot access the microphone.";
+  }
+  if (name === "NotAllowedError" || name === "PermissionDeniedError" || /denied|not allowed|permission/i.test(message)) {
+    return "The microphone is blocked. Allow it for this site in your browser settings, then try again.";
+  }
+  if (name === "NotFoundError" || name === "DevicesNotFoundError" || /not found|no .*microphone|no .*audio|no .*device/i.test(message)) {
+    return "No microphone was found on this device. Connect a microphone and try again.";
+  }
+  if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") {
+    return "The microphone is busy or could not be opened. Close other apps using it and try again.";
+  }
+  if (name === "OverconstrainedError") {
+    return "Your microphone does not support the settings needed for a live session.";
+  }
+  return "The session could not start. Check your microphone and try again.";
+}
+
 /**
  * Sound: the microphone through an audio worklet into the sound worker. Browser audio processing
  * (echo cancellation, noise suppression, automatic gain) is turned off: it would suppress the very
@@ -29,6 +51,11 @@ export class SoundSensor {
   }
 
   async start() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      const err = new Error("This browser cannot access the microphone.");
+      err.name = "NotSupportedError";
+      throw err;
+    }
     this.media = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
@@ -38,12 +65,16 @@ export class SoundSensor {
     } catch {
       // Some browsers cannot connect a microphone to a context at another rate: use the
       // device's rate and resample in the worker.
-      this.context?.close();
+      this.context?.close?.().catch?.(() => {});
       this.context = new AudioContext();
       this.source = this.context.createMediaStreamSource(this.media);
     }
     this.worker = new Worker("/src/sound/worker.js", { type: "module" });
     const ready = new Promise((resolve, reject) => {
+      this.worker.onerror = (event) => {
+        this.error = event?.message || "The sound model could not load.";
+        reject(new Error(this.error));
+      };
       this.worker.onmessage = ({ data }) => {
         if (data.type === "ready") {
           this.ready = true;
@@ -115,7 +146,7 @@ export class SoundSensor {
     this.stopped = true;
     this.media?.getTracks().forEach((t) => t.stop());
     this.node?.disconnect();
-    this.context?.close();
+    this.context?.close?.().catch?.(() => {});
     this.worker?.terminate();
   }
 }

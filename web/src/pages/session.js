@@ -6,6 +6,7 @@
 import { configFromJson } from "../types.js";
 import { UPDATE_S } from "../session/controller.js";
 import { LIVE_MAX_S, LiveSession } from "../session/live.js";
+import { microphoneErrorMessage } from "../session/sensors.js";
 import { corridorStore } from "../session/route.js";
 import { HelpDelivery, backgroundAlert, explicitAlert } from "../session/help-request.js";
 import { mountLiveVoice } from "../session/live-voice.js";
@@ -138,9 +139,13 @@ function timelineItems(events) {
 
 // 1. Start
 async function prepare() {
-  config ??= configFromJson((await (await fetch("/models/engine_v1.json")).json()).config);
+  if (!config) {
+    const response = await fetch("/models/engine_v1.json", { credentials: "same-origin" }).catch(() => null);
+    if (!response?.ok) throw new Error("Could not load the session model. Check your connection and try again.");
+    config = configFromJson((await response.json()).config);
+  }
   if (routeModel === null) {
-    routeModel = await fetch("/models/route_web.json").then((r) => (r.ok ? r.json() : false)).catch(() => false);
+    routeModel = await fetch("/models/route_web.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : false)).catch(() => false);
   }
 }
 
@@ -167,9 +172,7 @@ $("#start").onclick = async () => {
     } catch (error) {
       session.stop();
       session = null;
-      throw new Error(/denied|not allowed|permission/i.test(error.message)
-        ? "The microphone is blocked. Allow it for this site in your browser settings, then try again."
-        : error.message);
+      throw new Error(microphoneErrorMessage(error));
     }
     for (const note of session.notes) toast(note);
     deliveredAlerts = new Set();
@@ -199,7 +202,7 @@ $("#start").onclick = async () => {
     routeMap.startLive(session.corridor);
     run();
   } catch (error) {
-    $("#choose-error").textContent = `The session could not start: ${error.message}`;
+    $("#choose-error").textContent = error?.message || "The session could not start. Check your microphone and try again.";
     $("#choose-error").hidden = false;
   } finally {
     button.disabled = false;

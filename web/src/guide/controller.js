@@ -178,10 +178,27 @@ export function createGuide({ env = globalThis, speech = realSpeech, mode = "app
     },
     /** Download the on-device language pack: only from the person's tap. */
     async install() {
+      if (state.voice === "downloading") return false;
       const at = locale();
-      const ok = await speech.installLanguage(env, at);
-      const voice = await speech.recognitionSupport(env, at);
-      set({ locale: at, voice, message: ok && voice === "available" ? "voice.installed" : ok ? `voice.${voice}` : "voice.installFailed" });
+      set({ locale: at, voice: "downloading", message: "voice.downloading" });
+      let ok = false;
+      try {
+        ok = await speech.installLanguage(env, at);
+      } catch {
+        ok = false;
+      }
+      let voice = "unavailable";
+      try {
+        voice = await speech.recognitionSupport(env, at);
+      } catch {
+        voice = "unavailable";
+      }
+      const nextVoice = !ok && voice === "downloading" ? "downloadable" : voice;
+      set({
+        locale: at,
+        voice: nextVoice,
+        message: ok && nextVoice === "available" ? "voice.installed" : ok ? `voice.${nextVoice}` : "voice.installFailed",
+      });
       return ok;
     },
     /** Check, without listening, whether on-device voice is ready for the current language. */

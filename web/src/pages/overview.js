@@ -13,10 +13,21 @@ if (!me.demoAcknowledged) location.replace("/setup");
 const $ = (s) => document.querySelector(s);
 
 // Someone you look out for asked for help: say so first, above everything else.
+// Keep the link out of the DOM when empty so there is never an unnamed anchor.
 onInbox((items) => {
-  const banner = $("#inbox-banner");
-  banner.hidden = !items.length;
-  if (!items.length) return;
+  let banner = $("#inbox-banner");
+  if (!items.length) {
+    banner?.remove();
+    return;
+  }
+  if (!banner) {
+    banner = document.createElement("a");
+    banner.className = "inbox-banner";
+    banner.id = "inbox-banner";
+    banner.href = "/contacts";
+    banner.setAttribute("role", "alert");
+    $("#main")?.prepend(banner);
+  }
   const names = [...new Set(items.map((a) => a.fromName))];
   banner.innerHTML = `${icon("lifebuoy")}<span><b>${esc(names.join(", "))}</b> asked for help. Open Contacts to see where they are; in an emergency, call 112.</span>${icon("arrow")}`;
 });
@@ -184,8 +195,20 @@ function aroundYou() {
     lastFixAt = Date.now();
   }
 
+  const gateError = document.createElement("p");
+  gateError.className = "error small map-gate-error";
+  gateError.setAttribute("role", "alert");
+  gateError.hidden = true;
+  $("#here-type")?.before(gateError);
+
+  function clearGateError() {
+    gateError.hidden = true;
+    gateError.textContent = "";
+  }
+
   function start() {
     if (stop) return;
+    clearGateError();
     $("#here-gate").hidden = true;
     $("#here-live").hidden = false;
     stop = watchLocation(onFix, (error) => {
@@ -193,12 +216,16 @@ function aroundYou() {
       stop = null;
       $("#here-live").hidden = true;
       $("#here-gate").hidden = false;
+      gateError.textContent = error.message;
+      gateError.hidden = false;
+      $("#here-help").textContent = error.message;
       toast(error.message);
     });
   }
 
   /** A place the person chose (typed or tapped): their real location, said by them. */
   function setManual({ lat, lon, label }) {
+    clearGateError();
     const here = [lat, lon];
     if (!shown) {
       walker.addTo(map);
@@ -225,7 +252,10 @@ function aroundYou() {
     $("#here-set").hidden = false;
     $("#here-set").querySelector(".label").textContent = "Change where I am";
   }
-  const pickPlace = () => openAreaPicker({ host: $("#here-map").parentElement, map, onPick: setManual });
+  const pickPlace = () => {
+    clearGateError();
+    openAreaPicker({ host: $("#here-map").parentElement, map, onPick: setManual });
+  };
   $("#here-set").onclick = pickPlace;
   $("#here-type").onclick = () => {
     $("#here-gate").hidden = true;

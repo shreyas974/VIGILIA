@@ -27,8 +27,11 @@ export function openAreaPicker({ host, map, onPick }) {
   let results = [];
   let active = -1;
   let data = null;
+  let status = "loading"; // loading | ready | failed
+  let closed = false;
 
   const close = () => {
+    closed = true;
     map.off("click", onMapClick);
     host.classList.remove("picking");
     panel.remove();
@@ -44,15 +47,40 @@ export function openAreaPicker({ host, map, onPick }) {
   host.classList.add("picking");
 
   function draw() {
-    list.hidden = !results.length && !input.value.trim();
+    list.hidden = status !== "failed" && !results.length && !input.value.trim();
     input.setAttribute("aria-expanded", String(!list.hidden));
+    if (status === "failed") {
+      list.innerHTML = '<li class="area-error small" role="alert"><span>Couldn\'t load the area list. Check your connection.</span><button type="button" class="sm" data-retry>Retry</button></li>';
+      input.removeAttribute("aria-activedescendant");
+      return;
+    }
     list.innerHTML = results.length
       ? results
           .map((a, i) => `<li role="option" id="area-${i}" aria-selected="${i === active}" data-i="${i}"><b>${esc(a.n)}</b>${a.kn ? ` <span lang="kn">${esc(a.kn)}</span>` : ""}<span class="tiny muted">${esc(a.t)}${a.near ? ` · near ${esc(a.near)}` : ""}</span></li>`)
           .join("")
-      : `<li class="muted small" role="presentation">${data ? "No area by that name. Try another spelling, or tap the map." : "Loading areas…"}</li>`;
+      : `<li class="muted small" role="presentation">${status === "ready" ? "No area by that name. Try another spelling, or tap the map." : "Loading areas…"}</li>`;
     if (active >= 0) input.setAttribute("aria-activedescendant", `area-${active}`);
     else input.removeAttribute("aria-activedescendant");
+  }
+  function load() {
+    status = "loading";
+    draw();
+    loadAreas()
+      .then((loaded) => {
+        if (closed) return;
+        data = loaded;
+        status = "ready";
+        results = input.value.trim() ? searchAreas(data, input.value) : [];
+        active = results.length ? 0 : -1;
+        draw();
+      })
+      .catch(() => {
+        if (closed) return;
+        status = "failed";
+        results = [];
+        active = -1;
+        draw();
+      });
   }
   const choose = (i) => {
     const area = results[i];
@@ -65,8 +93,11 @@ export function openAreaPicker({ host, map, onPick }) {
       choose(Number(li.dataset.i));
     }
   });
+  list.addEventListener("click", (event) => {
+    if (event.target.closest("[data-retry]")) load();
+  });
   input.addEventListener("input", () => {
-    results = data ? searchAreas(data, input.value) : [];
+    results = status === "ready" && data ? searchAreas(data, input.value) : [];
     active = results.length ? 0 : -1;
     draw();
   });
@@ -81,14 +112,7 @@ export function openAreaPicker({ host, map, onPick }) {
     } else if (event.key === "Escape") close();
   });
   panel.querySelector("[data-close]").onclick = close;
-  loadAreas()
-    .then((loaded) => {
-      data = loaded;
-      if (input.value.trim()) input.dispatchEvent(new Event("input"));
-    })
-    .catch((error) => {
-      panel.querySelector(".area-hint").textContent = error.message;
-    });
+  load();
   input.focus();
   return close;
 }

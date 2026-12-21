@@ -3,7 +3,7 @@ import { selectPageTool } from "../guide/voice-actions.js";
 // street map, around a sample point (MG Road) or, if you choose, your own position, followed as you
 // move. Places are searched on this device; only the map images come from OpenStreetMap.
 
-import { KINDS, accuracyNote, covered, formatDistance, loadPlaces, mapsLink, nearest, telLink, watchLocation, within } from "../nearby.js";
+import { KINDS, accuracyNote, covered, formatDistance, loadPlaces, mapsLinkAttrs, nearest, separatePoints, telLink, watchLocation, within } from "../nearby.js";
 import { appShell, esc, icon, toast } from "../ui/shell.js";
 import { openAreaPicker } from "../ui/area-picker.js";
 import { L, follow, numberPin, personIcon, smallIcon, streetMap } from "../ui/map.js";
@@ -28,11 +28,57 @@ const accuracy = L.circle([SAMPLE.lat, SAMPLE.lon], { radius: 0, className: "map
 const pins = L.layerGroup().addTo(map);
 const dots = L.layerGroup().addTo(map);
 let shown = [];
+let pinMarkers = [];
+let activeIndex = -1;
+
+const locateError = document.createElement("div");
+locateError.className = "session-banner";
+locateError.id = "locate-error";
+locateError.setAttribute("role", "alert");
+locateError.hidden = true;
+$(".nearby-toolbar")?.after(locateError);
+
+function showLocateError(message) {
+  locateError.innerHTML = `<p>${esc(message)}</p><button type="button" class="sm" data-fallback-pick>Or set where I am (type an area)</button>`;
+  locateError.querySelector("[data-fallback-pick]").onclick = () => {
+    locateError.hidden = true;
+    openPicker();
+  };
+  locateError.hidden = false;
+}
+
+function clearLocateError() {
+  locateError.hidden = true;
+  locateError.textContent = "";
+}
 
 function popup(p) {
   const tel = telLink(p);
   const name = p.n ? esc(p.n) : `Unnamed ${KINDS[p.k].label.toLowerCase()}`;
-  return `<b>${name}</b><br><span class="muted">${formatDistance(p.distance)} away</span><br><a href="${mapsLink(p)}">Open in maps</a>${tel ? ` · <a href="${tel}">Call</a>` : ""}`;
+  return `<b>${name}</b><br><span class="muted">${formatDistance(p.distance)} away</span><br><a ${mapsLinkAttrs(p)}>Open in maps</a>${tel ? ` · <a href="${tel}">Call</a>` : ""}`;
+}
+
+function layoutPins() {
+  if (!shown.length || pinMarkers.length !== shown.length) return;
+  const points = shown.map((p) => {
+    const pt = map.latLngToLayerPoint([p.lat, p.lon]);
+    return { x: pt.x, y: pt.y };
+  });
+  const separated = separatePoints(points, 34);
+  pinMarkers.forEach((marker, i) => {
+    marker.setLatLng(map.layerPointToLatLng(L.point(separated[i].x, separated[i].y)));
+  });
+}
+
+function highlightItem(index) {
+  activeIndex = index;
+  const items = $("#places")?.children ?? [];
+  for (let j = 0; j < items.length; j++) {
+    const on = j === index;
+    items[j].classList.toggle("active", on);
+    if (on) items[j].setAttribute("aria-current", "true");
+    else items[j].removeAttribute("aria-current");
+  }
 }
 
 function drawDots() {
@@ -52,25 +98,33 @@ function drawDots() {
 function render(fit = false) {
   if (!data) return;
   shown = nearest(data, here.lat, here.lon, [kind], 6);
+  activeIndex = -1;
   pins.clearLayers();
-  shown.forEach((p, i) => {
-    L.marker([p.lat, p.lon], { icon: numberPin(i + 1), title: `${i + 1}. ${p.n ?? KINDS[kind].label}` }).bindPopup(popup(p)).addTo(pins);
+  pinMarkers = shown.map((p, i) => {
+    const marker = L.marker([p.lat, p.lon], { icon: numberPin(i + 1), title: `${i + 1}. ${p.n ?? KINDS[kind].label}` })
+      .bindPopup(popup(p))
+      .on("popupopen", () => highlightItem(i))
+      .addTo(pins);
+    return marker;
   });
   $("#places").innerHTML = shown
     .map((p, i) => {
       const tel = telLink(p);
       const name = p.n ? esc(p.n) : `Unnamed ${KINDS[p.k].label.toLowerCase()}`;
       return `<li><span><b>${i + 1}. ${name}</b>${p.kn ? `<span class="meta kn" lang="kn">${esc(p.kn)}</span>` : ""}${p.oh ? `<span class="meta">Hours: ${esc(p.oh)}</span>` : ""}
-        <span class="row-actions"><button type="button" class="link" data-show="${i}">Show on map</button><a href="${mapsLink(p)}">Open in maps</a>${tel ? `<a href="${tel}">Call ${esc(p.ph.replace(/["'“”]/g, "").trim())}</a>` : ""}</span></span><span class="dist">${formatDistance(p.distance)}</span></li>`;
+        <span class="row-actions"><button type="button" class="link" data-show="${i}">Show on map</button><a ${mapsLinkAttrs(p)}>Open in maps</a>${tel ? `<a href="${tel}">Call ${esc(p.ph.replace(/["'“”]/g, "").trim())}</a>` : ""}</span></span><span class="dist">${formatDistance(p.distance)}</span></li>`;
     })
     .join("");
   for (const button of document.querySelectorAll("[data-show]")) {
     button.onclick = () => {
-      const p = shown[Number(button.dataset.show)];
+      const index = Number(button.dataset.show);
+      const p = shown[index];
+      const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      highlightItem(index);
       autoFollow = false;
-      map.flyTo([p.lat, p.lon], Math.max(map.getZoom(), 16), { duration: 0.6 });
-      pins.getLayers()[Number(button.dataset.show)].openPopup();
-      $("#map").scrollIntoView({ behavior: "smooth", block: "center" });
+      map.flyTo([p.lat, p.lon], Math.max(map.getZoom(), 16), { duration: reduced ? 0 : 0.6 });
+      pinMarkers[index]?.openPopup();
+      $("#map").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     };
   }
   $("#where").textContent = `Showing the nearest ${KINDS[kind].plural.toLowerCase()} ${here.label}.${here.note ? ` ${here.note}` : ""}`;
@@ -81,10 +135,12 @@ function render(fit = false) {
     : `Nearby help, following the person's own location (kept on the phone; you do not know where they are). A numbered list of the nearest ${KINDS[kind].plural.toLowerCase()} with distance, Call and Open in maps buttons is on screen.`,
     { numbers: shown.map((p) => p.ph) }); // stays on the device: the answer check keeps these numbers
   if (fit && shown.length) map.fitBounds(L.latLngBounds([[here.lat, here.lon], ...shown.map((p) => [p.lat, p.lon])]), { padding: [36, 36], maxZoom: 16 });
+  layoutPins();
   drawDots();
 }
 
 map.on("moveend", drawDots);
+map.on("zoomend", layoutPins);
 map.on("dragstart", () => {
   if (stopWatching) {
     autoFollow = false;
@@ -119,6 +175,7 @@ function stopLive() {
 
 function onFix(fix) {
   if (Date.now() - fix.at > 60_000) return; // an old cached position
+  clearLocateError();
   if (!covered(data, fix.lat, fix.lon)) {
     toast("You seem to be outside the Bengaluru districts (Urban, Rural and South), the only area with places so far. Showing MG Road instead.");
     stopLive();
@@ -146,18 +203,21 @@ $("#locate").onclick = () => {
     return;
   }
   if (!data) return;
+  clearLocateError();
   autoFollow = true;
   setLive(true);
   $("#live-text").textContent = "Finding you…";
   stopWatching = watchLocation(onFix, (error) => {
-    toast(error.message);
     stopLive();
+    showLocateError(error.message);
+    toast(error.message);
   });
 };
 
 // A place the person sets themself (typed or tapped), for devices that cannot locate themselves.
-$("#pick").onclick = () => {
+function openPicker() {
   if (!data) return;
+  clearLocateError();
   openAreaPicker({
     host: $("#map").parentElement,
     map,
@@ -177,7 +237,8 @@ $("#pick").onclick = () => {
       render(true);
     },
   });
-};
+}
+$("#pick").onclick = openPicker;
 
 $("#recenter").onclick = () => {
   autoFollow = true;

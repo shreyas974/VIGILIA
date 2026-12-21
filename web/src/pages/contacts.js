@@ -3,7 +3,7 @@
 // through ../backend.js, checked by the Firestore rules.
 
 import { call, watchContacts, watchGuarding, watchInbox } from "../firebase.js";
-import { formatDistance } from "../nearby.js";
+import { formatDistance, mapsLinkAttrs } from "../nearby.js";
 import { appShell, esc, icon, initials, toast } from "../ui/shell.js";
 
 const { user } = await appShell("contacts");
@@ -38,7 +38,7 @@ function drawInbox() {
       const trailCount = Array.isArray(a.locationTrail) ? a.locationTrail.length : 0;
       const trailNote = trailCount > 1 ? ` (${trailCount} updates)` : "";
       const where = l
-        ? `<span class="meta">Location shared ${ago(a.locationAt?.toDate?.())}${trailNote}, accurate to about ${formatDistance(l.accuracy)}. <a href="geo:${l.lat},${l.lon}?q=${l.lat},${l.lon}(${encodeURIComponent(a.fromName)})">Open in maps app</a></span>`
+        ? `<span class="meta">Location shared ${ago(a.locationAt?.toDate?.())}${trailNote}, accurate to about ${formatDistance(l.accuracy)}. <a ${mapsLinkAttrs({ lat: l.lat, lon: l.lon, n: a.fromName })}>Open in maps app</a></span>`
         : '<span class="meta">No location shared yet. It appears here if they approve sharing.</span>';
       const openLocation = l
         ? `<a class="btn primary" href="https://www.openstreetmap.org/?mlat=${l.lat}&amp;mlon=${l.lon}#map=17/${l.lat}/${l.lon}" target="_blank" rel="noopener">${icon("pin")}Open location</a>`

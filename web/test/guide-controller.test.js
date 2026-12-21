@@ -235,3 +235,28 @@ test("an urgent phrase cannot be redirected into a timed walk plan", async () =>
   g.open();
   assert.deepEqual(log.navigated, []);
 });
+
+test("voice download reports downloading, recovers cleanly on failure, and allows retry", async () => {
+  let attempt = 0;
+  const states = [];
+  const speech = {
+    recognitionSupport: async () => (attempt < 2 ? "downloading" : "available"),
+    installLanguage: async () => {
+      attempt += 1;
+      if (attempt === 1) return false;
+      return true;
+    },
+    createListener: () => ({ listening: false, start: async () => false, cancel() {} }),
+    createSpeaker: () => ({ canSpeak: () => false, speak: () => false, stop() {} }),
+  };
+  const g = createGuide({ env: {}, speech, onChange: (s) => states.push(s) });
+  const first = await g.install();
+  assert.equal(first, false);
+  assert.ok(states.some((s) => s.voice === "downloading" && s.message === "voice.downloading"), "shows downloading state");
+  assert.equal(g.state.message, "voice.installFailed");
+  assert.equal(g.state.voice, "downloadable", "interrupted download does not stay stuck in downloading");
+  const second = await g.install();
+  assert.equal(second, true);
+  assert.equal(g.state.voice, "available");
+  assert.equal(g.state.message, "voice.installed");
+});

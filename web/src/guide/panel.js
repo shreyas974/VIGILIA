@@ -18,6 +18,7 @@ import { glyph } from "./icons.js";
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pageLang = () => (document.documentElement.lang === "kn" ? "kn" : "en");
 const CARD_ICON = { home: "home", walk: "walk", contacts: "contacts", nearby: "nearby", activity: "activity", settings: "settings" };
+let guideSeq = 0;
 
 /** A live session is running or starting on this page (session.js exposes it for diagnostics). */
 function sessionBusy() {
@@ -36,6 +37,7 @@ function sessionBusy() {
  * Returns { guide, refresh, focusStart, close }.
  */
 export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirst = false } = {}) {
+  const micNoteId = `guide-mic-note-${++guideSeq}`;
   const voiceOffHere = () => page === "sessions" && sessionBusy();
   root.classList.add("guide");
   if (voiceFirst) root.classList.add("guide-first");
@@ -142,10 +144,26 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
     const words = statusText(state);
     const said = status.querySelector("[data-status-text]");
     if (said.textContent !== words) said.textContent = words;
+    const talkDisabled = !(voiceReady || busy);
+    const talkReasonKey = !talkDisabled
+      ? null
+      : voiceOffHere()
+        ? "talk.sessionPage"
+        : state.message === "voice.installFailed"
+          ? "voice.installFailed"
+          : ["downloadable", "downloading", "unsupported", "unavailable"].includes(state.voice)
+            ? `voice.${state.voice}`
+            : null;
+    const canInstall = !voiceOffHere() && (
+      state.voice === "downloadable" ||
+      (state.message === "voice.installFailed" && state.voice !== "unsupported" && state.voice !== "available" && state.voice !== "downloading")
+    );
+    const installLabel = state.message === "voice.installFailed" ? "voice.retryInstall" : "voice.install";
     root.querySelector(".guide-controls").innerHTML = `
-      <button type="button" class="guide-mic${listening ? " is-listening" : ""}" data-talk aria-pressed="${busy}"${voiceReady || busy ? "" : " disabled"}>
+      <button type="button" class="guide-mic${listening ? " is-listening" : ""}" data-talk aria-pressed="${busy}"${talkDisabled ? " disabled" : ""}${talkReasonKey ? ` aria-describedby="${micNoteId}"` : ""}>
         <span class="guide-mic-ring" aria-hidden="true"></span>${glyph(busy ? "stop" : "mic")}<span>${esc(t(busy ? "talk.cancel" : voiceFirst ? "auto.talk" : "talk.start"))}</span></button>
-      ${state.voice === "downloadable" && !voiceOffHere() ? `<button type="button" data-install>${glyph("download")}${esc(t("voice.install"))}</button>` : ""}
+      ${talkReasonKey ? `<p class="guide-mic-note" id="${micNoteId}">${esc(t(talkReasonKey))}</p>` : ""}
+      ${canInstall ? `<button type="button" data-install>${glyph("download")}${esc(t(installLabel))}</button>` : ""}
       <button type="button" class="guide-speak" data-speak aria-pressed="${state.speakOn}"${speakable ? "" : ` disabled title="${esc(t("speak.none"))}"`}>${glyph(state.speakOn ? "speaker" : "quiet")}<span>${esc(t(state.speakOn ? "speak.on" : "speak.off"))}</span></button>
       ${state.speakOn ? `<button type="button" class="ghost" data-hush>${glyph("stop")}${esc(t("speak.stop"))}</button>` : ""}`;
     root.querySelector("[data-heard]").innerHTML = state.heard ? `<p class="guide-heard"><span>${esc(t("talk.heard"))}:</span> <q lang="${localeFor(lang)}">${esc(state.heard)}</q></p>` : "";
