@@ -2,24 +2,26 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "vigilia-server",
-      "runtimeExecutable": "bash",
+      "name": "vigilia-firebase",
+      "runtimeExecutable": "cmd",
       "runtimeArgs": [
-        "-c",
-        "VIGILIA_API_KEY=local-dev-key VIGILIA_PUBLIC_DASHBOARD=1 uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8000"
+        "/d",
+        "/c",
+        "node web\\scripts\\build.mjs && firebase --project demo-vigilia emulators:start --only auth,firestore,hosting"
       ],
-      "port": 8000,
-      "url": "http://127.0.0.1:8000"
+      "port": 5050,
+      "url": "http://127.0.0.1:5050"
     },
     {
-      "name": "vigilia-local",
-      "runtimeExecutable": "bash",
+      "name": "vigilia-voice",
+      "runtimeExecutable": "cmd",
       "runtimeArgs": [
-        "-c",
-        "VIGILIA_API_KEY=local-dev-key uv run python -m vigilia.server.local --port 8010"
+        "/d",
+        "/c",
+        "set PYTHONDONTWRITEBYTECODE=1&& .venv-voice\\Scripts\\python.exe voice\\server.py"
       ],
-      "port": 8010,
-      "url": "http://127.0.0.1:8010"
+      "port": 5160,
+      "url": "http://127.0.0.1:5160"
     }
   ]
 }

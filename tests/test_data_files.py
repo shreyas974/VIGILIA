@@ -79,7 +79,7 @@ def test_source_lists_reject_bad_entries(fake_repo: Path) -> None:
     with pytest.raises(ValidationError):
         load_sources("uci_har", repo=fake_repo)
     _write_sources(fake_repo, "wisdm_2019", f"  - url: {URL}\n    path: a.zip\n")
-    sources_path("wisdm_2019", repo=fake_repo).rename(sources_path("uci_har", repo=fake_repo))
+    sources_path("wisdm_2019", repo=fake_repo).replace(sources_path("uci_har", repo=fake_repo))
     with pytest.raises(ValueError, match="lists files for 'wisdm_2019'"):
         load_sources("uci_har", repo=fake_repo)
 

@@ -1,63 +1,144 @@
-# Run VIGILIA locally
+# Run VIGILIA
 
-The expanded app is native JavaScript modules served by the existing FastAPI application. No frontend package download, cloud account, database server or paid map API is needed. This preserves the tested browser engine and keeps the application lightweight. Next.js/PostGIS migration is deferred until multi-user workflows justify it. This is an explicit architecture decision, not a claim that the proposed production stack is complete.
+The everyday app is a static web app on **Firebase Hosting** with **Firebase Auth** and **Cloud
+Firestore** (region `asia-south1`, Mumbai), on Firebase's free (Spark) plan. There is no server
+code: the backend runs in the app (`web/src/backend.js`) and the Firestore security rules
+(`firebase/firestore.rules`) hold its guarantees (invitations, contacts who opt in, help requests
+that reach only accepted contacts, alerts limited to 10 an hour, the session-record allowlist, data
+deletion). Sessions are live (since 12 Dec 2026, with no demo mode): the frozen v1 sound expert on the microphone and the route expert on the browser's GPS go through the real decision engine in the person's browser. The Python code in `src/vigilia/` is the research pipeline that
+trained and tested the models; it is not a server.
 
-## Quick preview (existing environment)
+Maps: Overview, Nearby help and the session use live street maps (Leaflet 1.9.4, vendored from
+npm, with OpenStreetMap's standard tiles). Overview and Nearby follow your position as you move
+(the browser's location, kept on the phone); the session map follows you and shows the nearest police station and hospital. Only the map
+images come from OpenStreetMap's tile servers.
+
+Live sessions (switched on by the team on 12 Dec 2026, before an ethics review; the session page
+says so): a signed-in person ticks a consent box, then the microphone feeds the frozen v1 sound
+expert in a worker (`web/src/sound/`: YAMNet in plain JavaScript; its 13.9 MB `yamnet_web.bin` is
+cached for a day) and, if they pick a usual route saved after an earlier walk of 200 m or more,
+the browser's GPS feeds the route expert (`web/src/session/live.js`). No audio leaves the worker;
+the engine decides every 5 s and the session ends by itself after 3 hours.
+
+Help requests: in a live session, SOS, "I need help" and a confirmed emergency are written to each
+accepted contact's inbox (`users/{contact}/inbox/{alert}`). The rules allow that only for a live
+alert with one of those reasons that lists the contact, within 10 minutes of it, and only while the
+contact still looks out for the sender. Contacts see it on Contacts and Overview, with a browser
+notification while VIGILIA is open if they allowed one, and can mark it as seen. The location is
+added only if the person approves sharing it, and then follows them (at most once a minute while
+they move). There is no SMS, push or call; the app tells people to call 112 in danger. Alerts the
+engine raises from the evidence alone are recorded with `delivered: false`.
+
+Languages: English and Kannada (`web/src/i18n.js`, with the dictionary in `web/src/i18n-kn.js`). The
+switch is in the top bar, on the sign-in pages and in Settings; the choice is kept on the device
+and in the profile. The Kannada has not yet been reviewed by a native speaker.
+
+Assistant: "Ask VIGILIA" on every signed-in page answers with Google Gemini through **Firebase AI
+Logic** (Gemini Developer API, free tier; `web/src/ui/assistant.js`). It explains the app and the
+page on screen, cannot act, never receives the person's position, and shows "Call 112" at once for
+messages that sound like danger, whatever the model does. It was switched on for
+`vigilia-skit-2026` on 9 Dec 2026 (the `firebasevertexai` and `generativelanguage` APIs and the AI
+Logic config, as the console's **AI Logic → Get started → Gemini Developer API** does). It tries
+`gemini-3.5-flash-lite` first (about 2-3 s on the free tier), then `gemini-3.8-flash` and
+`gemini-2.5-flash` if a model is busy or silent for 25 s. It does not run on the emulators. Since 12 Dec 2026 AI Logic
+accepts signed-in users only (`trafficFilter.firebaseAuthRequired`), so the public site key alone
+cannot use the free Gemini quota. Every answer passes `web/src/assistant-guard.js` before it is
+shown (claimed actions get a correction; invented phone numbers are removed).
+
+Fair use: the rules give each person daily budgets (20 invitations, 60 saved sessions, 30 profile
+changes; 10 alerts an hour), so one account cannot use up the free plan's 20,000 writes a day.
+
+Timing: every backend operation and assistant answer leaves a `vigilia:*` entry in the browser's
+performance timeline (DevTools > Performance). Set `localStorage.vigiliaDebug = "1"` to also log
+them to the console as one JSON line each (operation, milliseconds, outcome; no personal data).
+
+Pages: `/` landing, `/login`, `/signup`, `/verify` (check your inbox), `/reset`, `/setup` (get
+ready), `/app` overview, `/session`, `/contacts`, `/invite?code=…`, `/activity`, `/nearby`,
+`/research`, `/settings` (with account deletion) and `/help`.
+
+## On this computer (emulators, no Firebase account needed)
+
+Needs Node 22, Java 25 (firebase-tools 16 and later refuse older Java; Java 21 worked with 15.x)
+and the Firebase CLI (`npm install -g firebase-tools`), plus the browser models once. On Windows:
+`winget install -e --id Microsoft.OpenJDK.25`, and run the same commands in PowerShell (the
+`&&` line becomes `cd web; npm install; cd ..`). The Firebase CLI deletes `firebase-debug.log` in
+the folder it runs from when it exits, so copy that log elsewhere first if you need it.
 
 ```sh
-uv run python -m vigilia.server.local --port 8010
+uv run python -m vigilia.sound.web_export      # sound expert port (research tests only; not deployed)
+uv run python -m vigilia.route.web_export      # route expert
+uv run python -m vigilia.data.bengaluru extract  # help places, Bengaluru Urban, Rural and South (from the local OSM extract)
+uv run python -m vigilia.data.bengaluru build
+cd web && npm install && cd ..                 # Firebase web SDK (vendored into web/vendor)
+node web/scripts/build.mjs
+firebase --project demo-vigilia emulators:start --only auth,firestore,hosting
 ```
-This binds only localhost and uses an in-memory operational database. It reads the existing real forecast snapshots and research files. No account creation, deliveries or training occurs. For persistent operational research storage use the explicit environment-based command below.
 
-## Existing Linux installation
-From the project folder:
+Open http://127.0.0.1:5050. New accounts must verify their email: on the emulators the link is
+printed in the emulator log (or listed at `http://127.0.0.1:9099/emulator/v1/projects/demo-vigilia/oobCodes`).
+Always pass `--project demo-vigilia`: a `demo-` project exists only in
+the emulators, so nothing reaches real Firebase services. Accounts made here are emulator-only.
+
+## The real project
+
+The real Firebase project is `vigilia-skit-2026` (created 9 Dec 2026; Firestore in `asia-south1`;
+alias `live` in `.firebaserc`, while the default stays the emulator-only `demo-vigilia`). It is
+live at **https://vigilia-skit-2026.web.app** (rules, indexes, auth settings and Hosting deployed
+9 Dec 2026). Opening the app at **http://localhost:5050** talks to the real project, so real
+verification and password-reset emails are sent; **http://127.0.0.1:5050** keeps using the
+emulators. See `web/src/firebase-config.js`.
+
+Email links (verify, reset password) are handled by VIGILIA's own page `/action`; `localhost` is an
+authorized domain. Set the action URL once in the console (Authentication → Templates → edit →
+Customize action URL): `https://vigilia-skit-2026.web.app/action` (or `http://localhost:5050/action`
+while testing on this computer); Google does not allow changing it through the API on standard projects.
+Email/Password sign-in is enabled from `firebase.json` (`firebase deploy --only auth --project live`); it is the only sign-in the app offers (the unfinished Google button was removed on 12 Dec 2026).
+
 ```sh
-export VIGILIA_API_KEY="choose-a-long-random-local-key"
-export VIGILIA_PUBLIC_DASHBOARD=1
-uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8010
+firebase deploy --only firestore:rules,firestore:indexes,hosting --project live
 ```
-Open http://127.0.0.1:8010/start. Research map: /explore. Standalone: /dashboard. Other screens: /simulator, /research, /privacy, /journey, /status, /help, /accessibility. /team remains key-protected. The public flag should only be used on localhost until the release review is complete.
 
-## Monitoring session (/app)
-The session runs the frozen sound and route experts in the browser. Write their browser files once (they stay under `data/processed/web_models/`, outside Git; YAMNet's weights must already be in `data/raw/yamnet/`):
+## On Firebase (another project)
+
+1. In the Firebase console create a project, add a **web app**, and enable **Authentication**
+   (Email/Password), **Firestore** (region `asia-south1`) and **Hosting**. The free plan is enough.
+2. `firebase use --add` and choose the project, then:
+
 ```sh
-uv run python -m vigilia.sound.web_export
-uv run python -m vigilia.route.web_export
+firebase deploy --only firestore:rules,firestore:indexes,auth,hosting
 ```
-Then open http://127.0.0.1:8010/app. Browsers allow the microphone and location only on `localhost` or over HTTPS, so a phone on the local network needs the server behind HTTPS (for example uvicorn's `--ssl-keyfile` and `--ssl-certfile` with a certificate the phone trusts). Contacts (`/app/contacts`) and decision upload need the team key and a user code; alerts are recorded on the server and never delivered. Keep the page open and on screen: hidden pages are paused by the browser and that time counts as monitoring lost.
 
-## Windows 11 / PowerShell (instructions, not executed on Windows)
-Install supported Git, Python 3.12, Node 22 and uv from their official sources if absent. No global project dependencies are necessary.
-```powershell
-git --version
-python --version
-node --version
-uv --version
-uv sync --locked
-$env:VIGILIA_API_KEY = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-$env:VIGILIA_PUBLIC_DASHBOARD = "1"
-uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8010
-```
-Windows dependency compatibility (including TensorFlow and osmium) has not been tested; use WSL2 with the Linux environment if wheels fail. Do not claim native Windows verification until performed.
+Hosting runs `web/scripts/build.mjs` first (it also writes each page's `modulepreload` list, so a page fetches all its modules in one round); the models must exist under `data/processed/web_models`.
+Microphone and location work only over HTTPS, which Firebase Hosting provides.
 
 ## Checks
-```powershell
-uv run pytest
-uv run ruff check src tests
-uv run mypy
-uv run python -m vigilia.evaluation.evidence_audit
-cd web
-npm test
+
+```sh
+uv run pytest                 # research pipeline, browser ports, and the emulator test below
+cd web && npm test            # engine, temporal, sound and route conformance, nearby
+firebase --project demo-vigilia emulators:exec --only auth,firestore "node --test web/test-backend/backend.test.mjs"
 ```
-The Node tests use no npm dependencies. Synthetic test fixtures check software behavior; only published real datasets underpin the recorded research results.
 
-## Data pipeline
-Original acquisition and model inference stay in vigilia.data and vigilia.server.forecast. Existing systemd units are under deploy/systemd. They are configuration examples, not proof that a scheduler is active. Network jobs must record failure and keep the last snapshot explicitly stale. Never reopen the held-out split to improve the displayed score.
+`tests/test_firebase.py` runs the backend tests and `web/e2e/app.e2e.mjs` (headless Chrome: the log-in wall, sign up, verify, get ready, the Kannada switch, a live session on Chrome's fake
+microphone and a set position, save, Activity, Nearby help) on the emulators.
 
-Karnataka: follow KARNATAKA_DATA_ASSESSMENT.md. No CSV was acquired in this upgrade. The importer is ready for the published schema but pending validation against an accessible real file.
+## Scope
 
-## Scope and security
-Shared-key write APIs are research-only and are not consumer account authorization. Notification delivery remains false. Journey is a private worksheet, not routing or timed monitoring. Only `/app` may ask for the microphone, location and motion sensors (Permissions-Policy); every other page denies them. Requests are size-limited to 256 KiB; public/research API calls are limited to 120/minute per direct client in this process. Multi-worker deployment needs an ingress/shared rate limit. Local HTTP is not production TLS. Do not publish this server as an emergency product.
-
-## Rollback
-All changes are on upgrade/vigilia-2; main and original datasets/model results remain preserved. Save uncommitted upgrade work before switching branches. Do not delete or reset the data folder. A source branch is not a dataset backup. Database restore testing remains required before schema migration; no PostgreSQL migration was performed.
+- Help requests reach accepted contacts only inside VIGILIA, only from live sessions, and only
+  when the person asked for help; their location only when they approve. Everything else is
+  recorded with `delivered: false`.
+- Only VIGILIA's own pages may use the microphone and location (Permissions-Policy in
+  `firebase.json`): the microphone in a live session, location in a live session and on the
+  Overview and Nearby maps once the person allows it. The camera and motion sensors stay off. The
+  Content-Security-Policy allows no third-party scripts, styles or fonts. HTML, JS and CSS are
+  revalidated on every load (`Cache-Control: no-cache`), so a deploy never mixes old and new
+  modules.
+- Contacts opt in with one-time codes that expire after 7 days; either side can end the link.
+- People can delete their account and everything stored about it from Settings → Delete account.
+- What the free plan cannot do without server code: an account deleted from the Firebase console
+  (not from Settings) leaves its data behind; a help request reaches a contact when VIGILIA is open
+  on their device (a push to a closed app needs server code); invitations that expire unused are withdrawn when
+  their sender next opens Contacts rather than by a daily job; the cap of 20 contacts is kept by
+  the app, not the rules; and the rules check every level, reason and event kind in a session
+  record but cannot check that each time and estimate is a number. A modified app can only affect
+  its own records.
