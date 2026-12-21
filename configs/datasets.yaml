@@ -306,6 +306,36 @@ datasets:
     notes: Share-alike applies to derived databases that are published.
 
   # ---------------------------------------------------------------- Indian context
+  - id: osm_bengaluru_places
+    name: OpenStreetMap help places, Bengaluru
+    owner: OpenStreetMap Foundation and contributors
+    url: https://www.openstreetmap.org/copyright
+    access: open
+    licence: ODbL-1.0
+    licence_url: https://opendatacommons.org/licenses/odbl/1-0/
+    commercial_use: true
+    redistribution: true
+    roles: [india_context, environment]
+    tiers: [context]
+    status: registered
+    verified_on: 2026-12-08
+    notes: One Overpass API query (12.80-13.20 N, 77.40-77.85 E) for police stations, hospitals, clinics, pharmacies, fuel stations, metro and railway stations and bus stops; the app's nearby-help list. Share-alike applies to the published derived file.
+
+  - id: osm_india_southern
+    name: OpenStreetMap southern India extract
+    owner: OpenStreetMap Foundation and contributors (extract by Geofabrik)
+    url: https://download.geofabrik.de/asia/india.html
+    access: open
+    licence: ODbL-1.0
+    licence_url: https://opendatacommons.org/licenses/odbl/1-0/
+    commercial_use: true
+    redistribution: true
+    roles: [india_context, route]
+    tiers: [context]
+    status: registered
+    verified_on: 2026-12-08
+    notes: Southern zone of India (includes Karnataka), for a future Bengaluru road network; not used by the app yet.
+
   - id: ncrb_crime_in_india_2023
     name: Crime in India 2023
     owner: National Crime Records Bureau, Government of India

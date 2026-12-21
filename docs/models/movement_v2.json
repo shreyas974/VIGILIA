@@ -1,0 +1,1031 @@
+{
+ "version": 2,
+ "status": "exploratory (development data only; H3 is unchanged)",
+ "built_at": "2026-12-09T10:35:36+00:00",
+ "code_sha256": "546dfa0ec8430be09d134e6caa4a6c8495567bc92d1c607628f637c8bcac7aa5",
+ "design": {
+  "features": "movement sensor group only (52 features), as in H3",
+  "v2": {
+   "params": {
+    "objective": "binary",
+    "learning_rate": 0.03,
+    "num_leaves": 63,
+    "min_data_in_leaf": 100,
+    "feature_fraction": 0.7,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l2": 5.0,
+    "verbosity": -1,
+    "seed": 20261113,
+    "deterministic": true,
+    "force_row_wise": true
+   },
+   "rounds": 600,
+   "causal_smoothing_minutes": [
+    1,
+    3,
+    5,
+    9
+   ]
+  },
+  "calibration_share_of_training_people": 0.2,
+  "evaluation": "each fold's inner validation people (60 people, each once)"
+ },
+ "examples": 377346,
+ "people": 60,
+ "macro_f1": {
+  "v1": 0.41048478798831156,
+  "v2": 0.4398252647484795,
+  "rule": 0.4293763792541634,
+  "majority": 0.0
+ },
+ "stronger_baseline": "rule",
+ "differences": {
+  "v2_minus_rule": {
+   "estimate": 0.010448885494316107,
+   "low": -0.008292863102340443,
+   "high": 0.03311626868604416,
+   "p_value": 0.12693653173413294,
+   "units": 60,
+   "margin": 0.0
+  },
+  "v2_minus_v1": {
+   "estimate": 0.029340476760167933,
+   "low": 0.017862594110500687,
+   "high": 0.04082842150591004,
+   "p_value": 0.0004997501249375312,
+   "units": 60,
+   "margin": 0.0
+  },
+  "v1_minus_rule": {
+   "estimate": -0.018891591265851826,
+   "low": -0.03444602050114369,
+   "high": 0.0005881707892275181,
+   "p_value": 0.9700149925037481,
+   "units": 60,
+   "margin": 0.0
+  }
+ },
+ "per_label_f1": {
+  "FIX_walking": {
+   "v1": 0.4983805869749365,
+   "v2": 0.4965965814551505,
+   "rule": 0.47658012948942363,
+   "majority": 0.0
+  },
+  "FIX_running": {
+   "v1": 0.03260869565217391,
+   "v2": 0.045386384084774564,
+   "rule": 0.13697632058287795,
+   "majority": 0.0
+  },
+  "SITTING": {
+   "v1": 0.6209021492659168,
+   "v2": 0.6275135182599189,
+   "rule": 0.6186157587477741,
+   "majority": 0.0
+  },
+  "OR_standing": {
+   "v1": 0.2747116720004831,
+   "v2": 0.27902408425361924,
+   "rule": 0.28359527341210977,
+   "majority": 0.0
+  },
+  "LYING_DOWN": {
+   "v1": 0.603791537003255,
+   "v2": 0.6165397469745296,
+   "rule": 0.6174657006320333,
+   "majority": 0.0
+  },
+  "BICYCLING": {
+   "v1": 0.6014868213561613,
+   "v2": 0.685971685971686,
+   "rule": 0.6070338120547325,
+   "majority": 0.0
+  },
+  "IN_A_CAR": {
+   "v1": 0.5090607067351254,
+   "v2": 0.5560348335639294,
+   "rule": 0.4962218716266711,
+   "majority": 0.0
+  },
+  "ON_A_BUS": {
+   "v1": 0.1429361349184407,
+   "v2": 0.2115352834242274,
+   "rule": 0.19852216748768473,
+   "majority": 0.0
+  }
+ },
+ "folds": [
+  {
+   "fold": 0,
+   "code_sha256": "546dfa0ec8430be09d134e6caa4a6c8495567bc92d1c607628f637c8bcac7aa5",
+   "labels": {
+    "FIX_walking": {
+     "v1": {
+      "platt_a": 0.9514128136004852,
+      "platt_b": -0.36452333891927235,
+      "threshold": 0.34587253446684696,
+      "calib_f1": 0.4786440677966102
+     },
+     "v2": {
+      "platt_a": 1.008724607789368,
+      "platt_b": -0.06465056861926799,
+      "threshold": 0.2681254163560266,
+      "calib_f1": 0.48985959438377535,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.10406800061464327,
+      "acc_high": Infinity,
+      "speed_low": 0.8299999833106995,
+      "speed_high": 4.03000020980835,
+      "missing_speed_positive": true
+     }
+    },
+    "FIX_running": {
+     "v1": {
+      "platt_a": 0.39594518350201335,
+      "platt_b": -4.966102907162924,
+      "threshold": 0.0007894071986499103,
+      "calib_f1": 0.006211180124223602
+     },
+     "v2": {
+      "platt_a": 0.6576426817010637,
+      "platt_b": -3.067509806468271,
+      "threshold": 0.001657742314754238,
+      "calib_f1": 0.011764705882352941,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.23461870402097712,
+      "acc_high": Infinity,
+      "speed_low": 2.9700000286102295,
+      "speed_high": 6.218999814987197,
+      "missing_speed_positive": true
+     }
+    },
+    "SITTING": {
+     "v1": {
+      "platt_a": 0.714252626386676,
+      "platt_b": -0.35330612024569175,
+      "threshold": 0.2611593888726234,
+      "calib_f1": 0.6293935347325456
+     },
+     "v2": {
+      "platt_a": 0.8432572722224696,
+      "platt_b": -0.40036028306408655,
+      "threshold": 0.278753490760064,
+      "calib_f1": 0.6430554127685822,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.0012550000101327896,
+      "acc_high": 0.21823319494724291,
+      "speed_low": -Infinity,
+      "speed_high": Infinity,
+      "missing_speed_positive": true
+     }
+    },
+    "OR_standing": {
+     "v1": {
+      "platt_a": 0.39465582327809623,
+      "platt_b": -0.8471070305563878,
+      "threshold": 0.1525615944373275,
+      "calib_f1": 0.30206704146764174
+     },
+     "v2": {
+      "platt_a": 0.6613749399187951,
+      "platt_b": -0.2990375570667967,
+      "threshold": 0.16094458908277953,
+      "calib_f1": 0.3355194373158445,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.008647999726235867,
+      "acc_high": Infinity,
+      "speed_low": -Infinity,
+      "speed_high": 4.03000020980835,
+      "missing_speed_positive": true
+     }
+    },
+    "LYING_DOWN": {
+     "v1": {
+      "platt_a": 0.5281339946372957,
+      "platt_b": 0.35343179506469125,
+      "threshold": 0.21328959810065676,
+      "calib_f1": 0.5654423571992965
+     },
+     "v2": {
+      "platt_a": 0.7572423343685729,
+      "platt_b": 0.9817304405572599,
+      "threshold": 0.28925838644061647,
+      "calib_f1": 0.579703413727897,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": -Infinity,
+      "acc_high": 0.004091000184416771,
+      "speed_low": -Infinity,
+      "speed_high": 16.18000030517578,
+      "missing_speed_positive": true
+     }
+    },
+    "BICYCLING": {
+     "v1": {
+      "platt_a": 0.8373387563934299,
+      "platt_b": 0.4984059492361874,
+      "threshold": 0.2798742482866598,
+      "calib_f1": 0.543171114599686
+     },
+     "v2": {
+      "platt_a": 1.5558286264380579,
+      "platt_b": 3.387940186567988,
+      "threshold": 0.43657984558584156,
+      "calib_f1": 0.7002561912894961,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.07136899977922458,
+      "acc_high": Infinity,
+      "speed_low": 2.7799999713897705,
+      "speed_high": 15.930000305175781,
+      "missing_speed_positive": false
+     }
+    },
+    "IN_A_CAR": {
+     "v1": {
+      "platt_a": 0.5012719242376406,
+      "platt_b": -0.8833659766122226,
+      "threshold": 0.14333761847359716,
+      "calib_f1": 0.2943722943722944
+     },
+     "v2": {
+      "platt_a": 0.5171708167530604,
+      "platt_b": -0.5708216999437266,
+      "threshold": 0.1994229566292991,
+      "calib_f1": 0.3090909090909091,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.008435599878430372,
+      "acc_high": 0.10783030241727831,
+      "speed_low": 3.5406780242919953,
+      "speed_high": Infinity,
+      "missing_speed_positive": false
+     }
+    },
+    "ON_A_BUS": {
+     "v1": {
+      "platt_a": 0.8513569179640552,
+      "platt_b": -0.02376971295080832,
+      "threshold": 0.07871704600562186,
+      "calib_f1": 0.18376722817764166
+     },
+     "v2": {
+      "platt_a": 1.5541807150285438,
+      "platt_b": 4.258172353235123,
+      "threshold": 0.08593134738095455,
+      "calib_f1": 0.2879177377892031,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.007947099767625337,
+      "acc_high": 0.09667749777436252,
+      "speed_low": 2.8299999237060547,
+      "speed_high": 14.01770114898685,
+      "missing_speed_positive": false
+     }
+    }
+   }
+  },
+  {
+   "fold": 1,
+   "code_sha256": "546dfa0ec8430be09d134e6caa4a6c8495567bc92d1c607628f637c8bcac7aa5",
+   "labels": {
+    "FIX_walking": {
+     "v1": {
+      "platt_a": 1.1968079515258527,
+      "platt_b": -0.29618010891891355,
+      "threshold": 0.27779390149908406,
+      "calib_f1": 0.6229508196721312
+     },
+     "v2": {
+      "platt_a": 1.1361653515052559,
+      "platt_b": -0.31195011901927217,
+      "threshold": 0.3493757787395552,
+      "calib_f1": 0.6253084243919633,
+      "window_minutes": 1
+     },
+     "rule": {
+      "acc_low": 0.10420879870653152,
+      "acc_high": Infinity,
+      "speed_low": 0.47999998927116394,
+      "speed_high": 3.6700000762939453,
+      "missing_speed_positive": true
+     }
+    },
+    "FIX_running": {
+     "v1": {
+      "platt_a": 0.6040292293657754,
+      "platt_b": 0.11821451666093274,
+      "threshold": 0.08541475074337863,
+      "calib_f1": 0.35678391959798994
+     },
+     "v2": {
+      "platt_a": 0.7742357935509085,
+      "platt_b": 1.40882340680849,
+      "threshold": 0.0733554516108207,
+      "calib_f1": 0.28865979381443296,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.2182455956935884,
+      "acc_high": Infinity,
+      "speed_low": 2.390000104904175,
+      "speed_high": 7.437186908721939,
+      "missing_speed_positive": false
+     }
+    },
+    "SITTING": {
+     "v1": {
+      "platt_a": 0.7228126949494236,
+      "platt_b": -0.5864637714383796,
+      "threshold": 0.42803413470388313,
+      "calib_f1": 0.6350583090379008
+     },
+     "v2": {
+      "platt_a": 0.8589334604052686,
+      "platt_b": -0.7010607735641308,
+      "threshold": 0.420641401401646,
+      "calib_f1": 0.6530915025407069,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": -Infinity,
+      "acc_high": 0.22594799697399157,
+      "speed_low": -Infinity,
+      "speed_high": Infinity,
+      "missing_speed_positive": true
+     }
+    },
+    "OR_standing": {
+     "v1": {
+      "platt_a": 0.44857151488397795,
+      "platt_b": -0.6829453014320062,
+      "threshold": 0.18670323250278956,
+      "calib_f1": 0.3021714751758589
+     },
+     "v2": {
+      "platt_a": 0.5480347789795845,
+      "platt_b": -0.39032783598669196,
+      "threshold": 0.19794702398739336,
+      "calib_f1": 0.3412656066588411,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.006164400000125178,
+      "acc_high": Infinity,
+      "speed_low": -Infinity,
+      "speed_high": 3.6700000762939453,
+      "missing_speed_positive": true
+     }
+    },
+    "LYING_DOWN": {
+     "v1": {
+      "platt_a": 0.8153699103252694,
+      "platt_b": 0.6408667946709857,
+      "threshold": 0.3311840496056277,
+      "calib_f1": 0.6851580796252927
+     },
+     "v2": {
+      "platt_a": 1.2095942917254654,
+      "platt_b": 1.5379571387181645,
+      "threshold": 0.304610217578437,
+      "calib_f1": 0.7215338367915536,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": -Infinity,
+      "acc_high": 0.004333000164479017,
+      "speed_low": -Infinity,
+      "speed_high": 18.469999313354492,
+      "missing_speed_positive": true
+     }
+    },
+    "BICYCLING": {
+     "v1": {
+      "platt_a": 0.6222150548343371,
+      "platt_b": -0.6454668006947264,
+      "threshold": 0.36292165968848933,
+      "calib_f1": 0.6046511627906976
+     },
+     "v2": {
+      "platt_a": 0.7420703029311355,
+      "platt_b": 0.24454739263849934,
+      "threshold": 0.26203721309175954,
+      "calib_f1": 0.6546112115732369,
+      "window_minutes": 5
+     },
+     "rule": {
+      "acc_low": 0.1267311990261078,
+      "acc_high": Infinity,
+      "speed_low": 3.2100000381469727,
+      "speed_high": 20.93800048828128,
+      "missing_speed_positive": false
+     }
+    },
+    "IN_A_CAR": {
+     "v1": {
+      "platt_a": 1.3081682133912582,
+      "platt_b": 2.1055414496508114,
+      "threshold": 0.435017597020488,
+      "calib_f1": 0.8185554903112156
+     },
+     "v2": {
+      "platt_a": 1.451470943868226,
+      "platt_b": 3.0006611068191686,
+      "threshold": 0.5299677414477968,
+      "calib_f1": 0.8537455410225921,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.010569799877703207,
+      "acc_high": 0.22564930468797725,
+      "speed_low": 3.414872205257433,
+      "speed_high": Infinity,
+      "missing_speed_positive": false
+     }
+    },
+    "ON_A_BUS": {
+     "v1": {
+      "platt_a": 0.8620963410252761,
+      "platt_b": 0.4077805844731186,
+      "threshold": 0.1027703133280033,
+      "calib_f1": 0.21468926553672316
+     },
+     "v2": {
+      "platt_a": 1.4186765231400071,
+      "platt_b": 4.3528268265221906,
+      "threshold": 0.12013649006156314,
+      "calib_f1": 0.2982005141388175,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.03091720007359984,
+      "acc_high": 0.23023979663848962,
+      "speed_low": 4.739999771118164,
+      "speed_high": 24.467999267578154,
+      "missing_speed_positive": false
+     }
+    }
+   }
+  },
+  {
+   "fold": 2,
+   "code_sha256": "546dfa0ec8430be09d134e6caa4a6c8495567bc92d1c607628f637c8bcac7aa5",
+   "labels": {
+    "FIX_walking": {
+     "v1": {
+      "platt_a": 0.9032122945048138,
+      "platt_b": -0.052283994127134026,
+      "threshold": 0.36477005567696635,
+      "calib_f1": 0.5688364708550692
+     },
+     "v2": {
+      "platt_a": 0.8669501510427134,
+      "platt_b": -0.10055679334414247,
+      "threshold": 0.3918766497389495,
+      "calib_f1": 0.5735849056603773,
+      "window_minutes": 1
+     },
+     "rule": {
+      "acc_low": 0.11503429785370822,
+      "acc_high": Infinity,
+      "speed_low": 0.5,
+      "speed_high": 6.082999992370635,
+      "missing_speed_positive": true
+     }
+    },
+    "FIX_running": {
+     "v1": {
+      "platt_a": 0.46218939470227405,
+      "platt_b": -0.38963489153931263,
+      "threshold": 0.1719019623498977,
+      "calib_f1": 0.4074074074074074
+     },
+     "v2": {
+      "platt_a": 0.5585239476374575,
+      "platt_b": 0.08449701730998793,
+      "threshold": 0.12813813034793964,
+      "calib_f1": 0.4727272727272727,
+      "window_minutes": 5
+     },
+     "rule": {
+      "acc_low": 0.22121600210666673,
+      "acc_high": Infinity,
+      "speed_low": 2.390000104904175,
+      "speed_high": 5.6939999580383445,
+      "missing_speed_positive": false
+     }
+    },
+    "SITTING": {
+     "v1": {
+      "platt_a": 0.30626458549039715,
+      "platt_b": -0.19630173299086812,
+      "threshold": 0.19533165300959415,
+      "calib_f1": 0.6271077026364036
+     },
+     "v2": {
+      "platt_a": 0.26449314511021826,
+      "platt_b": -0.19122621595563338,
+      "threshold": 0.1952510553673148,
+      "calib_f1": 0.6271077026364036,
+      "window_minutes": 1
+     },
+     "rule": {
+      "acc_low": -Infinity,
+      "acc_high": 0.2332705512642864,
+      "speed_low": -Infinity,
+      "speed_high": Infinity,
+      "missing_speed_positive": true
+     }
+    },
+    "OR_standing": {
+     "v1": {
+      "platt_a": 0.8094873206757764,
+      "platt_b": -0.037158233496407345,
+      "threshold": 0.17591722630450948,
+      "calib_f1": 0.3448891775594706
+     },
+     "v2": {
+      "platt_a": 0.8396447184476081,
+      "platt_b": 0.019017111922631003,
+      "threshold": 0.17233571650547366,
+      "calib_f1": 0.33580396309181665,
+      "window_minutes": 5
+     },
+     "rule": {
+      "acc_low": 0.004738600086420795,
+      "acc_high": 0.2332705512642864,
+      "speed_low": -Infinity,
+      "speed_high": 2.25,
+      "missing_speed_positive": true
+     }
+    },
+    "LYING_DOWN": {
+     "v1": {
+      "platt_a": 0.2544161596064636,
+      "platt_b": -0.5739012650640389,
+      "threshold": 0.23413277982495956,
+      "calib_f1": 0.4946101254142024
+     },
+     "v2": {
+      "platt_a": 0.25743842122991545,
+      "platt_b": -0.49370125243507745,
+      "threshold": 0.23425240850806225,
+      "calib_f1": 0.46961207818314016,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": -Infinity,
+      "acc_high": 0.004658999852836132,
+      "speed_low": -Infinity,
+      "speed_high": 22.075582218170194,
+      "missing_speed_positive": true
+     }
+    },
+    "BICYCLING": {
+     "v1": {
+      "platt_a": 0.7384915095079218,
+      "platt_b": 1.3735548994076012,
+      "threshold": 0.3254403760446349,
+      "calib_f1": 0.6824427480916031
+     },
+     "v2": {
+      "platt_a": 0.9035947699201015,
+      "platt_b": 2.3317696552081797,
+      "threshold": 0.31616254302283087,
+      "calib_f1": 0.7703383729301656,
+      "window_minutes": 5
+     },
+     "rule": {
+      "acc_low": 0.08861584886908533,
+      "acc_high": Infinity,
+      "speed_low": 4.123106002807617,
+      "speed_high": 21.75,
+      "missing_speed_positive": false
+     }
+    },
+    "IN_A_CAR": {
+     "v1": {
+      "platt_a": 0.8164171107624777,
+      "platt_b": -0.18581415712623794,
+      "threshold": 0.19615819317879019,
+      "calib_f1": 0.5416850463167181
+     },
+     "v2": {
+      "platt_a": 0.9363465488116496,
+      "platt_b": 0.6830832656600325,
+      "threshold": 0.172984041393577,
+      "calib_f1": 0.6121457489878542,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.007421700097620491,
+      "acc_high": 0.24483510404825212,
+      "speed_low": 4.820000171661377,
+      "speed_high": Infinity,
+      "missing_speed_positive": false
+     }
+    },
+    "ON_A_BUS": {
+     "v1": {
+      "platt_a": 0.7285668940124034,
+      "platt_b": 0.5688517878379757,
+      "threshold": 0.13259155314705154,
+      "calib_f1": 0.2876984126984127
+     },
+     "v2": {
+      "platt_a": 1.095353619218194,
+      "platt_b": 3.0458468359571773,
+      "threshold": 0.12460945859562705,
+      "calib_f1": 0.3406884377758164,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.03465260043740273,
+      "acc_high": 0.23822120130062147,
+      "speed_low": 5.740027999877929,
+      "speed_high": 26.5,
+      "missing_speed_positive": false
+     }
+    }
+   }
+  },
+  {
+   "fold": 3,
+   "code_sha256": "546dfa0ec8430be09d134e6caa4a6c8495567bc92d1c607628f637c8bcac7aa5",
+   "labels": {
+    "FIX_walking": {
+     "v1": {
+      "platt_a": 1.0075787796856617,
+      "platt_b": 0.23326519775605137,
+      "threshold": 0.26597084735719867,
+      "calib_f1": 0.5633236542327451
+     },
+     "v2": {
+      "platt_a": 1.1189091001026792,
+      "platt_b": 0.7328089030001066,
+      "threshold": 0.27547837600915326,
+      "calib_f1": 0.6043507817811012,
+      "window_minutes": 5
+     },
+     "rule": {
+      "acc_low": 0.1137864999473095,
+      "acc_high": Infinity,
+      "speed_low": 0.7200000286102295,
+      "speed_high": 4.03000020980835,
+      "missing_speed_positive": true
+     }
+    },
+    "FIX_running": {
+     "v1": {
+      "platt_a": -0.6853778239681152,
+      "platt_b": -12.419122237407269,
+      "threshold": 0.010512596071678737,
+      "calib_f1": 0.038636363636363635
+     },
+     "v2": {
+      "platt_a": -0.716685894607148,
+      "platt_b": -12.190159754893724,
+      "threshold": 0.012130966033181182,
+      "calib_f1": 0.04684232538686742,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.25914471149444673,
+      "acc_high": Infinity,
+      "speed_low": 2.1600000858306885,
+      "speed_high": 5.760000228881836,
+      "missing_speed_positive": false
+     }
+    },
+    "SITTING": {
+     "v1": {
+      "platt_a": 0.5012157590949947,
+      "platt_b": -0.4356130124140804,
+      "threshold": 0.3532586307731484,
+      "calib_f1": 0.6445486399106252
+     },
+     "v2": {
+      "platt_a": 0.5604310474100945,
+      "platt_b": -0.45421591006593814,
+      "threshold": 0.34520140716894726,
+      "calib_f1": 0.6540418505913671,
+      "window_minutes": 5
+     },
+     "rule": {
+      "acc_low": -Infinity,
+      "acc_high": 0.22399850189685822,
+      "speed_low": -Infinity,
+      "speed_high": Infinity,
+      "missing_speed_positive": true
+     }
+    },
+    "OR_standing": {
+     "v1": {
+      "platt_a": 0.5446653376691725,
+      "platt_b": -0.6131996485334392,
+      "threshold": 0.16409546857640103,
+      "calib_f1": 0.3015381083562902
+     },
+     "v2": {
+      "platt_a": 0.5417737995684218,
+      "platt_b": -0.5625345205221013,
+      "threshold": 0.17122205231490237,
+      "calib_f1": 0.30100623495277484,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.010096999816596508,
+      "acc_high": 0.22399850189685822,
+      "speed_low": -Infinity,
+      "speed_high": 4.03000020980835,
+      "missing_speed_positive": true
+     }
+    },
+    "LYING_DOWN": {
+     "v1": {
+      "platt_a": 0.6275914244793255,
+      "platt_b": 0.32144373712736685,
+      "threshold": 0.3900574432828646,
+      "calib_f1": 0.6130409263112961
+     },
+     "v2": {
+      "platt_a": 0.7099346385027412,
+      "platt_b": 0.6175418147344541,
+      "threshold": 0.42858916177883455,
+      "calib_f1": 0.6206455364931667,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": -Infinity,
+      "acc_high": 0.0045010000467300415,
+      "speed_low": -Infinity,
+      "speed_high": Infinity,
+      "missing_speed_positive": true
+     }
+    },
+    "BICYCLING": {
+     "v1": {
+      "platt_a": 0.692935386299294,
+      "platt_b": 0.028766426443511683,
+      "threshold": 0.31352893016926825,
+      "calib_f1": 0.6303191489361702
+     },
+     "v2": {
+      "platt_a": 0.7512945537932816,
+      "platt_b": 0.6945160026466795,
+      "threshold": 0.33733075096824877,
+      "calib_f1": 0.6946815495732108,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.08170299977064134,
+      "acc_high": Infinity,
+      "speed_low": 3.190000057220459,
+      "speed_high": 17.44250059127811,
+      "missing_speed_positive": false
+     }
+    },
+    "IN_A_CAR": {
+     "v1": {
+      "platt_a": 0.7116690303819296,
+      "platt_b": -1.4460160149099428,
+      "threshold": 0.09129350675989567,
+      "calib_f1": 0.3175832687838885
+     },
+     "v2": {
+      "platt_a": 0.7641969601147512,
+      "platt_b": -1.0092576128204387,
+      "threshold": 0.09715320980585918,
+      "calib_f1": 0.3543913713405239,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.009054799843579549,
+      "acc_high": 0.11428379863500597,
+      "speed_low": 3.0999999046325684,
+      "speed_high": Infinity,
+      "missing_speed_positive": false
+     }
+    },
+    "ON_A_BUS": {
+     "v1": {
+      "platt_a": 0.9286868390824482,
+      "platt_b": -0.18530957087406286,
+      "threshold": 0.10503905798089168,
+      "calib_f1": 0.23444976076555024
+     },
+     "v2": {
+      "platt_a": 1.365334842051611,
+      "platt_b": 2.791705202517557,
+      "threshold": 0.09875353608422079,
+      "calib_f1": 0.3333333333333333,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.0109479995444417,
+      "acc_high": 0.11769349873065948,
+      "speed_low": 3.857140016555793,
+      "speed_high": 15.489999771118164,
+      "missing_speed_positive": false
+     }
+    }
+   }
+  },
+  {
+   "fold": 4,
+   "code_sha256": "546dfa0ec8430be09d134e6caa4a6c8495567bc92d1c607628f637c8bcac7aa5",
+   "labels": {
+    "FIX_walking": {
+     "v1": {
+      "platt_a": 0.7323864507573004,
+      "platt_b": -0.8499141584510603,
+      "threshold": 0.19258480860454907,
+      "calib_f1": 0.3889145496535797
+     },
+     "v2": {
+      "platt_a": 0.6872433573575252,
+      "platt_b": -0.8601140402179612,
+      "threshold": 0.17238292905723035,
+      "calib_f1": 0.3876843018213356,
+      "window_minutes": 1
+     },
+     "rule": {
+      "acc_low": 0.11228719800710674,
+      "acc_high": Infinity,
+      "speed_low": 0.7400000095367432,
+      "speed_high": 4.553500103950559,
+      "missing_speed_positive": true
+     }
+    },
+    "FIX_running": {
+     "v1": {
+      "platt_a": 0.6642476424690357,
+      "platt_b": -2.5430141141506084,
+      "threshold": 0.0026907088744268907,
+      "calib_f1": 0.013289036544850499
+     },
+     "v2": {
+      "platt_a": 1.3320301514204174,
+      "platt_b": 2.513541351358077,
+      "threshold": 0.007084792940825059,
+      "calib_f1": 0.0625,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.2429516971111302,
+      "acc_high": Infinity,
+      "speed_low": 2.299999952316284,
+      "speed_high": 7.630000114440918,
+      "missing_speed_positive": true
+     }
+    },
+    "SITTING": {
+     "v1": {
+      "platt_a": 0.5477768852856568,
+      "platt_b": -0.22565103719006674,
+      "threshold": 0.29747523324624536,
+      "calib_f1": 0.6112099490456862
+     },
+     "v2": {
+      "platt_a": 0.6964135734743445,
+      "platt_b": -0.2451151307664926,
+      "threshold": 0.3029293248990603,
+      "calib_f1": 0.6314006561118243,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.0012890000361949205,
+      "acc_high": 0.2187826059758664,
+      "speed_low": -Infinity,
+      "speed_high": Infinity,
+      "missing_speed_positive": true
+     }
+    },
+    "OR_standing": {
+     "v1": {
+      "platt_a": 0.5737736192726565,
+      "platt_b": -0.8146348065069517,
+      "threshold": 0.120172781547288,
+      "calib_f1": 0.29010009549747107
+     },
+     "v2": {
+      "platt_a": 0.8070126698503317,
+      "platt_b": -0.3162289230689783,
+      "threshold": 0.16913220683277996,
+      "calib_f1": 0.317686553978444,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": 0.009661000221967697,
+      "acc_high": Infinity,
+      "speed_low": -Infinity,
+      "speed_high": 2.7100000381469727,
+      "missing_speed_positive": true
+     }
+    },
+    "LYING_DOWN": {
+     "v1": {
+      "platt_a": 0.7930360682660156,
+      "platt_b": 0.6262051973362492,
+      "threshold": 0.30019431671882385,
+      "calib_f1": 0.6413950609378668
+     },
+     "v2": {
+      "platt_a": 0.9412828286328598,
+      "platt_b": 1.1052714811946358,
+      "threshold": 0.2953259399773552,
+      "calib_f1": 0.634355673356052,
+      "window_minutes": 9
+     },
+     "rule": {
+      "acc_low": -Infinity,
+      "acc_high": 0.0044742000289261456,
+      "speed_low": -Infinity,
+      "speed_high": 17.950000762939453,
+      "missing_speed_positive": true
+     }
+    },
+    "BICYCLING": {
+     "v1": {
+      "platt_a": 0.6158351170402924,
+      "platt_b": -1.2232101161414008,
+      "threshold": 0.32590196115060316,
+      "calib_f1": 0.5281065088757396
+     },
+     "v2": {
+      "platt_a": 0.6514460870055796,
+      "platt_b": -0.8161169781760442,
+      "threshold": 0.36673812967014074,
+      "calib_f1": 0.5423220973782772,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.07997340187430384,
+      "acc_high": Infinity,
+      "speed_low": 2.8499999046325684,
+      "speed_high": 16.518500423431455,
+      "missing_speed_positive": false
+     }
+    },
+    "IN_A_CAR": {
+     "v1": {
+      "platt_a": 0.8729463135580474,
+      "platt_b": -0.15845716811062704,
+      "threshold": 0.19287394926157655,
+      "calib_f1": 0.5041922861934042
+     },
+     "v2": {
+      "platt_a": 0.9792430809456997,
+      "platt_b": 0.48591824079023205,
+      "threshold": 0.159888399811525,
+      "calib_f1": 0.5663716814159292,
+      "window_minutes": 5
+     },
+     "rule": {
+      "acc_low": 0.004947000183165073,
+      "acc_high": 0.21711640506982843,
+      "speed_low": 5.320000171661377,
+      "speed_high": Infinity,
+      "missing_speed_positive": false
+     }
+    },
+    "ON_A_BUS": {
+     "v1": {
+      "platt_a": 0.1554807064980399,
+      "platt_b": -3.9413677437485584,
+      "threshold": 0.01077899872410433,
+      "calib_f1": 0.04195804195804196
+     },
+     "v2": {
+      "platt_a": 0.06385641094899089,
+      "platt_b": -4.445169631453997,
+      "threshold": 0.009657540743428972,
+      "calib_f1": 0.044444444444444446,
+      "window_minutes": 3
+     },
+     "rule": {
+      "acc_low": 0.008061400055885338,
+      "acc_high": 0.10672940164804473,
+      "speed_low": 3.25,
+      "speed_high": 14.109999656677246,
+      "missing_speed_positive": false
+     }
+    }
+   }
+  }
+ ]
+}

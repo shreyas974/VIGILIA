@@ -1,0 +1,99 @@
+{
+ "version": 2,
+ "status": "exploratory (development people only; H4a and H4b are unchanged)",
+ "built_at": "2026-12-09T10:39:09+00:00",
+ "code_sha256": "1a1eca626d009dc3e01ba680d13f9eb24930a7be79c9e73e589d337c804aa902",
+ "d_metres": 100.0,
+ "candidates": {
+  "context": [
+   "dist_now",
+   "dist_mean_60",
+   "dist_max_60",
+   "dist_change_60",
+   "dist_change_120",
+   "speed_30",
+   "speed_120",
+   "heading_deviation",
+   "elapsed_ratio"
+  ],
+  "residual": "distance score (logistic on log distance) plus a boosted correction"
+ },
+ "cross_validation_on_training_people": {
+  "folds": 5,
+  "auprc": {
+   "distance": {
+    "departs_5min": 0.20742047566250213,
+    "departs_10min": 0.28518256014278187
+   },
+   "v1": {
+    "departs_5min": 0.21031674275330137,
+    "departs_10min": 0.27659041907248627
+   },
+   "context": {
+    "departs_5min": 0.20625040920844814,
+    "departs_10min": 0.2731184045918227
+   },
+   "residual": {
+    "departs_5min": 0.21345838111062204,
+    "departs_10min": 0.27721932813277567
+   }
+  }
+ },
+ "chosen": "residual",
+ "people": {
+  "train": 33,
+  "validation": 9
+ },
+ "validation": {
+  "departs_5min": {
+   "rows": 2858,
+   "positives": 323,
+   "auprc": {
+    "distance": 0.2383026977734518,
+    "v1": 0.221974654753536,
+    "residual": 0.17019292631633953
+   },
+   "v2_minus_distance": {
+    "estimate": -0.06810977145711228,
+    "low": -0.12453816487970777,
+    "high": -0.012927872315584218,
+    "p_value": 1.0,
+    "units": 9,
+    "margin": 0.0
+   },
+   "v2_minus_v1": {
+    "estimate": -0.05178172843719647,
+    "low": -0.08675617515817775,
+    "high": 0.015706587592611027,
+    "p_value": 0.9215392303848076,
+    "units": 9,
+    "margin": 0.0
+   }
+  },
+  "departs_10min": {
+   "rows": 2858,
+   "positives": 441,
+   "auprc": {
+    "distance": 0.262152736440698,
+    "v1": 0.2389306169620366,
+    "residual": 0.20337597815832087
+   },
+   "v2_minus_distance": {
+    "estimate": -0.058776758282377106,
+    "low": -0.1035314472468988,
+    "high": -0.010874269486793103,
+    "p_value": 0.9910044977511244,
+    "units": 9,
+    "margin": 0.0
+   },
+   "v2_minus_v1": {
+    "estimate": -0.03555463880371573,
+    "low": -0.07279182105542505,
+    "high": 0.02085379324070418,
+    "p_value": 0.8920539730134932,
+    "units": 9,
+    "margin": 0.0
+   }
+  }
+ }
+}

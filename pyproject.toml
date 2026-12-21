@@ -6,7 +6,6 @@ readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "VIGILIA project team" }]
 dependencies = [
-    "fastapi>=0.162.7",
     "h3>=4.1",
     "httpx>=0.27",
     "lightgbm>=4.3",
@@ -19,7 +18,6 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "scipy>=1.13",
     "tensorflow-cpu>=2.21,<2.22",
-    "uvicorn>=0.54.0",
 ]
 
 [dependency-groups]
@@ -52,8 +50,8 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
-# Page template: long HTML and CSS lines read better unbroken.
-"src/vigilia/server/dashboard.py" = ["E501"]
+# Artwork generator: SVG path data reads better unbroken.
+"web/scripts/v_art.py" = ["E501"]
 # Report builder: inline HTML, CSS and Word XML lines read better unbroken.
 "docs/report/build_report.py" = ["E501"]
 

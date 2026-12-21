@@ -1,0 +1,399 @@
+{
+  "version": 2,
+  "status": "exploratory: development data only; no test split was used; not a confirmatory result",
+  "trained_at": "2026-12-09T09:09:03+00:00",
+  "heads": {
+    "file": "models/sound_heads_v2.npz",
+    "sha256": "272949fc8f7e692f6f69e8688df7caf0b81a36463ba88ef25d5dcba7c3d9761c",
+    "count": 3
+  },
+  "design": {
+    "hidden": 512,
+    "dropout": 0.3,
+    "ensemble_seeds": [
+      20261209,
+      20261210,
+      20261211
+    ],
+    "positive_weight": "sqrt(negatives / positives)",
+    "early_stopping": "inner 10% of development train clips, patience 4, at most 30 epochs",
+    "pooling": "linear-softmax, as v1",
+    "smoothing_frames": 3
+  },
+  "training": [
+    {
+      "seed": 20261209,
+      "best_epoch": 4,
+      "inner_auprc": 0.7164603483981911,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.263748865401998,
+          "inner_auprc": 0.7086517780684037
+        },
+        {
+          "epoch": 2,
+          "loss": 0.21939285006733705,
+          "inner_auprc": 0.6929773548608418
+        },
+        {
+          "epoch": 3,
+          "loss": 0.20235826950304528,
+          "inner_auprc": 0.6991167756687046
+        },
+        {
+          "epoch": 4,
+          "loss": 0.1884996598679932,
+          "inner_auprc": 0.7164603483981911
+        },
+        {
+          "epoch": 5,
+          "loss": 0.1744434159594268,
+          "inner_auprc": 0.6797318674452202
+        },
+        {
+          "epoch": 6,
+          "loss": 0.16427928810529266,
+          "inner_auprc": 0.7048516041881429
+        },
+        {
+          "epoch": 7,
+          "loss": 0.15288706639831937,
+          "inner_auprc": 0.6889462188285651
+        },
+        {
+          "epoch": 8,
+          "loss": 0.14422773023614208,
+          "inner_auprc": 0.6920087130388094
+        }
+      ]
+    },
+    {
+      "seed": 20261210,
+      "best_epoch": 2,
+      "inner_auprc": 0.7162186069509588,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.2637678437495899,
+          "inner_auprc": 0.7077541852450844
+        },
+        {
+          "epoch": 2,
+          "loss": 0.2194602054950123,
+          "inner_auprc": 0.7162186069509588
+        },
+        {
+          "epoch": 3,
+          "loss": 0.20112722359856583,
+          "inner_auprc": 0.7110509689676107
+        },
+        {
+          "epoch": 4,
+          "loss": 0.18748572046965592,
+          "inner_auprc": 0.7026438984843476
+        },
+        {
+          "epoch": 5,
+          "loss": 0.17575708715583135,
+          "inner_auprc": 0.7017537761047761
+        },
+        {
+          "epoch": 6,
+          "loss": 0.16312549264317658,
+          "inner_auprc": 0.6761225047910999
+        }
+      ]
+    },
+    {
+      "seed": 20261211,
+      "best_epoch": 4,
+      "inner_auprc": 0.7207490582073613,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.2623116932449769,
+          "inner_auprc": 0.7157758932530497
+        },
+        {
+          "epoch": 2,
+          "loss": 0.21888730358548145,
+          "inner_auprc": 0.7002293921092471
+        },
+        {
+          "epoch": 3,
+          "loss": 0.20452523214965485,
+          "inner_auprc": 0.6995949120219154
+        },
+        {
+          "epoch": 4,
+          "loss": 0.19310403801500797,
+          "inner_auprc": 0.7207490582073613
+        },
+        {
+          "epoch": 5,
+          "loss": 0.1759700000314869,
+          "inner_auprc": 0.7166753547109097
+        },
+        {
+          "epoch": 6,
+          "loss": 0.165024888924679,
+          "inner_auprc": 0.6947035203643679
+        },
+        {
+          "epoch": 7,
+          "loss": 0.1520501806771088,
+          "inner_auprc": 0.6994315381278888
+        },
+        {
+          "epoch": 8,
+          "loss": 0.1456650255237163,
+          "inner_auprc": 0.694638542558537
+        }
+      ]
+    }
+  ],
+  "calibration": {
+    "platt": {
+      "a": 0.8872668357815251,
+      "b": -0.36725309506439174
+    },
+    "prior": 0.07338129496402877
+  },
+  "validation": {
+    "clips": 4170,
+    "target_clips": 306,
+    "v2": {
+      "auprc": 0.7607848835485298,
+      "roc_auc": 0.9478409721376473,
+      "min_cllr": 0.39170312634715015
+    },
+    "v1": {
+      "auprc": 0.7482764612632158,
+      "roc_auc": 0.9457265998186715,
+      "min_cllr": 0.4060087052487846
+    },
+    "raw_yamnet": {
+      "auprc": 0.5990176055679958,
+      "roc_auc": 0.9082941751579859,
+      "min_cllr": 0.530174301856747
+    },
+    "auprc_difference_v2_minus_v1": {
+      "estimate": 0.012852608397212537,
+      "interval_95": [
+        -0.009256793624762297,
+        0.03624853248510091
+      ],
+      "bootstrap": "1,000 clip resamples"
+    }
+  },
+  "operating_point": {
+    "frame_llr_threshold": 2.513557461021703,
+    "target_false_alarms_per_hour": 1.0,
+    "validation_recordings": 11712,
+    "validation_hours": 32.53333333333333,
+    "validation_false_alarms_per_hour": 0.9836065573770493,
+    "curve": [
+      {
+        "threshold": -2.423128601147367,
+        "false_alarms_per_hour": 614.047131147541
+      },
+      {
+        "threshold": -2.1170320918118577,
+        "false_alarms_per_hour": 559.1495901639345
+      },
+      {
+        "threshold": -1.7712911629698016,
+        "false_alarms_per_hour": 438.2274590163935
+      },
+      {
+        "threshold": -1.2513826927938938,
+        "false_alarms_per_hour": 236.12704918032787
+      },
+      {
+        "threshold": -0.49940350165155634,
+        "false_alarms_per_hour": 66.82377049180329
+      },
+      {
+        "threshold": -0.4885472932659196,
+        "false_alarms_per_hour": 65.40983606557377
+      },
+      {
+        "threshold": -0.4775063979238232,
+        "false_alarms_per_hour": 63.99590163934427
+      },
+      {
+        "threshold": -0.46546057754448666,
+        "false_alarms_per_hour": 62.64344262295082
+      },
+      {
+        "threshold": -0.45140618808834887,
+        "false_alarms_per_hour": 61.04508196721312
+      },
+      {
+        "threshold": -0.43901167779503236,
+        "false_alarms_per_hour": 59.60040983606558
+      },
+      {
+        "threshold": -0.42543162179417404,
+        "false_alarms_per_hour": 58.3094262295082
+      },
+      {
+        "threshold": -0.41174020126264876,
+        "false_alarms_per_hour": 57.01844262295082
+      },
+      {
+        "threshold": -0.39908782261433906,
+        "false_alarms_per_hour": 55.727459016393446
+      },
+      {
+        "threshold": -0.38488052434556286,
+        "false_alarms_per_hour": 54.31352459016394
+      },
+      {
+        "threshold": -0.36893403376744693,
+        "false_alarms_per_hour": 53.05327868852459
+      },
+      {
+        "threshold": -0.35539497850596957,
+        "false_alarms_per_hour": 51.91598360655738
+      },
+      {
+        "threshold": -0.33946238205157453,
+        "false_alarms_per_hour": 50.625
+      },
+      {
+        "threshold": -0.32437939260599613,
+        "false_alarms_per_hour": 49.08811475409836
+      },
+      {
+        "threshold": -0.3032075686002593,
+        "false_alarms_per_hour": 47.55122950819673
+      },
+      {
+        "threshold": -0.2833810859461643,
+        "false_alarms_per_hour": 46.260245901639344
+      },
+      {
+        "threshold": -0.267882330493447,
+        "false_alarms_per_hour": 44.72336065573771
+      },
+      {
+        "threshold": -0.2473206962087744,
+        "false_alarms_per_hour": 43.3094262295082
+      },
+      {
+        "threshold": -0.22585477159307876,
+        "false_alarms_per_hour": 41.834016393442624
+      },
+      {
+        "threshold": -0.20450083437847955,
+        "false_alarms_per_hour": 40.266393442622956
+      },
+      {
+        "threshold": -0.18198731222546227,
+        "false_alarms_per_hour": 39.00614754098361
+      },
+      {
+        "threshold": -0.15769992562226332,
+        "false_alarms_per_hour": 37.407786885245905
+      },
+      {
+        "threshold": -0.13233268737088721,
+        "false_alarms_per_hour": 36.02459016393443
+      },
+      {
+        "threshold": -0.1052865312758362,
+        "false_alarms_per_hour": 34.549180327868854
+      },
+      {
+        "threshold": -0.07885059428253616,
+        "false_alarms_per_hour": 33.5655737704918
+      },
+      {
+        "threshold": -0.05308304426186217,
+        "false_alarms_per_hour": 31.84426229508197
+      },
+      {
+        "threshold": -0.02612210976814211,
+        "false_alarms_per_hour": 30.184426229508198
+      },
+      {
+        "threshold": 0.004157537099018338,
+        "false_alarms_per_hour": 28.801229508196723
+      },
+      {
+        "threshold": 0.03344315328520242,
+        "false_alarms_per_hour": 27.079918032786885
+      },
+      {
+        "threshold": 0.06936769850908986,
+        "false_alarms_per_hour": 25.66598360655738
+      },
+      {
+        "threshold": 0.10840784379080715,
+        "false_alarms_per_hour": 24.497950819672134
+      },
+      {
+        "threshold": 0.14526259677833808,
+        "false_alarms_per_hour": 22.868852459016395
+      },
+      {
+        "threshold": 0.19077061457341227,
+        "false_alarms_per_hour": 21.27049180327869
+      },
+      {
+        "threshold": 0.23906284552948787,
+        "false_alarms_per_hour": 19.887295081967213
+      },
+      {
+        "threshold": 0.2893848584135603,
+        "false_alarms_per_hour": 18.596311475409838
+      },
+      {
+        "threshold": 0.3436316689110921,
+        "false_alarms_per_hour": 17.120901639344265
+      },
+      {
+        "threshold": 0.4114152165344258,
+        "false_alarms_per_hour": 15.584016393442624
+      },
+      {
+        "threshold": 0.4743133622633211,
+        "false_alarms_per_hour": 14.10860655737705
+      },
+      {
+        "threshold": 0.5542380766333779,
+        "false_alarms_per_hour": 12.510245901639346
+      },
+      {
+        "threshold": 0.661281818898088,
+        "false_alarms_per_hour": 10.942622950819672
+      },
+      {
+        "threshold": 0.7656398278187435,
+        "false_alarms_per_hour": 9.528688524590164
+      },
+      {
+        "threshold": 0.8785384956825308,
+        "false_alarms_per_hour": 7.991803278688525
+      },
+      {
+        "threshold": 1.046560490817768,
+        "false_alarms_per_hour": 6.3627049180327875
+      },
+      {
+        "threshold": 1.283616776482536,
+        "false_alarms_per_hour": 4.887295081967213
+      },
+      {
+        "threshold": 1.5880995816195789,
+        "false_alarms_per_hour": 3.350409836065574
+      },
+      {
+        "threshold": 2.111918887378297,
+        "false_alarms_per_hour": 1.6905737704918034
+      }
+    ]
+  }
+}

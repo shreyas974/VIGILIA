@@ -1,0 +1,247 @@
+{
+  "version": 3,
+  "status": "exploratory: development data only; spliced streams; no test split was used; not a confirmatory result",
+  "trained_at": "2026-12-12T16:53:27+00:00",
+  "weights": {
+    "file": "models/sound_heads_v3.npz",
+    "sha256": "d0cfbc6f0ee3140c26b51e902a93674352d8813b9b0e3b404cc1d6918f64a445",
+    "count": 3
+  },
+  "design": {
+    "inputs": "frame embedding, embedding minus its running background, warm-up weight",
+    "baseline": "bias-corrected exponential average of past frames, time constant 100 frames",
+    "hidden": [
+      512,
+      128
+    ],
+    "dropout": 0.3,
+    "ensemble_seeds": [
+      20261212,
+      20261213,
+      20261214
+    ],
+    "training_devices": [
+      "a"
+    ],
+    "training": "spliced streams: 1-3 + 1-2 TAU recordings of one device and scene, one FSD50K clip; target clips positive (pooled over the event), everything else negative",
+    "location_groups": "70% fit / 10% early-stop / 10% threshold / 10% validate, by TAU location"
+  },
+  "training": [
+    {
+      "seed": 20261212,
+      "best_epoch": 1,
+      "stop_fa_per_hour": 28.482470714714545,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 1.3428570535676232,
+          "stop_fa_per_hour": 28.482470714714545
+        }
+      ]
+    },
+    {
+      "seed": 20261213,
+      "best_epoch": 1,
+      "stop_fa_per_hour": 23.66558228502017,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 1.311790405419366,
+          "stop_fa_per_hour": 23.66558228502017
+        }
+      ]
+    },
+    {
+      "seed": 20261214,
+      "best_epoch": 1,
+      "stop_fa_per_hour": 24.18915711433478,
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 1.3331741030360091,
+          "stop_fa_per_hour": 24.18915711433478
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "v1": {
+      "threshold_on_device_a_at_80_recall": -5.637963215510052,
+      "by_device": {
+        "a": {
+          "recall_at_device_a_threshold": 0.803921568627451,
+          "false_alarms_per_hour_at_device_a_threshold": {
+            "estimate": 23.81756756756757,
+            "interval_95": [
+              21.092744716464505,
+              26.632547348768078
+            ]
+          },
+          "false_alarms_per_hour_at_80_recall_own_threshold": {
+            "estimate": 22.423986486486484,
+            "interval_95": [
+              19.84098638980698,
+              25.357626710372898
+            ]
+          },
+          "target_events": 306
+        },
+        "b": {
+          "recall_at_device_a_threshold": 0.826797385620915,
+          "false_alarms_per_hour_at_device_a_threshold": {
+            "estimate": 32.48186959697006,
+            "interval_95": [
+              29.909434166062844,
+              35.51998266824449
+            ]
+          },
+          "false_alarms_per_hour_at_80_recall_own_threshold": {
+            "estimate": 32.03604001426655,
+            "interval_95": [
+              29.19745644427355,
+              35.04299818599656
+            ]
+          },
+          "target_events": 306
+        },
+        "c": {
+          "recall_at_device_a_threshold": 0.826797385620915,
+          "false_alarms_per_hour_at_device_a_threshold": {
+            "estimate": 20.55556961064589,
+            "interval_95": [
+              18.236322331560917,
+              22.85204308564763
+            ]
+          },
+          "false_alarms_per_hour_at_80_recall_own_threshold": {
+            "estimate": 15.17949755863081,
+            "interval_95": [
+              13.292134506537892,
+              17.27304949868057
+            ]
+          },
+          "target_events": 306
+        }
+      }
+    },
+    "v2": {
+      "threshold_on_device_a_at_80_recall": -1.9022720787260292,
+      "by_device": {
+        "a": {
+          "recall_at_device_a_threshold": 0.8006535947712419,
+          "false_alarms_per_hour_at_device_a_threshold": {
+            "estimate": 17.989864864864863,
+            "interval_95": [
+              16.044343761499437,
+              20.38717799795231
+            ]
+          },
+          "false_alarms_per_hour_at_80_recall_own_threshold": {
+            "estimate": 17.79983108108108,
+            "interval_95": [
+              15.720867285550185,
+              20.21462621795257
+            ]
+          },
+          "target_events": 306
+        },
+        "b": {
+          "recall_at_device_a_threshold": 0.8104575163398693,
+          "false_alarms_per_hour_at_device_a_threshold": {
+            "estimate": 41.653221012585135,
+            "interval_95": [
+              39.1023873067633,
+              45.087792029787174
+            ]
+          },
+          "false_alarms_per_hour_at_80_recall_own_threshold": {
+            "estimate": 35.029467212418695,
+            "interval_95": [
+              31.50475163076427,
+              38.24799435108745
+            ]
+          },
+          "target_events": 306
+        },
+        "c": {
+          "recall_at_device_a_threshold": 0.803921568627451,
+          "false_alarms_per_hour_at_device_a_threshold": {
+            "estimate": 11.890606420927469,
+            "interval_95": [
+              10.109277581538683,
+              13.777678743854075
+            ]
+          },
+          "false_alarms_per_hour_at_80_recall_own_threshold": {
+            "estimate": 11.953854327421764,
+            "interval_95": [
+              10.010816782884032,
+              14.135042410103072
+            ]
+          },
+          "target_events": 306
+        }
+      }
+    },
+    "v3": {
+      "threshold_on_device_a_at_80_recall": -1.1234655843840455,
+      "by_device": {
+        "a": {
+          "recall_at_device_a_threshold": 0.7875816993464052,
+          "false_alarms_per_hour_at_device_a_threshold": {
+            "estimate": 12.035472972972972,
+            "interval_95": [
+              9.868802615669269,
+              14.382881500123512
+            ]
+          },
+          "false_alarms_per_hour_at_80_recall_own_threshold": {
+            "estimate": 12.795608108108107,
+            "interval_95": [
+              10.621253093319119,
+              15.108894365227258
+            ]
+          },
+          "target_events": 306
+        },
+        "b": {
+          "recall_at_device_a_threshold": 0.7810457516339869,
+          "false_alarms_per_hour_at_device_a_threshold": {
+            "estimate": 12.546918256084513,
+            "interval_95": [
+              10.700532696413134,
+              14.668067495590288
+            ]
+          },
+          "false_alarms_per_hour_at_80_recall_own_threshold": {
+            "estimate": 14.521306408057203,
+            "interval_95": [
+              12.595955198882187,
+              16.86167158561418
+            ]
+          },
+          "target_events": 306
+        },
+        "c": {
+          "recall_at_device_a_threshold": 0.7843137254901961,
+          "false_alarms_per_hour_at_device_a_threshold": {
+            "estimate": 13.15556455081337,
+            "interval_95": [
+              10.940487489163363,
+              15.332475083873323
+            ]
+          },
+          "false_alarms_per_hour_at_80_recall_own_threshold": {
+            "estimate": 13.598299896273435,
+            "interval_95": [
+              11.451144608695351,
+              15.768597089465787
+            ]
+          },
+          "target_events": 306
+        }
+      }
+    }
+  },
+  "target_recall": 0.8
+}

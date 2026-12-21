@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "dataset_id": "osm_bengaluru_places",
+  "files": [
+    {
+      "path": "raw/osm_bengaluru_places/places.json",
+      "url": "derived from osm_india_southern (sha256 9cc039242d2aeb11), bbox [12.25, 76.95, 13.6, 78.05]",
+      "params": {
+        "bbox": [
+          12.25,
+          76.95,
+          13.6,
+          78.05
+        ]
+      },
+      "retrieved_at": "2026-12-09T15:52:23Z",
+      "size_bytes": 4196538,
+      "sha256": "be2e0a8cd2cf8d2b7e600912165044ba44358bd3d01a1a102cbf7081f2b3b321",
+      "rows": 9566,
+      "publisher_rows": null
+    }
+  ]
+}

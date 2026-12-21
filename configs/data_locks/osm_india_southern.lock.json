@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dataset_id": "osm_india_southern",
+  "files": [
+    {
+      "path": "raw/osm_india_southern/southern-zone-latest.osm.pbf",
+      "url": "https://download.geofabrik.de/asia/india/southern-zone-latest.osm.pbf",
+      "params": {},
+      "retrieved_at": "2026-12-08T17:05:00Z",
+      "size_bytes": 560962619,
+      "sha256": "9cc039242d2aeb11bd6c0f06f75d648b1d2a357cc2321e566d8e88a08a54b8f2",
+      "rows": null,
+      "publisher_rows": null
+    }
+  ]
+}
