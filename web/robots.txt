@@ -1,0 +1,3 @@
+# VIGILIA serves only public pages and static files; personal data lives behind Firebase Auth.
+User-agent: *
+Allow: /

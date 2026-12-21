@@ -57,6 +57,28 @@ the Bengaluru districts in a frosted-glass style. Live at https://vigilia-skit-2
 Run it with the Firebase emulators ([docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)). No Indian data
 supports a danger forecast, so the app makes none ([evaluation](docs/EVALUATION_2026_12_08.md)).
 
+### Security settings kept in the consoles
+
+The Firestore rules (`firebase/firestore.rules`) are the backend: they enforce every limit
+(contacts, alerts an hour, daily budgets, invitation expiry). Rules tests: `cd web && npm run test:rules`.
+Deploy them with `firebase deploy --only firestore:rules,firestore:indexes --project live`.
+
+The Firebase web API key in `web/src/firebase-config.js` identifies the app and is public by
+design; restrict it in the Google Cloud console (APIs & Services → Credentials → the "Browser key"
+of `vigilia-skit-2026`):
+
+- **Application restrictions:** HTTP referrers `https://vigilia-skit.vercel.app/*`,
+  `https://vigilia-skit-2026.web.app/*`, `https://vigilia-skit-2026.firebaseapp.com/*` and
+  `http://localhost/*` (plus `http://localhost:5050/*`).
+- **API restrictions:** Identity Toolkit API, Token Service API, Cloud Firestore API, Firebase App
+  Check API, and the Firebase AI Logic / Generative Language APIs the assistant uses.
+
+Firebase App Check (reCAPTCHA Enterprise) is wired in for the production hosts but stays off
+until it has a site key: create a reCAPTCHA Enterprise key for the domains above, register it
+under Firebase console → App Check → Apps, put it in `APP_CHECK_SITE_KEY` in
+`web/src/firebase-config.js`, deploy, check the App Check metrics show verified requests, and
+only then turn on enforcement for Firestore, Authentication and AI Logic.
+
 ## Quick start
 
 Requires [uv](https://docs.astral.sh/uv/). uv installs the pinned Python version (3.12) itself.

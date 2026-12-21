@@ -14,7 +14,7 @@ const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(web, "..");
 const dataRoot = process.env.VIGILIA_DATA_DIR ?? join(repo, "data");
 const sdk = join(web, "node_modules", "firebase");
-const MODULES = ["firebase-app.js", "firebase-auth.js", "firebase-firestore.js", "firebase-ai.js"];
+const MODULES = ["firebase-app.js", "firebase-auth.js", "firebase-firestore.js", "firebase-ai.js", "firebase-app-check.js"];
 const MODELS = ["route_web.json", "bengaluru_places.json", "bengaluru_areas.json", "yamnet_web.json", "yamnet_web.bin"];
 
 if (!existsSync(sdk)) {

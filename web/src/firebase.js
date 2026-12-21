@@ -46,7 +46,7 @@ import {
 
 import { BackendError, backend as makeBackend } from "./backend.js";
 import { timed } from "./log.js";
-import { DEMO_PROJECT, LIVE_PROJECT, backend } from "./firebase-config.js";
+import { APP_CHECK_SITE_KEY, DEMO_PROJECT, LIVE_PROJECT, appCheckEnabled, backend, usesEmulators } from "./firebase-config.js";
 
 const MODE = backend();
 /** True when talking to the local emulators (no real email, no real data). */
@@ -60,11 +60,18 @@ async function settings() {
   return response.json();
 }
 
-const app = initializeApp(await settings());
+const config = await settings();
+const app = initializeApp(config);
+// App Check before Auth and Firestore make their first requests (production hosts only).
+if (appCheckEnabled(MODE)) {
+  const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import("/vendor/firebase/firebase-app-check.js");
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+}
 export { app as firebaseApp };
 export const auth = getAuth(app);
 export const db = getFirestore(app);
-if (LOCAL) {
+// The emulators only at 127.0.0.1 and only for a demo- project, never for the real one.
+if (usesEmulators(MODE, config)) {
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   connectFirestoreEmulator(db, "127.0.0.1", 8080);
 }

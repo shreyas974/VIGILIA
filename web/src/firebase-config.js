@@ -25,6 +25,19 @@ export const LIVE_PROJECT = Object.freeze({
   appId: "1:210598059225:web:e92d6b441d031a2a7fb2c8",
 });
 
+/**
+ * Firebase App Check (reCAPTCHA Enterprise) for the real project on its production hosts only.
+ * Empty until the site key is created in the Firebase console (App Check → Apps → reCAPTCHA
+ * Enterprise); while it is empty App Check stays off and nothing else changes. See README.
+ */
+export const APP_CHECK_SITE_KEY = "";
+
+/** Whether App Check runs for this backend mode: production hosts with a site key only. */
+export const appCheckEnabled = (mode, siteKey = APP_CHECK_SITE_KEY) => mode === "live" && typeof siteKey === "string" && siteKey.length > 0;
+
+/** Whether this configuration may talk to the local emulators: never a real project. */
+export const usesEmulators = (mode, config) => mode === "emulator" && String(config?.projectId ?? "").startsWith("demo-");
+
 export const DEMO_PROJECT = Object.freeze({ projectId: "demo-vigilia", apiKey: "demo-key", authDomain: "demo-vigilia.firebaseapp.com" });
 
 const LIVE_HOSTS = ["vigilia-skit-2026.web.app", "vigilia-skit-2026.firebaseapp.com"];

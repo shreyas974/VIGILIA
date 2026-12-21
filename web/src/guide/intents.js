@@ -104,7 +104,22 @@ export function routeIntent(text) {
   return { kind: "go", intent: top[0], route: ROUTES[top[0]] };
 }
 
-/** A heard phrase as the Guide shows it: at most 160 characters, long numbers hidden. */
+// Web addresses with a query string keep only their host ("maps.example.com/p?q=me" → host).
+const URL_WITH_QUERY = /\b(?:https?:\/\/)?((?:[\p{L}\p{N}-]+\.)+\p{L}{2,})(?::\d+)?(?:\/[^\s?#]*)?\?\S*/giu;
+const EMAIL = /[\p{L}\p{N}._%+-]+@(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}/gu;
+// Aadhaar-like: 12 digits, together or as 4-4-4 ("1234 5678 9012"), hidden as one.
+const AADHAAR = /(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)/g;
+
+/**
+ * A heard phrase as the Guide shows it: at most 160 characters, with email addresses, Aadhaar-like
+ * numbers and long numbers hidden (emergency lines stay) and web addresses with a query string
+ * cut to their host. Redaction runs before the cut, so nothing leaks from a half-cut address.
+ */
 export function redactTranscript(text) {
-  return String(text ?? "").slice(0, 160).replace(/\d{3,}/g, (digits) => (SPOKEN_LINES.has(digits) ? digits : "•••"));
+  return String(text ?? "")
+    .replace(URL_WITH_QUERY, (_url, host) => host)
+    .replace(EMAIL, "•••")
+    .replace(AADHAAR, "•••")
+    .replace(/\d{3,}/g, (digits) => (SPOKEN_LINES.has(digits) ? digits : "•••"))
+    .slice(0, 160);
 }

@@ -117,4 +117,17 @@ test("a heard phrase hides long numbers but keeps emergency lines", () => {
   assert.equal(redactTranscript("pin 4321"), "pin •••");
   assert.equal(redactTranscript("go home"), "go home");
   assert.equal(redactTranscript("x".repeat(400)).length, 160);
+  // Emails, Aadhaar-like numbers and query strings (audit, 21 Dec 2026).
+  assert.equal(redactTranscript("my number is 9876543210 and email a@b.com"), "my number is ••• and email •••");
+  assert.equal(redactTranscript("1234 5678 9012"), "•••");
+  assert.equal(redactTranscript("aadhaar 123456789012 please"), "aadhaar ••• please");
+  assert.equal(redactTranscript("call 112"), "call 112");
+  assert.equal(redactTranscript("ring 108 or 1098"), "ring 108 or 1098");
+  assert.equal(redactTranscript("mail ravi.k+walk@mail.example.co.in today"), "mail ••• today");
+  assert.equal(redactTranscript("open https://maps.example.com/place?lat=12.9&lng=77.6 now"), "open maps.example.com now");
+  assert.equal(redactTranscript("see example.org/a/b?id=7"), "see example.org");
+  assert.equal(redactTranscript("see https://example.org/help"), "see https://example.org/help");
+  assert.equal(redactTranscript("wait 5 minutes"), "wait 5 minutes");
+  const cut = redactTranscript(`${"x ".repeat(76)}a.person@example.com`);
+  assert.doesNotMatch(cut, /@|a\.person/);
 });

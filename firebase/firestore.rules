@@ -6,6 +6,7 @@ rules_version = '2';
 //
 //   users/{uid}                       profile: name, language, demo agreed     owner
 //   users/{uid}/contacts/{contactId}  trusted contacts and their status        owner reads; see below
+//                                     (ids c00-c19: at most 20 contacts)
 //   users/{uid}/sessions/{sessionId}  decision records of a session          owner, allowlisted fields
 //   users/{uid}/guarding/{ownerUid}   people this user agreed to look out for owner reads
 //   users/{uid}/limits/{kind}         write counters (alerts, invites,       owner, rate limits
@@ -148,8 +149,12 @@ service cloud.firestore {
       match /contacts/{contactId} {
         allow read: if owner(uid);
 
-        // Inviting: a pending contact, written together with its invitation.
+        // Inviting: a pending contact, written together with its invitation. Contacts live in 20
+        // fixed slots, c00-c19 (MAX_CONTACTS in web/src/backend.js), so no one has more than 20:
+        // a 21st has no id to use, and writing over a taken slot is an update, which only the
+        // invited person may make.
         allow create: if owner(uid)
+          && contactId.matches('c(0[0-9]|1[0-9])')
           && exactly(request.resource.data, ['name', 'status', 'contactUid', 'invitedAt', 'expiresAt', 'inviteId'])
           && shortText(request.resource.data.name, 60)
           && request.resource.data.status == 'invited'
@@ -199,7 +204,7 @@ service cloud.firestore {
         allow create: if owner(uid)
           && exactly(request.resource.data, ['ownerName', 'contactId', 'since'])
           && shortText(request.resource.data.ownerName, 60)
-          && request.resource.data.contactId is string
+          && shortText(request.resource.data.contactId, 64)
           && request.resource.data.since == request.time
           && getAfter(contactPath(ownerUid, request.resource.data.contactId)).data.contactUid == uid
           && getAfter(contactPath(ownerUid, request.resource.data.contactId)).data.status == 'accepted';

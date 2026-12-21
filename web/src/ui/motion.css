@@ -7,7 +7,7 @@
    drops movement. Tokens (--ease-out, --dur-*) are in design.css. */
 
 /* ---------- Page to page (same-origin navigation) ---------- */
-@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: var(--ease-out); }
 .topbar { view-transition-name: topbar; }
 .tabbar { view-transition-name: tabbar; }

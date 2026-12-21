@@ -1,0 +1,14 @@
+{
+  "name": "VIGILIA · Your walk companion",
+  "short_name": "VIGILIA",
+  "description": "VIGILIA explores context-aware check-ins for personal safety. A research prototype, not an emergency service: in danger, call 112.",
+  "lang": "en-IN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#f7efe2",
+  "background_color": "#f7efe2",
+  "icons": [
+    { "src": "/img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

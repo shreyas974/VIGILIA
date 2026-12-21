@@ -7,9 +7,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "test:rules": "firebase --project demo-vigilia-rules emulators:exec --only firestore \"node --test test-rules/\""
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "firebase": "^13.4.0",
     "leaflet": "^1.9.4",
     "three": "^0.187.0"

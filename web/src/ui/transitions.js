@@ -5,15 +5,70 @@
 // page's error boundary: anything that fails without its own handling shows a short, actionable
 // message with Reload, instead of leaving a half-drawn page.
 (() => {
+  const reducedMotion = () => {
+    try {
+      return matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+      return false;
+    }
+  };
+  // The transition still running on this page, so a new navigation can end it cleanly instead of
+  // letting the browser abort it (an uncaught InvalidStateError on fast clicks).
+  let active = null;
   const quiet = (transition) => {
     if (!transition) return;
     for (const step of [transition.ready, transition.finished, transition.updateCallbackDone]) step?.catch(() => {});
   };
+  const track = (transition) => {
+    if (!transition) return;
+    quiet(transition);
+    if (reducedMotion()) {
+      transition.skipTransition?.();
+      return;
+    }
+    active = transition;
+    transition.finished?.then(
+      () => active === transition && (active = null),
+      () => active === transition && (active = null),
+    );
+  };
+  const skipActive = () => {
+    const transition = active;
+    active = null;
+    transition?.skipTransition?.();
+  };
   addEventListener("pageswap", (event) => {
+    if (!event.viewTransition) return;
     quiet(event.viewTransition);
-    if (event.activation?.navigationType === "replace") event.viewTransition?.skipTransition();
+    if (event.activation?.navigationType === "replace" || reducedMotion()) event.viewTransition.skipTransition();
   });
-  addEventListener("pagereveal", (event) => quiet(event.viewTransition));
+  addEventListener("pagereveal", (event) => {
+    if (!event.viewTransition) return;
+    track(event.viewTransition);
+  });
+  // Any new navigation (a link, a form, or script) ends the running transition first.
+  globalThis.navigation?.addEventListener?.("navigate", skipActive);
+  addEventListener("click", (event) => {
+    if (event.target?.closest?.("a[href]")) skipActive();
+  }, true);
+  addEventListener("pagehide", skipActive);
+  // Same-document transitions (document.startViewTransition) go through here too.
+  if (typeof document.startViewTransition === "function") {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (...args) => {
+      skipActive();
+      if (reducedMotion()) {
+        const update = typeof args[0] === "function" ? args[0] : args[0]?.update;
+        const done = Promise.resolve().then(() => update?.());
+        const skipped = { ready: Promise.reject(new DOMException("Skipped (reduced motion)", "AbortError")), finished: done, updateCallbackDone: done, skipTransition() {} };
+        quiet(skipped);
+        return skipped;
+      }
+      const transition = start(...args);
+      track(transition);
+      return transition;
+    };
+  }
   // Entrance motion hides content only once the browser is actually drawing frames, so a paused
   // or throttled page (background tab, power saving) shows everything instead of nothing.
   requestAnimationFrame(() => document.documentElement.classList.add("motion-ok"));
@@ -59,5 +114,16 @@
     if (event.filename && !event.filename.startsWith(location.origin)) return; // a browser extension
     report(String(event.message ?? ""));
   });
-  addEventListener("unhandledrejection", (event) => report(String(event.reason?.message ?? event.reason ?? "")));
+  // A cross-document transition the browser abandons before any page script sees it (fast clicks:
+  // "Transition was aborted because of invalid state. Page already revealed") rejects with no
+  // handler anyone could attach; it is expected, so it is handled here instead of logged.
+  const transitionAbort = (reason) =>
+    reason instanceof DOMException && (reason.name === "InvalidStateError" || reason.name === "AbortError") && /transition/i.test(reason.message);
+  addEventListener("unhandledrejection", (event) => {
+    if (transitionAbort(event.reason)) {
+      event.preventDefault();
+      return;
+    }
+    report(String(event.reason?.message ?? event.reason ?? ""));
+  });
 })();

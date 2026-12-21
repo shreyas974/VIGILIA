@@ -27,6 +27,8 @@
 
 export const INVITE_DAYS = 7;
 export const MAX_CONTACTS = 20;
+/** The contact document ids: one slot per contact, so the rules can cap them (firestore.rules). */
+export const CONTACT_SLOTS = Object.freeze(Array.from({ length: MAX_CONTACTS }, (_, i) => `c${String(i).padStart(2, "0")}`));
 export const MAX_ALERTS_PER_HOUR = 10;
 export const MAX_DECISIONS = 5000;
 export const MAX_EVENTS = 500;
@@ -131,7 +133,7 @@ export function rows(columns) {
 
 export function backend(firestore, db, auth) {
   const {
-    Timestamp, collection, deleteDoc, deleteField, doc, getCountFromServer, getDoc, getDocs, query, runTransaction,
+    Timestamp, collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, runTransaction,
     serverTimestamp, where, writeBatch,
   } = firestore;
   const me = () => auth.currentUser?.uid ?? fail("unauthenticated", "Sign in first.");
@@ -175,13 +177,17 @@ export function backend(firestore, db, auth) {
       const uid = me();
       name = text(name, "name", 60);
       const contacts = collection(db, "users", uid, "contacts");
-      if ((await getCountFromServer(contacts)).data().count >= MAX_CONTACTS) fail("resource-exhausted", `At most ${MAX_CONTACTS} contacts.`);
+      // Contacts live in MAX_CONTACTS fixed slots (c00-c19), so the rules can enforce the cap.
+      const taken = new Set((await getDocs(contacts)).docs.map((d) => d.id));
+      const slot = CONTACT_SLOTS.find((s) => !taken.has(s));
+      if (taken.size >= MAX_CONTACTS || !slot) fail("resource-exhausted", `At most ${MAX_CONTACTS} contacts.`);
       const code = newCode();
       const id = await inviteId(code);
       const profile = await getDoc(doc(db, "users", uid));
-      const contact = doc(contacts);
+      const contact = doc(contacts, slot);
       const expiresAt = Timestamp.fromMillis(Date.now() + INVITE_DAYS * DAY);
       await runTransaction(db, async (tx) => {
+        if ((await tx.get(contact)).exists()) fail("aborted", "Another invitation was being made at the same time. Try again.");
         const counted = await count(tx, uid, "invites", contact.id);
         tx.set(contact, { name, status: "invited", contactUid: null, invitedAt: serverTimestamp(), expiresAt, inviteId: id });
         tx.set(doc(db, "invites", id), {
