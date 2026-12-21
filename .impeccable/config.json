@@ -11,6 +11,186 @@
         ],
         "createdAt": "2026-12-07T15:37:39.760Z",
         "reason": "Claude decided: figure_6_1.html is a diagram rendered to a PNG for the printed report; the 1.22 line height is for short two-line box labels, not body text"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/session.html"
+        ],
+        "createdAt": "2026-12-09T02:46:31.214Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) deliberately nest glass panels, e.g. the check-in card inside the page card"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/session.html"
+        ],
+        "createdAt": "2026-12-09T02:46:31.224Z",
+        "reason": "Claude decided: the decorative glass V bleeds to the panel's top-right edge as in the user's reference screens; text panels keep 16-30px padding"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/setup.html"
+        ],
+        "createdAt": "2026-12-09T02:47:05.117Z",
+        "reason": "Claude decided: the user's reference 'Set up your demo' screen nests the blue explore card and the promise rows inside the page card"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/setup.html"
+        ],
+        "createdAt": "2026-12-09T02:47:05.128Z",
+        "reason": "Claude decided: the glass V in the blue explore card bleeds to its edges by design, as in the user's reference screen; the card's text has 18-30px padding"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-09T02:56:43.798Z",
+        "reason": "Claude decided: false positive on a light page; the soft lime and coral glows reproduce the user's reference screens (9 Dec 2026)"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/login.html"
+        ],
+        "createdAt": "2026-12-09T02:56:43.808Z",
+        "reason": "Claude decided: false positive on a light page; the soft lime and coral glows reproduce the user's reference screens (9 Dec 2026)"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/activity.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.350Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) place glass panels and note pills inside glass cards throughout the app"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/app.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.359Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) place glass panels and note pills inside glass cards throughout the app"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/contacts.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.364Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) place glass panels and note pills inside glass cards throughout the app"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/help.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.370Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) place glass panels and note pills inside glass cards throughout the app"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/research.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.376Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) place glass panels and note pills inside glass cards throughout the app"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/settings.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.381Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) place glass panels and note pills inside glass cards throughout the app"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/invite.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.389Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) place glass panels and note pills inside glass cards throughout the app"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/reset.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.395Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) place glass panels and note pills inside glass cards throughout the app"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "web/verify.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.400Z",
+        "reason": "Claude decided: the user's reference screens (9 Dec 2026) place glass panels and note pills inside glass cards throughout the app"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/action.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.407Z",
+        "reason": "Claude decided: false positive on a light page; the lime and coral glows reproduce the user's reference screens"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/invite.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.413Z",
+        "reason": "Claude decided: false positive on a light page; the lime and coral glows reproduce the user's reference screens"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/reset.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.421Z",
+        "reason": "Claude decided: false positive on a light page; the lime and coral glows reproduce the user's reference screens"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/signup.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.428Z",
+        "reason": "Claude decided: false positive on a light page; the lime and coral glows reproduce the user's reference screens"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "web/verify.html"
+        ],
+        "createdAt": "2026-12-09T09:04:45.434Z",
+        "reason": "Claude decided: false positive on a light page; the lime and coral glows reproduce the user's reference screens"
       }
     ]
   }

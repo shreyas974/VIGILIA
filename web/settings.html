@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dde7fb">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<title>Settings · VIGILIA</title>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/guide/voice-actions.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/ui/motion.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/settings.js"></script>
+</head>
+<body class="app">
+<main class="content" id="main">
+ <section class="glass pad stack" data-view="settings" aria-labelledby="title">
+  <div class="spread"><div><h1 id="title">Settings</h1><p class="sub">Manage your profile, privacy and permissions.</p></div></div>
+  <div class="preferences-layout">
+  <div class="segments" role="tablist" aria-label="Settings">
+   <button type="button" role="tab" aria-selected="true" data-tab="profile"><span data-icon="user"></span>Profile</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="privacy"><span data-icon="shield"></span>Privacy</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="companion"><span data-icon="pet"></span>Companion</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="permissions"><span data-icon="layers"></span>Permissions</button>
+  </div>
+
+  <div class="preferences-body">
+  <section class="glass strong pad stack" data-panel="profile" aria-labelledby="profile-title">
+   <div class="page-head"><div><h2 id="profile-title">Profile</h2><p class="sub small">Your account details.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+   <div class="person profile-id"><span class="avatar big-avatar" id="avatar">V</span><span><b id="name-show"></b><span class="muted" id="email"></span></span></div>
+   <form class="form narrow" id="profile">
+    <label class="field">Name your contacts see<span class="input"><input name="name" maxlength="60" required autocomplete="name"></span></label>
+    <label class="field">Language<span class="input"><select name="language" translate="no"><option value="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select></span></label>
+    <label class="field">Appearance<span class="input"><select name="theme"><option value="light">Light theme</option><option value="dark">Dark theme</option></select></span></label>
+    <button class="primary" type="submit">Save changes</button>
+   </form>
+   <button type="button" class="row-button" id="to-delete"><span class="person"><span class="avatar coral" data-icon="trash"></span><b>Delete account</b></span><span data-icon="arrow"></span></button>
+   <button type="button" class="ghost" id="signout">Log out</button>
+  </section>
+
+  <section class="glass strong pad stack" data-panel="companion" id="companion" aria-labelledby="companion-title" hidden>
+   <div><h2 id="companion-title">Your companion</h2><p class="sub small">Choose a pet, give it a name and pick its collar. This stays on this device.</p></div>
+   <div class="companion-editor">
+    <div class="companion-preview"><span class="companion-preview-art" data-pet-art="scene"></span><b class="companion-preview-name" id="companion-preview-name" translate="no"></b></div>
+    <div class="stack">
+     <fieldset class="companion-field"><legend>Pet</legend><div class="pet-card-grid" id="pet-cards" role="radiogroup" aria-label="Pet"></div></fieldset>
+     <label class="field">Your pet's name<span class="input"><input id="pet-name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="For example, Bruno"></span></label>
+     <fieldset class="companion-field"><legend>Collar colour</legend><div class="collar-swatches" id="collar-swatches" role="radiogroup" aria-label="Collar colour"></div></fieldset>
+     <button type="button" class="ghost" id="companion-reset">Start again with the dog</button>
+    </div>
+   </div>
+  </section>
+
+  <section class="glass strong pad stack" data-panel="privacy" aria-labelledby="privacy-title" hidden>
+   <h2 id="privacy-title">Privacy &amp; permissions</h2>
+   <p class="sub small">How VIGILIA handles sound and location.</p>
+   <ul class="rows">
+    <li><span class="person" data-icon="mic"></span><b class="grow-b">Audio</b><span>Analysed on this device in live sessions; never recorded or uploaded.</span></li>
+    <li><span class="person" data-icon="pin"></span><b class="grow-b">Location</b><span>On this device; shared with your contacts only if you approve after asking for help.</span></li>
+    <li><span class="person" data-icon="bell"></span><b class="grow-b">Alerts</b><span>Help you ask for in a live session reaches accepted contacts in their VIGILIA app; nothing else is delivered.</span></li>
+    <li><span class="person" data-icon="wave"></span><b class="grow-b">Live sensing</b><span>Only while a live session you started is running.</span></li>
+   </ul>
+   <p class="note"><span data-icon="info"></span>VIGILIA is a student research prototype. Its live sessions have not yet been through an ethics review, and it is not an emergency service: in danger, call 112.</p>
+   <div class="row-actions">
+    <button type="button" id="export-data"><span data-icon="share"></span>Export my data (JSON)</button>
+   </div>
+   <p class="banner tint-lime"><span data-icon="lock"></span>Sound and location stay on your device.</p>
+  </section>
+
+  <section class="glass strong pad stack" data-panel="permissions" aria-labelledby="perm-title" hidden>
+   <h2 id="perm-title">Permissions</h2>
+   <ul class="rows">
+    <li><span class="person" data-icon="pin"></span><b class="grow-b">Location</b><span id="perm-location">Checking…</span></li>
+    <li><span class="person" data-icon="mic"></span><b class="grow-b">Microphone</b><span>Used only during live sessions, analysed on this device.</span></li>
+    <li><span class="person" data-icon="walk"></span><b class="grow-b">Motion sensors</b><span>Not used.</span></li>
+   </ul>
+   <p class="small muted">Location is asked when you choose to show your live location (Overview, Nearby help) or start a live session. It stays on this device unless you approve sharing it after asking for help. You can withdraw it in your browser's site settings.</p>
+  </section>
+  </div>
+  </div>
+ </section>
+
+ <section class="glass pad stack" data-view="delete" aria-labelledby="delete-title" hidden>
+  <div class="spread"><div><h1 id="delete-title">Delete your account?</h1><p class="sub">This will permanently remove your data from VIGILIA.</p></div></div>
+  <section class="glass strong pad stack">
+   <h2>Review what will be deleted:</h2>
+   <ul class="rows plain">
+    <li><span class="person"><span data-icon="user"></span><span><b>Account profile</b><span class="small muted">Your name and email.</span></span></span></li>
+    <li><span class="person"><span data-icon="link"></span><span><b>Trusted-contact links</b><span class="small muted">Any connections you've added, both ways.</span></span></span></li>
+    <li><span class="person"><span data-icon="layers"></span><span><b>Stored alerts and sessions</b><span class="small muted">The alerts and session records saved during your sessions.</span></span></span></li>
+   </ul>
+   <form class="form" id="delete-form">
+    <label class="field" id="password-field">Confirm with your password<span class="input"><span data-icon="lock"></span><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password"></span></label>
+    <p class="error" id="delete-error" role="alert" hidden></p>
+    <div class="grid-2"><button type="button" class="lg" id="cancel">Cancel</button><button type="submit" class="lg danger-soft">Confirm account deletion</button></div>
+   </form>
+  </section>
+ </section>
+</main>
+</body>
+</html>

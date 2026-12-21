@@ -8,9 +8,17 @@ class CaptureProcessor extends AudioWorkletProcessor {
     super();
     this.buffer = new Float32Array(CHUNK);
     this.filled = 0;
+    this.revision = 0;
+    this.paused = false;
+    this.port.onmessage = ({data}) => {
+      this.revision = data.revision;
+      this.paused = data.paused;
+      this.filled = 0;
+    };
   }
 
   process(inputs) {
+    if (this.paused) return true;
     const channel = inputs[0]?.[0];
     if (channel) {
       let offset = 0;
@@ -20,7 +28,7 @@ class CaptureProcessor extends AudioWorkletProcessor {
         this.filled += n;
         offset += n;
         if (this.filled === CHUNK) {
-          this.port.postMessage(this.buffer, [this.buffer.buffer]);
+          this.port.postMessage({ samples: this.buffer, revision: this.revision }, [this.buffer.buffer]);
           this.buffer = new Float32Array(CHUNK);
           this.filled = 0;
         }

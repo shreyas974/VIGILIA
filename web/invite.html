@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7efe2">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<title>Invitation · VIGILIA</title>
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/invite.js"></script>
+</head>
+<body class="app">
+<main class="content stack" id="main">
+ <section class="glass pad stack" aria-labelledby="title">
+  <div class="page-head"><div><h1 id="title">Checking your invitation…</h1><p class="sub" id="sub" role="status"></p></div></div>
+  <div class="work-plain stack">
+   <div class="row-actions" id="choices" hidden>
+    <button type="button" class="primary lg" id="accept"><span data-icon="check"></span>Accept invitation</button>
+    <button type="button" class="lg" id="decline"><span data-icon="x"></span>Decline</button>
+   </div>
+   <a class="btn primary" href="/contacts" id="done" hidden>Go to your trusted circle</a>
+   <p class="note"><span data-icon="info"></span>As their contact, you see the help they ask for in a live session, in your VIGILIA app.</p>
+  </div>
+ </section>
+</main>
+</body>
+</html>

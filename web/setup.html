@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dde7fb">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<title>Get ready · VIGILIA</title>
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/ui/motion.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/setup.js"></script>
+</head>
+<body class="app">
+<main class="content" id="main">
+ <section class="glass pad stack" aria-labelledby="title">
+  <div>
+   <h1 id="title">Get ready for your first session</h1>
+   <p class="sub">Set up a safe, privacy-preserving session.</p>
+  </div>
+  <ol class="stepper" aria-label="Steps">
+   <li data-step="1" aria-current="step"><span>1</span>Privacy</li>
+   <li data-step="2"><span>2</span>Permissions</li>
+   <li data-step="3"><span>3</span>Ready</li>
+  </ol>
+  <div class="setup-body">
+   <aside class="glass tint-blue pad explore">
+    <h2>Your sound and location stay yours</h2>
+    <p>VIGILIA works on your device and tells you what it needs.</p>
+    <img src="/img/street-still.svg" alt="" width="660" height="465">
+   </aside>
+   <div class="stack">
+    <div data-panel="1" class="stack">
+     <ul class="rows promises">
+      <li><span class="person"><span class="avatar" data-icon="mic"></span><b>Audio never recorded</b></span></li>
+      <li><span class="person"><span class="avatar lime-av" data-icon="pin"></span><b>Location stays on device</b></span></li>
+      <li><span class="person"><span class="avatar coral" data-icon="bell"></span><b>Help goes only to people you chose</b></span></li>
+     </ul>
+     <label class="check"><input type="checkbox" id="agree">I understand how VIGILIA handles my data, as above.</label>
+     <p class="error" id="error" role="alert" hidden></p>
+     <button class="primary lg wide" type="button" id="to-2">Continue</button>
+    </div>
+    <div data-panel="2" class="stack" hidden>
+     <ul class="rows promises">
+      <li><span class="person"><span class="avatar" data-icon="mic"></span><span><b>Microphone</b><span class="small muted">Your browser asks when you start a session. Sound is analysed on your device and never recorded or sent.</span></span></span><span class="status neutral" id="setup-mic-state">Will ask</span></li>
+      <li><span class="person"><span class="avatar lime-av" data-icon="pin"></span><span><b>Location (optional)</b><span class="small muted">Follows your walk on a map. It reaches your contacts only if you approve sharing it after asking for help.</span></span></span><span class="status neutral" id="setup-geo-state">Will ask</span></li>
+      <li><span class="person"><span class="avatar coral" data-icon="bell"></span><span><b>Your trusted circle</b><span class="small muted">Help you ask for reaches only contacts who accepted your invitation, inside the VIGILIA app.</span></span></span></li>
+     </ul>
+     <p class="note">Missing sensors add no evidence.</p>
+     <button class="primary lg wide" type="button" id="to-3">Continue</button>
+    </div>
+    <div data-panel="3" class="stack" hidden>
+     <h2>You're ready.</h2>
+     <p>Start a live session when you are ready: VIGILIA's sound model listens through your microphone and, if you saved a usual route, follows your walk. VIGILIA's real decision engine decides when to check on you. Nothing leaves your device except the session record you choose to save and help you ask for.</p>
+     <a class="btn primary lg" href="/session" id="start"><span data-icon="play"></span>Start live session</a>
+     <a class="link-arrow" href="/app">Go to overview</a>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+</body>
+</html>

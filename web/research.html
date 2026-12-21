@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dde7fb">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<title>Research results · VIGILIA</title>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/research.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/research.js"></script>
+</head>
+<body class="app">
+<main class="content" id="main">
+ <section class="glass pad stack" aria-labelledby="title">
+  <div class="page-head"><div><h1 id="title">Research results</h1><p class="sub">Reported benchmark outcomes. Indian-city transfer untested.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+  <div class="glass strong pad-s workspace-records"><div class="table-wrap"><table class="table" id="results"></table></div></div>
+  <div class="row-actions"><span class="note"><span data-icon="info"></span>Sound false alarms: 1.09/hour; design value: 1.0.</span><span class="note">Indian-city transfer untested.</span></div>
+  <section class="glass strong pad-s stack" aria-labelledby="v2-title">
+   <h2 id="v2-title">Exploratory follow-ups (9 Dec 2026)</h2>
+   <p class="small">After the tests above, each expert was retrained as a v2 and compared on development data only: people or clips its models never trained or tuned on, and never the test splits. These were designed knowing the test results, so they are not confirmatory and do not change the table above.</p>
+   <div class="table-wrap"><table class="table"><thead><tr><th>Expert</th><th>Measure</th><th>Baseline</th><th>v1</th><th>v2</th><th>v2 − baseline (95% interval)</th><th>Outcome</th></tr></thead><tbody>
+    <tr><td>Sound</td><td>AUPRC, 8 classes</td><td class="num">—</td><td class="num">0.748</td><td class="num">0.761</td><td class="num small">+0.013 vs v1 (−0.009 to +0.036)</td><td><span class="status neutral">Small gain, within noise</span></td></tr>
+    <tr><td>Movement</td><td>Macro-F1, 8 states</td><td class="num">0.429 (rule)</td><td class="num">0.410</td><td class="num">0.440</td><td class="num small">+0.010 (−0.008 to +0.033)</td><td><span class="status ok">Beats v1; level with the rule</span></td></tr>
+    <tr><td>Route, 5 min</td><td>AUPRC</td><td class="num">0.238 (distance)</td><td class="num">0.222</td><td class="num">0.170</td><td class="num small">−0.068 (−0.125 to −0.013)</td><td><span class="status pending">Worse: distance stays best</span></td></tr>
+    <tr><td>Route, 10 min</td><td>AUPRC</td><td class="num">0.262 (distance)</td><td class="num">0.239</td><td class="num">0.203</td><td class="num small">−0.059 (−0.104 to −0.011)</td><td><span class="status pending">Worse: distance stays best</span></td></tr>
+   </tbody></table></div>
+   <p class="small muted">Movement v2 adds a larger model and smoothing over the last few minutes; it beats the old recipe clearly (+0.029, 95% interval +0.018 to +0.041) and is now just ahead of the rule, which also uses GPS speed. Route v2 did not hold up on new people: with about 40 people's routines, distance from your usual route remains the best signal.</p>
+  </section>
+  <div class="grid-2">
+   <section class="glass strong pad-s"><h2>How it was tested</h2><p class="small">The protocol was frozen on 13 November 2026 and each test split was opened once, on 23 November 2026, with a Holm correction over 8 tests. Failed and unrun tests are reported as they came out.</p></section>
+   <section class="glass strong pad-s"><h2>What it means</h2><p class="small">Place-and-time forecasting and the sound expert beat their baselines, and fusing the experts did not lose accuracy. Movement and route did not beat simple rules in the tests; movement v2 has since drawn level on development data. Falls and real reply delays were never tested, and all data came from outside India.</p></section>
+  </div>
+ </section>
+</main>
+</body>
+</html>

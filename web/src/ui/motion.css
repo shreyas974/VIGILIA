@@ -1,0 +1,165 @@
+/* VIGILIA motion. Every animation here has a purpose:
+   - story (landing, first visit): the glass V assembles, the headline rises, sections reveal once;
+   - spatial consistency: the active navigation pill moves between pages (view transitions);
+   - state indication: a check-in arrives, the level changes, the session is live;
+   - feedback: buttons press, switches slide.
+   Only transform, opacity, clip-path and stroke-dashoffset move. Reduced motion keeps the fades and
+   drops movement. Tokens (--ease-out, --dur-*) are in design.css. */
+
+/* ---------- Page to page (same-origin navigation) ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: var(--ease-out); }
+.topbar { view-transition-name: topbar; }
+.tabbar { view-transition-name: tabbar; }
+.topnav a[aria-current="page"] { view-transition-name: nav-pill; }
+.tabbar a[aria-current="page"] { view-transition-name: tab-pill; }
+::view-transition-group(nav-pill), ::view-transition-group(tab-pill) { animation-duration: 260ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(topbar), ::view-transition-new(topbar), ::view-transition-old(tabbar), ::view-transition-new(tabbar) { animation: none; }
+
+/* ---------- Landing story ---------- */
+.word { display: inline-block; }
+.motion-ok .story .word { opacity: 0; transform: translateY(0.32em); animation: rise var(--dur-story) var(--ease-out) forwards; animation-delay: calc(80ms + var(--i, 0) * 60ms); }
+.motion-ok .story .after { opacity: 0; transform: translateY(14px); animation: rise 700ms var(--ease-out) forwards; animation-delay: calc(420ms + var(--i, 0) * 80ms); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+.art .float svg { width: 100%; height: auto; overflow: visible; display: block; filter: drop-shadow(0 30px 40px rgb(31 52 120 / 0.18)); }
+.motion-ok .art .ribbon { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: assemble 1100ms var(--ease-out) forwards; }
+.motion-ok .art .ribbon-pink { animation-delay: 380ms; }
+.motion-ok .art .ribbon-blue { animation-delay: 120ms; }
+.motion-ok .art .ribbon-clear { animation-delay: 300ms; }
+.motion-ok .art .ribbon-coral { animation-delay: 220ms; }
+@keyframes assemble { from { opacity: 0; transform: translateY(36px) scale(0.94); } to { opacity: 1; transform: none; } }
+.art .float { animation: float 7s var(--ease-in-out) 1.4s infinite alternate; }
+@keyframes float { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+.motion-ok .art .label { opacity: 0; transform: translateY(8px) scale(0.94); animation: rise 500ms var(--ease-out) forwards; animation-delay: calc(900ms + var(--i, 0) * 90ms); }
+.art .connectors { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.art .connectors line { stroke: var(--line); stroke-width: 1.5; }
+.motion-ok .art .connectors line { opacity: 0; animation: fade 500ms var(--ease-out) forwards; animation-delay: calc(1000ms + var(--i, 0) * 90ms); }
+.art .connectors circle { fill: var(--solid); stroke: var(--blue); stroke-width: 2; }
+.motion-ok .art .connectors circle { opacity: 0; animation: fade 300ms var(--ease-out) forwards; animation-delay: calc(1300ms + var(--i, 0) * 90ms); }
+
+/* Sections reveal once as they scroll in */
+.motion-ok .reveal { opacity: 0; transform: translateY(28px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
+.motion-ok .reveal.in { opacity: 1; transform: none; }
+
+/* Hover lift, only where hovering is real */
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover { transform: translateY(-1px); box-shadow: 0 14px 24px -16px rgb(36 74 58 / 0.9); }
+  .primary:active { transform: scale(0.97); }
+  .topnav a { transition: background-color 150ms ease; }
+  .route-card, .sound-card, .mini-check { transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+  .route-card:hover, .sound-card:hover, .mini-check:hover { transform: translateY(-3px); }
+}
+
+/* ---------- App states ---------- */
+/* A view coming into place (session steps, setup steps, settings tabs) */
+.enter { animation: enter var(--dur-view) var(--ease-out); }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+
+/* The check-in arrives */
+.prompt.arrive { animation: arrive 360ms var(--ease-out); }
+@keyframes arrive { from { opacity: 0; transform: scale(0.96); } }
+.prompt.arrive .bubble { animation: nudge 700ms var(--ease-out) 360ms; }
+@keyframes nudge { 0% { transform: scale(1); } 35% { transform: scale(1.12) rotate(-6deg); } 100% { transform: none; } }
+
+/* The level changed */
+.level-now { transition: background-color var(--dur-view) ease; }
+.tag.changed { animation: level 340ms var(--ease-out); }
+@keyframes level { from { opacity: 0.3; transform: translateY(6px) scale(0.9); } }
+
+/* The session is live: the latest point on the chart breathes */
+.chart .now { transform-box: fill-box; transform-origin: center; animation: live 1.8s var(--ease-out) infinite; }
+.chart.paused .now { animation: none; }
+@keyframes live { 0% { opacity: 0.55; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+
+/* New timeline entries slide in; summary tiles and entries settle in sequence */
+.timeline li.new { animation: enter 280ms var(--ease-out); }
+.motion-ok .settle > * { animation: enter 260ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); } /* seen on every page: short */
+
+/* Toast */
+.toast { transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out); }
+@starting-style { .toast { opacity: 0; transform: translateY(12px); } }
+
+/* Disclosure content */
+.faq details[open] p { animation: enter 240ms var(--ease-out); }
+
+/* ---------- Reduced motion: keep the fades, drop the movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .story .word, .story .after, .art .label, .art .ribbon, .enter, .prompt.arrive, .tag.changed, .timeline li.new, .settle > *, .faq details[open] p { animation-name: fade; }
+  .art .float, .prompt.arrive .bubble, .chart .now { animation: none; }
+  .motion-ok .reveal { transform: none; }
+  .primary:hover { transform: none; }
+  .route-card:hover, .sound-card:hover, .mini-check:hover { transform: none; }
+  ::view-transition-group(nav-pill), ::view-transition-group(tab-pill) { animation-duration: 0s; }
+  @starting-style { .toast { transform: none; } }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- 3D glass V (three.js canvas) ---------- */
+.v3d { display: block; width: 100%; height: 100%; }
+.art.is-3d .label[data-pos] { position: absolute; left: 0; top: 0; right: auto; bottom: auto; width: max-content; will-change: transform; }
+.art.is-3d .connectors { inset: 0; }
+
+/* ---------- Live cursor (mouse only; see cursor.js) ---------- */
+.cursor-fx [data-tilt] { transition: transform 400ms var(--ease-out); transform-style: preserve-3d; will-change: transform; }
+.cursor-fx [data-magnetic] { transition: transform 300ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease; }
+.cursor-fx [data-tilt].following, .cursor-fx [data-magnetic].following { transition-property: background-color, box-shadow; } /* follow the pointer directly; ease only back to rest */
+.art:not(.is-3d) .connectors { display: none; }
+/* Floor reflection under the 3D V, as in the reference */
+.art.is-3d::after, .hero-v:has(.v3d)::after { content: ""; position: absolute; left: 18%; right: 12%; bottom: 2%; height: 9%; border-radius: 50%; pointer-events: none; z-index: -1; background: radial-gradient(closest-side, rgb(91 132 255 / 0.4), rgb(255 140 120 / 0.22) 55%, transparent); filter: blur(14px); }
+.hero-v { position: relative; }
+
+/* Live maps: the person's pulse and the "live" dot (state indication) */
+@media (prefers-reduced-motion: no-preference) {
+  .map-me .pulse { animation: live 1.8s var(--ease-out) infinite; }
+  .live-dot.on::after { animation: live 1.8s var(--ease-out) infinite; } /* only while the data is live */
+}
+
+/* The assistant: the panel grows from its button; messages slide in; a typing indicator */
+.assistant.arrive { animation: arrive 220ms var(--ease-out); }
+.msg.new { animation: enter 220ms var(--ease-out); }
+@media (prefers-reduced-motion: no-preference) {
+  .typing span { animation: typing 1s var(--ease-in-out) infinite; }
+  .typing span:nth-child(2) { animation-delay: 150ms; }
+  .typing span:nth-child(3) { animation-delay: 300ms; }
+}
+@keyframes typing { 0%, 100% { opacity: 0.35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .assistant.arrive, .msg.new { animation-name: fade; } }
+
+/* The V's labels, connectors and icons wait until the V itself is ready (3D or flat), then rise in
+   from where they belong: drawn earlier, they would appear in one place and jump to another. */
+.motion-ok .art:not(.is-3d):not(.is-flat) .label,
+.motion-ok .art:not(.is-3d):not(.is-flat) .connectors line,
+.motion-ok .art:not(.is-3d):not(.is-flat) .connectors circle,
+.motion-ok .art-login:not(.is-3d):not(.is-flat) .glyph { animation: none; opacity: 0; }
+
+/* The glass spotlight: one soft light behind the hovered panel's content, moved by transform. */
+.spot-clip { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 300ms ease; }
+.spot-clip.on { opacity: 1; }
+.spot { position: absolute; left: -200px; top: -200px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.18) 55%, transparent); will-change: transform; }
+
+/* The listening bars in a live session: still at rest, moving only while the microphone is on; their
+   height follows the sound model's evidence (--amp, set each update). */
+.listen-head { display: flex; align-items: center; gap: 14px; }
+.listen { display: inline-flex; align-items: center; gap: 3px; height: 38px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--blue-wash); border: 1px solid rgb(47 93 74 / 0.22); flex: none; transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease; }
+.listen i { width: 3.5px; height: 68%; border-radius: 99px; background: var(--blue-link); transform: scaleY(0.24); transform-origin: 50% 50%; transition: transform 360ms var(--ease-out), background-color var(--dur-ui) ease; }
+.is-listening .listen i { transform: scaleY(var(--amp, 0.52)); }
+.is-listening.is-alert .listen { background: var(--coral-chip); border-color: var(--coral-border); }
+.is-listening.is-alert .listen i { background: var(--danger); }
+.is-paused .listen { opacity: 0.55; }
+.is-paused .listen i { animation: none !important; transform: scaleY(0.18); }
+@media (prefers-reduced-motion: no-preference) {
+  .is-listening .listen i { animation: listen 880ms var(--ease-in-out) infinite alternate; animation-delay: calc(var(--k, 0) * -150ms); }
+  .listen i:nth-child(1) { --k: 1; animation-duration: 740ms; } .listen i:nth-child(2) { --k: 4; animation-duration: 960ms; }
+  .listen i:nth-child(3) { --k: 2; animation-duration: 820ms; } .listen i:nth-child(4) { --k: 6; animation-duration: 1020ms; }
+  .listen i:nth-child(5) { --k: 3; animation-duration: 780ms; } .listen i:nth-child(6) { --k: 5; animation-duration: 940ms; }
+  .listen i:nth-child(7) { --k: 0; animation-duration: 860ms; } .listen i:nth-child(8) { --k: 7; animation-duration: 910ms; }
+  .listen i:nth-child(9) { --k: 2; animation-duration: 790ms; }
+}
+@keyframes listen { from { transform: scaleY(0.2); } to { transform: scaleY(var(--amp, 0.52)); } }
+
+/* The urgent help-request dot pulses: it marks a request that is live now */
+@media (prefers-reduced-motion: no-preference) { .urgent-dot { animation: live 1.6s var(--ease-out) infinite; } }
+
+/* Dark mode spotlight refinement */
+:root[data-theme="dark"] .spot { background: radial-gradient(closest-side, rgb(120 156 255 / 0.22), rgb(120 156 255 / 0.06) 55%, transparent); }

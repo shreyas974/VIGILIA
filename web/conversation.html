@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Conversation · VIGILIA</title>
+<link rel="stylesheet" href="/src/ui/conversation.css">
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/ui/pets.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/conversation.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="http://127.0.0.1:5050/">VIGILIA <span>LOCAL PREVIEW</span></a><nav aria-label="Quick links"><a class="app-link" href="http://127.0.0.1:5050/app">Open dashboard</a><a class="emergency" href="tel:112">Call 112</a></nav></header>
+<div class="companion-layout">
+<aside class="companion-sidebar" aria-label="VIGILIA workspace">
+<details class="companion-menu" open>
+<summary>All VIGILIA features</summary>
+<nav aria-label="VIGILIA features"><a href="/conversation" aria-current="page">AI Companion</a><a href="http://127.0.0.1:5050/app">Overview</a><a href="http://127.0.0.1:5050/session">Walk and check-ins</a><a href="http://127.0.0.1:5050/contacts">Trusted contacts</a><a href="http://127.0.0.1:5050/activity">Activity</a><a href="http://127.0.0.1:5050/nearby">Nearby help</a><a href="http://127.0.0.1:5050/settings">Settings</a><a href="http://127.0.0.1:5050/help">Help</a><a href="http://127.0.0.1:5050/research">Research</a></nav>
+</details>
+</aside>
+<main id="main">
+<section class="hero" aria-labelledby="title">
+<div class="intro">
+<p class="eyebrow">VIGILIA / AI WALK COMPANION</p>
+<h1 id="title">Hi, I’m VIGILIA.</h1>
+<p class="lede">Walking home? We can talk, or you can try a practice check-in with me.</p>
+<p class="privacy">Audio is processed on this computer, not sent to a cloud service. This is not walk monitoring or an emergency service.</p>
+<button type="button" id="start">Talk with me</button>
+<button type="button" class="secondary" id="practice-start">Try a practice walk</button>
+<button type="button" id="stop" hidden>End conversation</button>
+<button type="button" id="interrupt" hidden>Stop speaking</button>
+<p id="stop-confirmation" class="stop-confirmation" tabindex="-1" hidden>Reply stopped. The microphone is still on.</p>
+<p class="minor">English preview · No chat history is kept after you leave.</p>
+<label class="voice-pref"><input id="voice-on-open" type="checkbox"> Start talking when I reopen this companion</label>
+<p class="minor">Only in this tab and only if you already allowed the microphone.</p>
+</div>
+<div class="visual" data-state="idle" id="stage">
+<div class="pet-scene" aria-hidden="true">
+<svg class="guardian-pet" viewBox="0 0 320 285" focusable="false" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="pet-coat" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffd691"/><stop offset="1" stop-color="#b46e43"/></linearGradient>
+  <linearGradient id="pet-muzzle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6db"/><stop offset="1" stop-color="#efc184"/></linearGradient>
+  <radialGradient id="pet-lamp"><stop stop-color="#ffeaa2" stop-opacity=".36"/><stop offset="1" stop-color="#ffeaa2" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse cx="160" cy="132" rx="139" ry="125" fill="url(#pet-lamp)"/>
+ <circle cx="160" cy="131" r="102" fill="none" stroke="#d1af73" stroke-opacity=".37"/>
+ <circle cx="160" cy="131" r="115" fill="none" stroke="#a1b794" stroke-opacity=".19"/>
+ <path d="M52 140h12m-6-6v12m206-42h16m-8-8v16M107 33h9m-4.5-4.5v9" stroke="#ffe0a6" stroke-width="2" stroke-linecap="round" opacity=".66"/>
+ <ellipse cx="162" cy="250" rx="97" ry="14" fill="#0e271d" opacity=".72"/>
+ <path class="pet-tail" d="M210 218c28-8 42-23 43-43 14 7 20 27 9 45-10 15-30 23-50 20z" fill="#bd7848" stroke="#6e4838" stroke-width="3"/>
+ <path d="M105 225c0-38 24-65 54-65s55 27 55 65c0 15-16 22-54 22s-55-7-55-22z" fill="url(#pet-coat)" stroke="#724b38" stroke-width="3"/>
+ <path d="M134 182c3 27 12 44 26 51 14-7 23-24 26-51z" fill="#f8d6a2"/>
+ <path d="M104 237c0-13 9-23 22-23s21 11 21 23-43 12-43 0zm70 0c0-12 9-23 22-23 12 0 21 10 21 23 0 12-43 12-43 0z" fill="#f1be81" stroke="#8c593d" stroke-width="3"/>
+ <path d="M123 237v7m9-8v8m55-8v8m8-7v7" stroke="#ab714c" stroke-width="2.5" stroke-linecap="round"/>
+ <g class="pet-head">
+  <path d="M114 171q46 24 91 0l-3 22q-42 19-85 0z" fill="#306b59" stroke="#183e32" stroke-width="3"/>
+  <path d="M160 187l12 5-1 10q-3 8-11 12-8-4-11-12l-1-10z" fill="#ffdc88" stroke="#f1ac55" stroke-width="2"/>
+  <path d="m160 194 1.7 4.3 4.3 1.7-4.3 1.7-1.7 4.3-1.7-4.3-4.3-1.7 4.3-1.7z" fill="#775331"/>
+  <path class="pet-ear pet-ear-left" d="M110 121C89 116 68 92 72 66c27-4 58 7 69 29z" fill="#a96942" stroke="#6e4838" stroke-width="3"/>
+  <path class="pet-ear pet-ear-right" d="M211 123c22-6 41-30 38-56-28-5-58 8-69 28z" fill="#a96942" stroke="#6e4838" stroke-width="3"/>
+  <path d="M106 106C92 95 84 85 83 75c11 0 27 8 36 18zm106 0c14-11 22-21 23-31-11 0-27 8-36 18z" fill="#db9869" opacity=".78"/>
+  <path d="M96 133c0-36 27-61 63-61s63 25 63 61c0 35-24 55-63 55s-63-20-63-55z" fill="url(#pet-coat)" stroke="#805439" stroke-width="3"/>
+  <path d="M102 112c6-20 24-34 44-36 8 25 1 48-21 55-10 3-19-1-23-8z" fill="#bd7948" opacity=".7"/>
+  <path d="M132 137c14-6 21-5 27 0 7-5 15-6 28 0 13 6 17 15 13 24-5 13-23 17-41 17s-35-4-41-17c-4-9 1-18 14-24z" fill="url(#pet-muzzle)"/>
+  <path class="pet-jaw" d="M150 160q9 6 19 0-3 14-10 14-6 0-9-14z" fill="#594035"/>
+  <path d="M146 145q13-6 26 0c1 6-5 10-13 12-7-2-13-6-13-12z" fill="#4c352c"/>
+  <path d="M159 156v5m-9-1q4 5 9 1 6 4 10-1" fill="none" stroke="#694938" stroke-width="2" stroke-linecap="round"/>
+  <g class="pet-eye"><ellipse cx="132" cy="126" rx="6" ry="8" fill="#352c26"/><ellipse cx="187" cy="126" rx="6" ry="8" fill="#352c26"/><circle cx="133.5" cy="123.5" r="2" fill="#ffefcc"/><circle cx="188.5" cy="123.5" r="2" fill="#ffefcc"/></g>
+  <path d="M120 115q8-6 15-1m48 0q8-5 15 1" fill="none" stroke="#895437" stroke-width="2.7" stroke-linecap="round"/>
+ </g>
+</svg>
+</div>
+<p id="state" role="status" aria-live="polite">Microphone is off</p>
+<p id="hint">I’ll say hello first. You can speak over me at any time.</p>
+</div>
+</section>
+<section class="conversation practice" id="practice" hidden aria-labelledby="practice-title">
+<div class="record-head"><h2 id="practice-title" tabindex="-1">Practice walk</h2><span class="practice-tag">SIMULATION · NO ALERTS</span></div>
+<p class="practice-step" id="practice-step" aria-live="polite"></p>
+<div id="practice-actions"></div>
+<button type="button" class="secondary" id="practice-stop">Exit practice</button>
+<p class="minor">No microphone, location, messages, or calls are used in practice.</p>
+</section>
+<section class="conversation" aria-labelledby="conversation-title">
+<div class="record-head"><h2 id="conversation-title">This conversation</h2><span id="timing" hidden></span></div>
+<div id="lines" aria-live="polite"></div>
+<div id="choices"></div>
+</section>
+</main>
+</div>
+</body>
+</html>

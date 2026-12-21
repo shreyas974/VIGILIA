@@ -1,0 +1,13 @@
+node_modules
+test
+test-backend
+e2e
+scripts
+package.json
+package-lock.json
+.vercel
+# The AI companion runs only on this computer (voice/server.py); never deploy it
+conversation.html
+src/pages/conversation.js
+src/pages/conversation-capture.js
+src/ui/conversation.css

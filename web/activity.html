@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dde7fb">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<title>Alert history · VIGILIA</title>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/guide/voice-actions.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/activity.js"></script>
+</head>
+<body class="app">
+<main class="content" id="main">
+ <section class="glass pad stack" aria-labelledby="title">
+  <div class="spread"><div><h1 id="title">Alert history</h1><p class="sub">A record of your session activity.</p></div></div>
+  <p class="note lime wide-note"><span data-icon="info"></span>Alerts the engine raises on its own are recorded, never delivered; help you ask for in a session reaches your contacts.</p>
+  <div class="workspace-records">
+  <div class="segments" role="group" aria-label="Show">
+   <button type="button" aria-pressed="true" data-filter="all">All</button>
+   <button type="button" aria-pressed="false" data-filter="check">Check-ins</button>
+   <button type="button" aria-pressed="false" data-filter="contact">Contacts</button>
+   <button type="button" aria-pressed="false" data-filter="assist">Assistance</button>
+  </div>
+  <div class="table-wrap"><table class="table activity" id="table"><tbody aria-busy="true" aria-label="Loading activity"><tr><td colspan="4"><span class="skeleton-row"><span class="skeleton mid"></span><span class="skeleton short"></span></span></td></tr><tr><td colspan="4"><span class="skeleton-row"><span class="skeleton mid"></span><span class="skeleton short"></span></span></td></tr></tbody></table></div>
+  </div>
+ </section>
+</main>
+</body>
+</html>

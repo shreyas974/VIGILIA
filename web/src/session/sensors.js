@@ -22,6 +22,10 @@ export class SoundSensor {
     this.lastLlr = null;
     this.error = null;
     this.ready = false;
+    this.voicePaused = false;
+    this.voiceRevision = 0;
+    this.frameOffset = 0;
+    this.frameIndex = 0;
   }
 
   async start() {
@@ -38,16 +42,16 @@ export class SoundSensor {
       this.context = new AudioContext();
       this.source = this.context.createMediaStreamSource(this.media);
     }
-    this.worker = new Worker("/assets/sound/worker.js", { type: "module" });
+    this.worker = new Worker("/src/sound/worker.js", { type: "module" });
     const ready = new Promise((resolve, reject) => {
       this.worker.onmessage = ({ data }) => {
         if (data.type === "ready") {
           this.ready = true;
           this.threshold = data.threshold;
           resolve();
-        } else if (data.type === "frames") {
+        } else if (data.type === "frames" && !this.voicePaused && data.revision === this.voiceRevision) {
           for (const f of data.frames) this.pending.push(f.llr);
-          this.frames.push(...data.frames);
+          this.frames.push(...data.frames.map((f)=>({ ...f, index: this.frameIndex++, startS:f.startS+this.frameOffset })));
           if (data.frames.length) {
             this.lastFrameS = this.clock();
             this.lastLlr = data.frames.at(-1).llr;
@@ -61,9 +65,14 @@ export class SoundSensor {
     });
     this.worker.postMessage({ type: "start", sampleRate: this.context.sampleRate });
     await ready;
-    await this.context.audioWorklet.addModule("/assets/sound/capture-worklet.js");
+    if (this.context.state === "suspended") await this.context.resume().catch(() => {}); // started after the permission prompt
+    await this.context.audioWorklet.addModule("/src/sound/capture-worklet.js");
     this.node = new AudioWorkletNode(this.context, "vigilia-capture");
-    this.node.port.onmessage = ({ data }) => this.worker.postMessage({ type: "audio", samples: data }, [data.buffer]);
+    this.node.port.onmessage = ({ data }) => {
+      if (!this.voicePaused && data.revision === this.voiceRevision) {
+        this.worker?.postMessage({ type:"audio", ...data }, [data.samples.buffer]);
+      }
+    };
     this.source.connect(this.node);
     for (const track of this.media.getAudioTracks()) {
       track.addEventListener("ended", () => {
@@ -73,7 +82,7 @@ export class SoundSensor {
   }
 
   update(timeS) {
-    const flowing = this.lastFrameS !== null && timeS - this.lastFrameS <= SILENT_S && !this.error;
+    const flowing = !this.voicePaused && this.lastFrameS !== null && timeS - this.lastFrameS <= SILENT_S && !this.error;
     // A working microphone with no new frame yet (an update right after the previous one) is
     // available with no new evidence.
     const llr = flowing && this.pending.length ? Math.max(...this.pending) : 0;
@@ -81,7 +90,29 @@ export class SoundSensor {
     return { available: flowing, llr };
   }
 
+  /** Isolate command audio from the sound expert; prior queued samples are discarded. */
+  pauseForVoice() {
+    if (!this.node || this.voicePaused || this.stopped) return null;
+    this.voicePaused = true;
+    this.voiceRevision++;
+    this.pending = [];
+    this.lastFrameS = null;
+    const tracks = this.media.getAudioTracks().map((track)=>[track,track.enabled]);
+    for (const [track] of tracks) track.enabled = false;
+    this.node.port.postMessage({ revision:this.voiceRevision, paused:true });
+    return () => {
+      if (!this.voicePaused || this.stopped) return;
+      this.voiceRevision++;
+      this.worker.postMessage({ type:"reset", revision:this.voiceRevision });
+      this.node.port.postMessage({ revision:this.voiceRevision, paused:false });
+      this.frameOffset = this.clock();
+      for (const [track,enabled] of tracks) if (track.readyState === "live") track.enabled = enabled;
+      this.voicePaused = false;
+    };
+  }
+
   stop() {
+    this.stopped = true;
     this.media?.getTracks().forEach((t) => t.stop());
     this.node?.disconnect();
     this.context?.close();
@@ -89,7 +120,7 @@ export class SoundSensor {
   }
 }
 
-/** Location: fixes go to the route tracker and the place lookup, both inside the page. */
+/** Location: fixes go to the route tracker (and to contacts only when the person approves sharing). */
 export class LocationSensor {
   constructor(clock, onFix) {
     this.clock = clock;
@@ -130,37 +161,5 @@ export class LocationSensor {
 
   stop() {
     if (this.watch !== undefined) navigator.geolocation.clearWatch(this.watch);
-  }
-}
-
-/**
- * Movement: motion events are watched so the engine knows the channel is there, but there is no
- * concern model until fall data (KFall) is available, so it gives no evidence (plan W4).
- */
-export class MotionSensor {
-  constructor(clock) {
-    this.clock = clock;
-    this.lastEventS = null;
-    this.handler = () => {
-      this.lastEventS = this.clock();
-    };
-  }
-
-  async start() {
-    const request = globalThis.DeviceMotionEvent?.requestPermission;
-    if (typeof request === "function" && (await request.call(DeviceMotionEvent)) !== "granted") {
-      throw new Error("motion access was not allowed");
-    }
-    if (!globalThis.DeviceMotionEvent) throw new Error("this device reports no motion sensors");
-    addEventListener("devicemotion", this.handler);
-  }
-
-  update(timeS) {
-    const available = this.lastEventS !== null && timeS - this.lastEventS <= SILENT_S;
-    return { available, llr: 0 };
-  }
-
-  stop() {
-    removeEventListener("devicemotion", this.handler);
   }
 }

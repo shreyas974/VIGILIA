@@ -50,6 +50,19 @@ export function routeLlr(model, row) {
   return logit(p) - logit(model.prior);
 }
 
+const EARTH_M_PER_DEG = 111195;
+
+/** Total length of a polyline in metres (flat approximation, fine at city scale). */
+export function routeLength(points) {
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]];
+    const k = Math.cos((a[0] * Math.PI) / 180);
+    total += Math.hypot((b[0] - a[0]) * EARTH_M_PER_DEG, (b[1] - a[1]) * EARTH_M_PER_DEG * k);
+  }
+  return total;
+}
+
 /** Distance in metres from a point to a polyline of [lat, lon] points (local flat projection). */
 export function distanceToLine(lat, lon, points) {
   if (!points.length) return Infinity;

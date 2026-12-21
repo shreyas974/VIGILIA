@@ -9,6 +9,7 @@ import { Resampler } from "./resample.js";
 
 let stream = null;
 let resampler = null;
+let rate = 0, revision = 0;
 
 async function load() {
   const response = await fetch("/models/yamnet_web.json", { credentials: "same-origin" });
@@ -27,15 +28,20 @@ self.onmessage = async ({ data }) => {
   try {
     if (data.type === "start") {
       stream = await load();
-      resampler = data.sampleRate === stream.params.sample_rate ? null : new Resampler(data.sampleRate, stream.params.sample_rate);
+      rate = data.sampleRate;
+      resampler = rate === stream.params.sample_rate ? null : new Resampler(rate, stream.params.sample_rate);
       self.postMessage({ type: "ready", threshold: stream.head.threshold });
-    } else if (data.type === "audio" && stream) {
+    } else if (data.type === "reset" && stream) {
+      revision = data.revision;
+      stream = new SoundStream(stream.yamnet, stream.head);
+      resampler = rate === stream.params.sample_rate ? null : new Resampler(rate, stream.params.sample_rate);
+    } else if (data.type === "audio" && stream && data.revision === revision) {
       const samples = resampler ? resampler.push(data.samples) : data.samples;
       const before = stream.computeMs.length;
       const frames = stream.push(samples);
       const computeMs = stream.computeMs.slice(before);
       stream.computeMs.length = 0;
-      if (frames.length || computeMs.length) self.postMessage({ type: "frames", frames, computeMs });
+      if (frames.length || computeMs.length) self.postMessage({ type: "frames", frames, computeMs, revision });
     }
   } catch (error) {
     self.postMessage({ type: "error", message: error.message });

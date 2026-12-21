@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dde7fb">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<title>Overview · VIGILIA</title>
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<link rel="stylesheet" href="/src/ui/walk-companion.css">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/area-search.js">
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/nearby.js">
+<link rel="modulepreload" href="/src/ui/area-picker.js">
+<link rel="modulepreload" href="/src/ui/map.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<link rel="modulepreload" href="/vendor/leaflet/leaflet.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/overview.js"></script>
+</head>
+<body class="app">
+<main class="content stack" id="main">
+ <a class="inbox-banner" id="inbox-banner" href="/contacts" hidden role="alert"></a>
+ <section class="glass pad walk-home" aria-labelledby="day-title">
+  <div class="walk-home-copy">
+   <p class="walk-home-label" data-walk-home="label">VIGILIA · WALK COMPANION</p>
+   <h1 id="day-title" data-walk-home="title">Let’s walk together.</h1>
+   <p data-walk-home="intro">Set a check-in, find nearby help, or get ready for your walk. You choose what to share.</p>
+   <div class="row-actions">
+    <a class="btn primary lg" href="/session" data-walk-home="start">Get ready to walk</a>
+    <a class="btn danger lg" href="tel:112" data-walk-home="emergency">Call 112</a>
+   </div>
+  </div>
+  <section class="guide-entry" data-guide-entry aria-label="VIGILIA Guide"></section>
+ </section>
+
+ <div class="split">
+  <section class="glass pad stack" aria-labelledby="route-title">
+   <div class="spread"><h2 id="route-title">Around you</h2><span class="chip tiny" id="here-live" hidden><span class="live-dot on" aria-hidden="true"></span><span id="here-text">Finding you…</span></span></div>
+   <p class="sub small" id="here-sub">The real streets around your live location. Your position stays on this device; only map images come from OpenStreetMap.</p>
+   <div class="map-wrap">
+    <div class="map-card live-map" id="here-map" role="region" aria-label="Street map around your live location"></div>
+    <div class="map-gate glass strong" id="here-gate">
+     <p class="small"><b>See the streets around you, live.</b> VIGILIA shows only your real location, never a made-up one.</p>
+     <button type="button" class="primary" id="here-on"><span data-icon="pin"></span>Show my live location</button>
+     <button type="button" class="ghost sm" id="here-type">Or type my area instead</button>
+    </div>
+    <button type="button" class="sm map-recenter" id="here-recenter" hidden><span data-icon="pin"></span>Back to me</button>
+   </div>
+   <div class="spread here-foot"><p class="tiny muted" id="here-help" aria-live="polite"></p><button type="button" class="sm" id="here-set" hidden><span data-icon="pin"></span><span class="label">Set where I am</span></button></div>
+  </section>
+  <div class="stack">
+   <section class="glass pad" aria-labelledby="circle-title">
+    <h2 id="circle-title">Your trusted circle</h2>
+    <p class="sub small" id="circle-count">Your trusted contacts</p>
+    <ul class="rows" id="circle"><li class="skeleton-row" aria-busy="true" aria-label="Loading"><span class="skeleton mid"></span><span class="skeleton short"></span></li></ul>
+    <p><a class="link-arrow" href="/contacts">Manage contacts</a></p>
+   </section>
+   <section class="glass pad tint-lime private" aria-labelledby="private-title">
+    <svg class="icon big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+    <div><h2 id="private-title">Private by design</h2><p class="small">Audio never recorded. Location stays on device.</p></div>
+   </section>
+  </div>
+ </div>
+
+ <section class="glass pad levels" aria-labelledby="levels-title">
+  <h2 id="levels-title">A proportionate response.</h2>
+  <div class="step"><span class="tag">L0</span><b>Monitor</b><span>Keep context active.</span></div>
+  <div class="step"><span class="tag">L1</span><b>Check in</b><span>Prompt a quick check-in.</span></div>
+  <div class="step"><span class="tag l2">L2</span><b>Record contact alert</b><span>Log an alert with your trusted circle.</span></div>
+  <div class="step"><span class="tag l3">L3</span><b>Ask approval</b><span>Get your confirmation before the next step.</span></div>
+  <div class="step"><span class="tag l4">L4</span><b>Confirm dialler</b><span>Open the dialler to call for help.</span></div>
+ </section>
+</main>
+</body>
+</html>

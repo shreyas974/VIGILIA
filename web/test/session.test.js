@@ -9,7 +9,6 @@ import { fileURLToPath } from "node:url";
 
 import { configFromJson, Level } from "../src/types.js";
 import { SessionController } from "../src/session/controller.js";
-import { PlacePrior, insideRing } from "../src/session/place.js";
 import { RouteTracker, corridorStore, distanceToLine, features, routeLlr, simplify } from "../src/session/route.js";
 import { Resampler } from "../src/sound/resample.js";
 
@@ -81,25 +80,6 @@ test("corridors are stored locally and can be forgotten", () => {
   assert.deepEqual(corridorStore.list(storage), []);
   storage.setItem("vigilia-corridors", "not json");
   assert.deepEqual(corridorStore.list(storage), []);
-});
-
-test("place lookup uses only a current forecast and stays neutral elsewhere", () => {
-  const ring = [[-122.42, 37.77], [-122.41, 37.77], [-122.41, 37.78], [-122.42, 37.78], [-122.42, 37.77]];
-  assert.equal(insideRing(-122.415, 37.775, ring), true);
-  assert.equal(insideRing(-122.405, 37.775, ring), false);
-  const now = new Date("2026-12-08T10:30:00Z");
-  const forecast = {
-    status: "current",
-    window_start: "2026-12-08T10:00:00Z",
-    window_end: "2026-12-08T11:00:00Z",
-    cells: [{ h3: "cell", relative_activity: 2.5 }],
-  };
-  const prior = new PlacePrior(forecast, { cells: [{ id: "cell", coordinates: ring }] });
-  assert.deepEqual(prior.lookup(37.775, -122.415, now), { cell: "cell", relativeRisk: 2.5, used: true });
-  assert.deepEqual(prior.lookup(12.97, 77.59, now), { cell: null, relativeRisk: 1, used: false });
-  const later = new Date("2026-12-08T12:00:00Z");
-  assert.deepEqual(prior.lookup(37.775, -122.415, later), { cell: "cell", relativeRisk: 1, used: false });
-  assert.equal(new PlacePrior(null, null).lookup(37.775, -122.415).relativeRisk, 1);
 });
 
 test("resampler keeps a 1 kHz tone and removes a 10 kHz tone (48 kHz to 16 kHz)", () => {

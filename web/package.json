@@ -8,5 +8,10 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "firebase": "^13.4.0",
+    "leaflet": "^1.9.4",
+    "three": "^0.187.0"
   }
 }

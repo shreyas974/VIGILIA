@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dde7fb">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<title>Help · VIGILIA</title>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/help.js"></script>
+</head>
+<body class="app">
+<main class="content" id="main">
+ <section class="glass pad stack" aria-labelledby="title">
+  <div class="spread"><div><h1 id="title">Help</h1><p class="sub">Find answers about VIGILIA and how it works.</p></div></div>
+  <div class="split help-layout">
+   <section class="glass strong pad-s" aria-labelledby="faq-title">
+    <h2 id="faq-title">Frequently asked questions</h2>
+    <div class="faq">
+     <details><summary>What can VIGILIA do?<span data-icon="chevron"></span></summary><p>It runs VIGILIA's decision engine on sound and your walk: live, through your microphone and location. You see when it would check on you, how it explains itself, and that the next steps stay yours. It also keeps a trusted circle that sees your help requests, and finds nearby hospitals, police stations and pharmacies across the Bengaluru districts.</p></details>
+     <details open><summary>Does it call emergency services?<span data-icon="chevron"></span></summary><p>No. AI never calls emergency services. In a live session, confirming an emergency opens your phone's dialler with 112 and you make the call. In a real emergency, call 112.</p></details>
+     <details><summary>Why no Bengaluru forecast?<span data-icon="chevron"></span></summary><p>No public Indian data records when and where incidents happen, so VIGILIA does not pretend to forecast danger in any Indian city. The tested place-and-time model used San Francisco data.</p></details>
+     <details><summary>What if a sensor is missing?<span data-icon="chevron"></span></summary><p>A missing sensor adds no evidence, and VIGILIA becomes less certain, so it may ask a quick check-in a little more often. It never treats a missing sensor as danger.</p></details>
+     <details><summary>Are my contacts notified?<span data-icon="chevron"></span></summary><p>Only when you ask for help yourself in a live session (“I need help”, help options at a check-in, or confirming an emergency). Your accepted contacts then see it in their VIGILIA app, with your location if you approve. It is not an SMS or a call, so call 112 in an emergency. Alerts the engine raises on its own are never delivered.</p></details>
+     <details><summary>Where does the session sound come from?<span data-icon="chevron"></span></summary><p>Sessions listen through your microphone. The sound is analysed on your device and never recorded or sent; only the highest evidence score of each 5-second update reaches the decision engine.</p></details>
+     <details><summary>How do I delete my data?<span data-icon="chevron"></span></summary><p>Go to Settings, then Delete account. Your profile, trusted-contact links, alerts and sessions are removed.</p></details>
+    </div>
+   </section>
+   <aside class="glass strong pad-s stack">
+    <h2>Nearby help</h2>
+    <a class="btn" href="/nearby"><span data-icon="nearby"></span>Nearby help</a>
+    <a class="btn" href="/contacts"><span data-icon="contacts"></span>Your trusted circle</a>
+    <a class="btn danger" href="tel:112"><span data-icon="phone"></span>Call 112</a>
+   </aside>
+  </div>
+ </section>
+</main>
+</body>
+</html>

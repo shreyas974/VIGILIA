@@ -1,0 +1,217 @@
+/**
+ * The Guide's state, without the DOM (panel.js draws it). Taps and voice lead to the same picture
+ * cards; a card opens its screen only when the person taps Open, and only an allowlisted one. The
+ * 112 card is never read aloud by itself. Voice never starts while a live session is running or
+ * starting (`isBlocked`), and stop, close or hiding the page end listening and speaking and forget
+ * what was heard. Only the last phrase is kept, shortened and with long numbers hidden.
+ */
+
+import { CARDS, ROUTES, isAllowedRoute, redactTranscript, routeIntent, WALK_MINUTES } from "./intents.js";
+import * as realSpeech from "./speech.js";
+import { localeFor } from "./speech.js";
+import { say } from "./strings.js";
+
+/** A state message as a strings.js key: "voice.denied" stays, "choose" is "message.choose". */
+export const messageKey = (message) => (message.includes(".") ? message : `message.${message}`);
+
+import { voiceAction } from "./voice-actions.js";
+
+const initial = (mode) => ({
+  mode,
+  phase: "choose", // choose | listening | result | preview | emergency | blocked
+  selected: null,
+  heard: null,
+  minutes: null,
+  note: null,
+  message: null,
+  choices: [...CARDS],
+  voice: null, // last on-device recognition answer: available, downloadable, downloading, unavailable, unsupported, denied, nomatch
+  locale: null,
+  speakOn: false,
+});
+
+/**
+ * `mode` is "app" (signed in) or "public" (the landing page). `navigate(path)` is called only from
+ * open(). `onChange(state)` gets a copy after every change. `speech` defaults to ./speech.js.
+ */
+export function createGuide({ env = globalThis, speech = realSpeech, mode = "app", getLang = () => "en", isBlocked = () => false, navigate, onCommand = () => false, onChange = () => {} }) {
+  let state = initial(mode);
+  let listener = null;
+  let pending = null;
+  const speakers = new Map();
+
+  const locale = () => localeFor(getLang());
+  const speaker = () => {
+    const at = locale();
+    if (!speakers.has(at)) speakers.set(at, speech.createSpeaker(env, at));
+    return speakers.get(at);
+  };
+  const set = (changes) => {
+    state = { ...state, ...changes };
+    onChange({ ...state, choices: [...state.choices] });
+  };
+  /** Say a prompt aloud, only when the person switched reading aloud on and nothing is listening. */
+  const prompt = (key) => {
+    if (!isBlocked() && state.speakOn && state.phase !== "listening") speaker().speak(say(getLang(), key));
+  };
+  const cancelListening = () => {
+    const active = listener;
+    listener = null;
+    if (active?.listening) active.cancel();
+  };
+
+  function show(intent, { note = null, minutes = null } = {}) {
+    if (!CARDS.includes(intent)) {
+      set({ phase: "choose", selected: null, note: null, minutes: null, message: null, choices: [...CARDS] });
+      return;
+    }
+    pending = { intent, note, minutes, at: Date.now() };
+    set({ phase: mode === "public" ? "preview" : "result", selected: intent, note, minutes, message: null });
+    prompt(`say.${intent}`);
+  }
+
+  function understood(text) {
+    const cmd = voiceAction(text);
+    if (cmd === "open" && pending && Date.now()-pending.at <= 25000) {
+      const planned = pending;
+      pending = null;
+      openRoute(planned.intent, planned.minutes);
+      return;
+    }
+    const resultOverride = cmd && onCommand(cmd);
+    if (resultOverride) {
+      pending = null;
+      cancelListening();
+      const message = typeof resultOverride === "string" ? resultOverride : "message.done";
+      set({ phase:"choose", message, heard:null, selected:null, note:null, minutes:null });
+      prompt(messageKey(message));
+      return;
+    }
+    pending = null;
+    const heard = redactTranscript(text);
+    const result = routeIntent(text);
+    if (result.kind === "emergency") set({ phase: "emergency", selected: null, heard, note: result.note ?? null, message: null });
+    else if (result.kind === "go") {
+      set({ heard });
+      show(result.intent, { note: result.note ?? null, minutes: result.minutes });
+    } else {
+      const message = result.kind === "empty" ? "voice.nomatch" : result.choices.length < CARDS.length ? "choose" : "notUnderstood";
+      set({ phase: "choose", selected: null, heard, note: null, message, choices: result.choices ?? [...CARDS] });
+      prompt(messageKey(message));
+    }
+  }
+
+  function onState(name, detail) {
+    if (name === "idle") listener = null;
+    if (name === "checking") set({ message: "talk.checking" });
+    else if (name === "listening") set({ phase: "listening", message: null });
+    else if (name === "unavailable") set({ voice: detail ?? "unavailable", message: `voice.${detail === "unsupported" ? "unsupported" : detail ?? "unavailable"}` });
+    else if (name === "denied" || name === "nomatch") set({ voice: name, message: `voice.${name}` });
+    else if (name === "idle" && state.phase === "listening") set({ phase: "choose" });
+  }
+
+  function openRoute(intent, minutes) {
+    const route = ROUTES[intent];
+    if (!isAllowedRoute(route)) return;
+    pending = null;
+    cancelListening();
+    speaker().stop();
+    const destination = intent === "walk" && WALK_MINUTES.includes(minutes) ? `${route}?checkin=${minutes}` : route;
+    navigate?.(mode === "public" ? `/login?next=${encodeURIComponent(destination)}` : destination);
+  }
+
+  return {
+    get state() {
+      return { ...state, choices: [...state.choices] };
+    },
+    /** A picture card was tapped (or a phrase named it). */
+    pick(intent) {
+      cancelListening(); // a tap while listening ends the listening
+      show(intent);
+    },
+    setMinutes(minutes) {
+      if (state.selected === "walk" && ["preview", "result"].includes(state.phase) && WALK_MINUTES.includes(minutes)) {
+        const selected = state.minutes === minutes ? null : minutes;
+        pending = { intent:"walk", minutes:selected, at:Date.now() };
+        set({ minutes:selected });
+      }
+    },
+    /** Open the shown card's screen: the only way the Guide navigates. */
+    open() {
+      if (!["result", "preview"].includes(state.phase)) return;
+      openRoute(state.selected, state.minutes);
+    },
+    /** Show the 112 card (never spoken by itself). */
+    emergency() {
+      pending = null;
+      cancelListening();
+      set({ phase: "emergency", selected: null, message: null });
+    },
+    /** Read the 112 card aloud: only on the person's tap. */
+    readEmergency: () => !isBlocked() && speaker().speak(say(getLang(), "emergency.read")),
+    readIntro: () => prompt("guide.intro"),
+    back: () => { pending=null; set({ phase: "choose", selected: null, note: null, minutes: null, message: null, choices: [...CARDS] }); },
+    /** Push to talk. False when voice cannot start (the pictures still work). */
+    async talk() {
+      if (state.phase === "listening") return false;
+      if (isBlocked()) {
+        set({ phase: "blocked", message: null });
+        return false;
+      }
+      speaker().stop(); // never listen to our own voice
+      cancelListening();
+      set({ locale: locale(), heard: null, note: null, message: null });
+      // Events from a listener that was cancelled or replaced are ignored.
+      const own = speech.createListener(env, {
+        locale: locale(),
+        onState: (name, detail) => {
+          if (listener === own) onState(name, detail);
+        },
+        onResult: (text) => {
+          if (listener === own) { cancelListening(); understood(text); }
+        },
+      });
+      listener = own;
+      const started = await own.start();
+      if (started) set({ voice: "available" });
+      return started;
+    },
+    /** Download the on-device language pack: only from the person's tap. */
+    async install() {
+      const at = locale();
+      const ok = await speech.installLanguage(env, at);
+      const voice = await speech.recognitionSupport(env, at);
+      set({ locale: at, voice, message: ok && voice === "available" ? "voice.installed" : ok ? `voice.${voice}` : "voice.installFailed" });
+      return ok;
+    },
+    /** Check, without listening, whether on-device voice is ready for the current language. */
+    async checkVoice() {
+      const at = locale();
+      const voice = await speech.recognitionSupport(env, at);
+      set({ locale: at, voice });
+      return voice;
+    },
+    setSpeak(on) {
+      if (!on) speaker().stop();
+      set({ speakOn: Boolean(on) });
+    },
+    canSpeak: () => speaker().canSpeak(),
+    /** Stop listening and speaking now, and forget what was heard. */
+    stop() {
+      pending = null;
+      cancelListening();
+      for (const s of speakers.values()) s.stop();
+      speaker().stop();
+      set({ heard: null, phase: state.phase === "listening" ? "choose" : state.phase });
+    },
+    /** The panel closed: stop everything and start again from the pictures. */
+    close() {
+      this.stop();
+      set({ ...initial(mode), speakOn: state.speakOn, voice: state.voice });
+    },
+    /** The page was hidden or left: as close(). */
+    pageHidden() {
+      this.close();
+    },
+  };
+}

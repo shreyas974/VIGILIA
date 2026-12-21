@@ -1,0 +1,54 @@
+// The Kannada dictionary (web/src/i18n-kn.js): every entry is Kannada, the number patterns work,
+// and the main pages' text is covered.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { KN, KN_PATTERNS } from "../src/i18n-kn.js";
+
+const web = join(dirname(fileURLToPath(import.meta.url)), "..");
+const KANNADA = /[ಀ-೿]/;
+
+test("every entry is Kannada and keeps the numbers of its English", () => {
+  for (const [english, kannada] of Object.entries(KN)) {
+    assert.match(kannada, KANNADA, english);
+    for (const n of english.match(/\d+(\.\d+)?/g) ?? []) assert.ok(kannada.includes(n), `${english}: number ${n} lost`);
+    for (const code of ["112", "L1", "L4", "VIGILIA"]) if (english.includes(code)) assert.ok(kannada.includes(code), `${english}: ${code} lost`);
+  }
+});
+
+test("text with numbers is translated by pattern", () => {
+  const sample = (english) => {
+    const hit = KN_PATTERNS.find(([p]) => p.test(english));
+    return hit ? hit[1](...english.match(hit[0]).slice(1)) : null;
+  };
+  assert.equal(sample("3 check-ins"), "3 ಚೆಕ್-ಇನ್");
+  assert.equal(sample("12 min"), "12 ನಿಮಿಷ");
+  assert.equal(sample("Live · ±10 m · just now"), "ಲೈವ್ · ±10 m · ಈಗಷ್ಟೇ");
+  assert.match(sample("Help request sent to 2 contacts in their VIGILIA app. They see it when VIGILIA is open; it is not an SMS or a call, so call 112 if you are in danger."), /112/);
+  assert.match(sample("Help request sent to 1 of 3 contacts in their VIGILIA app; the others could not be reached. Sent is not seen, so call 112 if you are in danger."), /3 ರಲ್ಲಿ 1 .*112/);
+  assert.match(sample("Nearest police station: Nelamangala Rural Police station, 5.4 km · Nearest hospital: BGS Medical College Hospital, 3.3 km"), /5\.4 km.*3\.3 km/);
+  assert.match(sample("Asha asked for help. Open Contacts to see where they are; in an emergency, call 112."), /^Asha .*112/);
+});
+
+test("the main pages' text has Kannada", () => {
+  const pages = ["index", "login", "signup", "setup", "app", "session", "nearby", "contacts", "activity", "settings", "help"];
+  const strings = new Set();
+  for (const page of pages) {
+    const html = readFileSync(join(web, `${page}.html`), "utf8")
+      .replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, "")
+      .replace(/<title>([^<]*) · VIGILIA<\/title>/g, "<title>$1</title>") // the tab title's own part
+      .replace(/<(\w+)\b[^>]*data-(?:street-copy|walk-home)="[^"]+"[^>]*>[^<]*<\/\1>/g, "")
+      .replace(/<!--[\s\S]*?-->/g, "");
+    for (const m of html.matchAll(/>([^<>]+)</g)) {
+      const text = m[1].replace(/\s+/g, " ").trim().replace(/&amp;/g, "&");
+      if (/[a-z]{3}/i.test(text) && !/^(VIGILIA|SHREYAS|AUPRC|v\d|English$)/.test(text)) strings.add(text);
+    }
+  }
+  const missing = [...strings].filter((s) => !(s in KN) && !KN_PATTERNS.some(([p]) => p.test(s)));
+  assert.ok(missing.length <= 0.03 * strings.size, `${missing.length} of ${strings.size} untranslated:\n${missing.join("\n")}`);
+  assert.ok(readdirSync(web).includes("index.html"));
+});

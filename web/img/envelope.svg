@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="An envelope with a tick">
+ <defs><linearGradient id="e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfdcff"/><stop offset="1" stop-color="#7d9cf2"/></linearGradient>
+ <filter id="b"><feGaussianBlur stdDeviation="6"/></filter></defs>
+ <ellipse cx="96" cy="136" rx="70" ry="8" fill="#5b84ff" opacity="0.25" filter="url(#b)"/>
+ <rect x="28" y="46" width="136" height="88" rx="14" fill="url(#e)" stroke="#ffffff" stroke-width="3"/>
+ <path d="M30 52 L96 100 L162 52" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" opacity="0.9"/>
+ <path d="M30 130 L80 92 M162 130 L112 92" stroke="#ffffff" stroke-width="3" opacity="0.6"/>
+ <circle cx="156" cy="40" r="24" fill="#e9f3a0" stroke="#ffffff" stroke-width="3"/>
+ <path d="m144 40 8 8 16-16" fill="none" stroke="#0b1533" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

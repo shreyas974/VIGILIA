@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dde7fb">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<title>Trusted circle · VIGILIA</title>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/nearby.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/contacts.js"></script>
+</head>
+<body class="app">
+<main class="content stack" id="main">
+ <section class="glass pad stack inbox-panel" id="inbox-panel" aria-labelledby="inbox-title" aria-live="polite" hidden>
+  <div class="spread">
+   <div class="inbox-head"><span class="urgent-dot" aria-hidden="true"></span><h2 id="inbox-title">Help requests</h2><span class="chip prototype num" id="inbox-count">0</span></div>
+   <div class="row-actions">
+    <button type="button" class="sm" id="clear-inbox" hidden>Clear all</button>
+    <button type="button" class="sm" id="notify-me" hidden><span data-icon="bell"></span>Notify me in this browser</button>
+   </div>
+  </div>
+  <p class="sub small">From people you look out for. Call them or 112, and go to them if you can: VIGILIA cannot reach them for you, and it only shows these while it is open.</p>
+  <ul class="rows inbox" id="inbox"></ul>
+ </section>
+ <section class="glass pad stack" aria-labelledby="title">
+  <div class="page-head"><div><div class="head-chips"><h1 id="title">Your trusted circle</h1></div><p class="sub">People who see your help requests in their VIGILIA app.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+  <p class="note"><span data-icon="info"></span>Only contacts who accepted your invitation receive anything, and only when you ask for help in a live session. Alerts the engine raises on its own are only recorded.</p>
+  <div class="split contact-board">
+   <section class="glass strong pad-s stack" aria-label="Your contacts">
+    <button type="button" class="primary" id="add"><span data-icon="plus"></span>Add contact</button>
+    <ul class="rows" id="list"><li class="skeleton-row" aria-busy="true" aria-label="Loading"><span class="skeleton mid"></span><span class="skeleton short"></span></li><li class="skeleton-row" aria-busy="true" aria-label="Loading"><span class="skeleton mid"></span><span class="skeleton short"></span></li></ul>
+   </section>
+   <section class="glass strong pad-s stack" id="invite-panel" aria-labelledby="invite-title">
+    <h2 id="invite-title">Invite a contact</h2>
+    <form class="form" id="invite">
+     <label class="field">Name<span class="input"><input name="name" maxlength="60" placeholder="Enter name" required autocomplete="off"></span></label>
+     <button class="primary" type="submit"><span data-icon="link"></span>Create one-time invitation</button>
+    </form>
+    <div id="made" class="stack" hidden>
+     <p class="small">Send this link to them yourself. It works once and expires in 7 days. VIGILIA never emails or texts anyone.</p>
+     <p class="chip blue tiny wrap" id="link"></p>
+     <button type="button" id="share"><span data-icon="share"></span>Share the link yourself</button>
+    </div>
+   </section>
+  </div>
+ </section>
+ <section class="glass pad stack" aria-labelledby="guard-title">
+  <h2 id="guard-title">You look out for</h2>
+  <ul class="rows" id="guarding"><li class="muted">Nobody yet. When someone invites you, open their link.</li></ul>
+ </section>
+</main>
+</body>
+</html>

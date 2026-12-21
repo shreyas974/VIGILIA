@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dde7fb">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/public.css">
+<title>VIGILIA</title>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/action.js"></script>
+</head>
+<body>
+<span class="lang-slot lang-float"></span>
+<main class="card-page">
+ <div class="card-top"><a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><defs><linearGradient id="lg-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b84ff"/><stop offset="1" stop-color="#1a44d1"/></linearGradient></defs><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="url(#lg-b)"/></svg>VIGILIA</a></div>
+ <section class="center-card glass strong" aria-labelledby="title">
+  <img src="/img/envelope.svg" alt="" width="200" height="150">
+  <h1 id="title">One moment…</h1>
+  <p class="sub" id="sub">Checking your link.</p>
+  <form class="form" id="reset" hidden>
+   <label class="field"><span class="visually-hidden">New password</span><span class="input"><input name="password" type="password" autocomplete="new-password" placeholder="New password (8 or more characters)" minlength="8" required></span></label>
+   <label class="field"><span class="visually-hidden">Confirm new password</span><span class="input"><input name="confirm" type="password" autocomplete="new-password" placeholder="Confirm new password" required></span></label>
+   <p class="error" id="error" role="alert" hidden></p>
+   <button class="primary lg wide" type="submit">Save new password</button>
+  </form>
+  <a class="btn primary lg" href="/login" id="next" hidden>Continue</a>
+ </section>
+</main>
+</body>
+</html>

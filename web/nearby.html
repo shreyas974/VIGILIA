@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dde7fb">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<title>Nearby help · VIGILIA</title>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/area-search.js">
+<link rel="modulepreload" href="/src/assistant-guard.js">
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/guide/controller.js">
+<link rel="modulepreload" href="/src/guide/icons.js">
+<link rel="modulepreload" href="/src/guide/intents.js">
+<link rel="modulepreload" href="/src/guide/panel.js">
+<link rel="modulepreload" href="/src/guide/speech.js">
+<link rel="modulepreload" href="/src/guide/spoken-clips.js">
+<link rel="modulepreload" href="/src/guide/strings.js">
+<link rel="modulepreload" href="/src/guide/voice-actions.js">
+<link rel="modulepreload" href="/src/guide/voice-startup.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/nearby.js">
+<link rel="modulepreload" href="/src/session/check-in-plan.js">
+<link rel="modulepreload" href="/src/ui/area-picker.js">
+<link rel="modulepreload" href="/src/ui/assistant.js">
+<link rel="modulepreload" href="/src/ui/map.js">
+<link rel="modulepreload" href="/src/ui/motion.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<link rel="modulepreload" href="/vendor/leaflet/leaflet.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/nearby.js"></script>
+</head>
+<body class="app">
+<main class="content" id="main">
+ <section class="glass pad stack" aria-labelledby="title">
+  <div class="page-head"><div><h1 id="title">Nearby help</h1><p class="sub">Find nearby hospitals, police and pharmacies anywhere in the Bengaluru districts.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+  <div class="nearby-toolbar">
+  <div class="segments" role="group" aria-label="Kind of place">
+   <button type="button" aria-pressed="true" data-kind="hospital"><span data-icon="cross"></span>Hospitals</button>
+   <button type="button" aria-pressed="false" data-kind="police"><span data-icon="shield"></span>Police</button>
+   <button type="button" aria-pressed="false" data-kind="pharmacy"><span data-icon="pill"></span>Pharmacies</button>
+  </div>
+  <div class="row-actions"><button type="button" id="locate" aria-pressed="false"><span data-icon="pin"></span><span class="label">Follow my location live</span></button>
+    <button type="button" class="ghost sm" id="pick">Or set where I am (type an area)</button></div>
+  </div>
+  <div class="split">
+   <div class="map-wrap">
+    <div class="map-card live-map glass strong" id="map" role="region" aria-label="Street map of nearby help"></div>
+    <span class="map-live chip" id="live" hidden><span class="live-dot on" aria-hidden="true"></span><span id="live-text">Finding you…</span></span>
+    <button type="button" class="sm map-recenter" id="recenter" hidden><span data-icon="pin"></span>Back to me</button>
+   </div>
+   <div class="stack">
+    <ul class="rows places" id="places"></ul>
+
+   </div>
+  </div>
+  <div class="row-actions tiny-notes">
+   <span class="note tiny"><span data-icon="info"></span><span id="where">Showing places around MG Road (a sample point).</span></span>
+   <span class="note tiny"><span data-icon="layers"></span>Map images from OpenStreetMap</span>
+   <span class="note tiny"><span data-icon="pin"></span>Your position stays on this device.</span>
+  </div>
+ </section>
+</main>
+</body>
+</html>

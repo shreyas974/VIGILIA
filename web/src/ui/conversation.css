@@ -1,0 +1,51 @@
+@font-face{font-family:VigiliaInter;src:url(/fonts/inter-regular.woff2) format("woff2");font-weight:400 650;font-display:swap}
+@font-face{font-family:VigiliaInter;src:url(/fonts/inter-black.woff2) format("woff2");font-weight:700 900;font-display:swap}
+:root{color-scheme:dark;--bg:#0c201a;--panel:#132e24;--gold:#ffd591;--cream:#fff1da;--copy:#c5dccc;--line:#547465;font-family:VigiliaInter,Arial,sans-serif;background:var(--bg);color:var(--cream)}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 78% 0,#254337,transparent 58%)} [hidden]{display:none!important} 
+.top,main{width:min(1160px,calc(100% - 32px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}
+.top{flex-wrap:wrap}.top nav{display:flex;align-items:center;gap:12px}.app-link{color:var(--cream);display:inline-flex;align-items:center;min-height:44px}.brand{color:var(--cream);font-size:1.05rem;text-decoration:none;font-weight:850;letter-spacing:.07em}.brand span{color:var(--gold);font-size:.67rem;margin-left:8px}.emergency,.choice{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border-radius:10px;color:#fff2e4;background:#893f39;font-weight:750;text-decoration:none;white-space:nowrap}
+.hero,.conversation{border:1px solid var(--line);border-radius:24px;background:#162e25b8;padding:clamp(18px,4vw,50px)}.hero{display:grid;grid-template-columns:1fr .92fr;align-items:center;gap:18px}.eyebrow{color:var(--gold);font-weight:760;letter-spacing:.13em;font-size:.8rem}
+h1{margin:.22em 0;font-size:clamp(3rem,7vw,5.4rem);line-height:.96;letter-spacing:-.075em}h2{margin:0}.lede{font-size:clamp(1.05rem,2.35vw,1.35rem);max-width:36ch}.privacy,.minor,#hint{color:var(--copy);max-width:45ch;line-height:1.48}.minor{font-size:.84rem}
+button{font:inherit;font-weight:750;min-height:48px;border-radius:12px;border:1px solid var(--gold);color:#172e24;background:var(--gold);padding:9px 16px;cursor:pointer;margin:4px 4px 0 0}button:disabled{opacity:.64;cursor:wait}#stop,#interrupt{border-color:var(--line);color:var(--cream);background:#1f4738}
+:focus-visible{outline:3px solid #ffedc8;outline-offset:4px}.visual{text-align:center;min-width:0}.visual p{margin:6px auto}#state{color:var(--gold);font-weight:760}
+.orb-wrap{display:grid;place-items:center; width:min(100%,340px);aspect-ratio:1;margin:0 auto;position:relative;isolation:isolate}.orbit{position:absolute;inset:6%;border:1px solid #8aceae55;border-radius:50%;box-shadow:0 0 2px #afef84,inset 0 0 50px #61af8236}.orbit:before,.orbit:after{content:"";position:absolute;inset:9%;border:1px solid #e6c48461;border-radius:50%}.orbit:after{inset:-5%;border-color:#78a98a40}
+.orb{width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 38% 32%,#fff2c1 0%,#d9bc76 18%,#46856d 58%,#183d30 74%);box-shadow:0 0 62px #accca357,inset -10px -12px 40px #0c2b20;transform:scale(calc(1 + var(--signal,0)*.18));transition:transform .12s ease}
+.visual[data-state=speaking] .orb{background:radial-gradient(ellipse at 35% 33%,#fff2bf 0%,#e7ad64 36%,#9b6540 63%,#294638 80%)} .visual[data-state=thinking] .orb{animation:breathe 1.35s ease-in-out infinite alternate}@keyframes breathe{to{transform:scale(.91);opacity:.75}}
+.conversation{margin:18px 0 30px;padding:clamp(14px,3vw,31px)}.record-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}#timing{color:var(--copy);font-size:.8rem}.line{border-top:1px solid var(--line);padding:11px 0;margin-top:10px}.line p{margin:.3em 0 0;overflow-wrap:anywhere}.line b{color:var(--gold);font-size:.83rem}.choice{margin-top:10px}
+.secondary{background:#1f4738;border-color:var(--line);color:var(--cream)}.voice-pref{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--cream);font-size:.95rem}.voice-pref input{width:22px;height:22px;accent-color:var(--gold)}.practice{border-color:#92754f}.practice-tag{color:var(--gold);font-size:.73rem;letter-spacing:.1em;font-weight:750}.practice-step{font-size:1.2rem;line-height:1.55;max-width:48ch}.practice button{margin-bottom:.5rem}.visual[data-state=practice] .orb{box-shadow:0 0 68px #ffc78573,inset -10px -12px 40px #322c23}
+@media(max-width:690px){.hero{grid-template-columns:1fr}.orb-wrap{width:min(70%,240px)}h1{font-size:clamp(2.5rem,12vw,4.6rem)}}
+@media(prefers-reduced-motion:reduce){.orb,.visual[data-state=thinking] .orb{animation:none;transform:none;transition:none}}
+
+/* The AI companion lives next to the same features as the signed-in dashboard. */
+.companion-layout{width:min(1320px,calc(100% - 32px));margin:auto;display:grid;grid-template-columns:214px minmax(0,1fr);gap:20px;align-items:start}
+.top{width:min(1320px,calc(100% - 32px))}
+.companion-layout main{width:100%;min-width:0}
+.companion-sidebar{position:sticky;top:16px;padding:13px;background:linear-gradient(150deg,#24473b,#132e24 72%);border:1px solid var(--line);border-radius:20px}
+.companion-menu summary{display:none}
+.companion-sidebar nav{display:grid;gap:3px}
+.companion-sidebar a{display:flex;align-items:center;min-height:44px;padding:8px 11px;border-radius:10px;color:var(--cream);font-weight:650;text-decoration:none}
+.companion-sidebar a[aria-current=page]{background:var(--gold);color:#173128}
+.companion-sidebar a:hover:not([aria-current]){background:#38604e}
+.pet-scene{display:grid;place-items:center;width:min(100%,365px);margin:0 auto;isolation:isolate}
+.guardian-pet{display:block;width:100%;height:auto;overflow:visible}
+.pet-head,.pet-tail,.pet-jaw,.pet-ear{transform-box:fill-box;transform-origin:center;transition:transform .22s ease}
+.visual[data-state=listening] .pet-head{transform:rotate(-6deg) translateY(-3px)}
+.visual[data-state=listening] .pet-ear-left{transform:rotate(-11deg)}
+.visual[data-state=listening] .pet-ear-right{transform:rotate(7deg)}
+.visual[data-state=thinking] .pet-head{transform:rotate(5deg)}
+.visual[data-state=speaking] .pet-head{transform:translateY(calc(-3px - var(--signal,0)*4px))}
+.visual[data-state=speaking] .pet-jaw{animation:pet-talk .38s ease-in-out infinite alternate}
+.visual[data-state=practice] .pet-tail{animation:pet-wag .58s ease-in-out infinite alternate;transform-origin:12% 80%}
+@keyframes pet-talk{from{transform:scaleY(.65)}to{transform:scaleY(1.24) translateY(2px)}}
+@keyframes pet-wag{to{transform:rotate(-13deg)}}
+@media(max-width:870px){
+ .companion-layout{grid-template-columns:1fr;gap:12px}
+ .companion-sidebar{position:static;padding:7px 12px}
+ .companion-menu summary{display:list-item;cursor:pointer;padding:11px 0;font-weight:760;color:var(--gold)}
+ .companion-menu:not([open])>nav{display:none}
+ .companion-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-bottom:8px}
+}
+@media(max-width:690px){.pet-scene{width:min(100%,248px)}}
+@media(prefers-reduced-motion:reduce){.pet-scene svg *{animation:none!important;transition:none!important;transform:none!important}}
+
+.stop-confirmation{width:fit-content;margin:10px 0 0;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:#214938;color:var(--cream);font-size:.92rem;font-weight:680}
