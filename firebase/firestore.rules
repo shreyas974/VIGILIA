@@ -1,0 +1,326 @@
+rules_version = '2';
+
+// VIGILIA's Firestore rules. The app runs on Firebase's free plan with no server code, so these
+// rules are the backend: every write the app makes (web/src/backend.js) is checked here, and a
+// modified client can do no more than the app itself.
+//
+//   users/{uid}                       profile: name, language, demo agreed     owner
+//   users/{uid}/contacts/{contactId}  trusted contacts and their status        owner reads; see below
+//   users/{uid}/sessions/{sessionId}  decision records of a session          owner, allowlisted fields
+//   users/{uid}/guarding/{ownerUid}   people this user agreed to look out for owner reads
+//   users/{uid}/limits/{kind}         write counters (alerts, invites,       owner, rate limits
+//                                     sessions, profile)
+//   alerts/{alertId}                  alerts (delivered only for help         owner
+//                                     requests in live sessions)
+//   users/{uid}/inbox/{alertId}       help requests delivered to this person  recipient reads
+//   invites/{inviteId}                pending invitations, id = sha256(code)  read by id, never listed
+//
+// Trusted contacts opt in (ADR-0002, P9): only the invited person can mark a contact "accepted",
+// in the same write that uses up a valid, unexpired invitation and records the link on their side.
+// Delivery (live sessions, help requests only) goes to the inbox of each accepted contact, and
+// the inbox rule checks that acceptance again, so P9 holds there too.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function shortText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    function contactPath(ownerUid, contactId) {
+      return /databases/$(database)/documents/users/$(ownerUid)/contacts/$(contactId);
+    }
+
+    function invitePath(inviteId) {
+      return /databases/$(database)/documents/invites/$(inviteId);
+    }
+
+    function alertPath(alertId) {
+      return /databases/$(database)/documents/alerts/$(alertId);
+    }
+
+    function limitPath(uid) {
+      return /databases/$(database)/documents/users/$(uid)/limits/alerts;
+    }
+
+    // Per-person daily budgets keep one account from using up the free plan's 20,000 writes a
+    // day for everyone. A counted write must move its counter in the same request (`at` is the
+    // request time) and name itself in `last`, so one count can never cover a batch of writes.
+    function counted(uid, kind, id) {
+      let c = getAfter(/databases/$(database)/documents/users/$(uid)/limits/$(kind)).data;
+      return c.last == id && c.at == request.time;
+    }
+
+    // A counter step: the same window plus one (up to max), or a new window once it is over.
+    function counterStep(max, hours) {
+      let d = request.resource.data;
+      return exactly(d, ['windowStart', 'count', 'at', 'last'])
+        && d.at == request.time
+        && d.last is string && d.last.size() <= 64
+        && ((resource != null
+              && d.windowStart == resource.data.windowStart
+              && d.count == resource.data.count + 1
+              && d.count <= max)
+            || ((resource == null || request.time >= resource.data.windowStart + duration.value(hours, 'h'))
+              && d.windowStart == request.time
+              && d.count == 1));
+    }
+
+    // Seven days, with an hour's allowance for the phone's clock.
+    function inviteDeadline(t) {
+      return t is timestamp && t > request.time && t <= request.time + duration.value(169, 'h');
+    }
+
+    function reasons() {
+      return ['EXPECTED_COST', 'MANUAL_SOS', 'HUMAN_CONFIRMED', 'HELP_REPLY', 'OK_REPLY',
+              'SILENCE_CAP', 'PERSISTENCE_GATE', 'CHECK_PENDING', 'CHECK_COOLDOWN'];
+    }
+
+    // Reasons that mean the person asked for help themself: the only alerts ever delivered.
+    function deliverable() {
+      return ['MANUAL_SOS', 'HELP_REPLY', 'HUMAN_CONFIRMED'];
+    }
+
+    function validLocation(l) {
+      return l is map && exactly(l, ['lat', 'lon', 'accuracy'])
+        && l.lat is number && l.lat >= -90 && l.lat <= 90
+        && l.lon is number && l.lon >= -180 && l.lon <= 180
+        && l.accuracy is number && l.accuracy >= 0 && l.accuracy <= 100000;
+    }
+
+    function eventKinds() {
+      return ['start', 'check', 'reply_ok', 'reply_help', 'sos', 'alert', 'location_approved',
+              'location_declined', 'emergency_confirmed', 'dialler_opened', 'end'];
+    }
+
+    // Exactly these keys, no more and no fewer.
+    function exactly(data, keys) {
+      return data.keys().hasOnly(keys) && data.keys().hasAll(keys);
+    }
+
+    // A session record: decisions and timeline stored as columns, so the rules can check every
+    // level, reason and event kind against the allowlist. No audio, positions or free text.
+    function validSession(s) {
+      let d = s.decisions;
+      let e = s.events;
+      let n = d.time_s.size();
+      let m = e.time_s.size();
+      return s.keys().hasOnly(['decisions', 'events', 'demo', 'monitoringShare', 'highestLevel', 'checks', 'seconds', 'startedAt', 'savedAt'])
+        && s.keys().hasAll(['decisions', 'events', 'demo', 'monitoringShare', 'highestLevel', 'checks', 'seconds', 'savedAt'])
+        && d is map && exactly(d, ['time_s', 'level', 'reason', 'p'])
+        && d.time_s is list && d.level is list && d.reason is list && d.p is list
+        && n <= 5000 && d.level.size() == n && d.reason.size() == n && d.p.size() == n
+        && d.level.hasOnly([0, 1, 2, 3, 4])
+        && d.reason.hasOnly(reasons())
+        && e is map && exactly(e, ['time_s', 'kind'])
+        && e.time_s is list && e.kind is list
+        && m <= 500 && e.kind.size() == m
+        && e.kind.hasOnly(eventKinds())
+        && s.demo is bool
+        && s.monitoringShare is number && s.monitoringShare >= 0 && s.monitoringShare <= 1
+        && s.highestLevel in [0, 1, 2, 3, 4]
+        && s.checks is int && s.checks >= 0 && s.checks <= m
+        && s.seconds is number && s.seconds >= 0 && s.seconds <= 86400
+        && (!('startedAt' in s) || (s.startedAt is timestamp
+            && s.startedAt > request.time - duration.value(2, 'd')
+            && s.startedAt < request.time + duration.value(2, 'd')))
+        && s.savedAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow read: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'language', 'updatedAt', 'demoAcknowledged'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 60
+        && request.resource.data.language in ['en', 'kn']
+        && (!('demoAcknowledged' in request.resource.data) || request.resource.data.demoAcknowledged is bool)
+        && request.resource.data.updatedAt == request.time
+        && counted(uid, 'profile', uid);
+      allow delete: if owner(uid);
+
+      match /contacts/{contactId} {
+        allow read: if owner(uid);
+
+        // Inviting: a pending contact, written together with its invitation.
+        allow create: if owner(uid)
+          && exactly(request.resource.data, ['name', 'status', 'contactUid', 'invitedAt', 'expiresAt', 'inviteId'])
+          && shortText(request.resource.data.name, 60)
+          && request.resource.data.status == 'invited'
+          && request.resource.data.contactUid == null
+          && request.resource.data.invitedAt == request.time
+          && inviteDeadline(request.resource.data.expiresAt)
+          && request.resource.data.inviteId is string
+          && request.resource.data.inviteId.matches('[0-9a-f]{64}')
+          && counted(uid, 'invites', contactId);
+
+        // Accepting: only the invited person, never the inviter, while the invitation is valid;
+        // the invitation is used up and the link recorded on their side in the same write.
+        allow update: if signedIn() && request.auth.uid != uid
+          && resource.data.status == 'invited'
+          && resource.data.expiresAt > request.time
+          && exactly(request.resource.data, ['name', 'status', 'contactUid', 'invitedAt', 'acceptedAt'])
+          && request.resource.data.name == resource.data.name
+          && request.resource.data.invitedAt == resource.data.invitedAt
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.contactUid == request.auth.uid
+          && request.resource.data.acceptedAt == request.time
+          && exists(invitePath(resource.data.inviteId))
+          && !existsAfter(invitePath(resource.data.inviteId))
+          && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/guarding/$(uid));
+
+        // Removing: the owner; the contact themself (leaving); whoever uses up a pending
+        // invitation by declining it. Deleting what is already gone is harmless.
+        allow delete: if resource == null
+          || owner(uid)
+          || (signedIn() && resource.data.contactUid == request.auth.uid)
+          || (signedIn() && resource.data.status == 'invited'
+              && exists(invitePath(resource.data.inviteId))
+              && !existsAfter(invitePath(resource.data.inviteId)));
+      }
+
+      match /sessions/{sessionId} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid)
+          && sessionId.matches('[A-Za-z0-9_-]{1,64}')
+          && validSession(request.resource.data)
+          && counted(uid, 'sessions', sessionId);
+      }
+
+      match /guarding/{ownerUid} {
+        allow read: if owner(uid);
+        // Written by the contact when accepting, in the same write that marks them accepted.
+        allow create: if owner(uid)
+          && exactly(request.resource.data, ['ownerName', 'contactId', 'since'])
+          && shortText(request.resource.data.ownerName, 60)
+          && request.resource.data.contactId is string
+          && request.resource.data.since == request.time
+          && getAfter(contactPath(ownerUid, request.resource.data.contactId)).data.contactUid == uid
+          && getAfter(contactPath(ownerUid, request.resource.data.contactId)).data.status == 'accepted';
+        // Either person can end the link.
+        allow delete: if owner(uid) || (signedIn() && request.auth.uid == ownerUid);
+      }
+
+      // Help requests delivered to this person, from people whose invitation they accepted (P9:
+      // the `guarding` link exists only after their own acceptance). Each entry must belong to a
+      // delivered alert of its sender, sent to this person, in the last 10 minutes. The sender may
+      // add their location later (after approving sharing); the person reads and dismisses.
+      match /inbox/{alertId} {
+        function sentAlert() {
+          return get(alertPath(alertId)).data;
+        }
+        function guardsSender() {
+          return exists(/databases/$(database)/documents/users/$(uid)/guarding/$(request.auth.uid));
+        }
+        allow read: if owner(uid);
+        allow delete: if owner(uid) || (signedIn() && resource != null && resource.data.fromUid == request.auth.uid);
+        allow create: if signedIn() && guardsSender()
+          && request.resource.data.keys().hasOnly(['fromUid', 'fromName', 'level', 'reason', 'sessionId', 'createdAt', 'location', 'locationAt', 'locationTrail'])
+          && request.resource.data.keys().hasAll(['fromUid', 'fromName', 'level', 'reason', 'sessionId', 'createdAt', 'location', 'locationAt'])
+          && request.resource.data.fromUid == request.auth.uid
+          && shortText(request.resource.data.fromName, 60)
+          && request.resource.data.level in [2, 3, 4]
+          && request.resource.data.reason in deliverable()
+          && shortText(request.resource.data.sessionId, 64)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.location == null
+          && request.resource.data.locationAt == null
+          && (!('locationTrail' in request.resource.data) || (request.resource.data.locationTrail is list && request.resource.data.locationTrail.size() == 0))
+          && sentAlert().ownerUid == request.auth.uid
+          && sentAlert().delivered == true
+          && uid in sentAlert().recipientUids
+          && sentAlert().createdAt > request.time - duration.value(10, 'm');
+        allow update: if signedIn() && guardsSender()
+          && resource.data.fromUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['location', 'locationAt', 'locationTrail'])
+          && ((validLocation(request.resource.data.location)
+                && request.resource.data.locationAt == request.time
+                && (!('locationTrail' in request.resource.data)
+                    || (request.resource.data.locationTrail is list && request.resource.data.locationTrail.size() <= 30)))
+              || (request.resource.data.location == null
+                && request.resource.data.locationAt == null
+                && (!('locationTrail' in request.resource.data)
+                    || (request.resource.data.locationTrail is list && request.resource.data.locationTrail.size() == 0))));
+      }
+
+      // At most 10 alerts in an hour: every alert moves its counter in the same write.
+      match /limits/{kind} {
+        function newAlert(alertId) {
+          return alertId is string && !exists(alertPath(alertId)) && existsAfter(alertPath(alertId));
+        }
+        allow read: if owner(uid);
+        allow create: if owner(uid) && kind == 'alerts'
+          && exactly(request.resource.data, ['windowStart', 'count', 'last'])
+          && request.resource.data.windowStart == request.time
+          && request.resource.data.count == 1
+          && newAlert(request.resource.data.last);
+        allow update: if owner(uid) && kind == 'alerts'
+          && exactly(request.resource.data, ['windowStart', 'count', 'last'])
+          && newAlert(request.resource.data.last)
+          && ((request.resource.data.windowStart == resource.data.windowStart
+                && request.resource.data.count == resource.data.count + 1
+                && request.resource.data.count <= 10)
+              || (request.time >= resource.data.windowStart + duration.value(1, 'h')
+                && request.resource.data.windowStart == request.time
+                && request.resource.data.count == 1));
+        // Invitations, saved sessions and profile writes: daily budgets.
+        allow create, update: if owner(uid)
+          && ((kind == 'invites' && counterStep(20, 24))
+            || (kind == 'sessions' && counterStep(60, 24))
+            || (kind == 'profile' && counterStep(30, 24)));
+        // Only together with the whole profile (deleting one's data).
+        allow delete: if owner(uid) && !existsAfter(/databases/$(database)/documents/users/$(uid));
+      }
+    }
+
+    match /alerts/{alertId} {
+      allow read, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn()
+        && exactly(request.resource.data, ['ownerUid', 'sessionId', 'level', 'reason', 'delivered', 'mode', 'recipientUids', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && shortText(request.resource.data.sessionId, 64)
+        && request.resource.data.level in [2, 3, 4]
+        && request.resource.data.reason in reasons()
+        && request.resource.data.mode in ['pilot', 'live']
+        // Delivered only when the person asked for help themself, in a live session; the engine
+        // alone, and every demo, only records.
+        && request.resource.data.recipientUids is list
+        && request.resource.data.recipientUids.size() <= 20
+        && ((request.resource.data.delivered == false && request.resource.data.recipientUids.size() == 0)
+          || (request.resource.data.delivered == true
+            && request.resource.data.mode == 'live'
+            && request.resource.data.reason in deliverable()
+            && request.resource.data.recipientUids.size() > 0))
+        && request.resource.data.createdAt == request.time
+        && getAfter(limitPath(request.auth.uid)).data.last == alertId;
+    }
+
+    match /invites/{inviteId} {
+      // Read only by someone who has the code (the id is its hash); never listed.
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && inviteId.matches('[0-9a-f]{64}')
+        && exactly(request.resource.data, ['ownerUid', 'ownerName', 'contactId', 'expiresAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && shortText(request.resource.data.ownerName, 60)
+        && inviteDeadline(request.resource.data.expiresAt)
+        && getAfter(contactPath(request.auth.uid, request.resource.data.contactId)).data.inviteId == inviteId
+        && getAfter(contactPath(request.auth.uid, request.resource.data.contactId)).data.status == 'invited';
+      // Used up by the inviter (withdrawing), by accepting or by declining.
+      allow delete: if resource == null
+        || (signedIn() && resource.data.ownerUid == request.auth.uid)
+        || (signedIn() && !existsAfter(contactPath(resource.data.ownerUid, resource.data.contactId)))
+        || (signedIn() && getAfter(contactPath(resource.data.ownerUid, resource.data.contactId)).data.contactUid == request.auth.uid);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
