@@ -21,20 +21,41 @@ crime, and an AI score alone never contacts emergency services.
 | M0 Research and setup | Done in the repository; remaining team steps in [docs/m0/M0_report.md](docs/m0/M0_report.md) |
 | M1 Data platform | Tier-1 datasets validated; splits in `configs/splits/`; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
 | M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
-| M3-M13 Experts, fusion, engine, server | Research components implemented; failed and deferred hypotheses remain. Recorded evaluations on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md) |
-| Browser web app (software only, [amendment v1.3](docs/protocol/amendment_v1_3.md)) | W1-W6 built (8 Dec 2026): monitoring sessions at `/app` run the engine, the frozen sound expert (YAMNet in plain JavaScript) and the route expert in the browser; contacts at `/app/contacts`; delivery stays off. Plan and measurements in [docs/software_plan.md](docs/software_plan.md); the phone work is archived in `archive/hardware/` |
+| M3-M13 Experts, fusion, engine | Research components implemented (the research server was replaced by Firebase on 8 Dec 2026); failed and deferred hypotheses remain. Recorded evaluations on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md) |
+| Everyday app (8 Dec 2026) | A web app for daily users in Bengaluru on Firebase's free plan (Hosting, Auth, Firestore in `asia-south1`; the backend runs in the app under Firestore security rules), live at https://vigilia-skit-2026.web.app, with live OpenStreetMap street maps and an "Ask VIGILIA" assistant (Gemini through Firebase AI Logic): live sessions (since 12 Dec 2026; no demo mode) with the sound and route experts and the engine running in the browser, trusted contacts by one-time invitation, help requests delivered to accepted contacts inside the app, English and Kannada, nearby police stations, hospitals and pharmacies from OpenStreetMap, and account deletion. Evaluation: [docs/EVALUATION_2026_12_08.md](docs/EVALUATION_2026_12_08.md); measurements of the browser models: [docs/software_plan.md](docs/software_plan.md) |
 
-## Current local application
+## The everyday app
 
-Run `uv run python -m vigilia.server.local --port 8010` and open
-[the start page](http://127.0.0.1:8010/start). Private planning supports validation, optional
-browser-only saving, deletion, and user-initiated copy/text export. The research map, evidence
-and simulator remain separate. The monitoring session at [/app](http://127.0.0.1:8010/app) senses
-only while its page is open and the person started it; alerts are recorded, never delivered, and
-the 112 dialler opens only after the person confirms. It needs the browser models (below).
-See [quality gates](docs/QUALITY_BENCHMARK.md), [research review](docs/RESEARCH_JUDGE_REVIEW.md),
-and [software acceptance](docs/SOFTWARE_ACCEPTANCE.md). Scientific novelty and real-incident
-forecasting are not established by passing software tests.
+A web app on Firebase's free plan (Hosting, Auth, Firestore in `asia-south1`; no server code: the
+backend runs in the app and the Firestore security rules enforce it), designed for daily users in
+the Bengaluru districts in a frosted-glass style. Live at https://vigilia-skit-2026.web.app.
+
+- **Live sessions (with an account; there is no demo mode since 12 Dec 2026):** the frozen sound expert (v1) listens
+  through the microphone and, on a usual route you saved, the route expert follows your GPS; the
+  same engine decides every 5 seconds, and you see when it checks on you, why ("Why this check-in?"), and that the next step stays yours. No audio is recorded, kept or sent, and a session stops by
+  itself after 3 hours. The team switched live sessions on before an ethics review, and the app
+  says so.
+- **With an account:** sessions saved to Activity, a trusted circle by one-time invitation links,
+  and account deletion. When you ask for help in a live session (SOS, "I need help", or confirming
+  an emergency), your accepted contacts see it in their VIGILIA app (Contacts and Overview, plus a
+  browser notification while VIGILIA is open, if they allowed one), with your location only if you
+  approve sharing it. It is not an SMS or a call. Alerts the engine raises from the evidence alone,
+  are only recorded.
+- **English or ಕನ್ನಡ:** switch in the top bar, on the sign-in pages or in Settings. The Kannada
+  has not yet been reviewed by a native speaker.
+- **Around you:** a live street map of your real location (never a made-up one) with the nearest
+  police station and hospital; nearby hospitals, police and pharmacies across Bengaluru Urban,
+  Rural and South from OpenStreetMap; on a device without GPS, type your area instead.
+- **Ask VIGILIA:** an assistant (Gemini through Firebase AI Logic, signed-in users only) that
+  explains the app and the page on screen. "Call 112" appears at once for messages that sound like
+  danger, and every answer is checked before it is shown: claims that it alerted or called anyone
+  get a correction, and invented phone numbers are removed.
+- **Fair use on the free plan:** per-person daily budgets (20 invitations, 60 saved sessions, 30
+  profile changes, 10 alerts an hour), enforced by the database rules.
+- The research results, including the tests that did not pass.
+
+Run it with the Firebase emulators ([docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)). No Indian data
+supports a danger forecast, so the app makes none ([evaluation](docs/EVALUATION_2026_12_08.md)).
 
 ## Quick start
 
@@ -81,7 +102,17 @@ uv run python -m vigilia.sound.run develop           # sound expert (H2, as amen
 uv run python -m vigilia.place.run test --opened-by "Name, role"              # once, after approval
 ```
 
-## Decision engine and server
+Exploratory follow-ups (9 Dec 2026), on development data only; they do not change H2-H4
+(cards: `docs/models/sound_v2.md`, `movement_v2.md`, `route_v2.md`):
+
+```bash
+uv run python -m vigilia.sound.v2 develop            # sound v2: small gain, within noise
+uv run python -m vigilia.sound.demo_track            # demo soundtrack scored by sound v2
+uv run python -m vigilia.movement.v2 develop         # movement v2: beats v1, level with the rule
+uv run python -m vigilia.route.v2 develop            # route v2: worse than distance (negative)
+```
+
+## Decision engine and browser models
 
 ```bash
 uv run pytest tests/test_engine_properties.py        # safety properties P1-P9 (2,000 cases each)
@@ -89,13 +120,10 @@ VIGILIA_PROPERTY_EXAMPLES=100000 uv run pytest tests/test_engine_properties.py  
 uv run python -m vigilia.engine.reference tests/reference_cases/engine.json.gz   # browser-port cases
 uv run python -m vigilia.sound.web_export            # sound expert for the browser (+ reference cases)
 uv run python -m vigilia.route.web_export            # route expert for the browser (+ reference cases)
-uv run python -m vigilia.evaluation.browser_e2e      # session in headless Chrome on development audio
 (cd web && node --test test/*.test.js)              # browser engine vs Python, P1-P9 (also run by pytest)
-VIGILIA_API_KEY=... uv run uvicorn vigilia.server.app:app --port 8000
-VIGILIA_API_KEY=local-dev-key VIGILIA_PUBLIC_DASHBOARD=1 uv run uvicorn vigilia.server.app:app --host 127.0.0.1 --port 8000   # public pages open locally; /team still requires the API key
+uv run python -m vigilia.data.bengaluru extract      # help places, Bengaluru Urban, Rural and South (local OSM extract)
+uv run python -m vigilia.data.bengaluru build        # the app file for those places
 uv run python -m vigilia.data.recorder               # archive the live dispatch feed (every 10 minutes)
-uv run python -m vigilia.server.forecast --horizon 1  # forecast the next hour
-uv run python -m vigilia.server.loadtest http://127.0.0.1:8000 --key ...    # 50 requests/s
 ```
 
 ## Repository layout
@@ -113,11 +141,10 @@ src/vigilia/route/           Stay points, HMM map matching, corridors, departure
 src/vigilia/fusion/          Likelihood-ratio fusion and the stacking rule
 src/vigilia/engine/          Decision engine and safety guard (P1-P9), reference cases for the browser port
 src/vigilia/replay/          Replay harness and fixed-rule baselines (T3, T4, H7)
-src/vigilia/server/          FastAPI server: place tiles, contacts, alert relay, decision log
+web/                         everyday app (Firebase Hosting); firebase/ security rules (the backend)
 src/vigilia/evaluation/      Shared metrics (AUPRC, F1, calibration, Cllr) and the person bootstrap
 src/vigilia/third_party/     Vendored YAMNet code (Apache 2.0) with its notice
 web/                         The browser app: engine, safety guard and temporal processing in plain JavaScript
-archive/hardware/            The archived phone phase: Kotlin engine, TFLite export, handover
 configs/splits/              Data splits by person or time, with SHA-256 digests
 configs/data_locks/          Checksummed lock per downloaded dataset (the data version results cite)
 configs/sources/             File lists (URL, path, publisher checksum) for file-published datasets
@@ -131,7 +158,6 @@ docs/decisions/              Architecture decision records
 docs/m0/, docs/m1/, docs/m2/   Milestone reports and logs
 docs/data/licence_register.md  Generated from configs/datasets.yaml (do not edit by hand)
 docs/data/validation/        Validation report per dataset
-deploy/systemd/              Scheduler units for the real-time feed recorder
 ```
 
 ## Rules that apply to every contribution

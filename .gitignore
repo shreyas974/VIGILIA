@@ -47,3 +47,22 @@ data/reports/
 *.part
 .cache/
 presentations/
+
+# Built for Firebase Hosting by web/scripts/build.mjs (never committed)
+web/vendor/
+web/models/
+node_modules/
+.firebase/
+firebase-debug*.log
+firestore-debug.log
+
+# Vercel link
+web/.vercel/
+
+# Local voice server environment
+.venv-voice/
+
+# College reports, posters and exports stay on this computer, not in the public repository
+docs/report/
+docs/poster/
+output/
