@@ -19,8 +19,8 @@ const STATUS = { Pass: "ok", "Does not pass": "pending", "Not run": "neutral" };
 /** Table rows; `detail` adds the claim and interval columns. */
 export function resultsTable(detail = false) {
   const head = detail
-    ? "<thead><tr><th>Hypothesis</th><th>What was tested</th><th>Result</th><th>Value</th><th>95% interval</th></tr></thead>"
-    : "<thead><tr><th>Hypothesis</th><th>Result</th><th>Value</th></tr></thead>";
+    ? '<thead><tr><th>Hypothesis</th><th>What was tested</th><th>Result</th><th class="num">Value</th><th class="num">95% interval</th></tr></thead>'
+    : '<thead><tr><th>Hypothesis</th><th>Result</th><th class="num">Value</th></tr></thead>';
   const rows = RESULTS.map((r) => {
     const status = `<span class="status ${STATUS[r.result]}">${r.result}</span>`;
     return detail

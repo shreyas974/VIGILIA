@@ -30,13 +30,19 @@ mountThemeSwitch();
 const lang = () => document.documentElement.lang === "kn" ? "kn" : "en";
 const section = $("#guide");
 section.setAttribute("translate", "no");
-section.innerHTML = '<h2 id="guide-title" tabindex="-1"></h2><p class="sub" data-guide-intro></p><div class="guide-root"></div>';
+section.innerHTML = '<h2 id="guide-title" class="visually-hidden" tabindex="-1"></h2><p class="sub" data-guide-intro></p><div class="guide-root"></div>';
 const guide = mountGuide(section.querySelector(".guide-root"), { mode: "public", page: "landing", voiceFirst:true });
+const heroEmergency = $("#hero-actions .street-emergency");
+const secondarySlot = section.querySelector(".guide-secondary-slot");
+if (heroEmergency && secondarySlot) {
+  secondarySlot.append(heroEmergency);
+  if (!$("#hero-actions .local-live-voice")) $("#hero-actions").hidden = true;
+}
 const stage = $(".street-stage");
 let scene = null, selected = "depart", user = null;
 const words = {
   en: {
-    overline:"VIGILIA / THE WALK COMPANION",title:"A light on",accent:"the way home.",
+    overline:"The walk companion",title:"A light on",accent:"the way home",
     intro:"Tell me what you need, or tap a picture. I can help you plan a walk, check in at a time you choose, or find nearby help.",
     talk:"Talk or tap",emergency:"Call 112",limit:"A student research prototype, not an emergency service.",
     signup:"Create your account to start a real walk ↗",open:"Open your app ↗",preview:"A practice walk",fictional:"Illustration · Not a real route",
@@ -46,7 +52,7 @@ const words = {
     arriveReply:"You’ve arrived. End your walk to stop the session.",
   },
   kn: {
-    overline:"VIGILIA / ನಡಿಗೆಯ ಸಂಗಾತಿ",title:"ಮನೆಯ ದಾರಿಯಲ್ಲಿ",accent:"ಒಂದು ಬೆಳಕು.",
+    overline:"ನಡಿಗೆಯ ಸಂಗಾತಿ",title:"ಮನೆಯ ದಾರಿಯಲ್ಲಿ",accent:"ಒಂದು ಬೆಳಕು",
     intro:"ಏನು ಬೇಕು ಎಂದು ಹೇಳಿ ಅಥವಾ ಚಿತ್ರವನ್ನು ಒತ್ತಿ. ನಡಿಗೆ ಆರಂಭಿಸಲು, ನಿಮ್ಮನ್ನು ವಿಚಾರಿಸುವ ಸಮಯವನ್ನು ನಿಗದಿಪಡಿಸಲು ಅಥವಾ ಹತ್ತಿರದ ಸಹಾಯ ಹುಡುಕಲು ನೆರವಾಗುತ್ತೇನೆ.",
     talk:"ಮಾತಾಡಿ ಅಥವಾ ಒತ್ತಿ",emergency:"112 ಗೆ ಕರೆ ಮಾಡಿ",limit:"ಇದು ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಶೋಧನಾ ಮಾದರಿ, ತುರ್ತು ಸೇವೆಯಲ್ಲ.",
     signup:"ನಡಿಗೆ ಆರಂಭಿಸಲು ಖಾತೆ ರಚಿಸಿ ↗",open:"ನಿಮ್ಮ ಆ್ಯಪ್ ತೆರೆಯಿರಿ ↗",preview:"ಅಭ್ಯಾಸದ ನಡಿಗೆ",fictional:"ಚಿತ್ರಣ · ನಿಜವಾದ ಮಾರ್ಗವಲ್ಲ",

@@ -79,7 +79,7 @@
     const dark = savedTheme === "dark" || (savedTheme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#1c1612" : "#f7efe2");
+    if (meta) meta.setAttribute("content", dark ? "#161513" : "#f7f4ee");
   } catch {
     /* storage blocked: light */
   }

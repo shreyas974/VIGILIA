@@ -1,51 +1,59 @@
 .street-hero {
- --night:#112e27; --light:#fff4de; --gold:#ffd490; --dim:#d2e2d4;
- position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
- gap:clamp(12px,2vw,34px); align-items:center; margin:clamp(18px,3vw,36px) 0;
- padding:clamp(18px,3.4vw,56px); overflow:hidden; border-radius:clamp(22px,4vw,48px); color:var(--light);
- background:radial-gradient(ellipse at 75% 38%,#4d5d46 0%,#254539 31%,transparent 64%),linear-gradient(137deg,#142d25,#193b31 65%,#122b25);
+ position:relative; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+ gap:32px; align-items:start; margin:24px 0 48px;
+ padding:16px 0; color:var(--ink); background:transparent;
 }
-.street-hero::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:-1; opacity:.19; background:repeating-linear-gradient(0deg,transparent 0 39px,#7c9e82 40px,transparent 41px),repeating-linear-gradient(90deg,transparent 0 39px,#7c9e82 40px,transparent 41px); mask-image:linear-gradient(90deg,transparent 10%,#000 75%) }
+@media(min-width:861px) {
+ .street-figure { position:sticky; top:88px; }
+}
 .street-copy { min-width:0; }
-.street-hero h1 { color:var(--light); margin:.23em 0 .25em; font-size:clamp(2.9rem,6.45vw,6.25rem); font-weight:680; letter-spacing:-.085em; line-height:.985 }
+.street-hero h1 { color:var(--ink); margin:12px 0 16px; font-size:clamp(2.5rem,4.5vw,4.25rem); font-weight:500; letter-spacing:-.03em; line-height:1.04 }
 .street-hero h1 span,.street-hero h1 em { display:block }
-.street-hero h1 em { color:var(--gold); font-family:Georgia,serif; font-weight:400; letter-spacing:-.075em }
-html[lang=kn] .street-hero h1,html[lang=kn] .street-hero h1 em { font-family:inherit; font-style:normal; letter-spacing:0; font-size:clamp(2rem,4.3vw,4rem); line-height:1.16 }
-.street-overline { display:flex; align-items:center; gap:.65rem; font-size:clamp(.64rem,1.18vw,.82rem); color:var(--gold); font-weight:750; letter-spacing:.14em }
-.street-overline i { width:8px;height:8px;border-radius:50%; flex:none; background:#ffd28d;box-shadow:0 0 12px #ffd28da0 }
-.street-lede { max-width:35ch; font-size:clamp(1.04rem,1.76vw,1.28rem); line-height:1.57;color:var(--dim) }
-.street-actions { display:flex; gap:10px; margin:25px 0 13px; flex-wrap:wrap }
-.street-actions .btn { min-height:52px; align-items:center; }
-.street-actions .street-start,.street-actions .street-start:hover { color:#17362a; background:#ffdf9f; border:1px solid #ffdf9f; font-weight:800; box-shadow:0 4px 20px #101f1944 }
-.street-actions .street-emergency { color:#fff8ed;background:#804038;border-color:#edb4a4;font-weight:750 }
-.street-actions .street-emergency:hover { background:#953c32; color:#fff }
-.street-hero :is(a,button):focus-visible { outline:2px solid #fff3c9; outline-offset:4px }
-.street-limit { color:var(--dim); font-size:.87rem; margin:0 }
-.street-account { color:#fff0d0; display:inline-flex; align-items:center; min-height:44px; text-underline-offset:.2em; font-weight:650; margin-top:3px }
-.street-figure { margin:0; position:relative; display:grid; min-width:0; gap:10px }
-.street-caption { display:flex; gap:5px 16px; flex-wrap:wrap; justify-content:space-between; align-items:center; border-bottom:1px solid #a9c6a43d; min-height:40px; color:var(--dim); font-size:.81rem }
-.street-caption b { color:var(--gold); font-weight:750; letter-spacing:.05em }
-.street-stage { width:100%; aspect-ratio:1.48; position:relative; min-width:0; overflow:hidden; border-radius:28px; background:radial-gradient(ellipse at 50% 44%,#96a47147,transparent 65%) }
+.street-hero h1 em { color:var(--gold); font-family:var(--font); font-style:normal; font-weight:400; letter-spacing:-.03em }
+html[lang=kn] .street-hero h1,html[lang=kn] .street-hero h1 em { font-family:inherit; font-style:normal; letter-spacing:0; font-size:clamp(2rem,3.6vw,3.25rem); line-height:1.24 }
+.street-overline { display:flex; align-items:center; gap:8px; margin:0; font-size:.75rem; color:var(--muted); font-weight:500; letter-spacing:0 }
+.street-overline i { display:none }
+.street-lede { max-width:44ch; font-size:1rem; line-height:1.6; color:var(--ink-2); margin:0 0 20px }
+.street-actions { display:flex; gap:12px; margin:24px 0 12px; flex-wrap:wrap }
+.street-actions .btn { min-height:48px; align-items:center; }
+.street-actions .street-start,.street-actions .street-start:hover { color:#fff; background:var(--blue); border:1px solid var(--blue); box-shadow:none }
+.street-actions .street-emergency { color:#fff; background:var(--danger); border-color:var(--danger-border); box-shadow:none }
+.street-actions .street-emergency:hover { background:var(--danger-hover); color:#fff }
+.street-hero :is(a,button):focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px }
+.street-limit { color:var(--ink-2); font-size:.8125rem; margin:0 }
+.street-account { color:var(--blue-link); display:inline-flex; align-items:center; min-height:40px; text-underline-offset:.2em; font-weight:500; font-size:.875rem; margin-top:4px }
+/* Moment 1: the isometric street illustration panel */
+.street-figure {
+ margin:0; position:relative; display:grid; min-width:0; gap:12px;
+ padding:20px; border-radius:18px;
+ background:linear-gradient(160deg,#162b23 0%,#10201a 100%);
+ border:1px solid rgb(232 184 109 / 0.18); color:#efe9de;
+}
+.street-caption { display:flex; gap:4px 16px; flex-wrap:wrap; justify-content:space-between; align-items:center; border-bottom:1px solid rgb(239 233 222 / 0.12); min-height:36px; padding-bottom:8px; color:#c7d4ca; font-size:.8125rem }
+.street-caption b { color:#e8b86d; font-weight:500 }
+.street-stage { width:100%; aspect-ratio:1.48; position:relative; min-width:0; overflow:hidden; border-radius:14px; background:transparent }
 .street-stage canvas,.street-stage img { position:absolute; width:100%;height:100%; inset:0; object-fit:contain }
 .street-stage:not([data-rendered=true]) canvas { opacity:0 }
 .street-stage[data-rendered=true] img { visibility:hidden }
-.street-tray { border:1px solid #9fb59b66; padding:clamp(10px,1.5vw,20px); background:#112d25e8;border-radius:22px }
-.street-status { color:var(--light); font-size:clamp(.95rem,1.35vw,1.15rem); margin:0 0 12px; line-height:1.35; min-height:2.7em; display:flex; align-items:center }
-.street-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
-.street-steps button { min-width:0; padding:6px 5px; min-height:46px; display:flex; gap:5px; align-items:center; justify-content:center; white-space:normal; font-size:clamp(.73rem,1.25vw,.96rem); color:var(--light); border:1px solid #718e7c; background:#234338; border-radius:13px }
-.street-steps button span { font-size:.75em; opacity:.88 }
-.street-steps button[aria-pressed=true] { color:#17362a; background:#ffdf9f; border-color:#ffdf9f }
+.street-tray { border:1px solid rgb(239 233 222 / 0.12); padding:16px; background:rgb(16 32 26 / 0.85); border-radius:14px }
+.street-status { color:#efe9de; font-size:.9375rem; margin:0 0 12px; line-height:1.45; min-height:40px; display:flex; align-items:center }
+.street-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.street-steps button { min-width:0; padding:8px; min-height:44px; display:flex; gap:6px; align-items:center; justify-content:center; white-space:normal; font-size:.875rem; font-weight:500; color:#efe9de; border:1px solid rgb(239 233 222 / 0.18); background:rgb(255 248 235 / 0.06); border-radius:10px; box-shadow:none }
+.street-steps button:hover { background:rgb(255 248 235 / 0.12); border-color:rgb(239 233 222 / 0.3) }
+.street-steps button span { font-size:.75rem; font-family:var(--font-mono); font-variant-numeric:tabular-nums; opacity:.85 }
+.street-steps button[aria-pressed=true] { color:#16241d; background:#e8b86d; border-color:#e8b86d }
+.street-figure :is(a,button):focus-visible { outline:2px solid #e8b86d; outline-offset:2px }
 .guide-section { scroll-margin-top:104px }
-@media(max-width:800px) { .street-hero { grid-template-columns:1fr; gap:16px } .street-hero h1 { font-size:clamp(2.8rem,11vw,5.25rem) } .street-stage { max-height:360px } }
-@media(max-width:360px) { .street-steps button { flex-direction:column; gap:1px } }
+@media(max-width:860px) { .street-hero { grid-template-columns:1fr; gap:24px } .street-hero h1 { font-size:2.5rem } .street-stage { max-height:360px } }
+@media(max-width:360px) { .street-steps button { flex-direction:column; gap:2px } }
 
-.street-copy .voice-welcome { margin:12px 0; padding:14px; border:1px solid var(--glass-edge); border-radius:18px; background:var(--solid); color:var(--ink) }
-.street-copy .voice-welcome h2 { color:var(--ink); font-size:1.15rem; margin:0 0 4px }
+.street-copy .voice-welcome { margin:0 0 16px; padding:16px; border:1px solid var(--hairline); border-radius:14px; background:var(--solid); color:var(--ink); box-shadow:none }
 .street-copy .voice-welcome [data-guide-intro] { display:none; }
-.street-copy .voice-welcome .guide-bar { padding:8px; }
+.street-copy .voice-welcome .guide-bar { padding:0; }
+.street-copy .voice-welcome .street-emergency { min-height:48px; padding-inline:20px; font-size:1rem; }
 .street-copy #try-guide { display:none }
-@media(max-width:800px) { .street-copy .voice-welcome { margin-block:10px } }
+@media(max-width:860px) { .street-copy .voice-welcome { margin-block:12px } }
 @media(max-width:620px) {
- .street-hero h1 { font-size:clamp(2.3rem,9vw,3.25rem) }
- .street-hero .street-actions { margin:12px 0 6px }
+ .street-hero h1 { font-size:2.5rem }
+ .street-hero .street-actions { margin:16px 0 8px }
 }

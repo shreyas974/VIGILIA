@@ -28,11 +28,10 @@ test("COMPANION_URL is local on loopback/localhost and empty in production", () 
   assert.equal(companionConversationHref("", { pet: "dog", collar: "green" }), "");
 });
 
-test("shell renders unique logo gradient ids and never duplicates #lg-b", () => {
+test("shell renders solid logo V with no gradient and never duplicates #lg-b", () => {
   const shell = read("src/ui/shell.js");
   assert.match(shell, /export function logoHtml\(\)/);
-  assert.match(shell, /const id = `lg-b-\$\{\+\+logoSerial\}`;/);
-  assert.doesNotMatch(shell, /id="lg-b"/, "hardcoded duplicate #lg-b is gone from shell.js");
+  assert.doesNotMatch(shell, /linearGradient|id="lg-b"/, "solid V logo has no gradient or duplicate #lg-b id");
   assert.equal((shell.match(/\$\{logoHtml\(\)\}/g) ?? []).length, 2, "both topbar and rail call logoHtml()");
 });
 

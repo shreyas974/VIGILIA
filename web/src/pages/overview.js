@@ -47,8 +47,8 @@ try {
 }
 
 const companionHome = {
-  en: { label: "VIGILIA · WALK COMPANION", title: "Let’s walk together.", intro: "Set a check-in, find nearby help, or get ready for your walk. You choose what to share.", start: "Get ready to walk", emergency: "Call 112" },
-  kn: { label: "VIGILIA · ನಡಿಗೆಯ ಸಂಗಾತಿ", title: "ಒಟ್ಟಿಗೆ ನಡೆಯೋಣ.", intro: "ವಿಚಾರಿಸಲು ಸಮಯ ಆರಿಸಿ, ಹತ್ತಿರದ ಸಹಾಯ ಹುಡುಕಿ ಅಥವಾ ನಡಿಗೆಗೆ ಸಿದ್ಧರಾಗಿ. ಏನು ಹಂಚಬೇಕು ಎಂಬುದು ನಿಮ್ಮ ಆಯ್ಕೆ.", start: "ನಡಿಗೆಗೆ ಸಿದ್ಧರಾಗಿ", emergency: "112 ಗೆ ಕರೆ ಮಾಡಿ" },
+  en: { label: "Walk companion", title: "Let’s walk together", intro: "Set a check-in, find nearby help, or get ready for your walk. You choose what to share.", start: "Get ready to walk", emergency: "Call 112" },
+  kn: { label: "ನಡಿಗೆಯ ಸಂಗಾತಿ", title: "ಒಟ್ಟಿಗೆ ನಡೆಯೋಣ", intro: "ವಿಚಾರಿಸಲು ಸಮಯ ಆರಿಸಿ, ಹತ್ತಿರದ ಸಹಾಯ ಹುಡುಕಿ ಅಥವಾ ನಡಿಗೆಗೆ ಸಿದ್ಧರಾಗಿ. ಏನು ಹಂಚಬೇಕು ಎಂಬುದು ನಿಮ್ಮ ಆಯ್ಕೆ.", start: "ನಡಿಗೆಗೆ ಸಿದ್ಧರಾಗಿ", emergency: "112 ಗೆ ಕರೆ ಮಾಡಿ" },
 };
 function labelCompanionHome() {
   const copy = companionHome[document.documentElement.lang === "kn" ? "kn" : "en"];

@@ -1,44 +1,39 @@
 /* Hosted AI Companion page (/companion): full-size animated pet beside the on-device Guide. */
 
-[data-workspace="companion"] .workspace-heading {
-  --route-glow: #6d6a43;
-}
-
-.companion-grid {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(16px, 2vw, 24px);
-  align-items: start;
-}
-
+/* Moment 3: the pet scene on /companion */
 .companion-stage {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
   justify-items: center;
-  gap: 14px;
-  padding: clamp(20px, 3vw, 32px);
-  border-radius: 24px;
-  border: 1.5px solid #5c7968;
-  background: radial-gradient(ellipse at 50% 24%, #285645, #122c23 74%);
-  color: #fff4de;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid rgb(232 184 109 / 0.22);
+  background: radial-gradient(ellipse at 50% 24%, #244a3c, #11241d 74%);
+  color: #efe9de;
   text-align: center;
   box-shadow: var(--shadow);
 }
 
 .companion-stage[data-state="listening"] {
-  border-color: #f0b36b;
-  box-shadow: var(--shadow), 0 0 0 2px rgb(240 179 107 / 0.25);
+  border-color: #e8b86d;
 }
 
 .companion-stage[data-state="thinking"] {
-  border-color: #d9b57a;
+  border-color: rgb(232 184 109 / 0.55);
 }
 
 .companion-stage[data-state="speaking"] {
-  border-color: #ffdb9f;
-  box-shadow: var(--shadow), 0 0 0 2px rgb(255 219 159 / 0.26);
+  border-color: #f0c980;
+}
+
+.companion-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.08fr);
+  gap: 24px;
+  align-items: start;
 }
 
 .companion-pet-wrap {
@@ -66,9 +61,10 @@
 
 .companion-pet-name {
   margin: 0;
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-  color: #ffdb9f;
-  line-height: 1.15;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #e8b86d;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
@@ -78,13 +74,13 @@
 
 .companion-state-line {
   margin: 0;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  border-radius: 10px;
   background: rgb(255 244 222 / 0.1);
   border: 1px solid rgb(255 219 159 / 0.28);
   color: #fff4de;
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   max-width: 34ch;
 }
 
@@ -133,12 +129,12 @@
   max-height: none;
   overflow: visible;
   transform: none;
-  padding: clamp(16px, 2.2vw, 24px);
+  padding: 20px;
   background: var(--solid);
   color: var(--ink);
-  border-radius: 24px;
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--shadow-small);
+  border-radius: 18px;
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-xs);
 }
 
 [data-workspace="companion"] .assistant-inline .assistant-scroll {
@@ -152,10 +148,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: clamp(16px, 2vw, 22px);
-  border-radius: 20px;
+  padding: 20px;
+  border-radius: 14px;
   background: var(--solid);
-  border: 1px solid var(--glass-edge);
+  border: 1px solid var(--hairline);
   box-shadow: var(--shadow-xs);
 }
 
@@ -171,16 +167,20 @@
 .companion-note-list li {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   color: var(--ink-2);
   font-size: 0.95rem;
   line-height: 1.45;
 }
 
 .companion-note-list [data-icon] {
-  color: var(--blue-link);
+  color: var(--muted);
   margin-top: 2px;
   flex: none;
+}
+.companion-note-list [data-icon] .icon {
+  width: 16px;
+  height: 16px;
 }
 
 .companion-call {
@@ -191,7 +191,7 @@
 /* Gentle pet animations per Guide state (disabled under prefers-reduced-motion) */
 @media (prefers-reduced-motion: no-preference) {
   .companion-stage {
-    transition: border-color 220ms var(--ease-out, ease), box-shadow 220ms var(--ease-out, ease);
+    transition: border-color var(--dur-ui) var(--ease-out);
   }
 
   .companion-stage .pet-head,
@@ -201,7 +201,7 @@
   .companion-stage .guardian-pet > ellipse:first-of-type {
     transform-box: fill-box;
     transform-origin: center;
-    transition: transform 220ms var(--ease-out, ease), opacity 220ms var(--ease-out, ease);
+    transition: transform var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out);
   }
 
   .companion-stage[data-state="idle"] .pet-head {

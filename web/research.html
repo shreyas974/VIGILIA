@@ -41,7 +41,7 @@
   <section class="glass strong pad-s stack" aria-labelledby="v2-title">
    <h2 id="v2-title">Exploratory follow-ups (9 Dec 2026)</h2>
    <p class="small">After the tests above, each expert was retrained as a v2 and compared on development data only: people or clips its models never trained or tuned on, and never the test splits. These were designed knowing the test results, so they are not confirmatory and do not change the table above.</p>
-   <div class="table-wrap"><table class="table"><thead><tr><th>Expert</th><th>Measure</th><th>Baseline</th><th>v1</th><th>v2</th><th>v2 − baseline (95% interval)</th><th>Outcome</th></tr></thead><tbody>
+   <div class="table-wrap"><table class="table"><thead><tr><th>Expert</th><th>Measure</th><th class="num">Baseline</th><th class="num">v1</th><th class="num">v2</th><th class="num">v2 − baseline (95% interval)</th><th>Outcome</th></tr></thead><tbody>
     <tr><td>Sound</td><td>AUPRC, 8 classes</td><td class="num">—</td><td class="num">0.748</td><td class="num">0.761</td><td class="num small">+0.013 vs v1 (−0.009 to +0.036)</td><td><span class="status neutral">Small gain, within noise</span></td></tr>
     <tr><td>Movement</td><td>Macro-F1, 8 states</td><td class="num">0.429 (rule)</td><td class="num">0.410</td><td class="num">0.440</td><td class="num small">+0.010 (−0.008 to +0.033)</td><td><span class="status ok">Beats v1; level with the rule</span></td></tr>
     <tr><td>Route, 5 min</td><td>AUPRC</td><td class="num">0.238 (distance)</td><td class="num">0.222</td><td class="num">0.170</td><td class="num small">−0.068 (−0.125 to −0.013)</td><td><span class="status pending">Worse: distance stays best</span></td></tr>

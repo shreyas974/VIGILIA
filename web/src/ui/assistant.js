@@ -141,7 +141,7 @@ export function mountAssistant({ page, firebaseApp, local }) {
     <p class="tiny muted" translate="no" data-ai-note></p>
     <p class="tiny muted">AI answers from Google Gemini. Not an emergency service.</p>
     <div class="assistant-log" aria-live="polite">
-      <div class="msg bot"><p>Hi! I can explain VIGILIA, this page and your session. If you are in danger, call <a href="tel:112"><b>112</b></a> now.</p></div>
+      <div class="msg bot"><p>Hi. I can explain VIGILIA, this page and your session. If you are in danger, call <a href="tel:112"><b>112</b></a> now.</p></div>
     </div>
     <div class="assistant-ideas">${ideas.map((q) => `<button type="button" class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     <form class="assistant-form" autocomplete="off"><label class="sr-only" for="assistant-input">Your question</label><textarea id="assistant-input" rows="1" maxlength="${MAX_INPUT}" placeholder="Ask about VIGILIA…" enterkeyhint="send"></textarea><button type="submit" class="primary icon-button" aria-label="Send">${icon("arrow")}</button></form>

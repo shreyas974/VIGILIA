@@ -1,7 +1,7 @@
 // Presentation for signed-in pages only. Never touches permissions, storage or the engine.
 const META = {
  en: {
-  eyebrow:"YOUR WORKSPACE", companion:"AI Companion", guideHint:"Speak or use pictures.", talk:"Talk or tap", choosePet:"Choose your pet", customisePet:"Name and collar",
+  eyebrow:"Your workspace", companion:"AI Companion", guideHint:"Speak or use pictures.", talk:"Talk or tap", choosePet:"Choose your pet", customisePet:"Name and collar",
  },
  kn: {
   eyebrow:"ನಿಮ್ಮ ಕಾರ್ಯಕ್ಷೇತ್ರ", companion:"ಎಐ ಸಹಚರ", guideHint:"ಮಾತಾಡಿ ಅಥವಾ ಚಿತ್ರಗಳನ್ನು ಬಳಸಿ.", talk:"ಮಾತಾಡಿ ಅಥವಾ ಒತ್ತಿ", choosePet:"ನಿಮ್ಮ ಪ್ರಾಣಿಯನ್ನು ಆರಿಸಿ", customisePet:"ಹೆಸರು ಮತ್ತು ಕಾಲರ್",
@@ -44,10 +44,6 @@ export function mountWorkspace(page,icon) {
   const label=document.createElement("span");
   label.className="work-topic";label.dataset.workspaceWord="topic";label.translate=false;
   heading.before(label);
-  const emblem=document.createElement("span");
-  emblem.className="work-emblem";emblem.setAttribute("aria-hidden","true");
-  emblem.innerHTML=icon(mainIcon);
-  head.append(emblem);
  }
  const menu=document.querySelector(".workspace-menu");
  if(menu) {

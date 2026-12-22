@@ -38,15 +38,22 @@ function sessionBusy() {
  */
 export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirst = false, onStateChange } = {}) {
   const micNoteId = `guide-mic-note-${++guideSeq}`;
+  const statusTextId = `guide-status-text-${guideSeq}`;
   const voiceOffHere = () => page === "sessions" && sessionBusy();
   root.classList.add("guide");
   if (voiceFirst) root.classList.add("guide-first");
   root.setAttribute("translate", "no");
-  root.innerHTML = `<div class="guide-bar">
-      <p class="guide-status" role="status" aria-live="polite"><span class="guide-lang"></span><span data-status-text></span></p>
-      <div class="guide-controls"></div></div>
-    <div data-heard></div><div class="guide-body"></div><p class="guide-private"></p>
-    ${voiceFirst ? '<div class="guide-auto"><button type="button" data-auto aria-pressed="false"></button><p></p></div>' : ''}`;
+  root.innerHTML = voiceFirst
+    ? `<div class="guide-bar">
+        <div class="guide-controls-row"><div class="guide-controls"></div><div class="guide-secondary-slot"></div></div>
+        <div class="guide-install-slot"></div>
+        <p class="guide-status" role="status" aria-live="polite"><span id="${statusTextId}" data-status-text></span></p>
+      </div>
+      <div data-heard></div><div class="guide-body"></div>`
+    : `<div class="guide-bar">
+        <p class="guide-status" role="status" aria-live="polite"><span class="guide-lang"></span><span id="${statusTextId}" data-status-text></span></p>
+        <div class="guide-controls"></div></div>
+      <div data-heard></div><div class="guide-body"></div><p class="guide-private"></p>`;
   let lastPhase = null;
   let drawnBody = "";
   let lastRendered = null;
@@ -85,9 +92,11 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
     if (!voiceFirst) return;
     const on=voiceOnOpen();
     const button=root.querySelector("[data-auto]");
+    if (!button) return;
     button.setAttribute("aria-pressed",String(on));
     button.textContent=t(on ? "auto.on" : "auto.off");
-    root.querySelector(".guide-auto p").textContent=t(autoNotSaved ? "auto.notSaved" : "auto.note");
+    const note = root.querySelector(".guide-auto p");
+    if (note) note.textContent=t(autoNotSaved ? "auto.notSaved" : "auto.note");
   }
 
   function statusText(state) {
@@ -149,12 +158,25 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
       : state.phase === "result" || state.phase === "preview" ? detail(state)
         : cards(state.choices);
     const choosing=!["emergency","result","preview"].includes(state.phase);
-    const body=voiceFirst && choosing ? `<details class="guide-pictures"${picturesOpen ?? ["unsupported","unavailable","denied"].includes(state.voice) ? " open" : ""}><summary>${esc(t("auto.pictures"))}</summary>${content}</details>` : content;
+    const voiceUnavailable = voiceOffHere() || ["unsupported","unavailable","denied","downloadable"].includes(state.voice);
+    const speakButtons = `<button type="button" class="guide-speak" data-speak aria-pressed="${state.speakOn}"${speakable ? "" : ` disabled title="${esc(t("speak.none"))}"`}>${glyph(state.speakOn ? "speaker" : "quiet")}<span>${esc(t(state.speakOn ? "speak.on" : "speak.off"))}</span></button>${state.speakOn ? `<button type="button" class="ghost" data-hush>${glyph("stop")}${esc(t("speak.stop"))}</button>` : ""}`;
+    const moreControls = voiceFirst
+      ? `<div class="guide-more"><span class="guide-lang">${esc(t("status.lang"))}</span><div class="guide-more-actions">${speakButtons}</div></div>`
+      : "";
+    const autoBlock = voiceFirst
+      ? `<p class="guide-private">${glyph("lock")}${esc(t("talk.private"))}</p><div class="guide-auto"><button type="button" data-auto aria-pressed="${voiceOnOpen()}">${esc(t(voiceOnOpen() ? "auto.on" : "auto.off"))}</button><p>${esc(t(autoNotSaved ? "auto.notSaved" : "auto.note"))}</p></div>`
+      : "";
+    const body = voiceFirst
+      ? choosing
+        ? `<details class="guide-pictures"${picturesOpen ?? voiceUnavailable ? " open" : ""}><summary>${esc(t("auto.pictures"))}</summary><div class="guide-disclosure-body">${moreControls}${content}${autoBlock}</div></details>`
+        : `${content}${moreControls}<p class="guide-private">${glyph("lock")}${esc(t("talk.private"))}</p>`
+      : content;
     // The status line is one lasting live region: only its words change, so screen readers announce them.
     const status = root.querySelector(".guide-status");
     status.classList.toggle("is-listening", listening);
     status.lang = localeFor(lang);
-    status.querySelector(".guide-lang").textContent = t("status.lang");
+    const statusLang = status.querySelector(".guide-lang");
+    if (statusLang) statusLang.textContent = t("status.lang");
     const words = statusText(state);
     const said = status.querySelector("[data-status-text]");
     if (said.textContent !== words) said.textContent = words;
@@ -173,13 +195,17 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
       (state.message === "voice.installFailed" && state.voice !== "unsupported" && state.voice !== "available" && state.voice !== "downloading")
     );
     const installLabel = state.message === "voice.installFailed" ? "voice.retryInstall" : "voice.install";
+    const talkReasonText = talkReasonKey ? t(talkReasonKey) : "";
+    const duplicateReason = voiceFirst && talkReasonText && talkReasonText === words;
+    const describedBy = talkReasonKey ? (duplicateReason ? statusTextId : micNoteId) : null;
     root.querySelector(".guide-controls").innerHTML = `
-      <button type="button" class="guide-mic${listening ? " is-listening" : ""}" data-talk aria-pressed="${busy}"${talkDisabled ? " disabled" : ""}${talkReasonKey ? ` aria-describedby="${micNoteId}"` : ""}>
+      <button type="button" class="guide-mic${listening ? " is-listening" : ""}" data-talk aria-pressed="${busy}"${talkDisabled ? " disabled" : ""}${describedBy ? ` aria-describedby="${describedBy}"` : ""}>
         <span class="guide-mic-ring" aria-hidden="true"></span>${glyph(busy ? "stop" : "mic")}<span>${esc(t(busy ? "talk.cancel" : voiceFirst ? "auto.talk" : "talk.start"))}</span></button>
-      ${talkReasonKey ? `<p class="guide-mic-note" id="${micNoteId}">${esc(t(talkReasonKey))}</p>` : ""}
-      ${canInstall ? `<button type="button" data-install>${glyph("download")}${esc(t(installLabel))}</button>` : ""}
-      <button type="button" class="guide-speak" data-speak aria-pressed="${state.speakOn}"${speakable ? "" : ` disabled title="${esc(t("speak.none"))}"`}>${glyph(state.speakOn ? "speaker" : "quiet")}<span>${esc(t(state.speakOn ? "speak.on" : "speak.off"))}</span></button>
-      ${state.speakOn ? `<button type="button" class="ghost" data-hush>${glyph("stop")}${esc(t("speak.stop"))}</button>` : ""}`;
+      ${voiceFirst ? "" : `${canInstall ? `<button type="button" data-install>${glyph("download")}${esc(t(installLabel))}</button>` : ""}${speakButtons}${talkReasonKey ? `<p class="guide-mic-note" id="${micNoteId}">${esc(talkReasonText)}</p>` : ""}`}`;
+    const installSlot = root.querySelector(".guide-install-slot");
+    if (installSlot) {
+      installSlot.innerHTML = `${canInstall ? `<button type="button" data-install>${glyph("download")}${esc(t(installLabel))}</button>` : ""}${talkReasonKey && !duplicateReason ? `<p class="guide-mic-note" id="${micNoteId}">${esc(talkReasonText)}</p>` : ""}`;
+    }
     root.querySelector("[data-heard]").innerHTML = state.heard ? `<p class="guide-heard"><span>${esc(t("talk.heard"))}:</span> <q lang="${localeFor(lang)}">${esc(state.heard)}</q></p>` : "";
     const holder = root.querySelector(".guide-body");
     if (drawnBody !== body) {
@@ -188,7 +214,8 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
       holder.querySelector("details")?.addEventListener("toggle",(e)=>{picturesOpen=e.currentTarget.open;});
       drawnBody = body;
     }
-    root.querySelector(".guide-private").innerHTML = `${glyph("lock")}${esc(t("talk.private"))}`;
+    const priv = root.querySelector(":scope > .guide-private");
+    if (priv) priv.innerHTML = `${glyph("lock")}${esc(t("talk.private"))}`;
     autoLabel();
     const moved = lastPhase !== null && state.phase !== lastPhase;
     lastPhase = state.phase;
@@ -203,7 +230,7 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
   function focusedSelector() {
     const active = document.activeElement;
     if (!active || !root.contains(active)) return null;
-    for (const name of ["talk", "speak", "hush", "install", "open", "back", "readSos"]) {
+    for (const name of ["talk", "speak", "hush", "install", "open", "back", "readSos", "auto"]) {
       if (name in active.dataset) return `[data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}]`;
     }
     if (active.dataset.minutes) return `[data-minutes="${active.dataset.minutes}"]`;

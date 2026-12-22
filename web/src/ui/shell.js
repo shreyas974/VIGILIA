@@ -56,18 +56,16 @@ const PATHS = {
   wave: '<path d="M4 12h1M7 9v6M10 6v12M13 9v6M16 7.5v9M19 10.5v3"/>',
 };
 
-/** An inline icon (24px grid, 1.8 stroke). */
+/** An inline icon (24px grid, 1.5 stroke). */
 export function icon(name, cls = "icon") {
-  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] ?? ""}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] ?? ""}</svg>`;
 }
 
 export const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-let logoSerial = 0;
-/** Brand logo with a unique gradient id per inline SVG instance. */
+/** Brand logo: solid V mark (lamp gold on dark, evergreen on light via CSS). */
 export function logoHtml() {
-  const id = `lg-b-${++logoSerial}`;
-  return `<span class="logo"><svg viewBox="0 0 40 34" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8673a"/><stop offset="1" stop-color="#2f5d4a"/></linearGradient></defs><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="url(#${id})"/></svg><b>VIGILIA</b></span>`;
+  return '<span class="logo"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg><b>VIGILIA</b></span>';
 }
 export const LOGO = logoHtml();
 
@@ -150,7 +148,7 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   const companionCurrent = page === "companion" ? ' aria-current="page"' : "";
   const companionItem = `<a class="companion-nav" href="${companionHref()}" data-companion-nav${companionCurrent}>${icon("pet")}${petLabel}</a>`;
   top.innerHTML = `<a class="brand mobile-brand" href="/app" aria-label="VIGILIA overview">${logoHtml()}</a>
-    <div class="workspace-crumb" aria-hidden="true" translate="no"><span data-workspace-word="eyebrow"></span><b data-workspace-word="page"></b></div>
+    <div class="workspace-crumb" aria-hidden="true" translate="no"><b data-workspace-word="page"></b></div>
     <div class="top-right">
       <a class="btn workspace-emergency" href="tel:112">${icon("phone")}<span>Call 112</span></a>
       <span class="theme-slot"></span><span class="lang-slot"></span>
