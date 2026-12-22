@@ -16,6 +16,15 @@ export const messageKey = (message) => (message.includes(".") ? message : `messa
 
 import { voiceAction } from "./voice-actions.js";
 
+/** Map a Guide controller state to the companion pet's visual state. */
+export function petStateFor(state) {
+  if (!state) return "idle";
+  if (state.phase === "listening") return "listening";
+  if (state.speaking) return "speaking";
+  if (state.thinking || state.message === "talk.checking" || state.voice === "downloading") return "thinking";
+  return "idle";
+}
+
 const initial = (mode) => ({
   mode,
   phase: "choose", // choose | listening | result | preview | emergency | blocked
@@ -28,6 +37,8 @@ const initial = (mode) => ({
   voice: null, // last on-device recognition answer: available, downloadable, downloading, unavailable, unsupported, denied, nomatch
   locale: null,
   speakOn: false,
+  speaking: false,
+  thinking: false,
 });
 
 /**
@@ -43,7 +54,13 @@ export function createGuide({ env = globalThis, speech = realSpeech, mode = "app
   const locale = () => localeFor(getLang());
   const speaker = () => {
     const at = locale();
-    if (!speakers.has(at)) speakers.set(at, speech.createSpeaker(env, at));
+    if (!speakers.has(at)) {
+      speakers.set(at, speech.createSpeaker(env, at, {
+        onSpeaking: (active) => {
+          if (state.speaking !== active) set({ speaking: active });
+        },
+      }));
+    }
     return speakers.get(at);
   };
   const set = (changes) => {
@@ -62,11 +79,11 @@ export function createGuide({ env = globalThis, speech = realSpeech, mode = "app
 
   function show(intent, { note = null, minutes = null } = {}) {
     if (!CARDS.includes(intent)) {
-      set({ phase: "choose", selected: null, note: null, minutes: null, message: null, choices: [...CARDS] });
+      set({ phase: "choose", thinking: false, selected: null, note: null, minutes: null, message: null, choices: [...CARDS] });
       return;
     }
     pending = { intent, note, minutes, at: Date.now() };
-    set({ phase: mode === "public" ? "preview" : "result", selected: intent, note, minutes, message: null });
+    set({ phase: mode === "public" ? "preview" : "result", thinking: false, selected: intent, note, minutes, message: null });
     prompt(`say.${intent}`);
   }
 
@@ -83,31 +100,32 @@ export function createGuide({ env = globalThis, speech = realSpeech, mode = "app
       pending = null;
       cancelListening();
       const message = typeof resultOverride === "string" ? resultOverride : "message.done";
-      set({ phase:"choose", message, heard:null, selected:null, note:null, minutes:null });
+      set({ phase:"choose", thinking: false, message, heard:null, selected:null, note:null, minutes:null });
       prompt(messageKey(message));
       return;
     }
     pending = null;
     const heard = redactTranscript(text);
     const result = routeIntent(text);
-    if (result.kind === "emergency") set({ phase: "emergency", selected: null, heard, note: result.note ?? null, message: null });
+    if (result.kind === "emergency") set({ phase: "emergency", thinking: false, selected: null, heard, note: result.note ?? null, message: null });
     else if (result.kind === "go") {
-      set({ heard });
+      set({ heard, thinking: false });
       show(result.intent, { note: result.note ?? null, minutes: result.minutes });
     } else {
       const message = result.kind === "empty" ? "voice.nomatch" : result.choices.length < CARDS.length ? "choose" : "notUnderstood";
-      set({ phase: "choose", selected: null, heard, note: null, message, choices: result.choices ?? [...CARDS] });
+      set({ phase: "choose", thinking: false, selected: null, heard, note: null, message, choices: result.choices ?? [...CARDS] });
       prompt(messageKey(message));
     }
   }
 
   function onState(name, detail) {
     if (name === "idle") listener = null;
-    if (name === "checking") set({ message: "talk.checking" });
-    else if (name === "listening") set({ phase: "listening", message: null });
-    else if (name === "unavailable") set({ voice: detail ?? "unavailable", message: `voice.${detail === "unsupported" ? "unsupported" : detail ?? "unavailable"}` });
-    else if (name === "denied" || name === "nomatch") set({ voice: name, message: `voice.${name}` });
-    else if (name === "idle" && state.phase === "listening") set({ phase: "choose" });
+    if (name === "checking") set({ thinking: true, message: "talk.checking" });
+    else if (name === "heard") set({ phase: state.phase === "listening" ? "choose" : state.phase, thinking: true });
+    else if (name === "listening") set({ phase: "listening", thinking: false, message: null });
+    else if (name === "unavailable") set({ thinking: false, voice: detail ?? "unavailable", message: `voice.${detail === "unsupported" ? "unsupported" : detail ?? "unavailable"}` });
+    else if (name === "denied" || name === "nomatch") set({ thinking: false, voice: name, message: `voice.${name}` });
+    else if (name === "idle" && (state.phase === "listening" || state.thinking)) set({ phase: state.phase === "listening" ? "choose" : state.phase, thinking: false });
   }
 
   function openRoute(intent, minutes) {
@@ -145,22 +163,22 @@ export function createGuide({ env = globalThis, speech = realSpeech, mode = "app
     emergency() {
       pending = null;
       cancelListening();
-      set({ phase: "emergency", selected: null, message: null });
+      set({ phase: "emergency", thinking: false, selected: null, message: null });
     },
     /** Read the 112 card aloud: only on the person's tap. */
     readEmergency: () => !isBlocked() && speaker().speak(say(getLang(), "emergency.read")),
     readIntro: () => prompt("guide.intro"),
-    back: () => { pending=null; set({ phase: "choose", selected: null, note: null, minutes: null, message: null, choices: [...CARDS] }); },
+    back: () => { pending=null; set({ phase: "choose", thinking: false, selected: null, note: null, minutes: null, message: null, choices: [...CARDS] }); },
     /** Push to talk. False when voice cannot start (the pictures still work). */
     async talk() {
       if (state.phase === "listening") return false;
       if (isBlocked()) {
-        set({ phase: "blocked", message: null });
+        set({ phase: "blocked", thinking: false, message: null });
         return false;
       }
       speaker().stop(); // never listen to our own voice
       cancelListening();
-      set({ locale: locale(), heard: null, note: null, message: null });
+      set({ locale: locale(), heard: null, note: null, message: null, speaking: false, thinking: false });
       // Events from a listener that was cancelled or replaced are ignored.
       const own = speech.createListener(env, {
         locale: locale(),
@@ -210,7 +228,7 @@ export function createGuide({ env = globalThis, speech = realSpeech, mode = "app
     },
     setSpeak(on) {
       if (!on) speaker().stop();
-      set({ speakOn: Boolean(on) });
+      set({ speakOn: Boolean(on), ...(!on ? { speaking: false } : {}) });
     },
     canSpeak: () => speaker().canSpeak(),
     /** Stop listening and speaking now, and forget what was heard. */
@@ -219,7 +237,7 @@ export function createGuide({ env = globalThis, speech = realSpeech, mode = "app
       cancelListening();
       for (const s of speakers.values()) s.stop();
       speaker().stop();
-      set({ heard: null, phase: state.phase === "listening" ? "choose" : state.phase });
+      set({ heard: null, thinking: false, speaking: false, phase: state.phase === "listening" ? "choose" : state.phase });
     },
     /** The panel closed: stop everything and start again from the pictures. */
     close() {

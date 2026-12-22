@@ -617,6 +617,15 @@ export const KN = {
   "Start again with the dog": "ನಾಯಿಯೊಂದಿಗೆ ಮತ್ತೆ ಆರಂಭಿಸಿ",
   "Your companion is the dog again.": "ನಿಮ್ಮ ಸಹಚರ ಮತ್ತೆ ನಾಯಿ.",
 
+  // AI Companion page
+  "AI Companion": "ಎಐ ಸಹಚರ",
+  "Talk or tap with your companion on this device. It helps you find screens and explains VIGILIA.": "ಈ ಸಾಧನದಲ್ಲೇ ನಿಮ್ಮ ಸಹಚರನೊಂದಿಗೆ ಮಾತಾಡಿ ಅಥವಾ ಒತ್ತಿ. ಇದು ಪರದೆಗಳನ್ನು ಹುಡುಕಲು ಮತ್ತು VIGILIA ವಿವರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+  "Change pet": "ಪ್ರಾಣಿ ಬದಲಿಸಿ",
+  "Privacy and safety notes": "ಗೌಪ್ಯತೆ ಮತ್ತು ಸುರಕ್ಷತಾ ಸೂಚನೆಗಳು",
+  "Voice is processed on this device, not sent to a cloud service.": "ಧ್ವನಿಯನ್ನು ಈ ಸಾಧನದಲ್ಲೇ ಸಂಸ್ಕರಿಸಲಾಗುತ್ತದೆ, ಕ್ಲೌಡ್ ಸೇವೆಗೆ ಕಳುಹಿಸುವುದಿಲ್ಲ.",
+  "No chat history is kept after you leave.": "ನೀವು ಹೊರಟ ನಂತರ ಯಾವುದೇ ಚಾಟ್ ಇತಿಹಾಸವನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ.",
+  "This is not walk monitoring or an emergency service.": "ಇದು ನಡಿಗೆ ಗಮನಿಸುವಿಕೆ ಅಥವಾ ತುರ್ತು ಸೇವೆ ಅಲ್ಲ.",
+
   // Area search, geolocation, and microphone robustness
   "Couldn't load the area list. Check your connection.": "ಪ್ರದೇಶಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.",
   "Retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",

@@ -134,10 +134,9 @@ export function mountAssistant({ page, firebaseApp, local }) {
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-labelledby", "assistant-title");
   const ideas = SUGGESTIONS[page] ?? SUGGESTIONS.default;
-  panel.innerHTML = `<header class="assistant-head" translate="no"><span class="assistant-mark">${glyph("guide")}</span><div><h2 id="assistant-title" tabindex="-1"></h2></div><button type="button" class="icon-button" data-close>${icon("x")}</button></header>
-    <div class="assistant-scroll">
-    <div class="guide-host"></div>
-    <details class="ai-help">
+  const includeAi = page !== "companion";
+  const aiBlock = includeAi
+    ? `<details class="ai-help">
     <summary><span translate="no" data-ai-title></span>${icon("chevron")}</summary>
     <p class="tiny muted" translate="no" data-ai-note></p>
     <p class="tiny muted">AI answers from Google Gemini. Not an emergency service.</p>
@@ -147,24 +146,33 @@ export function mountAssistant({ page, firebaseApp, local }) {
     <div class="assistant-ideas">${ideas.map((q) => `<button type="button" class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     <form class="assistant-form" autocomplete="off"><label class="sr-only" for="assistant-input">Your question</label><textarea id="assistant-input" rows="1" maxlength="${MAX_INPUT}" placeholder="Ask about VIGILIA…" enterkeyhint="send"></textarea><button type="submit" class="primary icon-button" aria-label="Send">${icon("arrow")}</button></form>
     <p class="tiny muted assistant-note">Questions go to Google. Don't share names, addresses or other private details.</p>
-    </details>
+    </details>`
+    : "";
+  panel.innerHTML = `<header class="assistant-head" translate="no"><span class="assistant-mark">${glyph("guide")}</span><div><h2 id="assistant-title" tabindex="-1"></h2></div><button type="button" class="icon-button" data-close>${icon("x")}</button></header>
+    <div class="assistant-scroll">
+    <div class="guide-host"></div>
+    ${aiBlock}
     </div>`;
-  const home = page === "home" ? document.querySelector(".walk-home [data-guide-entry]") : null;
+  const inlineSlot = page === "home"
+    ? document.querySelector(".walk-home [data-guide-entry]")
+    : page === "companion"
+      ? document.querySelector(".companion-workspace [data-guide-entry]")
+      : null;
   document.body.append(launcher);
-  if (home) {
-    home.classList.remove("guide-entry");
-    home.classList.add("main-voice-slot");
-    home.removeAttribute("data-guide-entry");
-    home.innerHTML = `<button class="primary" type="button" data-open-guide>${glyph("mic")}<span data-reopen translate="no"></span></button>`;
-    home.append(panel);
+  if (inlineSlot) {
+    inlineSlot.classList.remove("guide-entry");
+    inlineSlot.classList.add("main-voice-slot");
+    inlineSlot.removeAttribute("data-guide-entry");
+    inlineSlot.innerHTML = `<button class="primary" type="button" data-open-guide>${glyph("mic")}<span data-reopen translate="no"></span></button>`;
+    inlineSlot.append(panel);
     panel.classList.add("assistant-inline");
     panel.removeAttribute("role");
     panel.hidden = false;
     launcher.setAttribute("aria-expanded","true");
     launcher.classList.add("open");
   } else document.body.append(panel);
-  const guide = mountGuide(panel.querySelector(".guide-host"), { mode: "app", page, onCommand: runVoiceTool, voiceFirst:Boolean(home) });
-  if(home) guide.startOnEntry();
+  const guide = mountGuide(panel.querySelector(".guide-host"), { mode: "app", page, onCommand: runVoiceTool, voiceFirst: Boolean(inlineSlot) });
+  if (inlineSlot) guide.startOnEntry();
   function runVoiceTool(id) {
     // This code never forwards a spoken phrase to the optional typed AI.
     if (id === "close") { open(false); return true; }
@@ -182,11 +190,13 @@ export function mountAssistant({ page, firebaseApp, local }) {
   // The Guide's own words follow the page language (its dictionary, not the page translator).
   function label() {
     launcher.innerHTML = `<span class="launch-pet" data-pet-art data-pet-class="launch-pet-svg">${petSvg(currentPet(), { className: "launch-pet-svg" })}</span><span>${g("guide.open")}</span>`;
-    if (home) home.querySelector("[data-reopen]").textContent=say(lang(),"guide.open");
+    if (inlineSlot) inlineSlot.querySelector("[data-reopen]").textContent = say(lang(), "guide.open");
     panel.querySelector("#assistant-title").textContent = say(lang(), "guide.title");
     panel.querySelector("[data-close]").setAttribute("aria-label", say(lang(), "guide.close"));
-    panel.querySelector("[data-ai-title]").textContent = say(lang(), "ai.title");
-    panel.querySelector("[data-ai-note]").textContent = say(lang(), "ai.note");
+    const aiTitle = panel.querySelector("[data-ai-title]");
+    if (aiTitle) aiTitle.textContent = say(lang(), "ai.title");
+    const aiNote = panel.querySelector("[data-ai-note]");
+    if (aiNote) aiNote.textContent = say(lang(), "ai.note");
     for (const entry of document.querySelectorAll("[data-guide-entry]")) {
       entry.setAttribute("translate", "no");
       entry.setAttribute("aria-label", say(lang(), "guide.title"));
@@ -199,7 +209,7 @@ export function mountAssistant({ page, firebaseApp, local }) {
   const thread = panel.querySelector(".assistant-log");
   const form = panel.querySelector("form");
   const input = panel.querySelector("textarea");
-  const send = form.querySelector("button");
+  const send = form?.querySelector("button") ?? null;
   let chat = null;
   let model = 0;
   let busy = false;
@@ -241,7 +251,7 @@ export function mountAssistant({ page, firebaseApp, local }) {
       guide.refresh();
     } else {
       guide.close(); // stops listening and speaking, and forgets what was heard
-      const fallback = home?.querySelector("[data-open-guide]") ?? launcher;
+      const fallback = inlineSlot?.querySelector("[data-open-guide]") ?? launcher;
       (opener?.isConnected && opener !== launcher ? opener : fallback).focus();
     }
   }
@@ -374,19 +384,21 @@ export function mountAssistant({ page, firebaseApp, local }) {
     }
   }
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    ask(input.value);
-  });
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+  if (form && input) {
+    form.addEventListener("submit", (event) => {
       event.preventDefault();
       ask(input.value);
-    }
-  });
-  input.addEventListener("input", () => {
-    input.style.height = "auto";
-    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
-  });
-  for (const chip of panel.querySelectorAll("[data-ask]")) chip.onclick = () => ask(chip.dataset.ask);
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        ask(input.value);
+      }
+    });
+    input.addEventListener("input", () => {
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+    });
+    for (const chip of panel.querySelectorAll("[data-ask]")) chip.onclick = () => ask(chip.dataset.ask);
+  }
 }

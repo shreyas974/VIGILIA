@@ -1,0 +1,328 @@
+/* Hosted AI Companion page (/companion): full-size animated pet beside the on-device Guide. */
+
+[data-workspace="companion"] .workspace-heading {
+  --route-glow: #6d6a43;
+}
+
+.companion-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(16px, 2vw, 24px);
+  align-items: start;
+}
+
+.companion-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 24px;
+  border: 1.5px solid #5c7968;
+  background: radial-gradient(ellipse at 50% 24%, #285645, #122c23 74%);
+  color: #fff4de;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.companion-stage[data-state="listening"] {
+  border-color: #f0b36b;
+  box-shadow: var(--shadow), 0 0 0 2px rgb(240 179 107 / 0.25);
+}
+
+.companion-stage[data-state="thinking"] {
+  border-color: #d9b57a;
+}
+
+.companion-stage[data-state="speaking"] {
+  border-color: #ffdb9f;
+  box-shadow: var(--shadow), 0 0 0 2px rgb(255 219 159 / 0.26);
+}
+
+.companion-pet-wrap {
+  width: min(100%, 340px);
+  display: grid;
+  place-items: center;
+}
+
+.companion-pet-art {
+  width: 100%;
+}
+
+.companion-pet-art svg.guardian-pet {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.companion-identity {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.companion-pet-name {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  color: #ffdb9f;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.companion-pet-name [data-pet-name]:not(:empty) + .companion-default-name {
+  display: none;
+}
+
+.companion-state-line {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 244 222 / 0.1);
+  border: 1px solid rgb(255 219 159 / 0.28);
+  color: #fff4de;
+  font-size: 0.92rem;
+  font-weight: 600;
+  max-width: 34ch;
+}
+
+.companion-stage[data-state="listening"] .companion-state-line {
+  background: rgb(240 179 107 / 0.22);
+  border-color: #f0b36b;
+}
+
+.companion-stage[data-state="speaking"] .companion-state-line {
+  background: rgb(255 219 159 / 0.22);
+  border-color: #ffdb9f;
+}
+
+.companion-change.btn {
+  min-height: 44px;
+  margin-top: 4px;
+  color: #ffdb9f;
+  background: rgb(255 219 159 / 0.12);
+  border: 1px solid #d9b57a;
+  box-shadow: none;
+}
+
+.companion-change.btn:hover {
+  background: #ffdb9f;
+  border-color: #ffdb9f;
+  color: #172e22;
+}
+
+.companion-change.btn:focus-visible {
+  outline: 3px solid #ffdb9f;
+  outline-offset: 3px;
+}
+
+/* Inline Guide mounted inside the companion workspace */
+[data-workspace="companion"] .main-voice-slot {
+  min-width: 0;
+}
+
+[data-workspace="companion"] .main-voice-slot:has(.assistant-inline:not([hidden])) > button {
+  display: none;
+}
+
+[data-workspace="companion"] .assistant.assistant-inline {
+  position: static;
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  transform: none;
+  padding: clamp(16px, 2.2vw, 24px);
+  background: var(--solid);
+  color: var(--ink);
+  border-radius: 24px;
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-small);
+}
+
+[data-workspace="companion"] .assistant-inline .assistant-scroll {
+  overflow: visible;
+}
+
+/* Plain-language privacy and safety notes beneath the stage */
+.companion-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(16px, 2vw, 22px);
+  border-radius: 20px;
+  background: var(--solid);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-xs);
+}
+
+.companion-note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  flex: 1 1 320px;
+}
+
+.companion-note-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.companion-note-list [data-icon] {
+  color: var(--blue-link);
+  margin-top: 2px;
+  flex: none;
+}
+
+.companion-call {
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+/* Gentle pet animations per Guide state (disabled under prefers-reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .companion-stage {
+    transition: border-color 220ms var(--ease-out, ease), box-shadow 220ms var(--ease-out, ease);
+  }
+
+  .companion-stage .pet-head,
+  .companion-stage .pet-tail,
+  .companion-stage .pet-jaw,
+  .companion-stage .pet-ear,
+  .companion-stage .guardian-pet > ellipse:first-of-type {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 220ms var(--ease-out, ease), opacity 220ms var(--ease-out, ease);
+  }
+
+  .companion-stage[data-state="idle"] .pet-head {
+    animation: companion-breathe 3.8s ease-in-out infinite alternate;
+  }
+
+  .companion-stage[data-state="listening"] .pet-head {
+    transform: rotate(-5deg) translateY(-4px);
+  }
+
+  .companion-stage[data-state="listening"] .pet-ear-left {
+    transform: rotate(-12deg) translateY(-3px);
+  }
+
+  .companion-stage[data-state="listening"] .pet-ear-right {
+    transform: rotate(9deg) translateY(-3px);
+  }
+
+  .companion-stage[data-state="listening"] .pet-tail {
+    animation: companion-wag 1.05s ease-in-out infinite alternate;
+    transform-origin: 12% 80%;
+  }
+
+  .companion-stage[data-state="listening"] .guardian-pet > ellipse:first-of-type {
+    animation: companion-lamp 1.6s ease-in-out infinite alternate;
+  }
+
+  .companion-stage[data-state="thinking"] .pet-head {
+    animation: companion-think 1.7s ease-in-out infinite alternate;
+  }
+
+  .companion-stage[data-state="thinking"] .pet-ear-left {
+    transform: rotate(-5deg);
+  }
+
+  .companion-stage[data-state="thinking"] .pet-ear-right {
+    transform: rotate(5deg);
+  }
+
+  .companion-stage[data-state="thinking"] .guardian-pet > ellipse:first-of-type {
+    animation: companion-lamp 1.8s ease-in-out infinite alternate;
+  }
+
+  .companion-stage[data-state="speaking"] .pet-head {
+    animation: companion-speak-head 0.72s ease-in-out infinite alternate;
+  }
+
+  .companion-stage[data-state="speaking"] .pet-jaw {
+    animation: companion-speak-jaw 0.36s ease-in-out infinite alternate;
+  }
+
+  .companion-stage[data-state="speaking"] .pet-tail {
+    animation: companion-wag 0.62s ease-in-out infinite alternate;
+    transform-origin: 12% 80%;
+  }
+
+  .companion-stage[data-state="speaking"] .guardian-pet > ellipse:first-of-type {
+    animation: companion-lamp 0.9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes companion-breathe {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2.5px); }
+}
+
+@keyframes companion-think {
+  from { transform: rotate(2deg) translateY(0); }
+  to { transform: rotate(6deg) translateY(-2px); }
+}
+
+@keyframes companion-speak-head {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+
+@keyframes companion-speak-jaw {
+  from { transform: scaleY(0.68); }
+  to { transform: scaleY(1.24) translateY(2px); }
+}
+
+@keyframes companion-wag {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-12deg); }
+}
+
+@keyframes companion-lamp {
+  from { opacity: 0.75; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+@media (max-width: 860px) {
+  .companion-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .companion-pet-wrap {
+    width: min(100%, 260px);
+  }
+}
+
+@media (max-width: 600px) {
+  .companion-call {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-stage,
+  .companion-stage *,
+  .companion-stage *::before,
+  .companion-stage *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .companion-stage .pet-head,
+  .companion-stage .pet-ear,
+  .companion-stage .pet-jaw,
+  .companion-stage .pet-tail,
+  .companion-stage .guardian-pet > ellipse:first-of-type {
+    transform: none !important;
+  }
+}

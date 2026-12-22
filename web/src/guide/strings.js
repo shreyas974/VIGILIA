@@ -89,6 +89,10 @@ export const STRINGS = Object.freeze({
     "emergency.cardLine": "Emergency: you make the call.",
     "ai.title": "Type a question (optional)",
     "ai.note": "Typed questions are answered by Google Gemini, an AI. Voice and the pictures never go to Gemini.",
+    "companion.state.idle": "Ready · press Start talking or pick a picture.",
+    "companion.state.listening": "Listening on this device…",
+    "companion.state.thinking": "Getting ready…",
+    "companion.state.speaking": "Reading aloud…",
   },
   kn: {
     "guide.title": "VIGILIA ಮಾರ್ಗದರ್ಶಿ",
@@ -173,6 +177,10 @@ export const STRINGS = Object.freeze({
     "emergency.cardLine": "ತುರ್ತು: ಕರೆಯನ್ನು ನೀವೇ ಮಾಡುತ್ತೀರಿ.",
     "ai.title": "ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ (ಐಚ್ಛಿಕ)",
     "ai.note": "ಟೈಪ್ ಮಾಡಿದ ಪ್ರಶ್ನೆಗಳಿಗೆ Google Gemini ಎಂಬ AI ಉತ್ತರಿಸುತ್ತದೆ. ಧ್ವನಿ ಮತ್ತು ಚಿತ್ರಗಳು ಎಂದಿಗೂ Gemini ಗೆ ಹೋಗುವುದಿಲ್ಲ.",
+    "companion.state.idle": "ಸಿದ್ಧ · ಮಾತಾಡಲು ಪ್ರಾರಂಭಿಸಿ ಒತ್ತಿ ಅಥವಾ ಚಿತ್ರ ಆರಿಸಿ.",
+    "companion.state.listening": "ಈ ಸಾಧನದಲ್ಲೇ ಕೇಳುತ್ತಿದೆ…",
+    "companion.state.thinking": "ಸಿದ್ಧವಾಗುತ್ತಿದೆ…",
+    "companion.state.speaking": "ಓದಿ ಹೇಳುತ್ತಿದೆ…",
   },
 });
 

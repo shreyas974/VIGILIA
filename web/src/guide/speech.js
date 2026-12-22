@@ -153,38 +153,79 @@ function pickVoice(env, locale) {
 }
 
 /** Speaks short prompts in `locale` with a local voice, or not at all. */
-export function createSpeaker(env, locale) {
+export function createSpeaker(env, locale, { onSpeaking } = {}) {
   const synth = env?.speechSynthesis;
   const Utterance = env?.SpeechSynthesisUtterance;
   let clip = null;
+  let speaking = false;
+  let token = 0;
   const canUseClips = locale === "en-IN" && Boolean(env?.Audio) && CLIPS.size > 0;
-  function stopClip() { clip?.pause(); }
+  function setSpeaking(next) {
+    const active = Boolean(next);
+    if (active === speaking) return;
+    speaking = active;
+    onSpeaking?.(active);
+  }
+  function stopClip() {
+    if (!clip) return;
+    clip.onended = clip.onerror = clip.onpause = null;
+    clip.pause();
+  }
   return {
+    get speaking() {
+      return speaking;
+    },
     canSpeak: () => Boolean(synth && Utterance && pickVoice(env, locale)) || canUseClips,
     speak(text) {
       const voice = synth && Utterance ? pickVoice(env, locale) : null;
+      const my = ++token;
       stopClip();
-      if (!text) return false;
+      if (!text) {
+        setSpeaking(false);
+        return false;
+      }
       if (!voice) {
         const url = canUseClips && clipFor(text);
-        if (!url) return false;
+        if (!url) {
+          setSpeaking(false);
+          return false;
+        }
         try {
           clip ??= new env.Audio();
+          clip.onended = clip.onerror = clip.onpause = () => {
+            if (token === my) setSpeaking(false);
+          };
           clip.src = url;
-          clip.play().catch(()=>{});
+          setSpeaking(true);
+          const playing = clip.play();
+          playing?.catch?.(() => {
+            if (token === my) setSpeaking(false);
+          });
           return true;
-        } catch {return false;}
+        } catch {
+          if (token === my) setSpeaking(false);
+          return false;
+        }
       }
       synth.cancel();
       const utterance = new Utterance(text);
       utterance.voice = voice;
       utterance.lang = locale;
       utterance.rate = 0.92; // a little slower than default: clearer for new listeners
+      utterance.onstart = () => {
+        if (token === my) setSpeaking(true);
+      };
+      utterance.onend = utterance.onerror = () => {
+        if (token === my) setSpeaking(false);
+      };
+      setSpeaking(true);
       synth.speak(utterance);
       return true;
     },
     stop() {
+      token += 1;
       stopClip();
+      setSpeaking(false);
       try {
         synth?.cancel();
       } catch {

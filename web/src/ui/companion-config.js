@@ -18,3 +18,8 @@ export function companionConversationHref(baseUrl, { pet, collar, name } = {}) {
   const params = new URLSearchParams({ pet, collar, ...(name ? { name } : {}) });
   return `${baseUrl.replace(/\/+$/, "")}/conversation?${params}`;
 }
+
+/** Sidebar "AI Companion" link target: local server when set, otherwise the hosted /companion page. */
+export function companionNavHref(baseUrl, petState) {
+  return baseUrl ? companionConversationHref(baseUrl, petState) : "/companion";
+}

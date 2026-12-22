@@ -10,7 +10,7 @@ import { chosenHere, mountLanguageSwitch, setLanguage } from "../i18n.js";
 import { mountThemeSwitch } from "./theme.js";
 import { PETS, PET_NAMES, choosePet, companion, currentPet, petSvg } from "./pets.js";
 import { mountWorkspace, workspaceLinks } from "./workspace.js";
-import { COMPANION_URL, companionConversationHref } from "./companion-config.js";
+import { COMPANION_URL, companionNavHref } from "./companion-config.js";
 
 const PATHS = {
   home: '<path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z"/>',
@@ -144,11 +144,11 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   top.className = "topbar glass";
   const links = workspaceLinks(NAV, page, icon, BADGE);
   const petLabel = '<span data-workspace-word="companion" translate="no"></span>';
-  // The companion has its own origin and storage, so the customised pet travels in the link.
-  const companionHref = () => companionConversationHref(COMPANION_URL, companion());
-  const companionItem = COMPANION_URL
-    ? `<a class="companion-nav" href="${companionHref()}" data-companion-nav>${icon("pet")}${petLabel}</a>`
-    : `<button type="button" class="companion-nav" data-open-guide disabled>${icon("pet")}${petLabel}</button>`;
+  // When local, the companion has its own origin and storage, so the customised pet travels in the link.
+  // In production, "AI Companion" opens the hosted /companion page directly.
+  const companionHref = () => companionNavHref(COMPANION_URL, companion());
+  const companionCurrent = page === "companion" ? ' aria-current="page"' : "";
+  const companionItem = `<a class="companion-nav" href="${companionHref()}" data-companion-nav${companionCurrent}>${icon("pet")}${petLabel}</a>`;
   top.innerHTML = `<a class="brand mobile-brand" href="/app" aria-label="VIGILIA overview">${logoHtml()}</a>
     <div class="workspace-crumb" aria-hidden="true" translate="no"><span data-workspace-word="eyebrow"></span><b data-workspace-word="page"></b></div>
     <div class="top-right">

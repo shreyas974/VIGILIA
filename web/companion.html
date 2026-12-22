@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7efe2">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<script src="/src/ui/transitions.js"></script>
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/workspace.css">
+<link rel="stylesheet" href="/src/ui/companion.css">
+<title>AI Companion · VIGILIA</title>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/firebase-config.js">
+<link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/guide/controller.js">
+<link rel="modulepreload" href="/src/guide/intents.js">
+<link rel="modulepreload" href="/src/guide/speech.js">
+<link rel="modulepreload" href="/src/guide/spoken-clips.js">
+<link rel="modulepreload" href="/src/guide/strings.js">
+<link rel="modulepreload" href="/src/guide/voice-actions.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/session/check-in-plan.js">
+<link rel="modulepreload" href="/src/ui/companion-config.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/workspace.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
+<link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/companion.js"></script>
+</head>
+<body class="app">
+<main class="content" id="main">
+ <section class="glass pad stack companion-workspace" aria-labelledby="title">
+  <div class="page-head">
+   <div>
+    <h1 id="title">AI Companion</h1>
+    <p class="sub">Talk or tap with your companion on this device. It helps you find screens and explains VIGILIA.</p>
+   </div>
+  </div>
+
+  <div class="companion-grid">
+   <section class="companion-stage" id="stage" data-state="idle" aria-labelledby="pet-heading">
+    <div class="companion-pet-wrap">
+     <div class="companion-pet-art" id="pet-art" data-pet-art="scene" aria-hidden="true"></div>
+    </div>
+    <div class="companion-identity">
+     <h2 id="pet-heading" class="companion-pet-name"><span data-pet-name translate="no"></span><span class="companion-default-name">Your companion</span></h2>
+     <p class="companion-state-line" id="pet-state" role="status" aria-live="polite" translate="no"></p>
+     <a class="btn sm companion-change" href="/settings#companion"><span data-icon="pet"></span><span>Change pet</span></a>
+    </div>
+   </section>
+
+   <section class="guide-entry companion-guide" data-guide-entry aria-label="VIGILIA Guide"></section>
+  </div>
+
+  <aside class="companion-notes" aria-label="Privacy and safety notes">
+   <ul class="companion-note-list">
+    <li><span data-icon="lock"></span><span>Voice is processed on this device, not sent to a cloud service.</span></li>
+    <li><span data-icon="info"></span><span>No chat history is kept after you leave.</span></li>
+    <li><span data-icon="shield"></span><span>This is not walk monitoring or an emergency service.</span></li>
+   </ul>
+   <a class="btn danger companion-call" href="tel:112"><span data-icon="phone"></span><span>Call 112</span></a>
+  </aside>
+ </section>
+</main>
+</body>
+</html>

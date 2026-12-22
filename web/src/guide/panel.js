@@ -36,7 +36,7 @@ function sessionBusy() {
  * Draw the Guide into `root`. `mode` is "app" or "public"; `page` is the shell's page id.
  * Returns { guide, refresh, focusStart, close }.
  */
-export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirst = false } = {}) {
+export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirst = false, onStateChange } = {}) {
   const micNoteId = `guide-mic-note-${++guideSeq}`;
   const voiceOffHere = () => page === "sessions" && sessionBusy();
   root.classList.add("guide");
@@ -49,6 +49,12 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
     ${voiceFirst ? '<div class="guide-auto"><button type="button" data-auto aria-pressed="false"></button><p></p></div>' : ''}`;
   let lastPhase = null;
   let drawnBody = "";
+  let lastRendered = null;
+  const renderKey = (s) => JSON.stringify([s.phase, s.selected, s.heard, s.minutes, s.note, s.message, s.choices, s.voice, s.locale, s.speakOn]);
+  const notifyState = (next) => {
+    onStateChange?.(next);
+    root.dispatchEvent(new CustomEvent("vigilia:guide-state", { bubbles: true, detail: next }));
+  };
 
   const guide = createGuide({
     env: globalThis,
@@ -57,7 +63,14 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
     isBlocked: () => document.hidden || voiceOffHere(),
     onCommand,
     navigate: (path) => location.assign(path),
-    onChange: () => draw(),
+    onChange: (next) => {
+      const key = renderKey(next);
+      if (key !== lastRendered) {
+        lastRendered = key;
+        draw();
+      }
+      notifyState(next);
+    },
   });
 
   const t = (key) => say(pageLang(), key);
@@ -124,6 +137,7 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
 
   function draw() {
     const state = guide.state;
+    lastRendered = renderKey(state);
     const lang = pageLang();
     const listening = state.phase === "listening";
     const busy = listening || state.message === "talk.checking";
@@ -241,6 +255,7 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
   globalThis.speechSynthesis?.addEventListener?.("voiceschanged", () => draw());
 
   draw();
+  notifyState(guide.state);
   return {
     guide,
     refresh: () => { draw(); return voiceOffHere() ? null : guide.checkVoice(); },
