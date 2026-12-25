@@ -32,6 +32,27 @@ test("text with numbers is translated by pattern", () => {
   assert.match(sample("Help request sent to 1 of 3 contacts in their VIGILIA app; the others could not be reached. Sent is not seen, so call 112 if you are in danger."), /3 ರಲ್ಲಿ 1 .*112/);
   assert.match(sample("Nearest police station: Nelamangala Rural Police station, 5.4 km · Nearest hospital: BGS Medical College Hospital, 3.3 km"), /5\.4 km.*3\.3 km/);
   assert.match(sample("Asha asked for help. Open Contacts to see where they are; in an emergency, call 112."), /^Asha .*112/);
+  assert.equal(sample("Location shared 5 min ago (3 updates), accurate to about 10 m."), "ಸ್ಥಳ ಹಂಚಿಕೊಂಡಿದ್ದು 5 ನಿಮಿಷದ ಹಿಂದೆ (3 ನವೀಕರಣಗಳು), ನಿಖರತೆ ಸುಮಾರು 10 m.");
+  assert.match(sample("Call +91-80-25591325"), /\+91-80-25591325$/);
+  assert.equal(sample("· Dec 25"), sample("· 25 Dec"));
+});
+
+test("a line made of several parts is translated part by part", () => {
+  const line = "Your position: accurate to about 12 m · 40 m from your usual route · nearest police 1.2 km · nearest hospital 800 m";
+  const [, replace] = KN_PATTERNS.find(([p]) => p.test(line));
+  const out = replace(line);
+  assert.doesNotMatch(out, /[A-Za-z]{3,}/);
+  for (const distance of ["12 m", "40 m", "1.2 km", "800 m"]) assert.ok(out.includes(distance), distance);
+});
+
+test("everything that can go wrong with an account, an invitation or a help request has Kannada", () => {
+  const known = (text) => text in KN || KN_PATTERNS.some(([p]) => p.test(text));
+  const missing = [];
+  for (const file of ["backend.js", "firebase.js", "pages/action.js", "pages/auth.js"]) {
+    const code = readFileSync(join(web, "src", file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    for (const [, text] of code.matchAll(/"([A-Z][^"\\\n]*[a-z][.!?])"/g)) if (text.includes(" ") && !known(text)) missing.push(`${file}: ${text}`);
+  }
+  assert.deepEqual(missing, []);
 });
 
 test("the main pages' text has Kannada", () => {

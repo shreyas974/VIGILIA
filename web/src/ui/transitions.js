@@ -95,6 +95,22 @@
     /* storage blocked: English */
   }
 
+  // Keep one small "No connection, call 112" page on this device (sw.js), once this page is ready.
+  // Not on 127.0.0.1, where "no connection" only means that the practice server is not running.
+  if (typeof navigator === "object" && navigator.serviceWorker && !["127.0.0.1", "[::1]"].includes(location.hostname)) {
+    addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {})); // without it, nothing else changes
+  }
+
+  // Scripts handle every form here. Until the one that does has loaded, a press is held back and
+  // remembered (forms.js): sent the browser's own way, a form puts what was typed, a password too,
+  // in the page's address. This runs after the page's own handlers, which mark it as prevented.
+  addEventListener("submit", (event) => {
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    event.target.dataset.early = "";
+    event.target.setAttribute("aria-busy", "true");
+  });
+
   let reported = false;
   const IGNORE = /ResizeObserver loop|^Script error\.?$|AbortError|aborted/i;
   const report = (message) => {
@@ -111,9 +127,14 @@
     else addEventListener("DOMContentLoaded", attach, { once: true });
   };
   addEventListener("error", (event) => {
+    // Something could not be fetched. Without its script a page does nothing; a picture can miss.
+    if (event.target?.tagName) {
+      if (event.target.tagName === "SCRIPT" && event.target.src.startsWith(location.origin)) report("Script not loaded");
+      return;
+    }
     if (event.filename && !event.filename.startsWith(location.origin)) return; // a browser extension
     report(String(event.message ?? ""));
-  });
+  }, true); // a failed fetch does not bubble
   // A cross-document transition the browser abandons before any page script sees it (fast clicks:
   // "Transition was aborted because of invalid state. Page already revealed") rejects with no
   // handler anyone could attach; it is expected, so it is handled here instead of logged.

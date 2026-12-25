@@ -20,7 +20,7 @@ import { LIMITS, backend, inviteId, rows } from "../src/backend.js";
 
 const {
   Timestamp, addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, query, serverTimestamp,
-  setDoc, terminate, updateDoc, where, writeBatch,
+  disableNetwork, enableNetwork, setDoc, terminate, updateDoc, where, writeBatch,
 } = firestore;
 const PROJECT = "demo-vigilia";
 const FIRESTORE = "http://127.0.0.1:8080";
@@ -377,6 +377,56 @@ test("live help requests reach accepted contacts' inboxes; the engine alone and 
   // Bala marks it as seen.
   assert.deepEqual(await bala.call("dismissAlert", { alertId: sos.alertId }), { dismissed: true });
   assert.equal((await getDoc(inbox(bala, sos.alertId))).exists(), false);
+});
+
+test("one contact who has seen it, or whose link is broken, never cuts off the others", async () => {
+  const [owner, one, two] = [person("owner"), person("one"), person("two")];
+  for (const p of [owner, one, two]) {
+    await createUserWithEmailAndPassword(p.auth, `${p.name}.${stamp}@example.test`, "test-password-123");
+    await p.call("saveProfile", { displayName: p.name });
+  }
+  for (const p of [one, two]) await p.call("acceptInvite", { code: (await owner.call("createInvite", { name: p.name })).code });
+  const inbox = (p, id) => getDoc(doc(p.db, "users", p.uid(), "inbox", id));
+  const sos = await owner.call("recordAlert", { level: 2, reason: "MANUAL_SOS", sessionId: "two", live: true });
+  assert.equal(sos.deliveredTo, 2);
+
+  // One marks it as seen: Two still gets the position, and Two's copy is still cleared at the end.
+  await one.call("dismissAlert", { alertId: sos.alertId });
+  assert.equal((await owner.call("shareLocation", { alertId: sos.alertId, lat: 12.97, lon: 77.59, accuracy: 10 })).shared, 1);
+  assert.deepEqual((await inbox(two, sos.alertId)).get("location"), { lat: 12.97, lon: 77.59, accuracy: 10 });
+  assert.deepEqual(await owner.call("stopSharingLocation", { alertId: sos.alertId }), { cleared: 1 });
+  assert.equal((await inbox(two, sos.alertId)).get("location"), null);
+
+  // One's side of the link is gone (a half-finished removal): Two still gets the next request.
+  const gone = await fetch(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${one.uid()}/guarding/${owner.uid()}`, { method: "DELETE", headers: { Authorization: "Bearer owner" } });
+  assert.equal(gone.status, 200);
+  const next = await owner.call("recordAlert", { level: 2, reason: "MANUAL_SOS", sessionId: "two", live: true });
+  assert.deepEqual([next.deliveredTo, next.recipients], [1, 2]);
+  assert.equal((await inbox(two, next.alertId)).exists(), true);
+  for (const p of [owner, one, two]) {
+    await terminate(p.db);
+    await deleteApp(p.app);
+  }
+});
+
+test("without a connection nothing is guessed: help, export and delete fail instead of reading an empty list", async () => {
+  const lost = person("lost");
+  await createUserWithEmailAndPassword(lost.auth, `lost.${stamp}@example.test`, "test-password-123");
+  await lost.call("saveProfile", { displayName: "Lost" });
+  await bala.call("acceptInvite", { code: (await lost.call("createInvite", { name: "Bala" })).code });
+  await disableNetwork(lost.db);
+  for (const [fn, data] of [["recordAlert", { level: 2, reason: "MANUAL_SOS", sessionId: "l1", live: true }], ["exportMyData"], ["deleteMyData"], ["dismissAllAlerts"]]) {
+    await rejects(lost.call(fn, data), "unavailable");
+  }
+  await enableNetwork(lost.db);
+  const exported = await lost.call("exportMyData");
+  assert.equal(exported.contacts.length, 1); // nothing was deleted or recorded meanwhile
+  assert.equal(exported.alerts.length, 0);
+  assert.equal((await lost.call("recordAlert", { level: 2, reason: "MANUAL_SOS", sessionId: "l1", live: true })).deliveredTo, 1);
+  assert.deepEqual(await lost.call("deleteMyData"), { deleted: true });
+  assert.equal((await getDoc(doc(bala.db, "users", bala.uid(), "guarding", lost.uid()))).exists(), false);
+  await terminate(lost.db);
+  await deleteApp(lost.app);
 });
 
 test("a contact can leave, and only the two people involved can end a link", async () => {

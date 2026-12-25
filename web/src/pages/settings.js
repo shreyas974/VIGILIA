@@ -3,13 +3,14 @@ import { selectPageTool } from "../guide/voice-actions.js";
 // after confirming the password.
 
 import { language, setLanguage } from "../i18n.js";
-import { account, authMessage, call, saveProfile } from "../firebase.js";
+import { LOCAL, account, authMessage, call, checkConnection, saveProfile } from "../firebase.js";
+import { onSubmit } from "../ui/forms.js";
 import { appShell, icon, initials, toast } from "../ui/shell.js";
 import { setTheme, theme } from "../ui/theme.js";
 import { COLLARS, COLLAR_NAMES, NAME_MAX, PETS, PET_NAMES, companion, petSvg, saveCompanion } from "../ui/pets.js";
 import { play } from "../ui/motion.js";
 
-const { user, name } = await appShell("settings", { profile: true });
+const { user, name, profileKnown } = await appShell("settings", { profile: true });
 const $ = (s) => document.querySelector(s);
 for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(el.dataset.icon);
 
@@ -20,15 +21,23 @@ function showName(value) {
 showName(name);
 $("#email").textContent = user.email ?? "";
 $("#profile").name.value = name;
+// Without a connection the name above is only a guess: Save waits until the profile was read.
+profileKnown.then((saved) => {
+  if ($("#profile").name.value === name) $("#profile").name.value = saved.name;
+  showName(saved.name);
+  $("#profile").querySelector('[type="submit"]').disabled = false;
+});
 
+const LINKED = ["companion", "connection"]; // tabs with an address of their own
 for (const button of document.querySelectorAll("[data-tab]")) {
   button.onclick = () => {
-    history.replaceState(null, "", button.dataset.tab === "companion" ? "#companion" : location.pathname);
+    history.replaceState(null, "", LINKED.includes(button.dataset.tab) ? `#${button.dataset.tab}` : location.pathname);
     for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-selected", String(b === button));
     for (const panel of document.querySelectorAll("[data-panel]")) {
       panel.hidden = panel.dataset.panel !== button.dataset.tab;
       if (!panel.hidden) play(panel, "enter");
     }
+    if (button.dataset.tab === "connection") showConnection();
   };
 }
 
@@ -39,8 +48,7 @@ $("#profile").theme.onchange = (event) => setTheme(event.target.value);
 addEventListener("vigilia:theme", () => {
   if ($("#profile")?.theme) $("#profile").theme.value = theme();
 });
-$("#profile").addEventListener("submit", async (event) => {
-  event.preventDefault();
+onSubmit($("#profile"), async (event) => {
   const value = event.target.name.value.trim();
   if (!value) return toast("Enter a name.");
   try {
@@ -53,8 +61,12 @@ $("#profile").addEventListener("submit", async (event) => {
 });
 
 $("#signout").onclick = async () => {
-  await account.signOut();
-  location.replace("/");
+  try {
+    await account.signOut();
+    location.replace("/");
+  } catch (error) {
+    toast(error.message);
+  }
 };
 
 $("#export-data").onclick = async () => {
@@ -84,6 +96,29 @@ try {
   $("#perm-location").textContent = "Your browser does not report it.";
 }
 
+/** Connection: do the sign-in service, the database and live updates answer? Asked only on request. */
+async function showConnection() {
+  const button = $("#check-connection");
+  if (button.disabled) return;
+  button.disabled = true;
+  const put = (el, text, kind) => Object.assign(el, { textContent: text, className: `status ${kind}` });
+  const rows = [...document.querySelectorAll("[data-check]")];
+  for (const row of rows) put(row, "Checking…", "neutral");
+  const found = await checkConnection();
+  for (const row of rows) {
+    const { ok, ms } = found[row.dataset.check];
+    put(row, ok ? (ms ? `Working (${ms} ms)` : "Working") : "Not reachable", ok ? "ok" : "pending");
+  }
+  button.disabled = false;
+}
+$("#check-connection").onclick = showConnection;
+$("#connection-copy").textContent = LOCAL
+  ? "This page uses the test copy on this computer. Nothing here reaches real people."
+  : "This page uses the live VIGILIA service.";
+addEventListener("vigilia:connection", () => {
+  if (!$('[data-panel="connection"]').hidden) showConnection();
+});
+
 const showView = (name) => {
   for (const v of document.querySelectorAll("[data-view]")) {
     v.hidden = v.dataset.view !== name;
@@ -92,8 +127,7 @@ const showView = (name) => {
 };
 $("#to-delete").onclick = () => showView("delete");
 $("#cancel").onclick = () => showView("settings");
-$("#delete-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
+onSubmit($("#delete-form"), async (event) => {
   const error = $("#delete-error");
   error.hidden = true;
   const button = event.target.querySelector('button[type="submit"]');
@@ -145,4 +179,4 @@ $("#companion-reset").onclick = () => {
 addEventListener("vigilia:pet", drawCompanion);
 addEventListener("vigilia:language", drawCompanion);
 drawCompanion();
-if (location.hash === "#companion") document.querySelector('[data-tab="companion"]')?.click();
+if (LINKED.includes(location.hash.slice(1))) document.querySelector(`[data-tab="${location.hash.slice(1)}"]`).click();

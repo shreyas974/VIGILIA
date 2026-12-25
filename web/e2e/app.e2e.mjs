@@ -1,7 +1,8 @@
 // The whole app in headless Chrome on the Firebase emulators (demo-vigilia): the landing page and the
 // log-in wall in front of sessions, then sign up, verify the email (through the Auth emulator's
 // test endpoint), get ready, check the Kannada switch, run a live session on Chrome's fake microphone
-// and a set position, save it, then check Activity and Nearby help. Console errors and
+// and a set position, save it, then check Activity and Nearby help, that many pages in a row all
+// connect, and what people see after leaving a walk and after signing out. Console errors and
 // Content-Security-Policy violations fail the run.
 //
 //   node web/e2e/app.e2e.mjs --base http://127.0.0.1:5050 --out result.json [--chrome google-chrome]
@@ -106,9 +107,12 @@ async function main() {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const page = (method, params) => cdp.send(method, params, sessionId);
+  const noSignal = /ERR_INTERNET_DISCONNECTED|ERR_NETWORK_CHANGED|Could not reach Cloud Firestore backend|google\.com\/images\/cleardot\.gif/;
+  let signalCut = false; // one step cuts it on purpose; at any other time these are faults
   cdp.listeners.push((m) => {
     if (m.sessionId !== sessionId) return;
     if (m.method === "Runtime.exceptionThrown") record.problems.push(`exception: ${m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text}`);
+    if (signalCut && noSignal.test(JSON.stringify(m.params))) return;
     if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") record.problems.push(`console: ${m.params.args.map((a) => a.value ?? a.description).join(" ")}`);
     if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/favicon\.ico/.test(m.params.entry.url ?? "")) record.problems.push(`log: ${m.params.entry.text} ${m.params.entry.url ?? ""}`);
   });
@@ -319,11 +323,58 @@ async function main() {
   await until(`/Saved to your account/.test(document.querySelector("#saved").textContent)`, 20, "the live session to be saved");
   step("a live session listens through the microphone, follows the position and saves", live);
 
+  // Help without a signal: never "sent" before it is, nothing sent by itself, one request once pressed.
+  const documents = "http://127.0.0.1:8080/v1/projects/demo-vigilia/databases/(default)/documents";
+  const asOwner = { Authorization: "Bearer owner", "Content-Type": "application/json" };
+  const uid = await evaluate(`import("/src/firebase.js").then((m) => m.auth.currentUser.uid)`);
+  const friend = `friend-of-${uid}`;
+  const when = { timestampValue: new Date().toISOString() };
+  for (const [path, fields] of [
+    [`users/${uid}/contacts/c00`, { name: { stringValue: "Friend" }, status: { stringValue: "accepted" }, contactUid: { stringValue: friend }, invitedAt: when, acceptedAt: when }],
+    [`users/${friend}/guarding/${uid}`, { ownerName: { stringValue: "E2E" }, contactId: { stringValue: "c00" }, since: when }],
+  ]) {
+    const seeded = await fetch(`${documents}/${path}`, { method: "PATCH", headers: asOwner, body: JSON.stringify({ fields }) });
+    if (!seeded.ok) throw new Error(`could not add the test contact: ${seeded.status}`);
+  }
+  const received = async () => ((await (await fetch(`${documents}/users/${friend}/inbox`, { headers: asOwner })).json()).documents ?? []).length;
+  const strip = `(() => { const s = document.querySelector(".help-strip"); const seen = s && s.getClientRects().length > 0; return { text: seen ? s.innerText.replace(/\\s+/g, " ") : "", call: seen && !!s.querySelector('a[href="tel:112"]'), buttons: seen ? [...s.querySelectorAll("button:not([hidden])")].map((b) => b.textContent.trim()) : [] }; })()`;
+  const says = (pattern, seconds, what) => until(`${pattern}.test(${strip}.text)`, seconds, what);
+  const signal = (on) => page("Network.emulateNetworkConditions", { offline: !on, latency: 0, downloadThroughput: on ? -1 : 0, uploadThroughput: on ? -1 : 0 });
+  const press = (label) => evaluate(`[...document.querySelectorAll(".help-strip button")].find((b) => b.textContent.trim() === ${JSON.stringify(label)}).click(); true`);
+  await page("Network.enable");
+  await go("/session", `document.body.dataset.ready === "1"`);
+  await evaluate(`document.querySelector("#live-consent").click(); document.querySelector("#start").click(); true`);
+  await until(`!document.querySelector('[data-view="active"]').hidden`, 40, "a second live session to start");
+  signalCut = true;
+  await signal(false);
+  await evaluate(`document.querySelector("#help-now").click(); true`);
+  await says(/has not been sent yet|was NOT sent/, 1, "the page to say at once that nothing was sent");
+  if (!(await evaluate(strip)).call) throw new Error("no 112 link beside the unsent help request");
+  const claim = await evaluate(`[...document.querySelectorAll("main *")].find((e) => !e.children.length && e.getClientRects().length && /alert recorded|sent to \\d/i.test(e.textContent))?.textContent ?? ""`);
+  if (claim) throw new Error(`it claims that help was sent: ${claim}`);
+  await says(/was NOT sent/, 20, "the failed help request");
+  await evaluate(`document.querySelector("#resume").click(); true`);
+  if (!(await evaluate(strip)).buttons.includes("Try again")) throw new Error("the unsent help request is not shown on the session's own view");
+  await signal(true);
+  await says(/You are back online\. Your help request was NOT sent/, 30, "the offer to send it");
+  await sleep(1500);
+  if (await received()) throw new Error("a help request was sent without a press");
+  await press("Send it now");
+  await says(/Help request sent to 1 contact in their VIGILIA app/, 15, "the help request to be sent");
+  if ((await received()) !== 1) throw new Error("the contact did not get exactly one help request");
+  await press("Share my location");
+  if (await evaluate(`document.querySelector("#l3-card").getClientRects().length === 0`)) throw new Error("the location offer did not open");
+  await evaluate(`vigiliaSession.finish(); true`);
+  await until(`/Saved to your account/.test(document.querySelector("#saved").textContent)`, 20, "the second session to be saved");
+  signalCut = false;
+  step("without a signal a help request is never called sent, is not sent by itself, and reaches the contact once pressed");
+
   // Activity
   await go("/activity", `document.querySelectorAll("#table tbody tr").length > 0 && !document.querySelector('#table [aria-busy="true"]')`);
   const rows = await evaluate(`[...document.querySelectorAll("#table tbody tr")].map((r) => r.innerText.replace(/\\s+/g, " "))`);
   if (rows.some((r) => /could not/i.test(r))) throw new Error(`activity failed to load: ${rows.join(" | ")}`);
-  step("activity loads (a live session with nothing unusual has no check-ins to list)", { rows: rows.length });
+  if (!rows.some((r) => /Help requested .*Sent to your contacts/.test(r))) throw new Error(`activity does not say that help was sent: ${rows.join(" | ")}`);
+  step("activity lists the help request and that it was sent", { rows: rows.length });
 
   // Nearby help (real OpenStreetMap places around the sample point)
   await go("/nearby", `document.querySelectorAll("#places li").length === 6`);
@@ -365,7 +416,7 @@ async function main() {
       console.error(`ok: ${path} checked at 1280, 390 and 360 px`);
     }
     const companionMenus = await evaluate(`[...document.querySelectorAll(".workspace-rail .companion-nav, .workspace-menu .companion-nav")].map(a=>({href:a.getAttribute("href"),name:a.textContent.trim()}))`);
-    if (companionMenus.length!==2 || companionMenus.some(a=>a.href!=="http://127.0.0.1:5160/conversation" || !a.name)) throw new Error("AI Companion was not available in both feature menus");
+    if (companionMenus.length!==2 || companionMenus.some(a=>a.href!=="/companion" || !a.name)) throw new Error("AI Companion was not available in both feature menus");
     step("the AI Companion appears in the desktop sidebar and mobile menu");
     step("all eight dashboards render at desktop and phone widths in English and Kannada");
     // An invalid synthetic invitation uses the shared design without accepting or declining anything.
@@ -393,6 +444,32 @@ async function main() {
     await until(`document.querySelector(".assistant").hidden`, 5, "the guide to close");
     step("the phone menu, Settings tab, and desktop guide work");
   }
+
+  // Pages that were left stay in the browser's memory: they must not hold on to the few connections
+  // it allows, or a page a little later waits for one and reports that there is no connection.
+  for (const path of ["/app", "/contacts", "/activity", "/nearby", "/settings", "/help", "/research", "/companion", "/contacts", "/app"]) {
+    await go(path, `document.body.dataset.ready === "1"`);
+    await until(`import("/src/connection.js").then((m) => m.connection.state === "online")`, 4, `${path} to hear from the backend`);
+  }
+  step("ten pages in a row each connect to the backend at once");
+
+  // Back must not show a page as it was left: a walk that only seems to listen, or a signed-out person's page.
+  const signOutReady = `!!document.querySelector("#signout")?.onclick`;
+  const back = () => evaluate(`history.back(); true`).catch(() => {});
+  await go("/session", `document.body.dataset.ready === "1"`);
+  await evaluate(`document.querySelector("#live-consent").click(); document.querySelector("#start").click(); true`);
+  await until(`!document.querySelector('[data-view="active"]').hidden || !document.querySelector('[data-view="check"]').hidden`, 40, "a third live session to start");
+  await go("/settings", signOutReady);
+  await until(`document.querySelector(".status-stack").innerText.includes("Your live session has ended")`, 5, "the next page to say that the walk is over");
+  await back();
+  await until(`location.pathname === "/session" && document.body.dataset.ready === "1" && !vigiliaSession.session && !document.querySelector('[data-view="choose"]').hidden`, 10, "Back to show that the walk is over");
+  if (await evaluate(`document.body.innerText.includes("Your live session has ended")`)) throw new Error("the end of the walk was told twice");
+  await go("/settings", signOutReady);
+  await evaluate(`document.querySelector("#signout").click(); true`);
+  await until(`location.pathname === "/"`, 10, "signing out");
+  await back();
+  await until(`location.pathname === "/login"`, 10, "Back after signing out to ask for the login");
+  step("a walk ends when its page is left, and the next page says so; Back never brings back an old page");
 
   const version = await cdp.send("Browser.getVersion");
   record.browser = version.product;

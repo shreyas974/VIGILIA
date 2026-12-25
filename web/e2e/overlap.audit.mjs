@@ -17,7 +17,7 @@ const AUTH = "http://127.0.0.1:9099/emulator/v1/projects/demo-vigilia";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const WIDTHS = args.widths ? args.widths.split(",").map(Number) : [360, 768, 1024, 1280, 1440];
 const LANGS = args.langs ? args.langs.split(",") : ["en", "kn"];
-const PUBLIC = ["/", "/login", "/signup", "/help", "/404"];
+const PUBLIC = ["/", "/login", "/signup", "/reset", "/404"];
 const ONLY = args.pages ? args.pages.split(",") : null;
 const SIGNED_IN = ["/app", "/conversation", "/session", "/contacts", "/activity", "/nearby", "/settings", "/research", "/help"];
 
@@ -98,13 +98,24 @@ const AUDIT = `(() => {
     if (!visible(el)) return false;
     return ownText(el) || el.matches("button, a, input, select, textarea, img, label, summary") || el.matches(".chip, .tag, .badge, .avatar");
   });
-  const rect = (el) => { const r = el.getBoundingClientRect(); return { l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY }; };
+  // Only what can be seen of an element: a list that scrolls in its own box lies over nothing below it.
+  const rect = (el) => {
+    const { left: l, top: t, right: r, bottom: b } = el.getBoundingClientRect();
+    const seen = { l, t, r, b };
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(p), box = p.getBoundingClientRect();
+      if (overflowX !== "visible") { seen.l = Math.max(seen.l, box.left); seen.r = Math.min(seen.r, box.right); }
+      if (overflowY !== "visible") { seen.t = Math.max(seen.t, box.top); seen.b = Math.min(seen.b, box.bottom); }
+    }
+    return { l: seen.l + scrollX, t: seen.t + scrollY, r: seen.r + scrollX, b: seen.b + scrollY };
+  };
   const rects = candidates.map(rect);
   const pairs = [];
   for (let i = 0; i < candidates.length; i++) {
     for (let j = i + 1; j < candidates.length; j++) {
       const a = candidates[i], b = candidates[j];
       if (a.contains(b) || b.contains(a)) continue;
+      if (a.matches(".pet-dock-collapse") && b.matches(".pet-dock-btn")) continue; // sits on the pet's corner on purpose
       const x = Math.min(rects[i].r, rects[j].r) - Math.max(rects[i].l, rects[j].l);
       const y = Math.min(rects[i].b, rects[j].b) - Math.max(rects[i].t, rects[j].t);
       if (x < 3 || y < 3) continue;
@@ -153,7 +164,20 @@ async function audit(path, lang, width) {
   }
 }
 
+async function auditAll(paths) {
+  for (const lang of LANGS) {
+    await go("/");
+    await evaluate(`localStorage.setItem("vigiliaLang", "${lang}"); true`);
+    for (const path of paths.filter((p) => !ONLY || ONLY.includes(p))) {
+      await go(path.replace("#live", ""));
+      for (const width of WIDTHS) await audit(path, lang, width);
+      console.error(`done ${path} ${lang}`);
+    }
+  }
+}
+
 try {
+  await auditAll(PUBLIC); // before there is an account: a signed-in person is sent on from /login
   // An emulator-only account for the signed-in pages
   const email = `audit.${Date.now()}@example.test`;
   await go("/signup");
@@ -168,15 +192,7 @@ try {
   await evaluate(`document.querySelector("#to-3").click(); true`);
   await sleep(1500);
 
-  for (const lang of LANGS) {
-    await go("/");
-    await evaluate(`localStorage.setItem("vigiliaLang", "${lang}"); true`);
-    for (const path of [...PUBLIC, ...SIGNED_IN].filter((p) => !ONLY || ONLY.includes(p))) {
-      await go(path.replace("#live", ""));
-      for (const width of WIDTHS) await audit(path, lang, width);
-      console.error(`done ${path} ${lang}`);
-    }
-  }
+  await auditAll(SIGNED_IN);
 } finally {
   const out = [...findings.values()].map((f) => ({ kind: f.kind, what: f.text, size: f.extra, count: f.where.size, where: [...f.where].slice(0, 6) }));
   out.sort((a, b) => b.count - a.count);

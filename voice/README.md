@@ -1,6 +1,13 @@
 # VIGILIA · local live conversation
 
-This is a local experimental mode, separate from walk monitoring, the trusted contact inbox, and the emergency dialer. VIGILIA's local home links to it; the hosted app does not advertise it. On a first visit it shows the companion immediately, with the microphone off. Click **Talk with me** and choose whether to allow it. The AI speaks first and can be interrupted. An opt-in starts the conversation on later opens of this companion in the same tab only if microphone permission is already granted and browser audio playback can start. It never prompts automatically. **Try a practice walk** simulates a spoken check-in and help choices without microphone use, location, or alerts. Closing the tab, hiding the page, or ending the conversation stops capture.
+This is a local experimental mode, separate from walk monitoring, the trusted contact inbox, and the emergency dialer. On this computer, VIGILIA's **AI Companion** page links to it; the hosted app has no such link. On a first visit it shows the companion immediately, with the microphone off. Click **Talk with me** and choose whether to allow it. The AI speaks first and can be interrupted. An opt-in starts the conversation on later opens of this companion in the same tab only if microphone permission is already granted and browser audio playback can start. It never prompts automatically. **Try a practice walk** simulates a spoken check-in and help choices without microphone use, location, or alerts. Closing the tab, hiding the page, or ending the conversation stops capture.
+
+## Run it
+
+Once it is set up (below), double-click `start-voice.cmd` in the VIGILIA folder, or run
+`npm start -- --voice` in `web/`. That starts VIGILIA's practice copy and this server together and
+loads the language model, so the first answer does not have to wait for it. If something is missing,
+it says what, and VIGILIA itself still starts.
 
 ## Run on Ubuntu
 

@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dde7fb">
+<meta name="theme-color" content="#f7f4ee">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
@@ -14,13 +15,30 @@
 <title>Settings · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/guide/controller.js">
+<link rel="modulepreload" href="/src/guide/icons.js">
+<link rel="modulepreload" href="/src/guide/intents.js">
+<link rel="modulepreload" href="/src/guide/panel.js">
+<link rel="modulepreload" href="/src/guide/speech.js">
+<link rel="modulepreload" href="/src/guide/spoken-clips.js">
+<link rel="modulepreload" href="/src/guide/strings.js">
 <link rel="modulepreload" href="/src/guide/voice-actions.js">
+<link rel="modulepreload" href="/src/guide/voice-startup.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
-<link rel="modulepreload" href="/src/ui/companion-config.js">
+<link rel="modulepreload" href="/src/session/check-in-plan.js">
+<link rel="modulepreload" href="/src/session/left-walk.js">
+<link rel="modulepreload" href="/src/session/shared-alerts.js">
+<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/ui/companion-dock.js">
+<link rel="modulepreload" href="/src/ui/connection-banner.js">
+<link rel="modulepreload" href="/src/ui/cursor.js">
+<link rel="modulepreload" href="/src/ui/forms.js">
+<link rel="modulepreload" href="/src/ui/glass.js">
 <link rel="modulepreload" href="/src/ui/motion.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
@@ -43,17 +61,18 @@
    <button type="button" role="tab" aria-selected="false" data-tab="privacy"><span data-icon="shield"></span>Privacy</button>
    <button type="button" role="tab" aria-selected="false" data-tab="companion"><span data-icon="pet"></span>Companion</button>
    <button type="button" role="tab" aria-selected="false" data-tab="permissions"><span data-icon="layers"></span>Permissions</button>
+   <button type="button" role="tab" aria-selected="false" data-tab="connection"><span data-icon="link"></span>Connection</button>
   </div>
 
   <div class="preferences-body">
   <section class="glass strong pad stack" data-panel="profile" aria-labelledby="profile-title">
    <div class="page-head"><div><h2 id="profile-title">Profile</h2><p class="sub small">Your account details.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
    <div class="person profile-id"><span class="avatar big-avatar" id="avatar">V</span><span><b id="name-show"></b><span class="muted" id="email"></span></span></div>
-   <form class="form narrow" id="profile">
+   <form method="post" class="form narrow" id="profile">
     <label class="field">Name your contacts see<span class="input"><input name="name" maxlength="60" required autocomplete="name"></span></label>
     <label class="field">Language<span class="input"><select name="language" translate="no"><option value="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select></span></label>
     <label class="field">Appearance<span class="input"><select name="theme"><option value="light">Light theme</option><option value="dark">Dark theme</option></select></span></label>
-    <button class="primary" type="submit">Save changes</button>
+    <button class="primary" type="submit" disabled>Save changes</button>
    </form>
    <button type="button" class="row-button" id="to-delete"><span class="person"><span class="avatar coral" data-icon="trash"></span><b>Delete account</b></span><span data-icon="arrow"></span></button>
    <button type="button" class="ghost" id="signout">Log out</button>
@@ -97,6 +116,18 @@
    </ul>
    <p class="small muted">Location is asked when you choose to show your live location (Overview, Nearby help) or start a live session. It stays on this device unless you approve sharing it after asking for help. You can withdraw it in your browser's site settings.</p>
   </section>
+
+  <section class="glass strong pad stack" data-panel="connection" aria-labelledby="connection-title" hidden>
+   <div><h2 id="connection-title">Connection</h2><p class="sub small">Whether this page can reach the VIGILIA service right now.</p></div>
+   <ul class="rows">
+    <li><span class="person" data-icon="lock"></span><b class="grow-b">Sign-in</b><span class="status neutral" data-check="signIn">Checking…</span></li>
+    <li><span class="person" data-icon="layers"></span><b class="grow-b">Database</b><span class="status neutral" data-check="database">Checking…</span></li>
+    <li><span class="person" data-icon="bell"></span><b class="grow-b">Live updates</b><span class="status neutral" data-check="live">Checking…</span></li>
+   </ul>
+   <p class="small muted">Help requests need the database, and arrive through live updates. Calling 112 needs neither.</p>
+   <p class="small muted" id="connection-copy"></p>
+   <button type="button" id="check-connection">Check now</button>
+  </section>
   </div>
   </div>
  </section>
@@ -110,7 +141,7 @@
     <li><span class="person"><span data-icon="link"></span><span><b>Trusted-contact links</b><span class="small muted">Any connections you've added, both ways.</span></span></span></li>
     <li><span class="person"><span data-icon="layers"></span><span><b>Stored alerts and sessions</b><span class="small muted">The alerts and session records saved during your sessions.</span></span></span></li>
    </ul>
-   <form class="form" id="delete-form">
+   <form method="post" class="form" id="delete-form">
     <label class="field" id="password-field">Confirm with your password<span class="input"><span data-icon="lock"></span><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password"></span></label>
     <p class="error" id="delete-error" role="alert" hidden></p>
     <div class="grid-2"><button type="button" class="lg" id="cancel">Cancel</button><button type="submit" class="lg danger-soft">Confirm account deletion</button></div>

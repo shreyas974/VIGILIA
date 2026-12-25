@@ -151,6 +151,9 @@ export class SoundSensor {
   }
 }
 
+/** Why there is no position, by the browser's error code (its own text is for developers). */
+const NO_POSITION = { 1: "permission was not given", 2: "your position could not be found", 3: "it took too long" };
+
 /** Location: fixes go to the route tracker (and to contacts only when the person approves sharing). */
 export class LocationSensor {
   constructor(clock, onFix) {
@@ -179,7 +182,7 @@ export class LocationSensor {
           }
         },
         (error) => {
-          this.error = error.message || "location unavailable";
+          this.error = NO_POSITION[error.code] ?? NO_POSITION[2];
           if (first) {
             first = false;
             reject(new Error(this.error));

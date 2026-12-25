@@ -9,11 +9,19 @@ import { LIVE_MAX_S, LiveSession } from "../session/live.js";
 import { microphoneErrorMessage } from "../session/sensors.js";
 import { corridorStore } from "../session/route.js";
 import { HelpDelivery, backgroundAlert, explicitAlert } from "../session/help-request.js";
+import { HelpStatus } from "../session/help-status.js";
+import { SharedAlerts } from "../session/shared-alerts.js";
+import { rememberLeft } from "../session/left-walk.js";
 import { mountLiveVoice } from "../session/live-voice.js";
 import { mountWalkCompanion } from "../session/walk-companion.js";
 import { LocationSharing } from "../session/location-share.js";
 import { formatDistance as distanceText, loadPlaces, nearest } from "../nearby.js";
+import { connection } from "../connection.js";
 import { call, contacts as loadContacts } from "../firebase.js";
+import { t } from "../i18n.js";
+import { recipients } from "../guard.js";
+import { showIn, statusStack } from "../ui/connection-banner.js";
+import { mountHelpStrip } from "../ui/help-strip.js";
 import { appShell, esc, icon, toast } from "../ui/shell.js";
 import { bandChart, evidenceChart } from "../ui/charts.js";
 import { play, stagger } from "../ui/motion.js";
@@ -54,7 +62,13 @@ const liveVoice = mountLiveVoice(voicePanel,{
 const BENGALURU = [12.9716, 77.5946];
 let deliveredAlerts = new Set(); // help requests delivered in this session
 let helpTicket = null; // the newest explicit help request (a promise), the one Share is for
+let lastHelp = null; // the alert of that request, to send it again when the person presses for it
+let shareDeclined = false; // for that request
 let locationSharing = null; // this session's location sharing
+const everySharing = []; // and those of earlier sessions on this page, which may have something to clear
+const sharedAlerts = new SharedAlerts();
+let accepted = null; // the accepted contacts, or null while they are not known
+let shown = "choose"; // the view on screen
 for (const c of corridorStore.list()) $("#corridor").append(new Option(c.name, c.id));
 
 const LEVEL_NAMES = ["Monitoring", "Check-in", "Contact alert recorded", "Approval requested", "Emergency confirmed"];
@@ -94,11 +108,17 @@ let hiddenAt = null;
 let heardOnce = false;
 
 function view(name) {
-  let shown = null;
+  let section = null;
   for (const v of document.querySelectorAll("[data-view]")) {
     v.hidden = v.dataset.view !== name;
-    if (!v.hidden) shown = v;
+    if (!v.hidden) section = v;
   }
+  shown = name;
+  if (name !== "next") $("#check-waiting").hidden = true;
+  drawHelp();
+  const walkActive = name === "active" || name === "check";
+  document.body.classList.toggle("walk-active", walkActive);
+  dispatchEvent(new CustomEvent("vigilia:walk-state", { detail: { active: walkActive, view: name } }));
   liveVoice.close();
   voicePanel.hidden = name !== "active" && name !== "check";
   if (!voicePanel.hidden) {
@@ -106,8 +126,8 @@ function view(name) {
     liveVoice.refresh();
   }
   scrollTo({ top: 0, behavior: "instant" });
-  if (name === "check") play(shown.querySelector(".prompt"), "arrive"); // state: a check-in arrived
-  else play(shown, "enter");
+  if (name === "check") play(section.querySelector(".prompt"), "arrive"); // state: a check-in arrived
+  else play(section, "enter");
 }
 
 let lastLevel = 0;
@@ -137,7 +157,16 @@ function timelineItems(events) {
     .join("");
 }
 
+/** The accepted contacts, from the server. Fails when it cannot be reached; never guesses "none". */
+async function refreshContacts() {
+  accepted = (await loadContacts(user.uid)).filter((c) => c.status === "accepted").map((c) => ({ id: c.id, accepted: true }));
+  if (session) session.contacts = accepted;
+  companion.setContacts(accepted.length);
+  return accepted;
+}
+
 // 1. Start
+const CONTACTS_WAIT_MS = 4000; // a walk is not held up for longer than this
 async function prepare() {
   if (!config) {
     const response = await fetch("/models/engine_v1.json", { credentials: "same-origin" }).catch(() => null);
@@ -156,17 +185,12 @@ $("#start").onclick = async () => {
   try {
     if (!$("#live-consent").checked) throw new Error("Please tick the box to confirm you understand how live sessions work.");
     await prepare();
-    let accepted = [];
-    let contactCount = null;
-    try {
-      accepted = (await loadContacts(user.uid)).filter((c) => c.status === "accepted").map((c) => ({ id: c.id, accepted: true }));
-      contactCount = accepted.length;
-    } catch {
-      toast("Contacts could not be loaded; the session runs without them.");
-    }
+    accepted = null;
+    await Promise.race([refreshContacts().catch(() => {}), new Promise((resolve) => setTimeout(resolve, CONTACTS_WAIT_MS))]);
+    if (!accepted) toast("Your contacts could not be loaded. VIGILIA will look again when you ask for help.");
     const corridor = corridorStore.list().find((c) => c.id === $("#corridor").value) ?? null;
     button.lastChild.textContent = "Starting… allow the microphone";
-    session = new LiveSession({ config, routeModel: routeModel || null, corridor, contacts: accepted, onFix: () => {} });
+    session = new LiveSession({ config, routeModel: routeModel || null, corridor, contacts: accepted ?? [], onFix: () => {} });
     try {
       await session.start();
     } catch (error) {
@@ -174,17 +198,27 @@ $("#start").onclick = async () => {
       session = null;
       throw new Error(microphoneErrorMessage(error));
     }
+    session.contacts = accepted ?? []; // they may have arrived while the microphone was starting
     for (const note of session.notes) toast(note);
     deliveredAlerts = new Set();
     helpTicket = null;
+    lastHelp = null;
     $("#sharing-banner").hidden = true;
     session.id = `s${Date.now().toString(36)}`;
     const sessionId = session.id;
     helpDelivery = new HelpDelivery((alert) => call("recordAlert", { ...alert, sessionId, live: true }));
     locationSharing = new LocationSharing({
-      share: (payload) => call("shareLocation", payload),
-      stop: (payload) => call("stopSharingLocation", payload),
+      share: (payload) => {
+        sharedAlerts.remember(user.uid, payload.alertId);
+        return call("shareLocation", payload);
+      },
+      stop: async (payload) => {
+        await call("stopSharingLocation", payload);
+        sharedAlerts.forget(payload.alertId);
+      },
     });
+    everySharing.push(locationSharing);
+    helpStatus.reset();
     session.save = $("#save").checked;
     startedAt = new Date();
     logged = 0;
@@ -198,7 +232,7 @@ $("#start").onclick = async () => {
     $("#ended-sub").textContent = "Here's what happened in this session.";
     appendTimeline($("#log"), session.events);
     view("active");
-    companion.start(contactCount);
+    companion.start(accepted?.length ?? null);
     routeMap.startLive(session.corridor);
     run();
   } catch (error) {
@@ -278,6 +312,7 @@ function render(decision) {
     gpsNotice.hidden = true;
   }
   locationSharing.update(fix);
+  drawSharing();
   drawChart();
   appendTimeline($("#log"), session.events);
   const checks = session.events.filter((e) => e.kind === "check").length;
@@ -375,8 +410,7 @@ function drawChart() {
     return;
   }
   $("#chart-note").textContent = tab === "sound" ? "Live microphone: sound model v1 (tested)" : "Route model on your walk";
-  const lengthS = Math.max(300, Math.ceil(session.timeS / 300) * 300);
-  $("#chart").innerHTML = evidenceChart(decisions, tab, config, lengthS);
+  $("#chart").innerHTML = evidenceChart(decisions, tab, config, $("#chart").clientWidth);
   $("#chart svg")?.classList.toggle("paused", !timer);
 }
 
@@ -389,84 +423,121 @@ for (const button of document.querySelectorAll("[data-tab]")) {
 }
 
 $("#stop").onclick = () => finish();
-$("#l3-card").hidden = true; // shown only by offerLocationShare, for an explicit help request
 $("#help-now").onclick = () => {
-  $("#l3-card").hidden = true;
   actOnRequest(session.sos());
   view("next");
 };
 
-/** A decision from the person's own action: its help request goes only through requestHelp. */
+/** A decision from the person's own action: its help request goes only through sendHelp. */
 function actOnRequest(decision) {
   render(decision);
   for (const action of decision.actions) if (action.kind !== "alert_contacts") act(action, decision);
-  offerLocationShare(decision);
-  helpTicket = requestHelp(decision);
+  requestHelp(decision);
 }
 
-/** Opt-in location for an explicit help request to accepted contacts, unless already sharing. */
-function offerLocationShare(decision) {
-  const alert = explicitAlert(decision, session.contacts);
-  if (alert?.recipients.length && !locationSharing?.alertId && !locationSharing?.ended) $("#l3-card").hidden = false;
-}
-
-async function act(action, decision) {
+function act(action, decision) {
   if (action.kind === "send_check") {
+    if (shown === "next") {
+      $("#check-waiting").hidden = false; // never in place of the help the person asked for
+      return;
+    }
     view("check");
     $("#ok").focus();
   } else if (action.kind === "alert_contacts") {
-    await recordAlert(decision);
+    // The engine raised this one on its own: recorded only, never delivered.
+    helpDelivery.background(backgroundAlert(decision)).catch(() => {});
   }
 }
 
-const NO_CONTACTS = "No accepted contact yet, so no alert was recorded. Invite someone from Contacts.";
-const contactsText = (count) => `${count} contact${count === 1 ? "" : "s"}`;
-
-/** An alert the engine raised on its own (background tick): recorded only, never delivered. */
-async function recordAlert(decision) {
-  const alert = backgroundAlert(decision);
-  if (!alert) return;
-  if (!alert.recipients.length) {
-    $("#alert-text").textContent = NO_CONTACTS;
-    return;
-  }
-  try {
-    const outcome = await helpDelivery.background(alert);
-    if (outcome && !helpDelivery.delivered && !helpDelivery.inFlight && !helpDelivery.queued) {
-      $("#alert-text").textContent = `Contact alert recorded for ${contactsText(outcome.recipients)}. Only help you ask for yourself is sent to them.`;
-    }
-  } catch (error) {
-    if (!helpDelivery.inFlight && !helpDelivery.queued) $("#alert-text").textContent = `The alert could not be recorded: ${error.message}`;
-  }
+/** Help the person asked for (help reply, SOS, confirmed emergency), even after a record-only alert. */
+function requestHelp(decision) {
+  const alert = explicitAlert(decision, session.contacts);
+  if (alert) sendHelp(alert);
 }
 
 /**
- * Help the person asked for (help reply, SOS, confirmed emergency), even after a record-only alert.
- * Resolves to HelpDelivery's { status, outcome }, or nothing when none was sent.
+ * Send a help request and keep the person told about it, on every view. `helpTicket` becomes a
+ * promise of HelpDelivery's { status, outcome }, which rejects when it could not be sent. Also for
+ * "Try again", which may be pressed after the session ended.
  */
-async function requestHelp(decision) {
-  const alert = explicitAlert(decision, session.contacts);
-  if (!alert) return;
+function sendHelp(alert) {
   const delivery = helpDelivery;
-  try {
-    const result = await delivery.explicit(alert);
-    if (delivery !== helpDelivery) return result; // a later session's page by now
-    const { status, outcome } = result;
-    if (status === "no-contacts") {
-      $("#alert-text").textContent = NO_CONTACTS;
-      return result;
-    }
-    if (outcome.deliveredTo > 0) deliveredAlerts.add(outcome.alertId);
-    $("#alert-text").textContent = {
-      all: `Help request sent to ${contactsText(outcome.deliveredTo)} in their VIGILIA app. They see it when VIGILIA is open; it is not an SMS or a call, so call 112 if you are in danger.`,
-      partial: `Help request sent to ${outcome.deliveredTo} of ${contactsText(outcome.recipients)} in their VIGILIA app; the others could not be reached. Sent is not seen, so call 112 if you are in danger.`,
-      none: "Your help request was recorded but reached no contact's VIGILIA app. Call 112 if you are in danger.",
-    }[status];
-    return result;
-  } catch (error) {
-    if (delivery === helpDelivery) $("#alert-text").textContent = `The alert could not be recorded: ${error.message}`;
-  }
+  const press = helpStatus.press();
+  lastHelp = alert;
+  shareDeclined = false;
+  locationSharing.unseen = false; // this request can be followed by sharing again
+  drawSharing();
+  helpStrip.focus();
+  helpTicket = (async () => {
+    // Nobody to send it to? The contacts may not have loaded, or someone accepted since: look first.
+    const to = accepted?.length ? accepted : await refreshContacts();
+    return delivery.explicit({ ...alert, recipients: recipients(to) });
+  })();
+  helpTicket.then((result) => {
+    if (delivery !== helpDelivery) return; // a later session's page by now
+    if (result.outcome?.deliveredTo > 0) deliveredAlerts.add(result.outcome.alertId);
+    helpStatus.answered(press, result);
+  }, (error) => {
+    if (delivery === helpDelivery) helpStatus.failed(press, error.message);
+  });
 }
+
+/** The "you are sharing" banner, which must not claim more than what arrived. */
+const UNSEEN = "Your contacts can no longer see your location: they marked your help request as seen, or left your circle. If you still need help, ask again.";
+function drawSharing() {
+  const { alertId, arrived, unseen } = locationSharing;
+  $("#sharing-banner").hidden = !alertId && !unseen;
+  $("#stop-sharing").hidden = unseen;
+  $("#sharing-text").textContent = unseen
+    ? UNSEEN
+    : arrived
+      ? "Sharing your live location with accepted contacts while this session runs."
+      : "Your position has not reached your contacts yet. VIGILIA keeps trying while this session runs.";
+}
+
+const running = () => Boolean(session?.controller && !session.controller.ended);
+
+/** Sharing the location is offered once a help request is with someone, while the session runs. */
+const canShare = () =>
+  helpStatus.reached && running() && Boolean(session.location) && !shareDeclined && !locationSharing.alertId && !locationSharing.pending && !locationSharing.unseen;
+
+/** Draw what is known about the newest help request, and offer what can be done about it now. */
+function drawHelp() {
+  helpStrip.draw(helpStatus, { canShare: shown !== "next" && canShare() });
+  $("#l3-card").hidden = !canShare();
+}
+const helpStatus = new HelpStatus(drawHelp);
+const helpStrip = mountHelpStrip({
+  onCall: () => {
+    if (running()) session.record("dialler_opened");
+  },
+  onRetry: () => sendHelp(lastHelp),
+  onHide: () => helpStatus.hide(),
+  onShare: () => {
+    view("next");
+    $("#share-yes").focus();
+  },
+});
+
+// Without a connection a position cannot be taken back: say so until it is gone.
+const leftBehind = document.createElement("div");
+leftBehind.className = "session-banner";
+leftBehind.hidden = true;
+leftBehind.setAttribute("role", "status");
+leftBehind.innerHTML = "<p>Sharing has stopped, but your last position is still visible to your contacts. It will be removed when you are back online.</p>";
+statusStack().append(leftBehind);
+const showLeftBehind = () => showIn(statusStack(), leftBehind, everySharing.some((sharing) => sharing.uncleared.size));
+
+connection.subscribe(async (state) => {
+  if (state === "unknown") return;
+  helpStatus.connection(state === "online");
+  if (state === "offline") return;
+  if (running() && !accepted) refreshContacts().catch(() => {});
+  const cleared = await Promise.all(everySharing.map((sharing) => sharing.retryClear()));
+  showLeftBehind();
+  if (cleared.some(Boolean)) toast("Location sharing stopped. Your position was cleared from your contacts' inbox.");
+});
+if (connection.state === "offline") helpStatus.connection(false);
 
 // 3. Check-in
 $("#ok").onclick = () => {
@@ -477,7 +548,6 @@ $("#ok").onclick = () => {
   run();
 };
 $("#help").onclick = () => {
-  $("#l3-card").hidden = true;
   actOnRequest(session.reply("help"));
   view("next");
 };
@@ -505,9 +575,9 @@ function showWhy(back) {
   $("#why-line").innerHTML = `<li><b>T0</b>${event ? `${esc(event.label)} ${clockText(event.startS)}` : "Evidence rising"}</li>
     <li class="on"><b>T1</b>Check-in (L${d.level}) ${clockText(d.timeS)}</li>
     <li><b>T2</b>${reply ? (reply.kind === "reply_ok" ? "You: I'm okay" : "You: help options") : "Context review"}</li>`;
-  $("#why-band").innerHTML = bandChart(session.controller.decisions, d.timeS);
   $("#why-back").onclick = () => view(back);
-  view("why");
+  view("why"); // first, so the chart below knows how much room it has
+  $("#why-band").innerHTML = bandChart(session.controller.decisions, d.timeS, $("#why-band").clientWidth, clockText(d.timeS));
 }
 $("#why-link").onclick = () => showWhy("check");
 $("#ended-why").onclick = () => showWhy("ended");
@@ -517,19 +587,23 @@ $("#ended-why").onclick = () => showWhy("ended");
 // this session still runs and the person has not stopped or declined meanwhile (location-share.js).
 $("#share-yes").onclick = async () => {
   session.record("location_approved");
-  $("#l3-card").hidden = true;
   const sharing = locationSharing;
+  const sending = sharing.approve(helpTicket, session.lastFix);
+  drawHelp(); // the offer is taken
   let answer;
   try {
-    answer = await sharing.approve(helpTicket, session.lastFix);
+    answer = await sending;
   } catch (error) {
     answer = { status: "error", error };
   }
   if (sharing !== locationSharing || sharing.ended) return;
-  $("#sharing-banner").hidden = !sharing.alertId;
+  drawSharing();
+  drawHelp();
   const { status, result, error } = answer;
   if (status === "nobody") {
     toast("No help request reached anyone (no accepted contact), so there is nobody to share with. Call 112 if you are in danger.");
+  } else if (status === "unseen") {
+    toast(UNSEEN);
   } else if (status === "waiting") {
     toast("Your position isn't known yet. It will be shared as soon as it is.");
   } else if (status === "shared") {
@@ -543,30 +617,33 @@ async function stopSharing() {
   $("#sharing-banner").hidden = true;
   try {
     if (await locationSharing?.revoke()) toast("Location sharing stopped. Your position was cleared from your contacts' inbox.");
-  } catch (error) {
-    toast(error.message);
+  } catch {
+    showLeftBehind();
   }
 }
 $("#stop-sharing").onclick = () => stopSharing();
 
 $("#share-no").onclick = () => {
   session.record("location_declined");
-  $("#l3-card").hidden = true;
+  shareDeclined = true;
   $("#sharing-banner").hidden = true;
-  locationSharing.decline().catch(() => {});
+  locationSharing.decline().catch(showLeftBehind);
+  drawHelp();
 };
 $("#dial-cancel").onclick = () => toast("Cancelled. Nothing was dialled.");
 $("#dial-confirm").onclick = () => {
   const decision = session.confirm();
   render(decision);
-  helpTicket = requestHelp(decision); // the dialler stays the person's own step below
+  requestHelp(decision); // the dialler stays the person's own step below
   $("#call-ready").hidden = false;
   session.record("dialler_opened");
   location.href = "tel:112"; // the person confirmed: open the phone's dialler
 };
 $("#real-call").onclick = () => session.record("dialler_opened");
 $("#resume").onclick = () => {
-  view("active");
+  const waiting = session.controller.state.checkSentAt !== null; // a check-in came meanwhile
+  view(waiting ? "check" : "active");
+  if (waiting) $("#ok").focus();
   run();
 };
 
@@ -578,7 +655,7 @@ async function finish({ autoEnded = false } = {}) {
   companion.end();
   session.end(); // a live session also releases the microphone, location and screen here
   $("#sharing-banner").hidden = true;
-  locationSharing.end().catch(() => {}); // clears the shared alert's location; nothing is sent after
+  locationSharing.end().catch(showLeftBehind); // clears the shared alert's location; nothing is sent after
   if (autoEnded) $("#ended-sub").textContent = "This session ended automatically after 3 hours.";
   offerRemember();
   $("#ended-log").innerHTML = timelineItems(session.events);
@@ -598,23 +675,42 @@ async function finish({ autoEnded = false } = {}) {
     .map((d) => `<tr><td class="num">${clockText(d.timeS)}</td><td><span class="tag${d.level >= 2 ? ` l${d.level}` : ""}">L${d.level}</span></td><td>${esc(WHY[d.reason] ?? d.reason)}</td><td class="num">${(100 * d.p).toFixed(2)}%</td></tr>`)
     .join("")}</tbody>`;
   view("ended");
+  $("#save-retry").hidden = true;
   if (!session.save) {
     $("#saved").textContent = "Not saved: you chose to keep this session on this page only.";
     return;
   }
-  $("#saved").textContent = "Saving to your account…";
+  await save({
+    sessionId: session.id,
+    decisions: session.controller.records(),
+    events: session.events.map((e) => ({ time_s: Math.round(e.time_s * 1000) / 1000, kind: e.kind })),
+    monitoringShare: listeningShare(),
+    demo: false,
+    startedAt: startedAt.toISOString(),
+  });
+}
+
+/** Save a finished session. If it fails, the person can press again, and it is tried once more by itself. */
+async function save(record, { again = true } = {}) {
+  const say = (text, failed = false) => {
+    if (session?.id !== record.sessionId) return; // another session is on the page by now
+    $("#saved").textContent = text;
+    $("#save-retry").hidden = !failed;
+  };
+  say("Saving to your account…");
   try {
-    await call("saveSession", {
-      sessionId: session.id,
-      decisions: session.controller.records(),
-      events: session.events.map((e) => ({ time_s: Math.round(e.time_s * 1000) / 1000, kind: e.kind })),
-      monitoringShare: listeningShare(),
-      demo: false,
-      startedAt: startedAt.toISOString(),
-    });
-    $("#saved").textContent = "Saved to your account: times, levels and reasons only. See it under Activity.";
+    await call("saveSession", record);
+    say("Saved to your account: times, levels and reasons only. See it under Activity.");
   } catch (error) {
-    $("#saved").textContent = `Not saved: ${error.message}`;
+    let done = false;
+    const once = (options) => {
+      if (done) return;
+      done = true;
+      save(record, options);
+    };
+    say(`Not saved: ${error.message}`, true);
+    $("#save-again").onclick = () => once({ again });
+    if (again) connection.nextOnline().then(() => once({ again: false }));
   }
 }
 $("#again").onclick = () => {
@@ -637,7 +733,7 @@ function offerRemember() {
   form.onsubmit = (event) => {
     event.preventDefault();
     try {
-      const saved = corridorStore.save(form.name.value.trim() || "My usual route", session.path);
+      const saved = corridorStore.save(form.name.value.trim() || t("My usual route"), session.path);
       $("#corridor").append(new Option(saved.name, saved.id));
       form.hidden = true;
       toast(`Remembered "${saved.name}". Choose it next time so VIGILIA notices if you leave it.`);
@@ -672,8 +768,11 @@ document.addEventListener("visibilitychange", () => {
 
 // Leaving the page ends listening and sharing at once. Clearing the shared location is only
 // attempted: the browser may close the page before the request leaves.
+let left = false; // Back brings this page here a second time, before it is loaded afresh
 addEventListener("pagehide", () => {
   if (!session) return;
+  if (running() && !left) rememberLeft(); // the next page says that the session is over
+  left = true;
   companion.end();
   locationSharing?.end().catch(() => {});
   if (!session.controller?.ended) session.stop();

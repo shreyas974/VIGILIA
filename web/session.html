@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dde7fb">
+<meta name="theme-color" content="#f7f4ee">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Session · VIGILIA</title>
 <link rel="stylesheet" href="/src/ui/design.css">
@@ -17,6 +18,7 @@
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/assistant-guard.js">
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/engine.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
@@ -37,16 +39,24 @@
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
 <link rel="modulepreload" href="/src/session/controller.js">
 <link rel="modulepreload" href="/src/session/help-request.js">
+<link rel="modulepreload" href="/src/session/help-status.js">
+<link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/live-voice.js">
 <link rel="modulepreload" href="/src/session/live.js">
 <link rel="modulepreload" href="/src/session/location-share.js">
 <link rel="modulepreload" href="/src/session/route.js">
 <link rel="modulepreload" href="/src/session/sensors.js">
+<link rel="modulepreload" href="/src/session/shared-alerts.js">
 <link rel="modulepreload" href="/src/session/walk-companion.js">
 <link rel="modulepreload" href="/src/types.js">
+<link rel="modulepreload" href="/src/ui/ambient.js">
 <link rel="modulepreload" href="/src/ui/assistant.js">
 <link rel="modulepreload" href="/src/ui/charts.js">
-<link rel="modulepreload" href="/src/ui/companion-config.js">
+<link rel="modulepreload" href="/src/ui/companion-dock.js">
+<link rel="modulepreload" href="/src/ui/connection-banner.js">
+<link rel="modulepreload" href="/src/ui/cursor.js">
+<link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/help-strip.js">
 <link rel="modulepreload" href="/src/ui/map.js">
 <link rel="modulepreload" href="/src/ui/motion.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
@@ -105,7 +115,7 @@
     <p id="cap-banner-text">This session will end automatically at 3 hours.</p>
    </div>
    <div class="session-banner info" id="sharing-banner" role="status" aria-live="polite" hidden>
-    <p>Sharing your live location with accepted contacts while this session runs.</p>
+    <p id="sharing-text">Sharing your live location with accepted contacts while this session runs.</p>
     <button type="button" class="sm" id="stop-sharing">Stop sharing</button>
    </div>
 
@@ -170,18 +180,18 @@
   <div class="spread"><div><h1 id="why-title">Why this check-in?</h1><p class="sub" id="why-sub">Decision details for this check-in.</p></div><span class="tag" id="why-tag">L1</span></div>
   <div class="grid-3" id="why-experts"></div>
   <div class="split">
-   <section class="glass strong pad-s"><h2 class="h3">Reason timeline</h2><ol class="reason-line" id="why-line"></ol></section>
+   <section class="glass strong pad-s reason-card"><h2 class="h3">Reason timeline</h2><ol class="reason-line" id="why-line"></ol></section>
    <section class="glass strong pad-s"><h2 class="h3">Uncertainty</h2><div id="why-band"></div><p class="tiny muted">The shaded band is the engine's range for the concern estimate; missing sensors widen it.</p></section>
   </div>
   <p class="note"><span data-icon="info"></span>Silence alone cannot escalate beyond L1.</p>
-  <button type="button" id="why-back"><span data-icon="arrow"></span>Back</button>
+  <button type="button" id="why-back"><span data-icon="back"></span>Back</button>
  </section>
 
  <!-- 5. The next step is yours (L3, L4) -->
  <section class="glass pad stack" data-view="next" aria-labelledby="next-title" hidden>
   <div class="page-head"><div><h1 id="next-title">The next step is yours</h1><p class="sub">You can record an approval decision or open the dialler.</p></div></div>
-  <p class="note lime" id="alert-note"><span data-icon="bell"></span><span id="alert-text">Contact alert recorded.</span></p>
-  <section class="glass strong pad-s next-card" id="l3-card">
+  <p class="note" id="check-waiting" role="status" hidden><span data-icon="chat"></span><span>A check-in is waiting. It opens when you go back to the session.</span></p>
+  <section class="glass strong pad-s next-card" id="l3-card" hidden>
    <span class="tag l3">L3</span>
    <div><h2>Share your location?</h2><p class="small muted">Contacts who received your help request see where you are, in their VIGILIA app, while this session runs.</p>
     <div class="row-actions"><button type="button" class="primary" id="share-yes"><span data-icon="check"></span>Share my location</button><button type="button" id="share-no"><span data-icon="x"></span>Decline</button></div></div>
@@ -198,7 +208,7 @@
  <!-- 6. Ended -->
  <section class="glass pad stack" data-view="ended" aria-labelledby="ended-title" hidden>
   <div class="page-head"><div><h1 id="ended-title">Session ended</h1><p class="sub" id="ended-sub">Here's what happened in this session.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
-  <form class="glass strong pad-s stack remember" id="remember" hidden>
+  <form method="post" class="glass strong pad-s stack remember" id="remember" hidden>
    <label class="field">Remember this walk as a usual route<span class="input"><input name="name" maxlength="40" placeholder="e.g. Home to college" required></span></label>
    <button class="sm" type="submit">Remember this route</button>
    <p class="tiny muted">Kept in this browser only. Next time, choose it so VIGILIA notices if you leave it.</p>
@@ -210,7 +220,8 @@
   </div>
   <h2>Session timeline</h2>
   <ol class="timeline" id="ended-log"></ol>
-  <p class="small muted" id="saved"></p>
+  <p class="small muted" id="saved" role="status"></p>
+  <p class="row-actions" id="save-retry" hidden><button type="button" id="save-again">Try saving again</button></p>
   <details class="decision-log"><summary class="btn"><span data-icon="log"></span>View decision log</summary><div class="table-wrap"><table class="table" id="decisions"></table></div></details>
   <div class="row-actions"><button type="button" class="primary lg" id="again"><span data-icon="play"></span>Start another session</button><button type="button" class="lg" id="ended-why" hidden>Why the check-in?</button></div>
  </section>

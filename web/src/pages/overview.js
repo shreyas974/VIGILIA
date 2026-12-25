@@ -1,14 +1,18 @@
 // Overview: the way into a live session, a live street map around the person's own location, the trusted
 // circle and the response levels.
 
+import { readWhenReachable } from "../connection.js";
 import { contacts } from "../firebase.js";
 import { KINDS, PRECISE_M, USABLE_M, accuracyNote, covered, formatDistance, loadPlaces, nearest, watchLocation } from "../nearby.js";
 import { openAreaPicker } from "../ui/area-picker.js";
 import { L, follow, streetMap } from "../ui/map.js";
 import { appShell, esc, icon, initials, onInbox, toast } from "../ui/shell.js";
 
-const { user, me } = await appShell("home", { profile: true });
-if (!me.demoAcknowledged) location.replace("/setup");
+const { user, me, meKnown, profileKnown } = await appShell("home", { profile: true });
+// Only someone whose profile was really read without the agreement is new.
+const needsSetup = (who) => !who.demoAcknowledged && location.replace("/setup");
+if (meKnown) needsSetup(me);
+else profileKnown.then((late) => needsSetup(late.me));
 
 const $ = (s) => document.querySelector(s);
 
@@ -31,8 +35,10 @@ onInbox((items) => {
   const names = [...new Set(items.map((a) => a.fromName))];
   banner.innerHTML = `${icon("lifebuoy")}<span><b>${esc(names.join(", "))}</b> asked for help. Open Contacts to see where they are; in an emergency, call 112.</span>${icon("arrow")}`;
 });
-try {
-  const list = await contacts(user.uid);
+readWhenReachable(() => contacts(user.uid), () => {
+  $("#circle-count").textContent = "Your contacts could not be loaded right now. They will appear here when you are back online.";
+  $("#circle").innerHTML = "";
+}).then((list) => {
   const accepted = list.filter((c) => c.status === "accepted").length;
   $("#circle-count").textContent = list.length ? `${accepted} accepted · ${list.length - accepted} pending` : "No contacts yet";
   $("#circle").innerHTML = list.length
@@ -41,10 +47,7 @@ try {
         .map((c, i) => `<li><span class="person"><span class="avatar${i % 2 ? " coral" : ""}">${esc(initials(c.name))}</span><span><b>${esc(c.name)}</b><span class="tiny muted">${c.status === "accepted" ? "Accepted" : "Invitation pending"}</span></span></span></li>`)
         .join("")
     : '<li><span class="small muted">Invite someone you trust so SOS can reach them.</span><a class="btn sm" href="/contacts">Invite</a></li>';
-} catch {
-  $("#circle-count").textContent = "Contacts could not be loaded right now. Reload to try again.";
-  $("#circle").innerHTML = "";
-}
+});
 
 const companionHome = {
   en: { label: "Walk companion", title: "Let’s walk together", intro: "Set a check-in, find nearby help, or get ready for your walk. You choose what to share.", start: "Get ready to walk", emergency: "Call 112" },
@@ -296,3 +299,15 @@ function aroundYou() {
 }
 
 aroundYou();
+
+// The lantern below the buttons loads once it is on screen, so it never holds up the page.
+const lanternHost = $("#overview-3d");
+if (lanternHost && "IntersectionObserver" in globalThis && !navigator.connection?.saveData) {
+  const io = new IntersectionObserver(([entry]) => {
+    if (!entry?.isIntersecting) return;
+    io.disconnect();
+    const trigger = $('[data-walk-home="start"]');
+    import("../three/lantern.js").then(({ mountLantern }) => mountLantern(lanternHost, { trigger })).catch(() => {});
+  });
+  io.observe(lanternHost);
+}

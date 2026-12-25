@@ -106,7 +106,8 @@ export function mountGuide(root, { mode = "app", page = "", onCommand, voiceFirs
     if (state.message) return t(messageKey(state.message));
     if (state.phase === "emergency") return t("emergency.title");
     if (state.phase === "result" || state.phase === "preview") return t(`card.${state.selected}`);
-    return t(voiceFirst ? state.voice==="downloadable" ? "voice.downloadable" : "auto.prompt" : mode === "public" ? "guide.public" : "guide.intro");
+    if (voiceFirst) return t(["downloadable", "unsupported", "unavailable"].includes(state.voice) ? `voice.${state.voice}` : "auto.prompt"); // never "say…" without a voice
+    return t(mode === "public" ? "guide.public" : "guide.intro");
   }
 
   function cards(choices) {

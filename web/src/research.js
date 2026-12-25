@@ -21,10 +21,11 @@ export function resultsTable(detail = false) {
   const head = detail
     ? '<thead><tr><th>Hypothesis</th><th>What was tested</th><th>Result</th><th class="num">Value</th><th class="num">95% interval</th></tr></thead>'
     : '<thead><tr><th>Hypothesis</th><th>Result</th><th class="num">Value</th></tr></thead>';
+  const cell = (label, text, kind) => `<td class="${kind}"><span class="cell-label">${label}</span><span>${text}</span></td>`; // on phones, where rows are cards
   const rows = RESULTS.map((r) => {
     const status = `<span class="status ${STATUS[r.result]}">${r.result}</span>`;
     return detail
-      ? `<tr><td>${r.id}</td><td>${r.claim}</td><td>${status}</td><td class="num">${r.value.replace("-", "−")}</td><td class="num small">${r.interval.replaceAll("-0", "−0")}</td></tr>`
+      ? `<tr><td>${r.id}</td><td>${r.claim}</td><td>${status}</td>${cell("Value", r.value.replace("-", "−"), "num")}${cell("95% interval", r.interval.replaceAll("-0", "−0"), "num small")}</tr>`
       : `<tr><td>${r.id}</td><td>${status}</td><td class="num">${r.value.replace("-", "−")}</td></tr>`;
   }).join("");
   return `${head}<tbody>${rows}</tbody>`;

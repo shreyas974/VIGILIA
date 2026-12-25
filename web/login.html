@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dde7fb">
+<meta name="theme-color" content="#f7f4ee">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
@@ -13,14 +14,31 @@
 <title>Log in · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/guide/controller.js">
+<link rel="modulepreload" href="/src/guide/icons.js">
+<link rel="modulepreload" href="/src/guide/intents.js">
+<link rel="modulepreload" href="/src/guide/panel.js">
+<link rel="modulepreload" href="/src/guide/speech.js">
+<link rel="modulepreload" href="/src/guide/spoken-clips.js">
+<link rel="modulepreload" href="/src/guide/strings.js">
+<link rel="modulepreload" href="/src/guide/voice-actions.js">
+<link rel="modulepreload" href="/src/guide/voice-startup.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/session/check-in-plan.js">
+<link rel="modulepreload" href="/src/session/left-walk.js">
+<link rel="modulepreload" href="/src/session/shared-alerts.js">
 <link rel="modulepreload" href="/src/three/vglass.js">
-<link rel="modulepreload" href="/src/ui/companion-config.js">
+<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/ui/companion-dock.js">
+<link rel="modulepreload" href="/src/ui/connection-banner.js">
 <link rel="modulepreload" href="/src/ui/cursor.js">
+<link rel="modulepreload" href="/src/ui/forms.js">
+<link rel="modulepreload" href="/src/ui/glass.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
@@ -50,10 +68,10 @@
   <div class="lime-pill"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Sound and location stay on your device.</div>
  </section>
  <section class="auth-card glass strong" aria-labelledby="title">
-  <a class="btn sm back" href="/">Back to home <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="btn sm back" href="/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</a>
   <h2 id="title">Welcome back</h2>
   <p class="sub">Log in to continue.</p>
-  <form class="form" id="form" novalidate>
+  <form method="post" class="form" id="form" novalidate>
    <label class="field">Email<span class="input"><input name="email" type="email" autocomplete="email" placeholder="Enter your email" required></span></label>
    <label class="field">Password<span class="input"><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="reveal" aria-label="Show password" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
    <div class="row"><label class="check"><input type="checkbox" name="remember" checked>Remember me</label><a href="/reset">Forgot password?</a></div>

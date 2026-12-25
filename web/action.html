@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dde7fb">
+<meta name="theme-color" content="#f7f4ee">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
@@ -13,11 +14,14 @@
 <title>VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/return-url.js">
+<link rel="modulepreload" href="/src/ui/forms.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
@@ -32,9 +36,9 @@
   <img src="/img/envelope.svg" alt="" width="200" height="150">
   <h1 id="title">One moment…</h1>
   <p class="sub" id="sub">Checking your link.</p>
-  <form class="form" id="reset" hidden>
-   <label class="field"><span class="visually-hidden">New password</span><span class="input"><input name="password" type="password" autocomplete="new-password" placeholder="New password (8 or more characters)" minlength="8" required></span></label>
-   <label class="field"><span class="visually-hidden">Confirm new password</span><span class="input"><input name="confirm" type="password" autocomplete="new-password" placeholder="Confirm new password" required></span></label>
+  <form method="post" class="form" id="reset" hidden>
+   <label class="field">New password<span class="input"><input name="password" type="password" autocomplete="new-password" placeholder="8 or more characters" minlength="8" required></span></label>
+   <label class="field">Confirm new password<span class="input"><input name="confirm" type="password" autocomplete="new-password" placeholder="Enter it again" required></span></label>
    <p class="error" id="error" role="alert" hidden></p>
    <button class="primary lg wide" type="submit">Save new password</button>
   </form>

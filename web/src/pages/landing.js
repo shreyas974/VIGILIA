@@ -9,22 +9,18 @@ import { toast } from "../ui/toast.js";
 import { mountThemeSwitch } from "../ui/theme.js";
 import { mountGuide } from "../guide/panel.js";
 import { say } from "../guide/strings.js";
+import { mountAmbient } from "../ui/ambient.js";
+import { mountLiquidGlass } from "../ui/glass.js";
+import { startCursorEffects } from "../ui/cursor.js";
+import { mountCompanionDock } from "../ui/companion-dock.js";
 
 const $ = (s) => document.querySelector(s);
 
-// The experimental conversation stays on this computer; hosted pages don't advertise it.
-if (location.hostname === "127.0.0.1") {
-  const local = document.createElement("a");
-  local.className = "primary btn lg local-live-voice";
-  local.href = "http://127.0.0.1:5160/conversation";
-  local.setAttribute("translate","no");
-  const labelLive = () => { local.textContent = document.documentElement.lang === "kn" ? "ಸ್ಥಳೀಯ ಧ್ವನಿ ಸಂಭಾಷಣೆ (ಇಂಗ್ಲಿಷ್)" : "Meet your AI companion (local)"; };
-  labelLive();
-  addEventListener("vigilia:language",labelLive);
-  $("#hero-actions")?.prepend(local);
-}
-
 mountThemeSwitch();
+mountAmbient();
+mountLiquidGlass();
+startCursorEffects();
+mountCompanionDock({ mode: "public", page: "landing" });
 
 // The Guide keeps its own localized labels. The practice scene has no service or sensor access.
 const lang = () => document.documentElement.lang === "kn" ? "kn" : "en";
@@ -36,7 +32,7 @@ const heroEmergency = $("#hero-actions .street-emergency");
 const secondarySlot = section.querySelector(".guide-secondary-slot");
 if (heroEmergency && secondarySlot) {
   secondarySlot.append(heroEmergency);
-  if (!$("#hero-actions .local-live-voice")) $("#hero-actions").hidden = true;
+  $("#hero-actions").hidden = true;
 }
 const stage = $(".street-stage");
 let scene = null, selected = "depart", user = null;

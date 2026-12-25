@@ -4,11 +4,15 @@
 
 import "../i18n.js";
 import { emailLinks, firstUser } from "../firebase.js";
+import { returnUrl } from "../return-url.js";
+import { onSubmit } from "../ui/forms.js";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const mode = params.get("mode");
 const code = params.get("oobCode") ?? "";
+/** The page on the site the person came from, which need not be this copy of VIGILIA. */
+const back = returnUrl(params.get("continueUrl"), location.origin);
 
 const MESSAGES = {
   "auth/expired-action-code": "This link has expired. Ask for a new one from VIGILIA.",
@@ -16,6 +20,7 @@ const MESSAGES = {
   "auth/user-disabled": "This account has been disabled.",
   "auth/user-not-found": "There is no account for this link any more.",
   "auth/weak-password": "Use a password of at least 8 characters.",
+  "auth/network-request-failed": "No connection. Check your internet and try again.",
 };
 const say = (title, text) => {
   $("#title").textContent = title;
@@ -34,15 +39,18 @@ try {
   if (mode === "verifyEmail") {
     await emailLinks.verify(code);
     say("Email verified", "Thanks. Your VIGILIA account is ready.");
-    const user = await firstUser;
-    if (user) await user.reload();
-    await done(user ? "/setup" : "/login", user ? "Set up VIGILIA" : "Log in");
+    if (back) {
+      await done(back, "Continue");
+    } else {
+      const user = await firstUser;
+      await user?.reload().catch(() => {}); // the address is verified either way
+      await done(user ? "/setup" : "/login", user ? "Set up VIGILIA" : "Log in");
+    }
   } else if (mode === "resetPassword") {
     const email = await emailLinks.resetEmailFor(code);
     say("Choose a new password", `For ${email}.`);
     $("#reset").hidden = false;
-    $("#reset").addEventListener("submit", async (event) => {
-      event.preventDefault();
+    onSubmit($("#reset"), async (event) => {
       const form = event.target;
       const box = $("#error");
       box.hidden = true;
@@ -52,7 +60,7 @@ try {
         await emailLinks.setPassword(code, form.password.value);
         $("#reset").hidden = true;
         say("Password changed", "You can log in with your new password now.");
-        await done("/login", "Log in");
+        await done(back ?? "/login", "Log in");
       } catch (error) {
         Object.assign(box, { hidden: false, textContent: MESSAGES[error?.code] ?? error.message });
       }
@@ -67,6 +75,10 @@ try {
   }
 } catch (error) {
   failed(error);
-  await done("/login", "Go to log in");
+  if (error?.code === "auth/network-request-failed") {
+    await done(location.href, "Try again"); // the link was not used, so it still works
+  } else {
+    await done(new URL("/login", back ?? location.origin).href, "Go to log in");
+  }
 }
 

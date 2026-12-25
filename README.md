@@ -22,13 +22,17 @@ crime, and an AI score alone never contacts emergency services.
 | M1 Data platform | Tier-1 datasets validated; splits in `configs/splits/`; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
 | M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
 | M3-M13 Experts, fusion, engine | Research components implemented (the research server was replaced by Firebase on 8 Dec 2026); failed and deferred hypotheses remain. Recorded evaluations on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md) |
-| Everyday app (8 Dec 2026) | A web app for daily users in Bengaluru on Firebase's free plan (Hosting, Auth, Firestore in `asia-south1`; the backend runs in the app under Firestore security rules), live at https://vigilia-skit-2026.web.app, with live OpenStreetMap street maps and an "Ask VIGILIA" assistant (Gemini through Firebase AI Logic): live sessions (since 12 Dec 2026; no demo mode) with the sound and route experts and the engine running in the browser, trusted contacts by one-time invitation, help requests delivered to accepted contacts inside the app, English and Kannada, nearby police stations, hospitals and pharmacies from OpenStreetMap, and account deletion. Evaluation: [docs/EVALUATION_2026_12_08.md](docs/EVALUATION_2026_12_08.md); measurements of the browser models: [docs/software_plan.md](docs/software_plan.md) |
+| Everyday app (8 Dec 2026) | A web app for daily users in Bengaluru, served by Vercel, with Firebase's free plan as its backend (Auth and Firestore in `asia-south1`; the backend code runs in the app under Firestore security rules), live at https://vigilia-skit.vercel.app, with live OpenStreetMap street maps and an "Ask VIGILIA" assistant (Gemini through Firebase AI Logic): live sessions (since 12 Dec 2026; no demo mode) with the sound and route experts and the engine running in the browser, trusted contacts by one-time invitation, help requests delivered to accepted contacts inside the app, English and Kannada, nearby police stations, hospitals and pharmacies from OpenStreetMap, and account deletion. Evaluation: [docs/EVALUATION_2026_12_08.md](docs/EVALUATION_2026_12_08.md); measurements of the browser models: [docs/software_plan.md](docs/software_plan.md) |
 
 ## The everyday app
 
-A web app on Firebase's free plan (Hosting, Auth, Firestore in `asia-south1`; no server code: the
-backend runs in the app and the Firestore security rules enforce it), designed for daily users in
-the Bengaluru districts in a frosted-glass style. Live at https://vigilia-skit-2026.web.app.
+A web app for daily users in the Bengaluru districts, live at https://vigilia-skit.vercel.app. Vercel
+serves the pages; the backend is Firebase's free plan (Auth, Firestore in `asia-south1`) with no
+server code: it runs in the app and the Firestore security rules enforce it.
+
+**Try it on this computer:** double-click `start.cmd`, or run `npm start` in `web/`. It uses practice
+accounts only. **How the pages and Firebase connect, in plain words:**
+[docs/HOW_IT_CONNECTS.md](docs/HOW_IT_CONNECTS.md).
 
 - **Live sessions (with an account; there is no demo mode since 12 Dec 2026):** the frozen sound expert (v1) listens
   through the microphone and, on a usual route you saved, the route expert follows your GPS; the
@@ -52,9 +56,11 @@ the Bengaluru districts in a frosted-glass style. Live at https://vigilia-skit-2
   get a correction, and invented phone numbers are removed.
 - **Fair use on the free plan:** per-person daily budgets (20 invitations, 60 saved sessions, 30
   profile changes, 10 alerts an hour), enforced by the database rules.
+- **Without internet:** a banner says that help requests cannot be sent, a page that cannot be
+  fetched is replaced by one with "Call 112", and nothing is ever sent later by itself.
 - The research results, including the tests that did not pass.
 
-Run it with the Firebase emulators ([docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)). No Indian data
+Everything about running and publishing it: [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md). No Indian data
 supports a danger forecast, so the app makes none ([evaluation](docs/EVALUATION_2026_12_08.md)).
 
 ### Security settings kept in the consoles

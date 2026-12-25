@@ -118,6 +118,11 @@ export function mountWalkCompanion({ options, panel, onArrive, clock = makeCheck
       clock.start(Number(options.querySelector("[data-interval]").value));
       draw();
     },
+    /** How many accepted contacts there are, once known. */
+    setContacts(count) {
+      contacts = count;
+      draw();
+    },
     draw,
     acknowledge,
     end() {

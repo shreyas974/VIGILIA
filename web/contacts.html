@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dde7fb">
+<meta name="theme-color" content="#f7f4ee">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
@@ -14,13 +15,31 @@
 <title>Trusted circle · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/guide/controller.js">
+<link rel="modulepreload" href="/src/guide/icons.js">
+<link rel="modulepreload" href="/src/guide/intents.js">
+<link rel="modulepreload" href="/src/guide/panel.js">
+<link rel="modulepreload" href="/src/guide/speech.js">
+<link rel="modulepreload" href="/src/guide/spoken-clips.js">
+<link rel="modulepreload" href="/src/guide/strings.js">
+<link rel="modulepreload" href="/src/guide/voice-actions.js">
+<link rel="modulepreload" href="/src/guide/voice-startup.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
 <link rel="modulepreload" href="/src/nearby.js">
-<link rel="modulepreload" href="/src/ui/companion-config.js">
+<link rel="modulepreload" href="/src/session/check-in-plan.js">
+<link rel="modulepreload" href="/src/session/left-walk.js">
+<link rel="modulepreload" href="/src/session/shared-alerts.js">
+<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/ui/companion-dock.js">
+<link rel="modulepreload" href="/src/ui/connection-banner.js">
+<link rel="modulepreload" href="/src/ui/cursor.js">
+<link rel="modulepreload" href="/src/ui/forms.js">
+<link rel="modulepreload" href="/src/ui/glass.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
@@ -43,10 +62,11 @@
    </div>
   </div>
   <p class="sub small">From people you look out for. Call them or 112, and go to them if you can: VIGILIA cannot reach them for you, and it only shows these while it is open.</p>
+  <p class="small muted">Marking a request as seen removes it here, and you stop getting that person's location.</p>
   <ul class="rows inbox" id="inbox"></ul>
  </section>
  <section class="glass pad stack" aria-labelledby="title">
-  <div class="page-head"><div><div class="head-chips"><h1 id="title">Your trusted circle</h1></div><p class="sub">People who see your help requests in their VIGILIA app.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+  <div class="page-head"><div><h1 id="title">Your trusted circle</h1><p class="sub">People who see your help requests in their VIGILIA app.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
   <p class="note"><span data-icon="info"></span>Only contacts who accepted your invitation receive anything, and only when you ask for help in a live session. Alerts the engine raises on its own are only recorded.</p>
   <div class="split contact-board">
    <section class="glass strong pad-s stack" aria-label="Your contacts">
@@ -55,7 +75,7 @@
    </section>
    <section class="glass strong pad-s stack" id="invite-panel" aria-labelledby="invite-title">
     <h2 id="invite-title">Invite a contact</h2>
-    <form class="form" id="invite">
+    <form method="post" class="form" id="invite">
      <label class="field">Name<span class="input"><input name="name" maxlength="60" placeholder="Enter name" required autocomplete="off"></span></label>
      <button class="primary" type="submit"><span data-icon="link"></span>Create one-time invitation</button>
     </form>

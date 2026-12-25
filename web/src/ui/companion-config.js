@@ -1,7 +1,6 @@
 /**
- * Live AI Companion server URL. Set to the local server when running locally, and empty in
- * production unless configured. Kept separate from firebase-config.js so shell navigation can
- * switch cleanly between the hosted conversation link and the built-in Guide panel.
+ * The live voice conversation (voice/README.md) has a server of its own that runs only on this
+ * computer. The AI Companion page offers it there; hosted copies of VIGILIA have none.
  */
 
 export function companionUrlFor(hostname = globalThis.location?.hostname ?? "") {
@@ -17,9 +16,4 @@ export function companionConversationHref(baseUrl, { pet, collar, name } = {}) {
   if (!baseUrl) return "";
   const params = new URLSearchParams({ pet, collar, ...(name ? { name } : {}) });
   return `${baseUrl.replace(/\/+$/, "")}/conversation?${params}`;
-}
-
-/** Sidebar "AI Companion" link target: local server when set, otherwise the hosted /companion page. */
-export function companionNavHref(baseUrl, petState) {
-  return baseUrl ? companionConversationHref(baseUrl, petState) : "/companion";
 }

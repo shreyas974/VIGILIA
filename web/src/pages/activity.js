@@ -3,7 +3,9 @@ import { selectPageTool } from "../guide/voice-actions.js";
 // alerts (delivered only for help asked for in live sessions).
 
 import { rows as unpack } from "../backend.js";
+import { readWhenReachable } from "../connection.js";
 import { recentAlerts, recentSessions } from "../firebase.js";
+import { alertStatus, eventStatus } from "../session/activity-status.js";
 import { appShell, esc, icon } from "../ui/shell.js";
 
 const { user } = await appShell("activity");
@@ -15,35 +17,41 @@ const KINDS = {
   reply_ok: { group: "check", label: "Reply: I'm okay", ic: "check", level: 0, status: ["Recorded only", "neutral"] },
   reply_help: { group: "assist", label: "Reply: help options", ic: "lifebuoy", level: 3, status: ["Recorded only", "neutral"] },
   sos: { group: "assist", label: "Help requested", ic: "lifebuoy", level: 2, status: ["Recorded only", "neutral"] },
-  location_approved: { group: "assist", label: "Sharing approved", ic: "pin", level: 3, status: ["Not shared", "pending"] },
+  location_approved: { group: "assist", label: "Sharing approved", ic: "pin", level: 3, status: ["Approved by you", "neutral"] },
   location_declined: { group: "assist", label: "Sharing declined", ic: "pin", level: 3, status: ["Recorded only", "neutral"] },
   emergency_confirmed: { group: "assist", label: "Emergency confirmed", ic: "phone", level: 4, status: ["Nothing dialled", "pending"] },
   dialler_opened: { group: "assist", label: "Dialler opened", ic: "phone", level: 4, status: ["By you", "neutral"] },
 };
 
-const rows = [];
-let failed = false;
-try {
-  const [sessions, alerts] = await Promise.all([recentSessions(user.uid, 20), recentAlerts(user.uid, 50)]);
+const MOST_ALERTS = 50;
+let rows = null; // not loaded yet
+let filter = "all";
+
+readWhenReachable(() => Promise.all([recentSessions(user.uid, 20), recentAlerts(user.uid, MOST_ALERTS)]), () => {
+  $("#table").innerHTML = '<tbody><tr><td colspan="4" class="muted">Activity could not be loaded right now.</td></tr></tbody>';
+}).then(([sessions, alerts]) => {
+  rows = [];
+  const since = alerts.length < MOST_ALERTS ? 0 : alerts.at(-1).createdAt?.toMillis?.() ?? 0;
   for (const s of sessions) {
-    const start = (s.startedAt ?? s.savedAt)?.toDate?.();
+    const start = (s.startedAt ?? s.savedAt)?.toDate?.().getTime();
     if (!start) continue;
     for (const e of unpack(s.events)) {
       const kind = KINDS[e.kind];
-      if (kind) rows.push({ when: new Date(start.getTime() + e.time_s * 1000), ...kind });
+      if (!kind) continue;
+      const status = eventStatus(e.kind, { id: s.id, demo: s.demo, start }, alerts, since) ?? kind.status;
+      rows.push({ when: new Date(start + e.time_s * 1000), ...kind, status });
     }
   }
   for (const a of alerts) {
     const when = a.createdAt?.toDate?.();
-    if (when) rows.push({ when, group: "contact", label: "Contact alert", ic: "contacts", level: a.level, status: ["Not delivered", "pending"] });
+    if (when) rows.push({ when, group: "contact", label: "Contact alert", ic: "contacts", level: a.level, status: alertStatus(a) });
   }
-} catch {
-  failed = true;
-  $("#table").innerHTML = '<tbody><tr><td colspan="4" class="muted">Activity could not be loaded right now.</td></tr></tbody>';
-}
-rows.sort((a, b) => b.when - a.when);
+  rows.sort((a, b) => b.when - a.when);
+  render();
+});
 
-function render(filter) {
+function render() {
+  if (!rows) return;
   const shown = rows.filter((r) => filter === "all" || r.group === filter);
   const head = "<thead><tr><th>Time</th><th>Activity</th><th>Level</th><th>Status</th></tr></thead>";
   const body = shown.length
@@ -61,10 +69,10 @@ function render(filter) {
 for (const button of document.querySelectorAll("[data-filter]")) {
   button.onclick = () => {
     for (const b of document.querySelectorAll("[data-filter]")) b.setAttribute("aria-pressed", String(b === button));
-    render(button.dataset.filter);
+    filter = button.dataset.filter;
+    render();
   };
 }
-if (!failed) render("all");
 
 // Select only the harmless view named by a local voice command.
 selectPageTool(document, new URLSearchParams(location.search).get("view"), 'activity');

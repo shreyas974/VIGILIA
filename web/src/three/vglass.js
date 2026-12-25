@@ -18,10 +18,10 @@ import { RoomEnvironment } from "/vendor/three/RoomEnvironment.js";
 
 // Centre lines in the 680 x 640 art space of web/img/v-glass.svg, with depth (z) for the weave.
 const RIBBONS = [
-  { name: "pink", width: 0.3, twists: 0.7, phase: 0.4, delay: 0.35, color: 0xff9a88, glass: 0.35, points: [[132, 338, -0.5], [196, 300, -0.3], [262, 318, 0.2], [322, 392, 0.45]] },
-  { name: "blue", width: 0.64, twists: 1.3, phase: 0.2, delay: 0, color: 0x1f4fe8, glass: 0.18, points: [[176, 96, 0.35], [122, 92, 0.6], [96, 140, 0.5], [132, 214, 0.2], [204, 318, 0], [258, 430, 0.1], [302, 546, 0]] },
-  { name: "clear", width: 0.44, twists: 1.7, phase: 0.9, delay: 0.25, color: 0xffffff, glass: 1, points: [[184, 236, 0.6], [262, 268, 0.3], [300, 352, -0.2], [298, 432, -0.35], [334, 478, 0], [392, 404, 0.3], [452, 300, 0.2], [540, 252, -0.1], [590, 262, -0.2]] },
-  { name: "coral", width: 0.62, twists: 1.2, phase: -0.4, delay: 0.12, color: 0xff6a52, glass: 0.2, points: [[302, 546, 0], [360, 438, -0.1], [418, 330, -0.2], [470, 236, -0.1], [520, 160, 0.1], [572, 112, 0.4], [618, 126, 0.5], [614, 184, 0.3], [566, 190, 0.1]] },
+  { name: "pink", width: 0.3, twists: 0.7, phase: 0.4, delay: 0.35, color: 0xf2c679, glass: 0.35, points: [[132, 338, -0.5], [196, 300, -0.3], [262, 318, 0.2], [322, 392, 0.45]] },
+  { name: "blue", width: 0.64, twists: 1.3, phase: 0.2, delay: 0, color: 0x3b8568, glass: 0.18, points: [[176, 96, 0.35], [122, 92, 0.6], [96, 140, 0.5], [132, 214, 0.2], [204, 318, 0], [258, 430, 0.1], [302, 546, 0]] },
+  { name: "clear", width: 0.44, twists: 1.7, phase: 0.9, delay: 0.25, color: 0xfff6e5, glass: 1, points: [[184, 236, 0.6], [262, 268, 0.3], [300, 352, -0.2], [298, 432, -0.35], [334, 478, 0], [392, 404, 0.3], [452, 300, 0.2], [540, 252, -0.1], [590, 262, -0.2]] },
+  { name: "coral", width: 0.62, twists: 1.2, phase: -0.4, delay: 0.12, color: 0xdf8857, glass: 0.2, points: [[302, 546, 0], [360, 438, -0.1], [418, 330, -0.2], [470, 236, -0.1], [520, 160, 0.1], [572, 112, 0.4], [618, 126, 0.5], [614, 184, 0.3], [566, 190, 0.1]] },
 ];
 const SCALE = 112;
 const THICKNESS = 0.15;
@@ -126,7 +126,7 @@ function lightMaterial(ribbon) {
 
 const easeOut = (t) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 4);
 
-export function mountV(container, { anchors = [], cursor = true, scale = 1 } = {}) {
+export function mountV(container, { anchors = [], cursor = true, scale = 1, idleSpin = false } = {}) {
   const img = container.querySelector('img[src$="v-glass.svg"]');
   let renderer;
   try {
@@ -147,7 +147,7 @@ export function mountV(container, { anchors = [], cursor = true, scale = 1 } = {
   let rich = true;
   renderer.setPixelRatio(ratio);
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.18;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const canvas = renderer.domElement;
   canvas.className = "v3d";
@@ -156,13 +156,14 @@ export function mountV(container, { anchors = [], cursor = true, scale = 1 } = {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  const key = new THREE.DirectionalLight(0xffffff, 1.4);
+  scene.add(new THREE.HemisphereLight(0xfff4df, 0x2f6a52, 1.35));
+  const key = new THREE.DirectionalLight(0xfff6e5, 1.65);
   key.position.set(-3, 4, 6);
   scene.add(key);
-  const rimBlue = new THREE.PointLight(0x7aa0ff, 18, 20);
+  const rimBlue = new THREE.PointLight(0x7ec4a4, 18, 20);
   rimBlue.position.set(-4, -1, 3);
   scene.add(rimBlue);
-  const rimCoral = new THREE.PointLight(0xffa08f, 16, 20);
+  const rimCoral = new THREE.PointLight(0xe8b86d, 18, 20);
   rimCoral.position.set(4, 2, 3);
   scene.add(rimCoral);
 
@@ -253,12 +254,15 @@ export function mountV(container, { anchors = [], cursor = true, scale = 1 } = {
     current.x += (target.x - current.x) * 0.08;
     current.y += (target.y - current.y) * 0.08;
     const entrance = reduce ? 0 : (1 - easeOut(t / 1.8)) * -0.7;
-    group.rotation.set(current.x, current.y + entrance, 0);
+    const spin = idleSpin && !reduce ? t * 0.38 : 0;
+    const sway = !reduce && !idleSpin ? Math.sin(t * 0.55) * 0.04 : 0;
+    group.rotation.set(current.x, current.y + entrance + spin + sway, 0);
     group.updateMatrixWorld(true);
     renderer.render(scene, camera);
     placeAnchors();
     // Settled: the entrance is over and the tilt has caught up with the cursor.
     const entered = reduce || t > 2.1;
+    if (idleSpin && !reduce) return false;
     return entered && Math.abs(target.x - current.x) + Math.abs(target.y - current.y) < 0.0008;
   }
 

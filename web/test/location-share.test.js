@@ -166,3 +166,91 @@ test("while shared, a new position is sent about once a minute and only after mo
   assert.equal(shares[1].trail.length, 2);
   assert.deepEqual(Object.keys(shares[1].trail[0]).sort(), ["accuracy", "at", "lat", "lon"]);
 });
+
+/** A backend whose calls fail while `lost` is true. */
+function unreliable() {
+  const link = { lost: false, shares: [], stops: [], clock: 1_000_000 };
+  const answer = (list, result) => (payload) => {
+    if (link.lost) return Promise.reject(new Error("No connection."));
+    list.push(payload);
+    return Promise.resolve(result);
+  };
+  link.sharing = new LocationSharing({ share: answer(link.shares, { shared: 1 }), stop: answer(link.stops, { cleared: 1 }), now: () => link.clock });
+  return link;
+}
+
+test("stopping without a connection keeps the alert, and clears it once the connection is back", async () => {
+  const link = unreliable();
+  await link.sharing.approve(Promise.resolve(sent("a1")), fix());
+  link.lost = true;
+  await assert.rejects(link.sharing.revoke(), /No connection/);
+  assert.equal(link.sharing.alertId, null); // nothing more is shared
+  assert.deepEqual([...link.sharing.uncleared], ["a1"]);
+  assert.equal(await link.sharing.retryClear(), false); // still no connection
+  assert.deepEqual([...link.sharing.uncleared], ["a1"]);
+  link.lost = false;
+  assert.equal(await link.sharing.retryClear(), true);
+  assert.deepEqual(link.stops, [{ alertId: "a1" }]);
+  assert.equal(link.sharing.uncleared.size, 0);
+  assert.equal(await link.sharing.retryClear(), false); // nothing left to do
+  assert.equal(link.stops.length, 1);
+});
+
+test("ending the session without a connection leaves the same thing to clear", async () => {
+  const link = unreliable();
+  await link.sharing.approve(Promise.resolve(sent("a1")), fix());
+  link.lost = true;
+  await assert.rejects(link.sharing.end(), /No connection/);
+  link.lost = false;
+  assert.equal(await link.sharing.retryClear(), true);
+  assert.deepEqual(link.stops, [{ alertId: "a1" }]);
+});
+
+test("sharing the same alert again means it is no longer waiting to be cleared", async () => {
+  const link = unreliable();
+  await link.sharing.approve(Promise.resolve(sent("a1")), fix());
+  link.lost = true;
+  await assert.rejects(link.sharing.revoke());
+  link.lost = false;
+  await link.sharing.approve(Promise.resolve(sent("a1")), fix());
+  assert.equal(await link.sharing.retryClear(), false);
+  assert.deepEqual(link.stops, []); // the position they share now stays
+});
+
+test("a position that could not be sent is tried again soon, without moving", async () => {
+  const link = unreliable();
+  link.lost = true;
+  await assert.rejects(link.sharing.approve(Promise.resolve(sent("a1")), fix()), /No connection/);
+  assert.equal(link.sharing.arrived, false);
+  link.lost = false;
+  link.clock += 9_000;
+  assert.equal(link.sharing.update(fix()), null); // not at every tick
+  link.clock += 1_000;
+  await link.sharing.update(fix());
+  assert.equal(link.shares.length, 1);
+  assert.equal(link.sharing.arrived, true);
+  link.clock += 120_000;
+  assert.equal(link.sharing.update(fix()), null); // it arrived and they have not moved
+});
+
+test("once no contact can see the position any more, sharing ends and says so", async () => {
+  const link = unreliable();
+  const reached = { shared: 1 };
+  link.sharing.share = (payload) => (link.shares.push(payload), Promise.resolve({ ...reached }));
+  await link.sharing.approve(Promise.resolve(sent("a1")), fix());
+  assert.equal(link.sharing.unseen, false);
+  reached.shared = 0; // the last contact marked the request as seen
+  link.clock += 61_000;
+  await link.sharing.update(fix(12.98));
+  assert.equal(link.sharing.unseen, true);
+  assert.equal(link.sharing.alertId, null);
+  link.clock += 61_000;
+  assert.equal(link.sharing.update(fix(12.99)), null); // nothing more is sent
+  assert.equal(link.shares.length, 2);
+  assert.deepEqual(link.stops, []); // and there is nothing to clear
+  assert.equal((await link.sharing.approve(Promise.resolve(sent("a1")), fix())).status, "unseen");
+  reached.shared = 1;
+  assert.equal((await link.sharing.approve(Promise.resolve(sent("a2")), fix())).status, "shared"); // a new help request
+  assert.equal(link.sharing.unseen, false);
+  assert.equal(link.sharing.alertId, "a2");
+});

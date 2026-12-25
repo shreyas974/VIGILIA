@@ -1,7 +1,10 @@
 /* The companion sits above evidence, not between the person and emergency help. */
 .walk-companion {
-  color:var(--ink); background:var(--solid);
-  border:1px solid var(--hairline); border-radius:14px; padding:24px;
+  color:var(--ink); background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border:1px solid var(--glass-border); box-shadow:inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
+  border-radius:14px; padding:24px;
   display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,30%); gap:16px; align-items:center;
 }
 .walk-companion h2,.walk-live h2 { color:var(--ink); margin:0 0 4px; font-size:1.125rem }
@@ -19,22 +22,36 @@
 .walk-actions [hidden] { display:none!important }
 @media(max-width:575px) { .walk-companion:not(.walk-live) { grid-template-columns:1fr } .walk-orb { width:32px;height:32px } .walk-orb i { inset:8px } }
 
-/* Overview hero: calm neutral card surface */
+/* Overview hero: layered glass surface with 3D lantern accent below CTA */
 .walk-home {
-  color:var(--ink); background:var(--solid);
-  border:1px solid var(--hairline); border-radius:18px; padding:24px;
-  display:grid; grid-template-columns:1.12fr .88fr; align-items:center; gap:24px;
+  color:var(--ink); background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border:1px solid var(--glass-border); box-shadow:inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
+  border-radius:18px; padding:24px;
+  display:grid; grid-template-columns:1.12fr .88fr; gap:24px;
 }
+.walk-home-copy { display:flex; flex-direction:column; gap:4px; min-width:0; }
+/* The lantern: an evening picture in both themes, filling what the buttons leave free */
+.overview-3d-wrap {
+  position:relative; flex:1 1 240px; min-height:240px; margin-top:20px; border-radius:14px; overflow:hidden;
+  background:linear-gradient(#0c1d18,#16352b 50%,#4a4229 78%,#6a4c27); border:1px solid rgb(232 184 109 / .28);
+}
+.overview-3d { position:absolute; inset:0; display:grid; place-items:center; }
+.overview-3d canvas { width:100%; height:100%; display:block; }
+.overview-3d-fallback { height:55%; }
+.overview-3d[data-rendered="true"] .overview-3d-fallback { display:none; }
+@media (max-width:740px) { .overview-3d-wrap { flex-basis:200px; min-height:200px; } }
 .walk-home h1 { color:var(--ink); font-size:2rem; letter-spacing:-.025em; margin:8px 0 8px; line-height:1.15 }
 .walk-home p { color:var(--ink-2); max-width:48ch }
-.walk-home .walk-home-label { color:var(--muted); font-size:.75rem; font-weight:500; letter-spacing:0 }
+.walk-home .walk-home-label { margin:0; color:var(--muted); font-size:.75rem; font-weight:500; letter-spacing:0 }
 .walk-home .row-actions { margin-top:20px; gap:8px }
 .walk-home .row-actions a:focus-visible { outline-color:var(--focus-ring) }
 .walk-home .guide-entry { grid-template-columns:auto minmax(0,1fr); background:var(--solid); gap:12px }
 .walk-home .guide-entry button { grid-column:1/-1; justify-self:start; max-width:100%; white-space:normal }
 @media(max-width:740px) { .walk-home { grid-template-columns:1fr } }
 
-.live-voice { display:grid; gap:8px; margin:0 0 8px; padding:16px; background:var(--solid); border:1px solid var(--hairline); border-radius:14px }
+.live-voice { display:grid; gap:8px; margin:0 0 8px; padding:16px; background:var(--glass-bg); -webkit-backdrop-filter:blur(18px) saturate(var(--glass-saturate)); backdrop-filter:blur(18px) saturate(var(--glass-saturate)); border:1px solid var(--glass-border); box-shadow:inset 0 1px 0 var(--glass-edge); border-radius:14px }
 .live-voice h2 { font-size:1.125rem; margin:0 0 4px }
 .live-voice p { margin:0; color:var(--ink-2) }
 .live-voice button, .live-voice a { min-height:44px }

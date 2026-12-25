@@ -21,6 +21,13 @@
  * - `deleteMyData` removes everything stored about the caller, on both sides of every link.
  * - `cleanupExpired` withdraws the caller's invitations that expired unused.
  *
+ * Every read here comes from the server and fails when it cannot be reached. Firestore's ordinary
+ * reads answer from memory when offline, usually with an empty list; that would record a help
+ * request for nobody, export an empty file, or delete a profile and leave the rest behind.
+ *
+ * What goes to contacts is written one person at a time: in a batch, one contact who marked the
+ * request as seen or ended the link would stop it from reaching everybody else.
+ *
  * `backend(firestore, db, auth)` takes the Firestore module so the app (vendored SDK) and the
  * emulator tests (npm SDK) run the same code.
  */
@@ -133,8 +140,8 @@ export function rows(columns) {
 
 export function backend(firestore, db, auth) {
   const {
-    Timestamp, collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, runTransaction,
-    serverTimestamp, where, writeBatch,
+    Timestamp, collection, deleteDoc, deleteField, doc, getDocFromServer: getDoc, getDocsFromServer: getDocs, query,
+    runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch,
   } = firestore;
   const me = () => auth.currentUser?.uid ?? fail("unauthenticated", "Sign in first.");
 
@@ -170,6 +177,18 @@ export function backend(firestore, db, auth) {
     const batch = writeBatch(db);
     for (const ref of last) batch.delete(ref);
     await batch.commit();
+  }
+
+  /** Write to each person separately; how many of the writes were accepted. */
+  async function toEach(uids, write) {
+    const results = await Promise.allSettled(uids.map(write));
+    return results.filter((r) => r.status === "fulfilled").length;
+  }
+
+  /** The caller's name for a help request. A name that cannot be read never holds the request up. */
+  async function senderName(uid) {
+    const profile = await getDoc(doc(db, "users", uid)).catch(() => null);
+    return (profile?.get("displayName") || auth.currentUser?.displayName || "A VIGILIA user").slice(0, 60);
   }
 
   return {
@@ -283,11 +302,11 @@ export function backend(firestore, db, auth) {
       sessionId = text(sessionId, "sessionId", 64);
       const deliver = live === true && DELIVERABLE.includes(reason);
       // P9: only contacts who accepted (which only they can set) ever receive anything.
-      const accepted = await getDocs(query(collection(db, "users", uid, "contacts"), where("status", "==", "accepted")));
+      const [accepted, fromName] = await Promise.all([
+        getDocs(query(collection(db, "users", uid, "contacts"), where("status", "==", "accepted"))),
+        deliver ? senderName(uid) : "",
+      ]);
       const recipientUids = deliver ? [...new Set(accepted.docs.map((d) => d.get("contactUid")).filter(Boolean))].slice(0, MAX_CONTACTS) : [];
-      const fromName = deliver
-        ? ((await getDoc(doc(db, "users", uid))).get("displayName") || auth.currentUser?.displayName || "A VIGILIA user").slice(0, 60)
-        : "";
       const limit = doc(db, "users", uid, "limits", "alerts");
       const alert = doc(collection(db, "alerts"));
       await runTransaction(db, async (tx) => {
@@ -310,23 +329,12 @@ export function backend(firestore, db, auth) {
           createdAt: serverTimestamp(),
         });
       });
-      // Delivery: one inbox entry per accepted contact, in small batches (each entry's rule checks
-      // that its recipient really accepted, and a request may only look up so many documents).
-      let delivered = 0;
-      for (let i = 0; i < recipientUids.length; i += 9) {
-        const batch = writeBatch(db);
-        for (const rid of recipientUids.slice(i, i + 9)) {
-          batch.set(doc(db, "users", rid, "inbox", alert.id), {
-            fromUid: uid, fromName, level, reason, sessionId, createdAt: serverTimestamp(), location: null, locationAt: null, locationTrail: [],
-          });
-        }
-        try {
-          await batch.commit();
-          delivered += Math.min(9, recipientUids.length - i);
-        } catch {
-          /* a contact who ended the link meanwhile: the others still get it */
-        }
-      }
+      // Delivery: one inbox entry per accepted contact. A contact who ended the link meanwhile is
+      // refused by the rules; the others still get it.
+      const delivered = await toEach(recipientUids, (rid) =>
+        setDoc(doc(db, "users", rid, "inbox", alert.id), {
+          fromUid: uid, fromName, level, reason, sessionId, createdAt: serverTimestamp(), location: null, locationAt: null, locationTrail: [],
+        }));
       return {
         alertId: alert.id,
         recipients: deliver ? recipientUids.length : accepted.size,
@@ -353,19 +361,9 @@ export function backend(firestore, db, auth) {
             .slice(-MAX_TRAIL)
             .map((p) => ({ lat: p.lat, lon: p.lon, accuracy: Math.round(p.accuracy), at: Number.isFinite(p.at) ? Math.round(p.at) : Date.now() }))
         : [{ ...location, at: Date.now() }];
-      let shared = 0;
-      for (let i = 0; i < recipients.length; i += 9) {
-        const batch = writeBatch(db);
-        for (const rid of recipients.slice(i, i + 9)) {
-          batch.update(doc(db, "users", rid, "inbox", alertId), { location, locationAt: serverTimestamp(), locationTrail: cleanTrail });
-        }
-        try {
-          await batch.commit();
-          shared += Math.min(9, recipients.length - i);
-        } catch {
-          /* dismissed by the contact, or the link ended */
-        }
-      }
+      // Refused for a contact who marked the request as seen or ended the link; not for the others.
+      const shared = await toEach(recipients, (rid) =>
+        updateDoc(doc(db, "users", rid, "inbox", alertId), { location, locationAt: serverTimestamp(), locationTrail: cleanTrail }));
       return { shared, trailLength: cleanTrail.length };
     },
 
@@ -376,19 +374,8 @@ export function backend(firestore, db, auth) {
       const alert = await getDoc(doc(db, "alerts", alertId));
       if (!alert.exists() || alert.get("ownerUid") !== uid) fail("not-found", "No such alert.");
       const recipients = alert.get("delivered") ? alert.get("recipientUids") ?? [] : [];
-      let cleared = 0;
-      for (let i = 0; i < recipients.length; i += 9) {
-        const batch = writeBatch(db);
-        for (const rid of recipients.slice(i, i + 9)) {
-          batch.update(doc(db, "users", rid, "inbox", alertId), { location: null, locationAt: null, locationTrail: [] });
-        }
-        try {
-          await batch.commit();
-          cleared += Math.min(9, recipients.length - i);
-        } catch {
-          /* dismissed by the contact, or the link ended */
-        }
-      }
+      const cleared = await toEach(recipients, (rid) =>
+        updateDoc(doc(db, "users", rid, "inbox", alertId), { location: null, locationAt: null, locationTrail: [] }));
       return { cleared };
     },
 

@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dde7fb">
+<meta name="theme-color" content="#f7f4ee">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Get ready · VIGILIA</title>
 <link rel="stylesheet" href="/src/ui/design.css">
@@ -14,12 +15,29 @@
 <link rel="stylesheet" href="/src/ui/workspace.css">
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/guide/controller.js">
+<link rel="modulepreload" href="/src/guide/icons.js">
+<link rel="modulepreload" href="/src/guide/intents.js">
+<link rel="modulepreload" href="/src/guide/panel.js">
+<link rel="modulepreload" href="/src/guide/speech.js">
+<link rel="modulepreload" href="/src/guide/spoken-clips.js">
+<link rel="modulepreload" href="/src/guide/strings.js">
+<link rel="modulepreload" href="/src/guide/voice-actions.js">
+<link rel="modulepreload" href="/src/guide/voice-startup.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
-<link rel="modulepreload" href="/src/ui/companion-config.js">
+<link rel="modulepreload" href="/src/session/check-in-plan.js">
+<link rel="modulepreload" href="/src/session/left-walk.js">
+<link rel="modulepreload" href="/src/session/shared-alerts.js">
+<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/ui/companion-dock.js">
+<link rel="modulepreload" href="/src/ui/connection-banner.js">
+<link rel="modulepreload" href="/src/ui/cursor.js">
+<link rel="modulepreload" href="/src/ui/glass.js">
 <link rel="modulepreload" href="/src/ui/motion.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
@@ -35,10 +53,10 @@
 <body class="app">
 <main class="content" id="main">
  <section class="glass pad stack" aria-labelledby="title">
-  <div>
+  <div class="page-head"><div>
    <h1 id="title">Get ready for your first session</h1>
    <p class="sub">Set up a safe, privacy-preserving session.</p>
-  </div>
+  </div></div>
   <ol class="stepper" aria-label="Steps">
    <li data-step="1" aria-current="step"><span>1</span>Privacy</li>
    <li data-step="2"><span>2</span>Permissions</li>

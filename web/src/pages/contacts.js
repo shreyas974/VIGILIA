@@ -3,7 +3,9 @@
 // through ../backend.js, checked by the Firestore rules.
 
 import { call, watchContacts, watchGuarding, watchInbox } from "../firebase.js";
+import { t } from "../i18n.js";
 import { formatDistance, mapsLinkAttrs } from "../nearby.js";
+import { onSubmit } from "../ui/forms.js";
 import { appShell, esc, icon, initials, toast } from "../ui/shell.js";
 
 const { user } = await appShell("contacts");
@@ -71,7 +73,7 @@ function drawInbox() {
   }
 }
 $("#clear-inbox").onclick = async () => {
-  if (!confirm("Clear all help requests from your inbox?")) return;
+  if (!confirm(t("Clear all help requests from your inbox?"))) return;
   const btn = $("#clear-inbox");
   btn.disabled = true;
   try {
@@ -97,7 +99,12 @@ if ("Notification" in globalThis && Notification.permission === "default") {
   };
 }
 
-watchContacts(user.uid, (list) => {
+const NOT_LOADED = '<li class="muted">Your contacts could not be loaded right now. They will appear here when you are back online.</li>';
+watchContacts(user.uid, (list, { known }) => {
+  if (!known) {
+    $("#list").innerHTML = NOT_LOADED;
+    return;
+  }
   list.sort((a, b) => (a.status === b.status ? a.name.localeCompare(b.name) : a.status === "accepted" ? -1 : 1));
   $("#list").innerHTML = list.length
     ? list
@@ -111,7 +118,7 @@ watchContacts(user.uid, (list) => {
     : '<li class="muted">No contacts yet. Add someone you trust.</li>';
   for (const button of document.querySelectorAll("[data-remove]")) {
     button.onclick = async () => {
-      if (!confirm("Remove this person from your trusted circle?")) return;
+      if (!confirm(t("Remove this person from your trusted circle?"))) return;
       button.disabled = true;
       try {
         await call("removeContact", { contactId: button.dataset.remove });
@@ -123,11 +130,16 @@ watchContacts(user.uid, (list) => {
     };
   }
 }, () => {
-  $("#list").innerHTML = '<li class="muted">Your contacts could not be loaded right now. Check your connection and reload.</li>';
+  $("#list").innerHTML = NOT_LOADED;
 });
 
-watchGuarding(user.uid, (list) => {
-  if (!list.length) return;
+const NOBODY = $("#guarding").innerHTML;
+watchGuarding(user.uid, (list, { known }) => {
+  if (!known) return;
+  if (!list.length) {
+    $("#guarding").innerHTML = NOBODY; // also after the last person ended the link
+    return;
+  }
   $("#guarding").innerHTML = list
     .map((g) => `<li><span class="person"><span class="avatar">${esc(initials(g.ownerName))}</span><b>${esc(g.ownerName)}</b></span><span class="status ok">You are their contact</span><button type="button" class="sm" data-leave="${esc(g.id)}" data-contact="${esc(g.contactId)}">Leave</button></li>`)
     .join("");
@@ -151,8 +163,7 @@ $("#add").onclick = () => {
   $("#invite-panel").scrollIntoView({ behavior: "smooth", block: "center" });
 };
 
-$("#invite").addEventListener("submit", async (event) => {
-  event.preventDefault();
+onSubmit($("#invite"), async (event) => {
   const form = event.target;
   const button = form.querySelector("button");
   button.disabled = true;
@@ -163,9 +174,9 @@ $("#invite").addEventListener("submit", async (event) => {
     $("#made").hidden = false;
     form.reset();
     $("#share").onclick = async () => {
-      const text = `Would you be my trusted contact on VIGILIA? Open this link: ${link} — it works once, within 7 days.`;
+      const text = t(`Would you be my trusted contact on VIGILIA? Open this link: ${link} — it works once, within 7 days.`);
       if (navigator.share) {
-        await navigator.share({ title: "VIGILIA invitation", text }).catch(() => {});
+        await navigator.share({ title: t("VIGILIA invitation"), text }).catch(() => {});
         return;
       }
       try {

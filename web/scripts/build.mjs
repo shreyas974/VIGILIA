@@ -4,9 +4,11 @@
 //   of www.gstatic.com rewritten to the local copies, so the app loads nothing from other sites;
 // - models/: the browser models and the Bengaluru places file from the data folder
 //   (`processed/web_models`, written by vigilia.sound.web_export, vigilia.route.web_export and
-//   vigilia.data.bengaluru). Neither folder is committed.
+//   vigilia.data.bengaluru). Neither folder is committed;
+// - each page's modulepreload list, and the version of the offline page in sw.js.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -106,4 +108,14 @@ for (const page of readdirSync(web).filter((name) => name.endsWith(".html"))) {
   preloaded += modules.size;
 }
 console.log(`module preloads: ${preloaded} across the pages`);
+
+// The offline page: a new version whenever one of its files changes, so devices fetch it again.
+const offline = createHash("sha256");
+for (const name of ["offline.html", "src/ui/offline.css", "img/favicon.svg"]) offline.update(readFileSync(join(web, name), "utf8").replaceAll("\r\n", "\n"));
+const offlineVersion = offline.digest("hex").slice(0, 12);
+const worker = join(web, "sw.js");
+const workerCode = readFileSync(worker, "utf8");
+const versioned = workerCode.replace(/const VERSION = "[^"]*";/, `const VERSION = "${offlineVersion}";`);
+if (versioned !== workerCode) writeFileSync(worker, versioned);
+console.log(`offline page: version ${offlineVersion}`);
 

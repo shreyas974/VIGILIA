@@ -131,3 +131,31 @@ test("a transition the browser aborts before any script sees it is handled, othe
   assert.equal(ordinary.prevented, false);
   assert.equal(page.bars.length, 1); // real failures still get the error bar (once)
 });
+
+test("a form no script handles yet is held back and its press remembered; a handled one is left alone", () => {
+  const page = load();
+  const press = (handled) => {
+    const form = { dataset: {}, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } };
+    const event = { target: form, defaultPrevented: handled, prevented: 0, preventDefault() { this.prevented += 1; } };
+    page.fire("submit", event);
+    return { form, prevented: event.prevented };
+  };
+  const early = press(false);
+  assert.equal(early.prevented, 1);
+  assert.equal(early.form.dataset.early, "");
+  assert.equal(early.form.attributes["aria-busy"], "true");
+  const handled = press(true);
+  assert.equal(handled.prevented, 0);
+  assert.deepEqual([handled.form.dataset, handled.form.attributes], [{}, {}]);
+});
+
+test("a page script that cannot be fetched gets the reload bar; a missing picture or someone else's script does not", () => {
+  const bars = (target) => {
+    const page = load();
+    page.fire("error", { target });
+    return page.bars.length;
+  };
+  assert.equal(bars({ tagName: "IMG", src: "http://127.0.0.1:5050/img/x.svg" }), 0);
+  assert.equal(bars({ tagName: "SCRIPT", src: "chrome-extension://abc/x.js" }), 0);
+  assert.equal(bars({ tagName: "SCRIPT", src: "http://127.0.0.1:5050/src/pages/auth.js" }), 1);
+});

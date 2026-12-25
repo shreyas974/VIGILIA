@@ -60,9 +60,174 @@
 }
 @keyframes listen { from { transform: scaleY(0.2); } to { transform: scaleY(var(--amp, 0.52)); } }
 
+/* ---------- Ambient living background (aurora + parallax orbs + fireflies canvas) ---------- */
+.vg-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.vg-aurora {
+  position: absolute;
+  inset: -18%;
+  will-change: transform;
+  opacity: 0.92;
+}
+.vg-aurora-a {
+  background:
+    radial-gradient(52% 44% at 18% 16%, rgb(47 93 74 / 0.16), transparent 68%),
+    radial-gradient(46% 42% at 84% 20%, rgb(232 184 109 / 0.24), transparent 70%),
+    radial-gradient(54% 48% at 52% 88%, rgb(168 80 43 / 0.1), transparent 72%);
+}
+.vg-aurora-b {
+  background:
+    radial-gradient(44% 40% at 76% 74%, rgb(47 93 74 / 0.13), transparent 68%),
+    radial-gradient(40% 36% at 24% 72%, rgb(232 184 109 / 0.16), transparent 70%);
+}
+:root[data-theme="dark"] .vg-aurora-a {
+  background:
+    radial-gradient(54% 48% at 16% 18%, rgb(47 106 82 / 0.3), transparent 70%),
+    radial-gradient(48% 42% at 84% 22%, rgb(232 184 109 / 0.17), transparent 70%),
+    radial-gradient(52% 46% at 52% 88%, rgb(34 74 58 / 0.28), transparent 72%);
+}
+:root[data-theme="dark"] .vg-aurora-b {
+  background:
+    radial-gradient(46% 42% at 78% 76%, rgb(47 106 82 / 0.24), transparent 70%),
+    radial-gradient(42% 38% at 22% 76%, rgb(212 130 92 / 0.12), transparent 70%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vg-aurora-a {
+    background:
+      radial-gradient(54% 48% at 16% 18%, rgb(47 106 82 / 0.3), transparent 70%),
+      radial-gradient(48% 42% at 84% 22%, rgb(232 184 109 / 0.17), transparent 70%),
+      radial-gradient(52% 46% at 52% 88%, rgb(34 74 58 / 0.28), transparent 72%);
+  }
+  :root:not([data-theme="light"]) .vg-aurora-b {
+    background:
+      radial-gradient(46% 42% at 78% 76%, rgb(47 106 82 / 0.24), transparent 70%),
+      radial-gradient(42% 38% at 22% 76%, rgb(212 130 92 / 0.12), transparent 70%);
+  }
+}
+.vg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.42;
+  will-change: transform;
+  transition: transform 320ms var(--ease-out);
+}
+.vg-orb-1 { width: 420px; height: 420px; top: -80px; left: -60px; background: rgb(47 93 74 / 0.24); }
+.vg-orb-2 { width: 380px; height: 380px; top: 24%; right: -90px; background: rgb(232 184 109 / 0.28); }
+.vg-orb-3 { width: 340px; height: 340px; bottom: -100px; left: 32%; background: rgb(168 80 43 / 0.14); }
+:root[data-theme="dark"] .vg-orb-1 { background: rgb(47 106 82 / 0.34); opacity: 0.5; }
+:root[data-theme="dark"] .vg-orb-2 { background: rgb(232 184 109 / 0.18); opacity: 0.46; }
+:root[data-theme="dark"] .vg-orb-3 { background: rgb(32 76 58 / 0.36); opacity: 0.5; }
+.vg-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.vg-ambient.is-calm .vg-particles { opacity: 0; }
+.vg-ambient.is-calm .vg-aurora { animation: none !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vg-aurora-a { animation: vg-drift-a 26s ease-in-out infinite alternate; }
+  .vg-aurora-b { animation: vg-drift-b 32s ease-in-out infinite alternate; }
+}
+@keyframes vg-drift-a {
+  from { transform: translate3d(-2%, -1.5%, 0) scale(1); }
+  to { transform: translate3d(2.5%, 2%, 0) scale(1.06); }
+}
+@keyframes vg-drift-b {
+  from { transform: translate3d(2%, 1.5%, 0) scale(1.04); }
+  to { transform: translate3d(-2.5%, -2%, 0) scale(0.98); }
+}
+
+/* ---------- Decorative live cursor (desktop fine pointer only; native cursor stays visible) ---------- */
+.vg-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+.vg-cursor-layer.is-visible { opacity: 1; }
+.vg-cursor-dot,
+.vg-cursor-ring,
+.vg-cursor-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.vg-cursor-dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  box-shadow: 0 0 10px rgb(232 184 109 / 0.72);
+}
+.vg-cursor-ring {
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(47 93 74 / 0.5);
+  background: rgb(253 251 247 / 0.08);
+  transition: width 160ms var(--ease-out), height 160ms var(--ease-out), margin 160ms var(--ease-out), border-radius 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+:root[data-theme="dark"] .vg-cursor-ring {
+  border-color: rgb(232 184 109 / 0.48);
+  background: rgb(232 184 109 / 0.06);
+}
+.vg-cursor-ring.is-lens {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-color: var(--gold-bright);
+  background: rgb(232 184 109 / 0.14);
+  -webkit-backdrop-filter: blur(2px) saturate(140%);
+  backdrop-filter: blur(2px) saturate(140%);
+  box-shadow: 0 0 18px rgb(232 184 109 / 0.25);
+}
+.vg-cursor-ring.is-text {
+  width: 4px;
+  height: 24px;
+  margin: -12px 0 0 -2px;
+  border-radius: 3px;
+  border-color: var(--blue-link);
+  background: var(--blue-link);
+}
+.vg-cursor-ring.is-pressed {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+}
+.vg-cursor-trail {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: rgb(232 184 109 / 0.45);
+  opacity: calc(0.5 - var(--ti, 0) * 0.065);
+}
+@media (hover: none), (pointer: coarse) {
+  .vg-cursor-layer { display: none !important; }
+}
+.vg-magnetic-on { will-change: transform; }
+
 /* ---------- Reduced motion: disable movement and live loops ---------- */
 @media (prefers-reduced-motion: reduce) {
   .enter, .prompt.arrive, .assistant.arrive, .msg.new, .timeline li.new, .faq details[open] p { animation-name: fade; }
-  .map-me .pulse, .live-dot.on::after, .is-listening .listen i { animation: none !important; }
+  .map-me .pulse, .live-dot.on::after, .is-listening .listen i, .vg-aurora { animation: none !important; }
+  .vg-cursor-layer, .vg-particles { display: none !important; }
+  .vg-orb { transition: none; transform: none !important; }
   @starting-style { .toast { transform: none; } }
 }

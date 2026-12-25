@@ -1,8 +1,11 @@
 # Run VIGILIA
 
-The everyday app is a static web app on **Firebase Hosting** with **Firebase Auth** and **Cloud
-Firestore** (region `asia-south1`, Mumbai), on Firebase's free (Spark) plan. There is no server
-code: the backend runs in the app (`web/src/backend.js`) and the Firestore security rules
+**In a hurry?** Double-click `start.cmd` in the VIGILIA folder, or run `npm start` in `web/`. How
+the pages and Firebase fit together, in plain words: [HOW_IT_CONNECTS.md](HOW_IT_CONNECTS.md).
+
+The everyday app is a static web app, served by **Vercel** at https://vigilia-skit.vercel.app. Its
+backend is **Firebase Auth** and **Cloud Firestore** (region `asia-south1`, Mumbai), on Firebase's
+free (Spark) plan. There is no server code: the backend runs in the app (`web/src/backend.js`) and the Firestore security rules
 (`firebase/firestore.rules`) hold its guarantees (invitations, contacts who opt in, help requests
 that reach only accepted contacts, alerts limited to 10 an hour, the session-record allowlist, data
 deletion). Sessions are live (since 12 Dec 2026, with no demo mode): the frozen v1 sound expert on the microphone and the route expert on the browser's GPS go through the real decision engine in the person's browser. The Python code in `src/vigilia/` is the research pipeline that
@@ -58,10 +61,10 @@ ready), `/app` overview, `/session`, `/contacts`, `/invite?code=…`, `/activity
 
 ## On this computer (emulators, no Firebase account needed)
 
-Needs Node 22, Java 25 (firebase-tools 16 and later refuse older Java; Java 21 worked with 15.x)
+Needs Node 24, Java 25 (firebase-tools 16 and later refuse older Java; Java 21 worked with 15.x)
 and the Firebase CLI (`npm install -g firebase-tools`), plus the browser models once. On Windows:
 `winget install -e --id Microsoft.OpenJDK.25`, and run the same commands in PowerShell (the
-`&&` line becomes `cd web; npm install; cd ..`). The Firebase CLI deletes `firebase-debug.log` in
+`&&` line becomes `cd web; npm start`). The Firebase CLI deletes `firebase-debug.log` in
 the folder it runs from when it exits, so copy that log elsewhere first if you need it.
 
 ```sh
@@ -69,33 +72,44 @@ uv run python -m vigilia.sound.web_export      # sound expert port (research tes
 uv run python -m vigilia.route.web_export      # route expert
 uv run python -m vigilia.data.bengaluru extract  # help places, Bengaluru Urban, Rural and South (from the local OSM extract)
 uv run python -m vigilia.data.bengaluru build
-cd web && npm install && cd ..                 # Firebase web SDK (vendored into web/vendor)
-node web/scripts/build.mjs
-firebase --project demo-vigilia emulators:start --only auth,firestore,hosting
+cd web && npm start
 ```
 
-Open http://127.0.0.1:5050. New accounts must verify their email: on the emulators the link is
-printed in the emulator log (or listed at `http://127.0.0.1:9099/emulator/v1/projects/demo-vigilia/oobCodes`).
+`npm start` (`web/scripts/start.mjs`) checks Node, Java, the Firebase CLI and the ports, fetches the
+packages the first time, builds (`npm run build`: the Firebase web SDK into `web/vendor`, the models,
+each page's preload list, the offline page's version) and starts the emulators, then opens
+http://127.0.0.1:5050. With `npm start -- --voice` (or `start-voice.cmd`) it also starts the live
+voice conversation of [voice/README.md](../voice/README.md). The emulators alone:
+`firebase --project demo-vigilia emulators:start --only auth,firestore,hosting`.
+
+New accounts must verify their email. No email is sent here: "Check your inbox" has a button for it,
+and the link is in the emulator log (or listed at `http://127.0.0.1:9099/emulator/v1/projects/demo-vigilia/oobCodes`).
 Always pass `--project demo-vigilia`: a `demo-` project exists only in
 the emulators, so nothing reaches real Firebase services. Accounts made here are emulator-only.
 
 ## The real project
 
 The real Firebase project is `vigilia-skit-2026` (created 9 Dec 2026; Firestore in `asia-south1`;
-alias `live` in `.firebaserc`, while the default stays the emulator-only `demo-vigilia`). It is
-live at **https://vigilia-skit-2026.web.app** (rules, indexes, auth settings and Hosting deployed
-9 Dec 2026). Opening the app at **http://localhost:5050** talks to the real project, so real
-verification and password-reset emails are sent; **http://127.0.0.1:5050** keeps using the
-emulators. See `web/src/firebase-config.js`.
+alias `live` in `.firebaserc`, while the default stays the emulator-only `demo-vigilia`). The pages
+are served by Vercel at **https://vigilia-skit.vercel.app** (since 21 Dec 2026); an older copy is
+still on Firebase Hosting at https://vigilia-skit-2026.web.app. Opening the app at
+**http://localhost:5050** talks to the real project, so real verification and password-reset emails
+are sent; **http://127.0.0.1:5050** keeps using the emulators. See `web/src/firebase-config.js`.
 
-Email links (verify, reset password) are handled by VIGILIA's own page `/action`; `localhost` is an
-authorized domain. Set the action URL once in the console (Authentication → Templates → edit →
-Customize action URL): `https://vigilia-skit-2026.web.app/action` (or `http://localhost:5050/action`
-while testing on this computer); Google does not allow changing it through the API on standard projects.
+Email links (verify, reset password) are handled by VIGILIA's own page `/action`. Two settings in the
+console make them work on the Vercel site. First, `vigilia-skit.vercel.app` must be on the list under
+Authentication → Settings → Authorized domains; until then the emails are sent without the way back
+to the site (`emailWithReturn` in `web/src/firebase.js`). Second, set the action URL once
+(Authentication → Templates → edit → Customize action URL): `https://vigilia-skit.vercel.app/action`
+(or `http://localhost:5050/action` while testing on this computer); Google does not allow changing it
+through the API on standard projects.
 Email/Password sign-in is enabled from `firebase.json` (`firebase deploy --only auth --project live`); it is the only sign-in the app offers (the unfinished Google button was removed on 12 Dec 2026).
 
+Publish the pages and, when they changed, the rules and indexes together:
+
 ```sh
-firebase deploy --only firestore:rules,firestore:indexes,hosting --project live
+cd web && npm run build && vercel deploy --prod && cd ..
+firebase deploy --only firestore:rules,firestore:indexes --project live
 ```
 
 ## On Firebase (another project)
@@ -118,6 +132,9 @@ uv run pytest                 # research pipeline, browser ports, and the emulat
 cd web && npm test            # engine, temporal, sound and route conformance, nearby
 firebase --project demo-vigilia emulators:exec --only auth,firestore "node --test web/test-backend/backend.test.mjs"
 ```
+
+`.github/workflows/ci.yml` runs the unit, rules and backend tests on every push; it can also be
+started by hand from the repository's Actions tab.
 
 `tests/test_firebase.py` runs the backend tests and `web/e2e/app.e2e.mjs` (headless Chrome: the log-in wall, sign up, verify, get ready, the Kannada switch, a live session on Chrome's fake
 microphone and a set position, save, Activity, Nearby help) on the emulators.

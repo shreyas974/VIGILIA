@@ -1,6 +1,6 @@
 /* Hosted AI Companion page (/companion): full-size animated pet beside the on-device Guide. */
 
-/* Moment 3: the pet scene on /companion */
+/* Moment 3: the living liquid-glass pet stage on /companion with 3D floor and pointer spotlight */
 .companion-stage {
   position: relative;
   isolation: isolate;
@@ -8,14 +8,66 @@
   display: grid;
   justify-items: center;
   gap: 16px;
-  padding: 24px;
+  padding: 28px 24px 24px;
   border-radius: 18px;
-  border: 1px solid rgb(232 184 109 / 0.22);
-  background: radial-gradient(ellipse at 50% 24%, #244a3c, #11241d 74%);
+  border: 1px solid rgb(232 184 109 / 0.28);
+  background: radial-gradient(ellipse at 50% 24%, rgb(36 74 60 / 0.88), rgb(17 36 29 / 0.86) 74%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   color: #efe9de;
   text-align: center;
-  box-shadow: var(--shadow);
+  box-shadow: inset 0 1px 0 rgb(255 244 224 / 0.22), var(--glass-shadow);
 }
+/* Pointer-following warm spotlight */
+.companion-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--sx, 50%) var(--sy, 32%), rgb(255 232 174 / 0.22), rgb(126 196 164 / 0.08) 48%, transparent 74%);
+  pointer-events: none;
+  z-index: 0;
+}
+/* Soft 3D perspective glass floor under the pet's feet */
+.companion-pet-wrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  width: 104%;
+  height: 76px;
+  transform: translateX(-50%) perspective(280px) rotateX(62deg);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(232 184 109 / 0.26) 0%, rgb(126 196 164 / 0.14) 48%, transparent 76%);
+  border: 1px solid rgb(232 184 109 / 0.24);
+  pointer-events: none;
+  z-index: 0;
+}
+.companion-stage > * {
+  position: relative;
+  z-index: 1;
+}
+.companion-fx {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 3;
+  pointer-events: none;
+}
+.companion-fx > span {
+  display: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 244 222 / 0.14);
+  border: 1px solid rgb(232 184 109 / 0.35);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffe4a8;
+}
+.companion-stage[data-mood="petted"] .fx-hearts { display: inline-block; color: #ff9c8e; }
+.companion-stage[data-mood="celebrate"] .fx-sparkles { display: inline-block; }
+.companion-stage[data-mood="sleep"] .fx-zzz { display: inline-block; }
+.companion-stage[data-mood="dizzy"] .fx-dizzy { display: inline-block; }
 
 .companion-stage[data-state="listening"] {
   border-color: #e8b86d;
@@ -40,6 +92,13 @@
   width: min(100%, 340px);
   display: grid;
   place-items: center;
+}
+.companion-pet-art {
+  position: relative;
+}
+/* The Guide is part of this page and has its own button to open it again */
+body:has(.companion-stage) .assistant-launch {
+  display: none;
 }
 
 .companion-pet-art {
@@ -130,11 +189,13 @@
   overflow: visible;
   transform: none;
   padding: 20px;
-  background: var(--solid);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   color: var(--ink);
   border-radius: 18px;
-  border: 1px solid var(--hairline);
-  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
 }
 
 [data-workspace="companion"] .assistant-inline .assistant-scroll {
@@ -143,6 +204,7 @@
 
 /* Plain-language privacy and safety notes beneath the stage */
 .companion-notes {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -150,9 +212,11 @@
   gap: 16px;
   padding: 20px;
   border-radius: 14px;
-  background: var(--solid);
-  border: 1px solid var(--hairline);
-  box-shadow: var(--shadow-xs);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
 }
 
 .companion-note-list {
@@ -181,6 +245,15 @@
 .companion-note-list [data-icon] .icon {
   width: 16px;
   height: 16px;
+}
+
+.companion-local {
+  flex: 1 1 320px;
+  margin: 0;
+  color: var(--ink-2);
+}
+.companion-local b {
+  color: var(--ink);
 }
 
 .companion-call {

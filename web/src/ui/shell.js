@@ -5,12 +5,19 @@
  * user, sending signed-out visitors to the log-in page.
  */
 
-import { LOCAL, auth, firebaseApp, firstUser, profile, watchInbox } from "../firebase.js";
-import { chosenHere, mountLanguageSwitch, setLanguage } from "../i18n.js";
+import { LOCAL, auth, call, firebaseApp, firstUser, profile, watchInbox } from "../firebase.js";
+import { SharedAlerts } from "../session/shared-alerts.js";
+import { takeLeft } from "../session/left-walk.js";
+import { readWhenReachable } from "../connection.js";
+import { mountConnectionBanner, showIn, statusStack } from "./connection-banner.js";
+import { chosenHere, mountLanguageSwitch, setLanguage, t } from "../i18n.js";
 import { mountThemeSwitch } from "./theme.js";
 import { PETS, PET_NAMES, choosePet, companion, currentPet, petSvg } from "./pets.js";
 import { mountWorkspace, workspaceLinks } from "./workspace.js";
-import { COMPANION_URL, companionNavHref } from "./companion-config.js";
+import { mountAmbient } from "./ambient.js";
+import { mountLiquidGlass } from "./glass.js";
+import { startCursorEffects } from "./cursor.js";
+import { mountCompanionDock } from "./companion-dock.js";
 
 const PATHS = {
   home: '<path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z"/>',
@@ -26,6 +33,7 @@ const PATHS = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.7" fill="currentColor"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
@@ -114,7 +122,7 @@ function followInbox(uid, page) {
       if (page !== "contacts") say(`${a.fromName} asked for help. Open Contacts.`);
       if (globalThis.Notification?.permission === "granted" && (document.hidden || page !== "contacts")) {
         try {
-          new Notification(`${a.fromName} asked for help`, { body: "Open VIGILIA's Contacts page. In an emergency, call 112.", tag: a.id, requireInteraction: true });
+          new Notification(t(`${a.fromName} asked for help`), { body: t("Open VIGILIA's Contacts page. In an emergency, call 112."), tag: a.id, requireInteraction: true });
         } catch {
           /* some browsers allow notifications only from a service worker */
         }
@@ -124,16 +132,24 @@ function followInbox(uid, page) {
 }
 
 export function initials(name) {
-  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts.at(-1)[0] : "")).toUpperCase() || "V";
+  const first = String(name || "").split(/\s+/).map((part) => part.match(/[\p{L}\p{N}]/u)?.[0]).filter(Boolean); // "(test)" gives t
+  return ((first[0] ?? "") + (first.length > 1 ? first.at(-1) : "")).toUpperCase() || "V";
 }
 
+const PROFILE_WAIT_MS = 5000;
+
 /** Draw the top bar (logo, the main links centred, then language, city and account) and the phone
- * tab bar at once, then return { user, me, name } once signed in
+ * tab bar at once, then return { user, me, name, meKnown, profileKnown } once signed in
  * (signed-out visitors go to the log-in page). Drawing first keeps the layout from jumping.
  * Only pages that use the profile (`profile: true`) wait for it; the others go on as soon as the
- * person is known, and the avatar fills in when the profile arrives. */
+ * person is known, and the avatar fills in when the profile arrives.
+ *
+ * `meKnown` is false when the profile could not be read (no connection): `me` is then empty, which
+ * must not be taken for a new person. `profileKnown` resolves with { me, name } once it is read. */
 export async function appShell(page, { profile: needProfile = false } = {}) {
+  // Back shows a page just as it was left: a walk that ended on leaving would still seem to listen,
+  // and someone who signed out would still seem signed in. Load it afresh instead.
+  addEventListener("pageshow", ({ persisted }) => persisted && location.reload());
   const skip = document.createElement("a");
   skip.className = "skip-link";
   skip.href = "#main";
@@ -142,11 +158,8 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   top.className = "topbar glass";
   const links = workspaceLinks(NAV, page, icon, BADGE);
   const petLabel = '<span data-workspace-word="companion" translate="no"></span>';
-  // When local, the companion has its own origin and storage, so the customised pet travels in the link.
-  // In production, "AI Companion" opens the hosted /companion page directly.
-  const companionHref = () => companionNavHref(COMPANION_URL, companion());
   const companionCurrent = page === "companion" ? ' aria-current="page"' : "";
-  const companionItem = `<a class="companion-nav" href="${companionHref()}" data-companion-nav${companionCurrent}>${icon("pet")}${petLabel}</a>`;
+  const companionItem = `<a class="companion-nav" href="/companion" data-companion-nav${companionCurrent}>${icon("pet")}${petLabel}</a>`;
   top.innerHTML = `<a class="brand mobile-brand" href="/app" aria-label="VIGILIA overview">${logoHtml()}</a>
     <div class="workspace-crumb" aria-hidden="true" translate="no"><b data-workspace-word="page"></b></div>
     <div class="top-right">
@@ -180,16 +193,22 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   mountLanguageSwitch(top);
   document.body.append(tabs);
   mountWorkspace(page, icon);
-  mountPetPicker(rail, companionHref);
+  mountPetPicker(rail);
+  mountAmbient();
+  mountLiquidGlass();
+  startCursorEffects();
+  mountCompanionDock({ mode: "app", page });
+  mountConnectionBanner(); // before anything waits: the wait itself may be the connection
+  if (takeLeft()) tellWalkOver(page);
   if (page === "sessions") document.addEventListener("click", (event) => {
-    if (!event.target.closest?.("[data-companion-nav]")) return;
+    if (!event.target.closest?.("[data-companion-nav], [data-dock-link]")) return;
     const controller=globalThis.vigiliaSession?.session?.controller;
     const active=[...document.querySelectorAll('[data-view="active"],[data-view="check"]')].some(node=>!node.hidden);
     if ((controller && !controller.ended) || active || document.querySelector("#start")?.disabled) {
       event.preventDefault();
       say(document.documentElement.lang==="kn"
         ? "ಧ್ವನಿ ಸಹಚರವನ್ನು ತೆರೆಯುವ ಮೊದಲು ನಡಿಗೆಯನ್ನು ಮುಗಿಸಿ."
-        : "Finish your active walk before opening Live Conversation.");
+        : "Finish your walk before opening the AI Companion.");
     }
   });
   const user = await firstUser;
@@ -202,27 +221,46 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
     top.querySelector(".avatar-link").setAttribute("aria-label", `Settings for ${name}`);
   };
   avatar(user.displayName || user.email || "");
-  const loaded = profile(user.uid).catch(() => null).then((found) => {
+  let goOn;
+  const waited = new Promise((resolve) => (goOn = () => resolve({ me: {}, name: user.displayName || user.email || "", meKnown: false })));
+  const profileKnown = readWhenReachable(() => profile(user.uid), goOn).then((found) => {
     const me = found ?? {};
     const name = me.displayName || user.displayName || user.email || "";
     avatar(name);
     if (me.language === "kn" && !chosenHere()) setLanguage("kn"); // the profile's language, on a new device
-    return { me, name };
+    return { me, name, meKnown: true };
   });
-  const { me, name } = needProfile ? await loaded : { me: {}, name: user.displayName || user.email || "" };
+  if (needProfile) setTimeout(goOn, PROFILE_WAIT_MS);
+  else goOn();
+  const { me, name, meKnown } = await Promise.race([needProfile ? profileKnown : waited, waited]);
   import("./assistant.js").then(({ mountAssistant }) => {
     mountAssistant({ page, firebaseApp, local: LOCAL });
     for (const button of document.querySelectorAll(".rail-guide button, .companion-nav[data-open-guide]")) button.disabled = false;
   }).catch(() => {});
   followInbox(user.uid, page);
+  // A position that a closed page could not take back from the contacts' inbox (see that module).
+  readWhenReachable(() => new SharedAlerts().clearLeftovers(user.uid, (alert) => call("stopSharingLocation", alert)));
   queueMicrotask(() => {
     document.body.dataset.ready = "1"; // the page's own script has its user and runs next
   });
-  return { user: user ?? auth.currentUser, me, name };
+  return { user: user ?? auth.currentUser, me, name, meKnown, profileKnown };
+}
+
+const WALK_OVER = "Your live session has ended: it runs only while its page is open. VIGILIA is not listening now.";
+/** After a live session's page was left: stays until the person has read it. */
+function tellWalkOver(page) {
+  const stack = statusStack();
+  const notice = document.createElement("div");
+  notice.className = "session-banner";
+  notice.setAttribute("role", "status");
+  notice.innerHTML = `<p>${WALK_OVER}</p><div class="row-actions">${page === "sessions" ? "" : '<a class="btn sm" href="/session">Start another session</a>'}<button type="button" class="sm">Hide</button></div>`;
+  notice.querySelector("button").onclick = () => showIn(stack, notice, false);
+  stack.append(notice);
+  showIn(stack, notice, true);
 }
 
 /** The pet picker in the sidebar: five pets, one chosen, kept on this device. */
-function mountPetPicker(rail, companionHref) {
+function mountPetPicker(rail) {
   const label = () => {
     const names = PET_NAMES[document.documentElement.lang === "kn" ? "kn" : "en"];
     const chosen = currentPet();
@@ -231,7 +269,6 @@ function mountPetPicker(rail, companionHref) {
       button.querySelector("span").textContent = names[pet];
       button.setAttribute("aria-checked", String(pet === chosen));
     }
-    for (const link of document.querySelectorAll("a[data-companion-nav]")) link.href = companionHref();
     const pet = names[chosen];
     for (const link of rail.querySelectorAll("[data-customise-pet]")) link.setAttribute("aria-label", document.documentElement.lang === "kn" ? `${pet}: ಹೆಸರು ಮತ್ತು ಕಾಲರ್ ಬದಲಿಸಿ` : `${pet}: change its name and collar`);
   };

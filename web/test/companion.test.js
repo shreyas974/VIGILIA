@@ -1,4 +1,4 @@
-// Hosted AI Companion (/companion): navigation target (production vs local 5160), Guide-to-pet
+// AI Companion (/companion): the same page from every menu, the local voice server, Guide-to-pet
 // state mapping, speaker playback state events, page/CSP structure, reduced motion and Kannada.
 
 import { test } from "node:test";
@@ -10,33 +10,32 @@ import { fileURLToPath } from "node:url";
 import { createGuide, petStateFor } from "../src/guide/controller.js";
 import { createSpeaker } from "../src/guide/speech.js";
 import { KN, KN_PATTERNS } from "../src/i18n-kn.js";
-import { companionNavHref, companionUrlFor } from "../src/ui/companion-config.js";
+import { companionConversationHref, companionUrlFor } from "../src/ui/companion-config.js";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(join(web, path), "utf8");
 
-test("navigation: production gets /companion and local keeps the 5160 conversation link", () => {
-  const pet = { pet: "cat", collar: "blue", name: "Milo" };
-  assert.equal(companionNavHref(companionUrlFor("vigilia-skit.vercel.app"), pet), "/companion");
-  assert.equal(companionNavHref(companionUrlFor("vigilia-skit-2026.web.app"), pet), "/companion");
-  assert.equal(companionNavHref("", pet), "/companion");
+test("every menu opens /companion, on every copy; only that page offers the local voice server", () => {
+  const shell = read("src/ui/shell.js");
+  const dock = read("src/ui/companion-dock.js");
+  const page = read("src/pages/companion.js");
+  assert.match(shell, /<a class="companion-nav" href="\/companion" data-companion-nav\$\{companionCurrent\}>/);
+  assert.match(dock, /data-dock-link href="\$\{isPublic \? "\/login\?next=%2Fcompanion" : "\/companion"\}"/);
+  for (const [name, code] of Object.entries({ shell, dock, landing: read("src/pages/landing.js") })) {
+    assert.doesNotMatch(code, /5160|COMPANION_URL/, `${name}: the voice server usually is not running, so no menu may lead to it`);
+  }
 
+  // The voice server has its own address and storage, so the pet travels in the link.
+  assert.match(page, /if \(COMPANION_URL\)/);
+  assert.equal(companionUrlFor("vigilia-skit.vercel.app"), "", "hosted copies have no voice server");
   assert.equal(
-    companionNavHref(companionUrlFor("127.0.0.1"), pet),
+    companionConversationHref(companionUrlFor("127.0.0.1"), { pet: "cat", collar: "blue", name: "Milo" }),
     "http://127.0.0.1:5160/conversation?pet=cat&collar=blue&name=Milo",
   );
-  assert.equal(
-    companionNavHref(companionUrlFor("localhost"), { pet: "dog", collar: "green", name: "" }),
-    "http://127.0.0.1:5160/conversation?pet=dog&collar=green",
-  );
-  assert.equal(
-    companionNavHref(companionUrlFor("[::1]"), { pet: "owl", collar: "red", name: "" }),
-    "http://127.0.0.1:5160/conversation?pet=owl&collar=red",
-  );
+  for (const text of ["Live voice conversation", "In English, on this computer only. Its server runs when VIGILIA was started with", "Open conversation"]) {
+    assert.ok(page.includes(text) && KN[text], text);
+  }
 
-  const shell = read("src/ui/shell.js");
-  assert.match(shell, /companionNavHref\(COMPANION_URL,\s*companion\(\)\)/);
-  assert.match(shell, /<a class="companion-nav" href="\$\{companionHref\(\)\}" data-companion-nav\$\{companionCurrent\}>/);
   assert.doesNotMatch(shell, /<button[^>]*class="companion-nav"[^>]*disabled/, "AI Companion nav item is never a disabled button");
   assert.match(shell, /page === "companion" \? ' aria-current="page"' : ""/);
 });
