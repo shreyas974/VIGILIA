@@ -1,0 +1,13 @@
+# Secret scan (the "security" job in .github/workflows/ci.yml): gitleaks' own rules, plus the two
+# values below that look like secrets and are not. Add a value here only when it is public by design.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The Firebase web API key: it names the project in every visitor's browser. Access is controlled by firebase/firestore.rules."
+regexes = ['''^AIzaSyAXhJJl7RdnXhqmoZmI_FpWIkhs71NFDKw$''']
+
+[[allowlists]]
+description = "A made-up key in an old test (commit 42c2659)."
+regexes = ['''^test-key-0123456789$''']

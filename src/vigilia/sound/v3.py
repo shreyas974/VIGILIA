@@ -107,7 +107,8 @@ class Net:
     def logits(self, feats: F32) -> Array:
         h = np.maximum(feats @ self.w1 + self.b1, 0.0)
         h = np.maximum(h @ self.w2 + self.b2, 0.0)
-        return (h @ self.w3 + self.b3)[:, 0].astype(np.float64)
+        out: Array = (h @ self.w3 + self.b3)[:, 0].astype(np.float64)
+        return out
 
     def frame_logits(self, embeddings: npt.ArrayLike) -> Array:
         return self.logits(features(embeddings))
@@ -281,7 +282,7 @@ def event_peaks(s: Scored, device: str | None = None) -> Array:
     peaks = []
     for z, w, t, d in zip(s.logits, s.window, s.is_target, s.device, strict=True):
         if t and w is not None and (device is None or d == device):
-            peaks.append(z[max(0, w[0] - 1) : w[1] + 1].max())
+            peaks.append(np.max(z[max(0, w[0] - 1) : w[1] + 1]))
     return np.array(peaks)
 
 
@@ -433,7 +434,8 @@ def train_one(
         history.append({"epoch": epoch, "loss": float(np.mean(losses)), "stop_fa_per_hour": rate})
         if log:
             print(
-                f"seed {seed} epoch {epoch}: loss {np.mean(losses):.4f}, early-stop false alarms/h at 80% recall {rate:.1f}",
+                f"seed {seed} epoch {epoch}: loss {np.mean(losses):.4f}, "
+                f"early-stop false alarms/h at 80% recall {rate:.1f}",
                 flush=True,
             )
         if rate < best_score - 0.5:
@@ -442,7 +444,8 @@ def train_one(
             waited += 1
             if waited >= PATIENCE:
                 break
-    assert best is not None
+    if best is None:
+        raise RuntimeError("no epoch reached a usable false-alarm rate")
     return best, {
         "seed": seed,
         "best_epoch": best_epoch,
@@ -561,19 +564,23 @@ def develop(root: Path, repo: Path, train_devices: tuple[str, ...], epochs: int)
     sha = save_weights(nets, folder / WEIGHTS_FILE)
     card: dict[str, Any] = {
         "version": 3,
-        "status": "exploratory: development data only; spliced streams; no test split was used; not a confirmatory result",
+        "status": "exploratory: development data only; spliced streams; no test split was used; "
+        "not a confirmatory result",
         "trained_at": dt.datetime.now(dt.UTC).replace(microsecond=0).isoformat(),
         "weights": {"file": str(WEIGHTS_FILE), "sha256": sha, "count": len(nets)},
         "design": {
             "inputs": "frame embedding, embedding minus its running background, warm-up weight",
-            "baseline": f"bias-corrected exponential average of past frames, time constant {1 / ALPHA:.0f} frames",
+            "baseline": "bias-corrected exponential average of past frames, "
+            f"time constant {1 / ALPHA:.0f} frames",
             "hidden": list(HIDDEN),
             "dropout": DROPOUT,
             "ensemble_seeds": list(SEEDS),
             "training_devices": list(train_devices),
-            "training": "spliced streams: 1-3 + 1-2 TAU recordings of one device and scene, one FSD50K clip; "
-            "target clips positive (pooled over the event), everything else negative",
-            "location_groups": "70% fit / 10% early-stop / 10% threshold / 10% validate, by TAU location",
+            "training": "spliced streams: 1-3 + 1-2 TAU recordings of one device and scene, "
+            "one FSD50K clip; target clips positive (pooled over the event), "
+            "everything else negative",
+            "location_groups": "70% fit / 10% early-stop / 10% threshold / 10% validate, "
+            "by TAU location",
         },
         "training": runs,
         "validation": report,

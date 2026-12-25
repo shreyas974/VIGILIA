@@ -3,26 +3,55 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch:  # the "Run workflow" button in the Actions tab
 
 permissions:
   contents: read
 
 jobs:
+  web:
+    name: app, database rules and backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v6  # the Firestore emulator needs it
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Install locked packages
+        working-directory: web
+        run: npm ci
+      - name: App tests
+        working-directory: web
+        run: npm test
+      - name: Install the Firebase command line
+        run: npm install --global firebase-tools@16
+      - name: Database rules tests
+        working-directory: web
+        run: npm run test:rules
+      - name: Backend tests on the emulators
+        run: firebase --project demo-vigilia emulators:exec --only auth,firestore "node --test --test-timeout=120000 web/test-backend/backend.test.mjs"
+
   checks:
     name: lint, types, tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install uv
         run: python -m pip install --upgrade "uv>=0.5"
       - name: Install locked dependencies
         run: uv sync --locked
-      - uses: actions/setup-node@v4  # the browser port's tests run inside pytest
+      - uses: actions/setup-node@v7  # the browser port's tests run inside pytest
         with:
-          node-version: "22"
+          node-version: "24"
       - name: Lint
         run: uv run ruff check .
       - name: Formatting
@@ -38,17 +67,26 @@ jobs:
     name: dependency audit and secret scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install uv
         run: python -m pip install --upgrade "uv>=0.5"
-      - name: Audit dependencies for known vulnerabilities
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Audit the app's packages for known vulnerabilities
+        working-directory: web
+        run: npm audit
+      # CVE-2026-92786 (LightGBM up to 4.7.0, no fixed release yet) needs a crafted model file and a
+      # SHAP prediction. VIGILIA loads only the models it trained itself and never uses SHAP
+      # (pred_contrib); the app does not use LightGBM at all. Remove this once a fix is released.
+      - name: Audit the Python packages for known vulnerabilities
         run: |
           uv export --format requirements-txt --no-hashes --no-emit-project > "$RUNNER_TEMP/requirements.txt"
-          uvx pip-audit --requirement "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit --requirement "$RUNNER_TEMP/requirements.txt" --ignore-vuln CVE-2026-92786
       - name: Scan history for leaked secrets
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --no-banner
