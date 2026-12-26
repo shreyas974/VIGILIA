@@ -60,10 +60,11 @@ export function mountCommand() {
     walk.hidden = false;
     scene?.world.measure(); // longer words leave the harbour less room
   }
+  /** Each label stays hidden until the harbour has said where it belongs. */
   function labels() {
     const w = TEXT[lang()];
     layer.setAttribute("aria-label", w.places);
-    layer.innerHTML = `<button type="button" data-spot="talk">${icon("mic")}<span>${esc(w.talk(calledName()))}</span></button>${Object.entries(PLACES).map(([id, [href, ic]]) => `<a href="${href}" data-spot="${id}">${icon(ic)}<span>${esc(w[id])}</span></a>`).join("")}`;
+    layer.innerHTML = `<button type="button" class="is-hidden" data-spot="talk">${icon("mic")}<span>${esc(w.talk(calledName()))}</span></button>${Object.entries(PLACES).map(([id, [href, ic]]) => `<a href="${href}" class="is-hidden" data-spot="${id}">${icon(ic)}<span>${esc(w[id])}</span></a>`).join("")}`;
     spots.measure();
   }
 

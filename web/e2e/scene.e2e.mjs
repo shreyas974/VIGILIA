@@ -181,6 +181,7 @@ const checks = {
       await page.waitForFunction((path) => location.pathname === path, path);
       await page.waitForSelector(heading);
       must(await page.evaluate(() => window.samePage === true), `${path} reloaded the page`);
+      if (args.shots) await page.waitForTimeout(1800);
       await b.shot(`gate-${path.slice(1)}`);
     }
     must((await b.counts()).contexts === 1, "each form opened a scene of its own");
@@ -217,6 +218,8 @@ const checks = {
     must((await page.getAttribute("#walk-now", "data-care")) === "none", "a walk signal without a reading");
     must(!/°C/.test(await page.textContent("#now")), "a temperature nobody measured");
     must(/Dark\. Sunrise at/.test(await page.textContent('[data-reading="light"]')), "daylight is missing");
+    await b.live();
+    await page.waitForTimeout(args.shots ? 1500 : 0);
     await b.shot("overview-no-weather");
     return b;
   },
@@ -420,6 +423,7 @@ const checks = {
     await b.go("/app");
     await page.waitForSelector("text=/asked for help|needs help|help request/i");
     await b.live();
+    await page.waitForTimeout(args.shots ? 1500 : 0);
     await b.shot("overview-request");
     return b;
   },
