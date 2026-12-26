@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scene="real">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,11 +12,17 @@
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
 <link rel="stylesheet" href="/src/ui/workspace.css">
+<link rel="stylesheet" href="/src/ui/harbour.css">
 <link rel="stylesheet" href="/src/ui/companion.css">
 <title>AI Companion · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/companion/facts.js">
+<link rel="modulepreload" href="/src/companion/mood.js">
+<link rel="modulepreload" href="/src/companion/readings.js">
 <link rel="modulepreload" href="/src/connection.js">
+<link rel="modulepreload" href="/src/environment/sun.js">
+<link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/guide/controller.js">
@@ -34,13 +40,18 @@
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/three/assets.js">
+<link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/quality.js">
 <link rel="modulepreload" href="/src/ui/companion-config.js">
 <link rel="modulepreload" href="/src/ui/companion-dock.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
 <link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/living.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/place.js">
+<link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
@@ -51,39 +62,43 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/companion.js"></script>
 </head>
-<body class="app">
+<body class="app on-harbour">
+<div class="scene" data-still="companion" aria-hidden="true"></div>
 <main class="content" id="main">
- <section class="glass pad stack companion-workspace" aria-labelledby="title">
-  <div class="page-head">
-   <div>
-    <h1 id="title">AI Companion</h1>
-    <p class="sub">Talk or tap with your companion on this device. It helps you find screens and explains VIGILIA.</p>
+ <section class="companion-room" aria-labelledby="title">
+  <!-- The keeper stands here, in the harbour behind the page; without 3D the drawn pet does. -->
+  <section class="companion-stage" id="stage" data-state="idle" aria-labelledby="pet-heading">
+   <div class="scene-slot"></div>
+   <div class="companion-pet-wrap">
+    <div class="companion-pet-art" id="pet-art" data-pet-art="scene" aria-hidden="true"></div>
    </div>
-  </div>
+   <div class="companion-identity deck">
+    <h2 id="pet-heading" class="companion-pet-name"><span data-pet-name translate="no"></span><span class="companion-default-name">Your companion</span></h2>
+    <p class="companion-state-line" id="pet-state" role="status" aria-live="polite" translate="no"></p>
+    <a class="btn sm companion-change" href="/settings#companion"><span data-icon="pet"></span><span>Change pet</span></a>
+   </div>
+  </section>
 
-  <div class="companion-grid">
-   <section class="companion-stage" id="stage" data-state="idle" aria-labelledby="pet-heading">
-    <div class="companion-pet-wrap">
-     <div class="companion-pet-art" id="pet-art" data-pet-art="scene" aria-hidden="true"></div>
+  <div class="companion-side">
+   <div class="deck companion-workspace">
+    <div class="page-head">
+     <div>
+      <h1 id="title">AI Companion</h1>
+      <p class="sub">Talk or tap with your companion on this device. It helps you find screens and explains VIGILIA.</p>
+     </div>
     </div>
-    <div class="companion-identity">
-     <h2 id="pet-heading" class="companion-pet-name"><span data-pet-name translate="no"></span><span class="companion-default-name">Your companion</span></h2>
-     <p class="companion-state-line" id="pet-state" role="status" aria-live="polite" translate="no"></p>
-     <a class="btn sm companion-change" href="/settings#companion"><span data-icon="pet"></span><span>Change pet</span></a>
-    </div>
-   </section>
+    <section class="guide-entry companion-guide" data-guide-entry aria-label="VIGILIA Guide"></section>
+   </div>
 
-   <section class="guide-entry companion-guide" data-guide-entry aria-label="VIGILIA Guide"></section>
+   <aside class="companion-notes deck" aria-label="Privacy and safety notes">
+    <ul class="companion-note-list">
+     <li><span data-icon="lock"></span><span>Voice is processed on this device, not sent to a cloud service.</span></li>
+     <li><span data-icon="info"></span><span>No chat history is kept after you leave.</span></li>
+     <li><span data-icon="shield"></span><span>This is not walk monitoring or an emergency service.</span></li>
+    </ul>
+    <a class="btn danger companion-call" href="tel:112"><span data-icon="phone"></span><span>Call 112</span></a>
+   </aside>
   </div>
-
-  <aside class="companion-notes" aria-label="Privacy and safety notes">
-   <ul class="companion-note-list">
-    <li><span data-icon="lock"></span><span>Voice is processed on this device, not sent to a cloud service.</span></li>
-    <li><span data-icon="info"></span><span>No chat history is kept after you leave.</span></li>
-    <li><span data-icon="shield"></span><span>This is not walk monitoring or an emergency service.</span></li>
-   </ul>
-   <a class="btn danger companion-call" href="tel:112"><span data-icon="phone"></span><span>Call 112</span></a>
-  </aside>
  </section>
 </main>
 </body>

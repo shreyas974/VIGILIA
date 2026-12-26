@@ -11,6 +11,7 @@ for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(e
 const code = new URLSearchParams(location.search).get("code") ?? "";
 
 try {
+  if (!code) throw new Error("This link is not complete. Open the whole link you were sent, or ask for a new one.");
   const invite = await call("peekInvite", { code });
   $("#title").textContent = `${invite.ownerName} invited you as a trusted contact.`;
   $("#sub").textContent = `This is a one-time invitation to join their trusted circle on VIGILIA. It expires on ${new Date(invite.expiresAt).toLocaleDateString()}.`;

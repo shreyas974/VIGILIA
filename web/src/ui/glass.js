@@ -3,9 +3,7 @@
  * - Injects one hidden inline SVG <filter id="vg-liquid"> per page (strict-CSP safe: no inline
  *   style sheets or style attributes; sized by .vg-svg-defs in design.css).
  * - Updates specular pointer highlights (--mx / --my via CSSOM) on hovered liquid-glass controls
- *   and glass cards.
- * - Applies subtle 3D depth tilt (up to 4 deg) toward the pointer on eligible cards, only on
- *   hover-capable desktop pointers and never under prefers-reduced-motion or during an active walk.
+ *   and glass cards. Depth itself comes from the harbour behind the page, not from tilted cards.
  */
 
 let mounted = false;
@@ -16,7 +14,6 @@ const SHEEN_SELECTOR = [
   ".workspace-nav a[aria-current='page']",
   ".topnav a[aria-current='page']",
   ".pet-dock-btn",
-  ".street-start",
   ".rail-guide > button[data-open-guide]",
   ".glass:not(dialog):not(.topbar):not(.tabbar):not(.nav)",
   ".step-card",
@@ -27,29 +24,10 @@ const SHEEN_SELECTOR = [
   ".walk-home",
   ".companion-stage",
   ".companion-notes",
-  "[data-workspace='home'] .levels .step",
   "[data-workspace='settings'] [data-panel]",
   "[data-workspace='contacts'] #invite-panel",
   "[data-workspace='contacts'] .contact-board > section:first-child",
   "[data-workspace='help'] .help-layout > *",
-].join(",");
-
-const TILT_SELECTOR = [
-  ".step-card",
-  ".ladder-steps li",
-  ".data-col",
-  ".guide-card:not(.sos)",
-  ".stat",
-  ".expert-card",
-  ".auth-card",
-  ".center-card",
-  ".signup-card",
-  ".companion-notes",
-  "[data-workspace='home'] .levels .step",
-  ".walk-home",
-  ".private",
-  ".street-figure",
-  ".app-frame",
 ].join(",");
 
 /** Inject the single hidden SVG displacement filter once per document. */
@@ -75,38 +53,17 @@ export function ensureLiquidFilter() {
   return svg;
 }
 
-function canTilt(card) {
-  if (!card) return false;
-  if (document.body.classList.contains("walk-active")) return false;
-  if (card.matches("main > .glass.pad:not(.walk-home):not(.inbox-panel), [data-view], .topbar, .nav, .tabbar, .workspace-rail, .assistant, dialog")) return false;
-  if (card.querySelector(".live-map, .leaflet-container")) return false;
-  const active = document.activeElement;
-  if (active && card.contains(active) && active.matches("input, textarea, select")) return false;
-  return true;
-}
-
-/** Mount the liquid SVG filter, specular sheen tracking and <=4 deg card tilt. */
+/** Mount the liquid SVG filter and the highlight that follows the pointer. */
 export function mountLiquidGlass() {
   if (typeof document === "undefined" || mounted) return;
   mounted = true;
   ensureLiquidFilter();
 
   const fineQuery = matchMedia("(hover: hover) and (pointer: fine)");
-  const reduceQuery = matchMedia("(prefers-reduced-motion: reduce)");
 
-  let activeTilt = null;
-  let tiltBox = null;
   let activeSheen = null;
   let pendingEvent = null;
   let rafId = 0;
-
-  function clearTilt() {
-    if (!activeTilt) return;
-    activeTilt.classList.remove("vg-tilting");
-    activeTilt.style.transform = "";
-    activeTilt = null;
-    tiltBox = null;
-  }
 
   function clearSheen() {
     if (!activeSheen) return;
@@ -132,30 +89,6 @@ export function mountLiquidGlass() {
       activeSheen.style.setProperty("--mx", `${(event.clientX - rect.left).toFixed(1)}px`);
       activeSheen.style.setProperty("--my", `${(event.clientY - rect.top).toFixed(1)}px`);
     }
-
-    if (reduceQuery.matches || document.body.classList.contains("walk-active")) {
-      clearTilt();
-      return;
-    }
-
-    const tiltEl = target?.closest?.(TILT_SELECTOR) ?? null;
-    const eligible = tiltEl && canTilt(tiltEl) ? tiltEl : null;
-    if (eligible !== activeTilt) {
-      clearTilt();
-      activeTilt = eligible;
-      if (activeTilt) {
-        tiltBox = activeTilt.getBoundingClientRect();
-        activeTilt.classList.add("vg-tilting");
-      }
-    }
-    if (activeTilt && tiltBox && tiltBox.width > 0 && tiltBox.height > 0) {
-      const maxDeg = Math.min(4, Math.max(1.8, 1200 / Math.max(tiltBox.width, tiltBox.height)));
-      const px = Math.max(-0.5, Math.min(0.5, (event.clientX - tiltBox.left) / tiltBox.width - 0.5));
-      const py = Math.max(-0.5, Math.min(0.5, (event.clientY - tiltBox.top) / tiltBox.height - 0.5));
-      const rx = (-py * maxDeg * 2).toFixed(2);
-      const ry = (px * maxDeg * 2).toFixed(2);
-      activeTilt.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-    }
   }
 
   addEventListener(
@@ -168,27 +101,6 @@ export function mountLiquidGlass() {
     { passive: true },
   );
 
-  addEventListener("pointerleave", () => {
-    clearTilt();
-    clearSheen();
-  });
-  addEventListener("blur", () => {
-    clearTilt();
-    clearSheen();
-  });
-  addEventListener("scroll", () => {
-    if (activeTilt) tiltBox = activeTilt.getBoundingClientRect();
-  }, { passive: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      clearTilt();
-    }
-  });
-  reduceQuery.addEventListener?.("change", () => {
-    if (reduceQuery.matches) clearTilt();
-  });
+  addEventListener("pointerleave", clearSheen);
+  addEventListener("blur", clearSheen);
 }

@@ -1,47 +1,32 @@
 // Log in, create account, reset password and "check your inbox", chosen by <body data-page>.
+// The first three change into each other without loading again, so the harbour behind them keeps moving.
 
-import "../i18n.js";
+import { setTitle } from "../i18n.js";
 import { LOCAL, account, auth, authMessage, firstUser, profile } from "../firebase.js";
 import { onSubmit } from "../ui/forms.js";
-import { toast } from "../ui/shell.js";
-import { mountAmbient } from "../ui/ambient.js";
-import { mountLiquidGlass } from "../ui/glass.js";
-import { startCursorEffects } from "../ui/cursor.js";
-
-mountAmbient();
-mountLiquidGlass();
-startCursorEffects();
+import { toast } from "../ui/toast.js";
+import { mountGate } from "../ui/gate.js";
 
 const $ = (s) => document.querySelector(s);
-const page = document.body.dataset.page;
-const params = new URLSearchParams(location.search);
-const next = params.get("next");
-const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+let params = new URLSearchParams(location.search);
+/** Where the person was going, if that is an address on this site. */
+function wanted() {
+  const next = params.get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;
+}
 /** An address on this site that keeps where the person was going. */
 const withNext = (path, more = {}) => {
-  const query = new URLSearchParams({ ...more, ...(safeNext && { next: safeNext }) }).toString();
+  const next = wanted(), query = new URLSearchParams({ ...more, ...(next && { next }) }).toString();
   return query ? `${path}?${query}` : path;
 };
 
-for (const id of ["#to-signup", "#to-login"]) {
-  if ($(id) && safeNext) $(id).href += `?next=${encodeURIComponent(safeNext)}`;
-}
-
-// Show or hide a password.
-for (const button of document.querySelectorAll(".reveal")) {
-  button.onclick = () => {
-    const input = button.parentElement.querySelector("input");
-    const show = input.type === "password";
-    input.type = show ? "text" : "password";
-    button.setAttribute("aria-pressed", String(show));
-    button.setAttribute("aria-label", show ? "Hide password" : "Show password");
-  };
-}
+const gate = mountGate(document.body.dataset.page);
 
 function fail(error) {
   const box = $("#error");
   box.textContent = typeof error === "string" ? error : authMessage(error);
   box.hidden = false;
+  gate.mood("error", 2600);
 }
 
 /** Where to go after signing in: verify the email, get ready, or carry on. */
@@ -54,12 +39,12 @@ async function onward(user) {
   const unknown = { demoAcknowledged: true };
   const late = new Promise((resolve) => setTimeout(resolve, 5000, unknown));
   const me = await Promise.race([profile(user.uid), late]).catch(() => unknown);
-  location.replace(me?.demoAcknowledged ? safeNext ?? "/app" : withNext("/setup"));
+  location.replace(me?.demoAcknowledged ? wanted() ?? "/app" : withNext("/setup"));
 }
 
 async function busy(form, work) {
   const button = form.querySelector('button[type="submit"]');
-  $("#error") && ($("#error").hidden = true);
+  $("#error").hidden = true;
   button.disabled = true;
   try {
     await work();
@@ -70,88 +55,60 @@ async function busy(form, work) {
   }
 }
 
-if (page === "login") loginArt();
-if (page === "signup") signupArt();
-
-/** The 3D V on the log-in page, with the sound, movement and route icons riding its ribbons. */
-async function loginArt() {
-  const art = document.querySelector(".art-login");
-  if (!art) return;
-  const pin = (selector, ribbon, at) => {
-    const el = art.querySelector(selector);
-    return { ribbon, at, onMove: (x, y) => { el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`; } };
-  };
-  try {
-    const { mountV } = await import("../three/vglass.js");
-    art.classList.add(mountV(art, { anchors: [pin(".g-sound", "blue", 0.5), pin(".g-move", "coral", 0.3), pin(".g-route", "clear", 0.56)] }) ? "is-3d" : "is-flat");
-  } catch {
-    art.classList.add("is-flat"); // the flat V stays
-  }
-}
-
-/** The 3D glass V on the sign-up page, lazily mounted beside the form. */
-async function signupArt() {
-  const art = document.querySelector(".art-signup");
-  if (!art || matchMedia("(max-width: 720px)").matches) return;
-  try {
-    const { mountV } = await import("../three/vglass.js");
-    art.classList.add(mountV(art, { scale: 0.96 }) ? "is-3d" : "is-flat");
-  } catch {
-    art.classList.add("is-flat");
-  }
-}
-
-if (page === "login") {
-  const form = $("#form");
-  onSubmit(form, () => {
-    busy(form, async () => {
-      const email = form.email.value.trim();
-      if (!email || !form.password.value) throw "Enter your email and password.";
-      const { user } = await account.signIn(email, form.password.value, form.remember.checked);
-      await onward(user);
+const pages = {
+  async login() {
+    const form = $("#form");
+    onSubmit(form, () => {
+      busy(form, async () => {
+        const email = form.email.value.trim();
+        if (!email || !form.password.value) throw "Enter your email and password.";
+        const { user } = await account.signIn(email, form.password.value, form.remember.checked);
+        gate.mood("celebrating");
+        await onward(user);
+      });
     });
-  });
-  const user = await firstUser;
-  if (user) await onward(user);
-}
+    const user = await firstUser;
+    if (user) await onward(user);
+  },
 
-if (page === "signup") {
-  const form = $("#form");
-  onSubmit(form, () => {
-    busy(form, async () => {
-      const name = form.name.value.trim();
-      const email = form.email.value.trim();
-      if (!name) throw "Tell us your name, so your trusted contacts know who you are.";
-      if (!email) throw "Enter your email address.";
-      if (form.password.value.length < 8) throw "Use a password of at least 8 characters.";
-      if (form.password.value !== form.confirm.value) throw "The two passwords do not match.";
-      if (!form.understand.checked) throw "Please confirm you understand VIGILIA never contacts emergency services by itself.";
-      await account.signUp(name, email, form.password.value);
-      location.replace(withNext("/verify", account.emailSent ? {} : { unsent: "1" }));
+  signup() {
+    const form = $("#form");
+    onSubmit(form, () => {
+      busy(form, async () => {
+        const name = form.name.value.trim();
+        const email = form.email.value.trim();
+        if (!name) throw "Tell us your name, so your trusted contacts know who you are.";
+        if (!email) throw "Enter your email address.";
+        if (form.password.value.length < 8) throw "Use a password of at least 8 characters.";
+        if (form.password.value !== form.confirm.value) throw "The two passwords do not match.";
+        if (!form.understand.checked) throw "Please confirm you understand VIGILIA never contacts emergency services by itself.";
+        await account.signUp(name, email, form.password.value);
+        gate.mood("celebrating");
+        location.replace(withNext("/verify", account.emailSent ? {} : { unsent: "1" }));
+      });
     });
-  });
-}
+  },
 
-if (page === "reset") {
-  const form = $("#form");
-  onSubmit(form, () => {
-    busy(form, async () => {
-      const email = form.email.value.trim();
-      if (!email) throw "Enter the email you signed up with.";
-      try {
-        await account.reset(email);
-      } catch (error) {
-        if (error?.code !== "auth/user-not-found") throw error; // never reveal whether an account exists
-      }
-      $("#sent").hidden = false;
+  reset() {
+    const form = $("#form");
+    onSubmit(form, () => {
+      busy(form, async () => {
+        const email = form.email.value.trim();
+        if (!email) throw "Enter the email you signed up with.";
+        try {
+          await account.reset(email);
+        } catch (error) {
+          if (error?.code !== "auth/user-not-found") throw error; // never reveal whether an account exists
+        }
+        $("#sent").hidden = false;
+        gate.mood("reassuring", 4000);
+      });
     });
-  });
-}
+  },
 
-if (page === "verify") {
-  const user = await firstUser;
-  if (!user) location.replace("/login");
-  else {
+  async verify() {
+    const user = await firstUser;
+    if (!user) return location.replace("/login");
     $("#email").textContent = user.email;
     /** Say honestly whether an email is on its way; at sign-up it may not have gone out. */
     const showSent = (sent) => {
@@ -210,5 +167,57 @@ if (page === "verify") {
         toast(authMessage(error)); // could not ask: that is not the same as "not verified"
       }
     };
+  },
+};
+
+/** Everything a card needs once it is on the page. */
+async function enter() {
+  for (const link of document.querySelectorAll("a[data-soft]")) link.href = withNext(link.pathname);
+  // Show or hide a password.
+  for (const button of document.querySelectorAll(".reveal")) {
+    button.onclick = () => {
+      const input = button.parentElement.querySelector("input");
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.setAttribute("aria-pressed", String(show));
+      button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    };
+  }
+  await pages[document.body.dataset.page]();
+}
+
+const SOFT = new Set(["/login", "/signup", "/reset"]);
+let turn = 0;
+/** Puts another of the three forms in place of this one; if anything is unusual, opens it the ordinary way. */
+async function change(url, { back = false } = {}) {
+  const mine = (turn += 1);
+  try {
+    const response = await fetch(url.pathname, { headers: { accept: "text/html" } });
+    if (!response.ok || !SOFT.has(new URL(response.url).pathname.replace(/\.html$/, ""))) throw new Error(`${response.status}`);
+    const next = new DOMParser().parseFromString(await response.text(), "text/html");
+    const card = next.querySelector(".gate-card"), page = next.body.dataset.page;
+    if (!card || !pages[page]) throw new Error("not a form");
+    if (mine !== turn) return; // another link was pressed meanwhile
+    if (!back) history.pushState(null, "", url);
+    params = url.searchParams;
+    document.body.dataset.page = page;
+    card.classList.add("is-new");
+    $(".gate-card").replaceWith(document.adoptNode(card));
+    setTitle(next.title);
+    gate.go(page);
+    scrollTo({ top: 0, behavior: "instant" });
+    $("#title").focus({ preventScroll: true }); // read out, like a new page
+    await enter();
+  } catch {
+    if (mine === turn) location.assign(url);
   }
 }
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.("a[data-soft]");
+  if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  change(new URL(link.href));
+});
+addEventListener("popstate", () => change(new URL(location.href), { back: true }));
+
+await enter();

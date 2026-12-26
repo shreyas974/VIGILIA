@@ -1,8 +1,11 @@
 /**
- * Light and dark theme support. Follows the system preference until the person toggles it; the
- * choice is stored in localStorage (`vigiliaTheme`) and applied before first paint by
+ * Light and dark theme support. Until the person toggles it, dark when the system asks for dark or it
+ * is night in Bengaluru (a bright page at night dazzles, and walks home happen at night). The choice is
+ * stored in localStorage (`vigiliaTheme`) and applied before first paint by
  * transitions.js so there is no flash of the wrong theme.
  */
+
+import { skyPhase, sunAt } from "../environment/sun.js";
 
 const KEY = "vigiliaTheme";
 const COLORS = Object.freeze({ light: "#f7f4ee", dark: "#161513" });
@@ -10,7 +13,7 @@ const SUN = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentCo
 const MOON = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
 
 function systemTheme() {
-  return globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches || skyPhase(sunAt(Date.now()).altitude) === "night" ? "dark" : "light";
 }
 
 export function storedTheme() {

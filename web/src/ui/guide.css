@@ -72,9 +72,6 @@
 .guide-private { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: var(--text-xs); color: var(--ink-2); }
 .guide-private .icon { width: 16px; height: 16px; margin-top: 2px; color: var(--muted); }
 
-/* The landing page's guide section and the overview's entry card */
-.guide-section { position: relative; padding: 20px; border-radius: 18px; background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow); }
-.guide-section h2 { font-size: clamp(1.5rem, 2.4vw, 1.75rem); }
 .guide-entry { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 20px 24px; border-radius: var(--radius); background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow); }
 .guide-entry:empty { display: none; } /* filled once the assistant loads */
 .guide-entry h2 { margin: 0; }
@@ -88,7 +85,7 @@
   .guide-detail { grid-template-columns: 1fr; }
   .guide-mic { width: 100%; }
   .guide-actions > * { flex: 1 1 100%; }
-  .guide-section { padding: 16px; }
+
   .guide-entry { grid-template-columns: 1fr; }
 }
 @media (max-width: 340px) { .guide-cards { grid-template-columns: 1fr; } }

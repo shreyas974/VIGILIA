@@ -12,12 +12,13 @@ import { readWhenReachable } from "../connection.js";
 import { mountConnectionBanner, showIn, statusStack } from "./connection-banner.js";
 import { chosenHere, mountLanguageSwitch, setLanguage, t } from "../i18n.js";
 import { mountThemeSwitch } from "./theme.js";
-import { PETS, PET_NAMES, choosePet, companion, currentPet, petSvg } from "./pets.js";
+import { PETS, PET_NAMES, calledName, choosePet, currentPet, petSvg } from "./pets.js";
 import { mountWorkspace, workspaceLinks } from "./workspace.js";
-import { mountAmbient } from "./ambient.js";
 import { mountLiquidGlass } from "./glass.js";
 import { startCursorEffects } from "./cursor.js";
 import { mountCompanionDock } from "./companion-dock.js";
+import { mountPlace } from "./place.js";
+import { readings } from "../companion/readings.js";
 
 const PATHS = {
   home: '<path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z"/>',
@@ -117,6 +118,7 @@ function followInbox(uid, page) {
     const fresh = known ? items.filter((a) => !known.has(a.id)) : [];
     known = new Set(items.map((a) => a.id));
     inbox.items = items;
+    readings.set({ alerts: items.length });
     for (const listener of inbox.listeners) listener(items);
     for (const a of fresh) {
       if (page !== "contacts") say(`${a.fromName} asked for help. Open Contacts.`);
@@ -174,7 +176,7 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   rail.innerHTML = `<a class="brand" href="/app" aria-label="VIGILIA overview">${logoHtml()}</a>
     <p class="rail-label" translate="no" data-workspace-word="eyebrow"></p>
     <nav class="workspace-nav" aria-label="Main">${companionItem}${links}</nav>
-    <div class="rail-guide"><a class="rail-pet-art" href="/settings#companion" data-pet-art data-pet-class="rail-pet-svg" data-customise-pet>${petSvg(currentPet(), { className: "rail-pet-svg" })}</a><b class="rail-pet-title"><span data-pet-name translate="no">${esc(companion().name)}</span><span translate="no" data-workspace-word="companion"></span></b>
+    <div class="rail-guide"><a class="rail-pet-art" href="/settings#companion" data-pet-art data-pet-class="rail-pet-svg" data-customise-pet>${petSvg(currentPet(), { className: "rail-pet-svg" })}</a><b class="rail-pet-title"><span data-pet-name translate="no">${esc(calledName())}</span><span translate="no" data-workspace-word="companion"></span></b>
       <p translate="no" data-workspace-word="guideHint"></p>
       <button class="btn" type="button" data-open-guide disabled>${icon("mic")}<span translate="no" data-workspace-word="talk"></span></button>
       <details class="pet-picker"><summary translate="no" data-workspace-word="choosePet"></summary>
@@ -194,10 +196,9 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   document.body.append(tabs);
   mountWorkspace(page, icon);
   mountPetPicker(rail);
-  mountAmbient();
   mountLiquidGlass();
   startCursorEffects();
-  mountCompanionDock({ mode: "app", page });
+  const place = mountPlace(page, mountCompanionDock({ page }));
   mountConnectionBanner(); // before anything waits: the wait itself may be the connection
   if (takeLeft()) tellWalkOver(page);
   if (page === "sessions") document.addEventListener("click", (event) => {
@@ -238,6 +239,8 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
     for (const button of document.querySelectorAll(".rail-guide button, .companion-nav[data-open-guide]")) button.disabled = false;
   }).catch(() => {});
   followInbox(user.uid, page);
+  readings.start();
+  place?.begin();
   // A position that a closed page could not take back from the contacts' inbox (see that module).
   readWhenReachable(() => new SharedAlerts().clearLeftovers(user.uid, (alert) => call("stopSharingLocation", alert)));
   queueMicrotask(() => {
@@ -259,7 +262,7 @@ function tellWalkOver(page) {
   showIn(stack, notice, true);
 }
 
-/** The pet picker in the sidebar: five pets, one chosen, kept on this device. */
+/** The pet picker in the sidebar: six pets, one chosen, kept on this device. */
 function mountPetPicker(rail) {
   const label = () => {
     const names = PET_NAMES[document.documentElement.lang === "kn" ? "kn" : "en"];

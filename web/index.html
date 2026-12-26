@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scene>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ee">
-<meta name="description" content="VIGILIA explores context-aware check-ins for personal safety. From SKIT Bengaluru.">
+<meta name="description" content="VIGILIA keeps you company on a walk home: it checks in at a time you choose and asks before anything else happens. A student project from SKIT, Bengaluru.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -14,11 +14,12 @@
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/public.css">
 <link rel="stylesheet" href="/src/ui/guide.css">
-<link rel="stylesheet" href="/src/ui/companion-dock.css">
-<link rel="stylesheet" href="/src/ui/street-home.css">
+<link rel="stylesheet" href="/src/ui/harbour.css">
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/companion/mood.js">
 <link rel="modulepreload" href="/src/connection.js">
+<link rel="modulepreload" href="/src/environment/sun.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/guide/controller.js">
@@ -35,11 +36,11 @@
 <link rel="modulepreload" href="/src/log.js">
 <link rel="modulepreload" href="/src/research.js">
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
-<link rel="modulepreload" href="/src/ui/ambient.js">
-<link rel="modulepreload" href="/src/ui/companion-dock.js">
+<link rel="modulepreload" href="/src/three/assets.js">
+<link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/quality.js">
 <link rel="modulepreload" href="/src/ui/cursor.js">
-<link rel="modulepreload" href="/src/ui/glass.js">
-<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
@@ -48,90 +49,94 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/landing.js"></script>
 </head>
-<body>
+<body class="on-harbour tour">
 <a class="skip-link" href="#main">Skip to main content</a>
+<div class="scene" data-still="arrive" aria-hidden="true"></div>
 <div class="public">
- <header class="nav glass">
+ <header class="nav">
   <a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a>
-  <nav class="links" aria-label="Sections"><a href="#how">How it works</a><a href="#research">Research</a><a href="#privacy">Privacy</a></nav>
+  <nav class="links" aria-label="Sections"><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#research">Research</a></nav>
   <div class="actions"><span class="theme-slot"></span><span class="lang-slot"></span><a class="btn login" href="/login" id="nav-login">Log in</a>
   <a class="btn primary" href="/signup" id="nav-start">Get started</a></div>
  </header>
 
  <main id="main">
-  <section class="street-hero" aria-labelledby="hero-title">
-   <div class="street-copy" translate="no">
-    <p class="street-overline"><i></i><span data-street-copy="overline">The walk companion</span></p>
-    <h1 id="hero-title"><span data-street-copy="title">A light on</span><em data-street-copy="accent">the way home</em></h1>
+  <section class="stop arrive" data-place="arrive" aria-labelledby="hero-title">
+   <div class="on-sky" translate="no">
+    <p class="street-overline" data-street-copy="overline">The walk companion</p>
+    <h1 id="hero-title"><span data-street-copy="title">A light on</span> <em data-street-copy="accent">the way home</em></h1>
     <p class="street-lede" data-street-copy="intro">Tell me what you need, or tap a picture. I can help you plan a walk, check in at a time you choose, or find nearby help.</p>
     <div class="street-actions" id="hero-actions">
-     <a class="btn lg street-start" href="#guide" id="try-guide"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 1 0 14 0M12 18v4m-3 0h6"/></svg><span data-street-copy="talk">Talk or tap</span></a>
+     <a class="btn primary lg" href="#guide" id="try-guide"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 1 0 14 0M12 18v4m-3 0h6"/></svg><span data-street-copy="talk">Talk or tap</span></a>
      <a class="btn danger lg street-emergency" href="tel:112"><span data-street-copy="emergency">Call 112</span></a>
     </div>
-    <section class="guide-section voice-welcome" id="guide" aria-labelledby="guide-title"></section>
-   <p class="street-limit" data-street-copy="limit">A student research prototype, not an emergency service.</p>
-    <a class="street-account" href="/signup" id="hero-start" data-street-copy="signup">Create your account to start a real walk ↗</a>
+    <p class="street-limit" data-street-copy="limit">A student research prototype, not an emergency service.</p>
+    <a class="street-account" href="/signup" id="hero-start" data-street-copy="signup">Create your account to start a real walk</a>
    </div>
-   <figure class="street-figure" id="street-practice" translate="no" aria-labelledby="street-label">
-    <figcaption class="street-caption"><b id="street-label" data-street-copy="preview">A practice walk</b><span data-street-copy="fictional">Illustration · Not a real route</span></figcaption>
-    <div class="street-stage" aria-hidden="true"><img src="/img/street-still.svg" alt="" width="660" height="465" fetchpriority="high"></div>
-    <div class="street-tray">
-     <p class="street-status" id="street-status" aria-live="polite" data-street-copy="departReply">Ready when you are. Set a time for me to check in.</p>
-     <div class="street-steps" role="group" aria-label="Practice walk stages">
-      <button type="button" data-street-step="depart" aria-pressed="true" aria-controls="street-status"><span>01</span><b data-street-copy="depart">Start</b></button>
-      <button type="button" data-street-step="check" aria-pressed="false" aria-controls="street-status"><span>02</span><b data-street-copy="check">Check in</b></button>
-      <button type="button" data-street-step="arrive" aria-pressed="false" aria-controls="street-status"><span>03</span><b data-street-copy="arrive">Arrive</b></button>
-     </div>
-    </div>
-   </figure>
   </section>
 
-  <section class="moment" id="moment" aria-labelledby="moment-title">
-   <div class="moment-text">
+  <section class="stop" data-place="talk" id="guide" translate="no" aria-labelledby="guide-title">
+   <div class="deck">
+    <h2 id="guide-title" tabindex="-1" data-street-copy="deepu">Talk to Deepu</h2>
+    <p class="muted" data-street-copy="deepuIntro">Deepu is the otter who keeps watch here. Speak, or tap a picture. Your voice stays on this device.</p>
+    <div class="guide-root voice-welcome"></div>
+   </div>
+  </section>
+
+  <section class="stop" data-place="jetty" id="street-practice" translate="no" aria-labelledby="street-label">
+   <div class="deck">
+    <h2 id="street-label" data-street-copy="preview">Try a practice walk</h2>
+    <p class="muted" data-street-copy="fictional">Deepu walks from the jetty to the house. Nothing is sent, and this is not a real route.</p>
+    <p class="street-status" id="street-status" aria-live="polite" data-street-copy="departReply">Ready when you are. Set a time for me to check in.</p>
+    <div class="street-steps" role="group" aria-label="Practice walk stages">
+     <button type="button" data-street-step="depart" aria-pressed="true" aria-controls="street-status"><span>1</span><b data-street-copy="depart">Start</b></button>
+     <button type="button" data-street-step="check" aria-pressed="false" aria-controls="street-status"><span>2</span><b data-street-copy="check">Check in</b></button>
+     <button type="button" data-street-step="arrive" aria-pressed="false" aria-controls="street-status"><span>3</span><b data-street-copy="arrive">Arrive</b></button>
+    </div>
+   </div>
+  </section>
+
+  <section class="stop right" data-place="ask" id="moment" aria-labelledby="moment-title">
+   <div class="deck">
     <h2 id="moment-title">It asks before anything else happens</h2>
     <ul class="plain-list">
      <li><b>It listens on your phone.</b> Each half second of sound becomes one number; the sound itself is never kept or sent.</li>
      <li><b>It asks you first.</b> When the evidence stays high, you get one quiet question, not an alarm.</li>
      <li><b>You answer.</b> “I'm okay” calms it down. “I need help” tells the contacts you chose.</li>
     </ul>
-   </div>
-   <figure class="app-frame is-listening" aria-label="The live session screen at the moment of a check-in">
-    <div class="app-bar"><span class="listen" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Live session</b><span class="chip num">04:12</span></div>
-    <div class="app-level"><span class="tag">L1</span><span><b>Check-in</b><span class="small muted">Sound evidence stayed high for 10 seconds.</span></span></div>
-    <div class="app-prompt">
+    <figure class="app-frame is-listening" aria-label="The live session screen at the moment of a check-in">
+     <div class="app-bar"><span class="listen" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Live session</b><span class="chip num">04:12</span></div>
      <p class="app-q">Are you okay?</p>
      <div class="app-actions"><button type="button" class="primary" data-check="ok">I'm okay</button><button type="button" class="danger" data-check="help">I need help</button></div>
-    </div>
-   </figure>
-  </section>
-
-  <section class="ladder" id="how" aria-labelledby="ladder-title">
-   <h2 id="ladder-title">Each step needs more evidence, and the last ones need you</h2>
-   <ol class="ladder-steps">
-    <li><span class="tag">L0</span><b>Listen</b><span>Nothing unusual. VIGILIA keeps listening on your phone.</span></li>
-    <li><span class="tag">L1</span><b>Check in</b><span>It asks “Are you okay?”. Silence alone never goes further.</span></li>
-    <li><span class="tag l2">L2</span><b>Record</b><span>Evidence that persists is recorded. It is not sent to anyone.</span></li>
-    <li><span class="tag l3">L3</span><b>Ask to share</b><span>After you ask for help, it asks before sharing where you are.</span></li>
-    <li><span class="tag l4">L4</span><b>You call 112</b><span>Only you confirm an emergency. VIGILIA opens the dialler; you place the call.</span></li>
-   </ol>
-  </section>
-
-  <section class="data-split" id="privacy" aria-labelledby="privacy-title">
-   <h2 id="privacy-title">Your sound and location stay on your device</h2>
-   <div class="data-cols">
-    <div class="data-col">
-     <h3>Stays on your phone</h3>
-     <ul class="plain-list"><li>Every sound you walk past</li><li>Where you are, minute by minute</li><li>Your usual routes</li></ul>
-    </div>
-    <div class="data-col">
-     <h3>Leaves only if you choose</h3>
-     <ul class="plain-list"><li>A session record: times, levels and reasons</li><li>A help request, to contacts who accepted your invitation</li><li>Your location, after you approve sharing it</li></ul>
-    </div>
+    </figure>
    </div>
   </section>
 
-  <section class="research-band" id="research" aria-labelledby="research-title">
-   <div class="glass pad">
+  <section class="stop lamps" data-place="lamps" id="how" aria-labelledby="ladder-title">
+   <div class="deck">
+    <h2 id="ladder-title">Each step needs more evidence, and the last ones need you</h2>
+    <ol class="ladder-steps">
+     <li><span class="tag">L0</span><b>Listen</b><span>Nothing unusual. VIGILIA keeps listening on your phone.</span></li>
+     <li><span class="tag">L1</span><b>Check in</b><span>It asks “Are you okay?”. Silence alone never goes further.</span></li>
+     <li><span class="tag l2">L2</span><b>Record</b><span>Evidence that persists is recorded. It is not sent to anyone.</span></li>
+     <li><span class="tag l3">L3</span><b>Ask to share</b><span>After you ask for help, it asks before sharing where you are.</span></li>
+     <li><span class="tag l4">L4</span><b>You call 112</b><span>Only you confirm an emergency. VIGILIA opens the dialler; you place the call.</span></li>
+    </ol>
+   </div>
+  </section>
+
+  <section class="stop right" data-place="home" id="privacy" aria-labelledby="privacy-title">
+   <div class="deck">
+    <h2 id="privacy-title">Your sound and location stay on your device</h2>
+    <h3>Stays on your phone</h3>
+    <ul class="plain-list tight"><li>Every sound you walk past</li><li>Where you are, minute by minute</li><li>Your usual routes</li></ul>
+    <h3>Leaves only if you choose</h3>
+    <ul class="plain-list tight"><li>A session record: times, levels and reasons</li><li>A help request, to contacts who accepted your invitation</li><li>Your location, after you approve sharing it</li></ul>
+   </div>
+  </section>
+
+  <section class="stop wide-deck" data-place="light" id="research" aria-labelledby="research-title">
+   <div class="deck">
     <h2 id="research-title">What the research found</h2>
     <p class="muted">Recorded once on held-out data from outside India, under a pre-registered protocol. Three tests passed, three did not, and two could not be run.</p>
     <div class="table-wrap"><table class="table" id="research-table"></table></div>
@@ -139,14 +144,13 @@
    </div>
   </section>
 
-  <section class="close" aria-labelledby="close-title">
-   <h2 id="close-title">Walk home with a check-in, not an alarm</h2>
-   <a class="btn primary lg" href="/signup" id="close-start">Create your account</a>
+  <section class="stop close" data-place="shore" aria-labelledby="close-title">
+   <div class="deck">
+    <h2 id="close-title">Walk home with a check-in, not an alarm</h2>
+    <a class="btn primary lg" href="/signup" id="close-start">Create your account</a>
+    <p class="small muted">No danger forecast is available for Bengaluru.</p>
+   </div>
   </section>
-
-  <footer class="footer">
-   <span>No danger forecast is available for Bengaluru.</span>
-  </footer>
  </main>
 </div>
 </body>

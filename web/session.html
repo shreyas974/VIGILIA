@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scene="real">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -15,11 +15,18 @@
 <link rel="stylesheet" href="/src/ui/workspace.css">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="/src/ui/walk-companion.css">
+<link rel="stylesheet" href="/src/ui/harbour.css">
+<link rel="stylesheet" href="/src/ui/band.css">
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/assistant-guard.js">
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/companion/facts.js">
+<link rel="modulepreload" href="/src/companion/mood.js">
+<link rel="modulepreload" href="/src/companion/readings.js">
 <link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/engine.js">
+<link rel="modulepreload" href="/src/environment/sun.js">
+<link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/guard.js">
@@ -48,8 +55,10 @@
 <link rel="modulepreload" href="/src/session/sensors.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
 <link rel="modulepreload" href="/src/session/walk-companion.js">
+<link rel="modulepreload" href="/src/three/assets.js">
+<link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/quality.js">
 <link rel="modulepreload" href="/src/types.js">
-<link rel="modulepreload" href="/src/ui/ambient.js">
 <link rel="modulepreload" href="/src/ui/assistant.js">
 <link rel="modulepreload" href="/src/ui/charts.js">
 <link rel="modulepreload" href="/src/ui/companion-dock.js">
@@ -57,9 +66,12 @@
 <link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/glass.js">
 <link rel="modulepreload" href="/src/ui/help-strip.js">
+<link rel="modulepreload" href="/src/ui/living.js">
 <link rel="modulepreload" href="/src/ui/map.js">
 <link rel="modulepreload" href="/src/ui/motion.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/place.js">
+<link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
@@ -71,12 +83,13 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/session.js"></script>
 </head>
-<body class="app">
+<body class="app on-harbour has-band">
+<div class="scene band" data-still="session" aria-hidden="true"></div>
 <main class="content" id="main">
 
  <!-- 1. Start a live session -->
  <section class="glass pad stack" data-view="choose" aria-labelledby="choose-title">
-  <div class="page-head"><div><h1 id="choose-title">Start a live session</h1><p class="sub">VIGILIA listens and follows your walk, on this device.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+  <div class="page-head"><div><h1 id="choose-title">Start a live session</h1><p class="sub">VIGILIA listens and follows your walk, on this device.</p></div></div>
   <div class="walk-setup-grid">
    <div class="stack walk-setup-controls">
   <div class="stack live-panel" id="live-panel">
@@ -160,7 +173,7 @@
 
  <!-- 3. Discreet check-in -->
  <section class="glass pad" data-view="check" aria-labelledby="check-title" hidden>
-  <div class="page-head"><div><h1>Discreet check-in</h1><p class="sub">A lightweight check to confirm your context.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+  <div class="page-head"><div><h1>Discreet check-in</h1><p class="sub">A lightweight check to confirm your context.</p></div></div>
   <div class="prompt glass tint-lime" role="alertdialog" aria-labelledby="check-title" aria-describedby="check-text">
    <span class="bubble" data-icon="chat"></span>
    <h2 id="check-title">Would you like to check in?</h2>
@@ -207,7 +220,7 @@
 
  <!-- 6. Ended -->
  <section class="glass pad stack" data-view="ended" aria-labelledby="ended-title" hidden>
-  <div class="page-head"><div><h1 id="ended-title">Session ended</h1><p class="sub" id="ended-sub">Here's what happened in this session.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+  <div class="page-head"><div><h1 id="ended-title">Session ended</h1><p class="sub" id="ended-sub">Here's what happened in this session.</p></div></div>
   <form method="post" class="glass strong pad-s stack remember" id="remember" hidden>
    <label class="field">Remember this walk as a usual route<span class="input"><input name="name" maxlength="40" placeholder="e.g. Home to college" required></span></label>
    <button class="sm" type="submit">Remember this route</button>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scene="real">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -13,12 +13,18 @@
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
 <link rel="stylesheet" href="/src/ui/workspace.css">
-<link rel="stylesheet" href="/src/ui/walk-companion.css">
+<link rel="stylesheet" href="/src/ui/harbour.css">
+<link rel="stylesheet" href="/src/ui/command.css">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/area-search.js">
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/companion/facts.js">
+<link rel="modulepreload" href="/src/companion/mood.js">
+<link rel="modulepreload" href="/src/companion/readings.js">
 <link rel="modulepreload" href="/src/connection.js">
+<link rel="modulepreload" href="/src/environment/sun.js">
+<link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/guide/controller.js">
@@ -37,15 +43,22 @@
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/three/assets.js">
+<link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/quality.js">
 <link rel="modulepreload" href="/src/ui/area-picker.js">
+<link rel="modulepreload" href="/src/ui/command.js">
 <link rel="modulepreload" href="/src/ui/companion-dock.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
 <link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/living.js">
 <link rel="modulepreload" href="/src/ui/map.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/place.js">
+<link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/spots.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
 <link rel="modulepreload" href="/src/ui/workspace.js">
@@ -56,30 +69,33 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/overview.js"></script>
 </head>
-<body class="app">
-<main class="content stack" id="main">
- <section class="glass pad walk-home" aria-labelledby="day-title">
-  <div class="walk-home-copy">
-   <p class="walk-home-label" data-walk-home="label">Walk companion</p>
-   <h1 id="day-title" data-walk-home="title">Let’s walk together</h1>
-   <p data-walk-home="intro">Set a check-in, find nearby help, or get ready for your walk. You choose what to share.</p>
-   <div class="row-actions">
-    <a class="btn primary lg" href="/session" data-walk-home="start">Get ready to walk</a>
-    <a class="btn danger lg" href="tel:112" data-walk-home="emergency">Call 112</a>
-   </div>
-   <div class="overview-3d-wrap" aria-hidden="true">
-    <div class="overview-3d" id="overview-3d">
-     <svg class="overview-3d-fallback" viewBox="0 0 84 108" fill="none" stroke="#e8b86d" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="42" cy="10" r="6"/><path d="M34 20h16l20 16H14zM18 42h48v46H18zM12 94h60"/><path d="M42 52c6 8 8 12 8 17a8 8 0 0 1-16 0c0-5 2-9 8-17z" fill="#f0b862" stroke="none"/>
-     </svg>
+<body class="app on-harbour">
+<div class="scene" data-still="command" aria-hidden="true"></div>
+<nav class="spots" id="spots" translate="no"></nav>
+<main class="content stack command-page" id="main">
+ <section class="command" aria-labelledby="day-title">
+  <div class="deck walk-home">
+   <div class="walk-home-copy">
+    <p class="walk-home-label" data-walk-home="label">Walk companion</p>
+    <h1 id="day-title" data-walk-home="title">Let’s walk together</h1>
+    <p data-walk-home="intro">Set a check-in, find nearby help, or get ready for your walk. You choose what to share.</p>
+    <div class="row-actions">
+     <a class="btn primary lg" href="/session" data-walk-home="start">Get ready to walk</a>
+     <a class="btn danger lg" href="tel:112" data-walk-home="emergency">Call 112</a>
     </div>
    </div>
+   <div class="walk-now" id="walk-now" translate="no" hidden></div>
+   <section class="guide-entry" data-guide-entry aria-label="VIGILIA Guide"></section>
   </div>
-  <section class="guide-entry" data-guide-entry aria-label="VIGILIA Guide"></section>
+  <div class="command-view"><div class="scene-slot"></div></div>
+  <section class="deck now" id="now" aria-labelledby="now-title" translate="no">
+   <div class="now-head"><h2 id="now-title">Right now in Bengaluru</h2><p><span id="now-age"></span> <span id="now-source"></span></p></div>
+   <dl></dl>
+  </section>
  </section>
 
  <div class="split">
-  <section class="glass pad stack" aria-labelledby="route-title">
+  <section class="deck stack" aria-labelledby="route-title">
    <div class="spread"><h2 id="route-title">Around you</h2><span class="chip tiny" id="here-live" hidden><span class="live-dot on" aria-hidden="true"></span><span id="here-text">Finding you…</span></span></div>
    <p class="sub small" id="here-sub">The real streets around your live location. Your position stays on this device; only map images come from OpenStreetMap.</p>
    <div class="map-wrap">
@@ -94,27 +110,29 @@
    <div class="spread here-foot"><p class="tiny muted" id="here-help" aria-live="polite"></p><button type="button" class="sm" id="here-set" hidden><span data-icon="pin"></span><span class="label">Set where I am</span></button></div>
   </section>
   <div class="stack">
-   <section class="glass pad" aria-labelledby="circle-title">
+   <section class="deck" aria-labelledby="circle-title">
     <h2 id="circle-title">Your trusted circle</h2>
     <p class="sub small" id="circle-count">Your trusted contacts</p>
     <ul class="rows" id="circle"><li class="skeleton-row" aria-busy="true" aria-label="Loading"><span class="skeleton mid"></span><span class="skeleton short"></span></li></ul>
     <p><a class="link-arrow" href="/contacts">Manage contacts</a></p>
    </section>
-   <section class="glass pad tint-lime private" aria-labelledby="private-title">
+   <section class="deck private" aria-labelledby="private-title">
     <svg class="icon big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
     <div><h2 id="private-title">Private by design</h2><p class="small">Audio never recorded. Location stays on device.</p></div>
    </section>
   </div>
  </div>
 
- <section class="glass pad levels" aria-labelledby="levels-title">
-  <h2 id="levels-title">A proportionate response</h2>
-  <div class="step"><span class="tag">L0</span><b>Monitor</b><span>Keep context active.</span></div>
-  <div class="step"><span class="tag">L1</span><b>Check in</b><span>Prompt a quick check-in.</span></div>
-  <div class="step"><span class="tag l2">L2</span><b>Record contact alert</b><span>Log an alert with your trusted circle.</span></div>
-  <div class="step"><span class="tag l3">L3</span><b>Ask approval</b><span>Get your confirmation before the next step.</span></div>
-  <div class="step"><span class="tag l4">L4</span><b>Confirm dialler</b><span>Open the dialler to call for help.</span></div>
- </section>
+ <div class="lamps-view">
+  <section class="deck levels" aria-labelledby="levels-title">
+   <h2 id="levels-title">A proportionate response</h2>
+   <div class="step"><span class="tag">L0</span><b>Monitor</b><span>Keep context active.</span></div>
+   <div class="step"><span class="tag">L1</span><b>Check in</b><span>Prompt a quick check-in.</span></div>
+   <div class="step"><span class="tag l2">L2</span><b>Record contact alert</b><span>Log an alert with your trusted circle.</span></div>
+   <div class="step"><span class="tag l3">L3</span><b>Ask approval</b><span>Get your confirmation before the next step.</span></div>
+   <div class="step"><span class="tag l4">L4</span><b>Confirm dialler</b><span>Open the dialler to call for help.</span></div>
+  </section>
+ </div>
 </main>
 </body>
 </html>

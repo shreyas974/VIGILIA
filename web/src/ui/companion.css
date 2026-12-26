@@ -1,272 +1,66 @@
-/* Hosted AI Companion page (/companion): full-size animated pet beside the on-device Guide. */
+/* The companion's own page: the keeper stands large in the harbour behind the page, the Guide beside it.
+   Without 3D the drawn pet stands on the still picture and does the same. */
 
-/* Moment 3: the living liquid-glass pet stage on /companion with 3D floor and pointer spotlight */
-.companion-stage {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  padding: 28px 24px 24px;
-  border-radius: 18px;
-  border: 1px solid rgb(232 184 109 / 0.28);
-  background: radial-gradient(ellipse at 50% 24%, rgb(36 74 60 / 0.88), rgb(17 36 29 / 0.86) 74%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  color: #efe9de;
-  text-align: center;
-  box-shadow: inset 0 1px 0 rgb(255 244 224 / 0.22), var(--glass-shadow);
-}
-/* Pointer-following warm spotlight */
-.companion-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(320px circle at var(--sx, 50%) var(--sy, 32%), rgb(255 232 174 / 0.22), rgb(126 196 164 / 0.08) 48%, transparent 74%);
-  pointer-events: none;
-  z-index: 0;
-}
-/* Soft 3D perspective glass floor under the pet's feet */
-.companion-pet-wrap::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -18px;
-  width: 104%;
-  height: 76px;
-  transform: translateX(-50%) perspective(280px) rotateX(62deg);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgb(232 184 109 / 0.26) 0%, rgb(126 196 164 / 0.14) 48%, transparent 76%);
-  border: 1px solid rgb(232 184 109 / 0.24);
-  pointer-events: none;
-  z-index: 0;
-}
-.companion-stage > * {
-  position: relative;
-  z-index: 1;
-}
-.companion-fx {
-  position: absolute;
-  top: 16px;
-  right: 18px;
-  z-index: 3;
-  pointer-events: none;
-}
-.companion-fx > span {
-  display: none;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgb(255 244 222 / 0.14);
-  border: 1px solid rgb(232 184 109 / 0.35);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #ffe4a8;
-}
-.companion-stage[data-mood="petted"] .fx-hearts { display: inline-block; color: #ff9c8e; }
-.companion-stage[data-mood="celebrate"] .fx-sparkles { display: inline-block; }
-.companion-stage[data-mood="sleep"] .fx-zzz { display: inline-block; }
-.companion-stage[data-mood="dizzy"] .fx-dizzy { display: inline-block; }
+.companion-room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 27rem); gap: 24px; align-items: start; pointer-events: none; }
+.companion-room > * { min-width: 0; }
+.companion-side { display: grid; gap: 16px; pointer-events: auto; }
+.companion-room .deck { width: auto; padding: 24px; }
+.companion-workspace .page-head { margin-bottom: 0; padding-bottom: 16px; border-bottom: 1px solid var(--divider); }
+.companion-workspace .page-head h1 { font-size: 1.75rem; font-weight: 500; letter-spacing: -0.02em; margin: 4px 0; }
+.companion-workspace .page-head .sub { margin: 0; color: var(--ink-2); }
 
-.companion-stage[data-state="listening"] {
-  border-color: #e8b86d;
+.scene[data-still="companion"] { background-image: url("/img/harbour/companion-day-wide.webp"); }
+:root[data-sky="gold"] .scene[data-still="companion"] { background-image: url("/img/harbour/companion-gold-wide.webp"); }
+:root[data-sky="night"] .scene[data-still="companion"] { background-image: url("/img/harbour/companion-night-wide.webp"); }
+@media (max-aspect-ratio: 95/100) {
+  .scene[data-still="companion"] { background-image: url("/img/harbour/companion-day-tall.webp"); }
+  :root[data-sky="gold"] .scene[data-still="companion"] { background-image: url("/img/harbour/companion-gold-tall.webp"); }
+  :root[data-sky="night"] .scene[data-still="companion"] { background-image: url("/img/harbour/companion-night-tall.webp"); }
 }
 
-.companion-stage[data-state="thinking"] {
-  border-color: rgb(232 184 109 / 0.55);
-}
+/* ---------- Where the keeper is ---------- */
+.companion-stage { position: sticky; top: 104px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: calc(100vh - 128px); min-height: calc(100svh - 128px); }
+.companion-stage .scene-slot { justify-self: end; min-height: 44px; pointer-events: auto; }
+.companion-stage .scene-tools.in-bar { padding: 4px; }
+.companion-pet-wrap { align-self: end; justify-self: center; width: min(100%, 340px); margin-bottom: 24px; pointer-events: auto; }
+.companion-pet-art, .companion-pet-art svg.guardian-pet { display: block; width: 100%; height: auto; overflow: visible; }
+.scene.is-live ~ main .companion-pet-wrap { visibility: hidden; }
+.companion-fx { position: absolute; top: 24px; left: 50%; z-index: 3; pointer-events: none; }
+.companion-fx > span { display: none; padding: 4px 10px; border-radius: 10px; background: var(--deck-solid); border: 1px solid var(--deck-line); font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+.companion-stage[data-mood="petted"] .fx-hearts, .companion-stage[data-mood="celebrate"] .fx-sparkles, .companion-stage[data-mood="sleep"] .fx-zzz, .companion-stage[data-mood="dizzy"] .fx-dizzy { display: inline-block; }
+.scene.is-live ~ main .companion-fx { display: none; } /* the keeper shows it itself */
 
-.companion-stage[data-state="speaking"] {
-  border-color: #f0c980;
-}
-
-.companion-grid {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.08fr);
-  gap: 24px;
-  align-items: start;
-}
-
-.companion-pet-wrap {
-  width: min(100%, 340px);
-  display: grid;
-  place-items: center;
-}
-.companion-pet-art {
-  position: relative;
-}
+/* Its name, and what it is doing in words */
+.companion-room .companion-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; width: fit-content; max-width: 100%; padding: 12px 12px 12px 20px; pointer-events: auto; }
+.companion-room .deck h2 { margin: 0; font-size: 1.25rem; font-weight: 500; line-height: 1.3; }
+.companion-pet-name { overflow-wrap: anywhere; }
+.companion-pet-name [data-pet-name]:not(:empty) + .companion-default-name { display: none; }
+.companion-state-line { flex: 1 1 auto; margin: 0; color: var(--ink-2); font-size: 0.9375rem; }
+.companion-stage[data-state="listening"] .companion-state-line, .companion-stage[data-state="speaking"] .companion-state-line { color: var(--ink); font-weight: 500; }
+.companion-change.btn { margin: 0; }
 /* The Guide is part of this page and has its own button to open it again */
-body:has(.companion-stage) .assistant-launch {
-  display: none;
-}
+body:has(.companion-stage) .assistant-launch { display: none; }
 
-.companion-pet-art {
-  width: 100%;
-}
+/* ---------- The Guide inside the panel ---------- */
+.companion-workspace > .guide-entry { margin-top: 20px; }
+.companion-workspace > .guide-entry:empty { display: block; min-height: 320px; } /* its place while it loads */
+[data-workspace="companion"] .main-voice-slot { min-width: 0; }
+[data-workspace="companion"] .main-voice-slot:has(.assistant-inline:not([hidden])) > button { display: none; }
+[data-workspace="companion"] .assistant.assistant-inline { position: static; width: 100%; max-height: none; overflow: visible; transform: none; padding: 0; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: var(--ink); }
+[data-workspace="companion"] .assistant-inline .assistant-scroll { overflow: visible; }
 
-.companion-pet-art svg.guardian-pet {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.companion-identity {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-
-.companion-pet-name {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 500;
-  color: #e8b86d;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.companion-pet-name [data-pet-name]:not(:empty) + .companion-default-name {
-  display: none;
-}
-
-.companion-state-line {
-  margin: 0;
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: rgb(255 244 222 / 0.1);
-  border: 1px solid rgb(255 219 159 / 0.28);
-  color: #fff4de;
-  font-size: 0.875rem;
-  font-weight: 500;
-  max-width: 34ch;
-}
-
-.companion-stage[data-state="listening"] .companion-state-line {
-  background: rgb(240 179 107 / 0.22);
-  border-color: #f0b36b;
-}
-
-.companion-stage[data-state="speaking"] .companion-state-line {
-  background: rgb(255 219 159 / 0.22);
-  border-color: #ffdb9f;
-}
-
-.companion-change.btn {
-  min-height: 44px;
-  margin-top: 4px;
-  color: #ffdb9f;
-  background: rgb(255 219 159 / 0.12);
-  border: 1px solid #d9b57a;
-  box-shadow: none;
-}
-
-.companion-change.btn:hover {
-  background: #ffdb9f;
-  border-color: #ffdb9f;
-  color: #172e22;
-}
-
-.companion-change.btn:focus-visible {
-  outline: 3px solid #ffdb9f;
-  outline-offset: 3px;
-}
-
-/* Inline Guide mounted inside the companion workspace */
-[data-workspace="companion"] .main-voice-slot {
-  min-width: 0;
-}
-
-[data-workspace="companion"] .main-voice-slot:has(.assistant-inline:not([hidden])) > button {
-  display: none;
-}
-
-[data-workspace="companion"] .assistant.assistant-inline {
-  position: static;
-  width: 100%;
-  max-height: none;
-  overflow: visible;
-  transform: none;
-  padding: 20px;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  color: var(--ink);
-  border-radius: 18px;
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
-}
-
-[data-workspace="companion"] .assistant-inline .assistant-scroll {
-  overflow: visible;
-}
-
-/* Plain-language privacy and safety notes beneath the stage */
-.companion-notes {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 14px;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
-}
-
-.companion-note-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-  flex: 1 1 320px;
-}
-
-.companion-note-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--ink-2);
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
-.companion-note-list [data-icon] {
-  color: var(--muted);
-  margin-top: 2px;
-  flex: none;
-}
-.companion-note-list [data-icon] .icon {
-  width: 16px;
-  height: 16px;
-}
-
-.companion-local {
-  flex: 1 1 320px;
-  margin: 0;
-  color: var(--ink-2);
-}
-.companion-local b {
-  color: var(--ink);
-}
-
-.companion-call {
-  min-height: 48px;
-  white-space: nowrap;
-}
+/* ---------- Privacy and safety notes ---------- */
+.companion-notes { display: grid; gap: 16px; }
+.companion-note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.companion-note-list li { display: flex; align-items: flex-start; gap: 8px; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; }
+.companion-note-list [data-icon] { color: var(--muted); margin-top: 2px; flex: none; }
+.companion-note-list [data-icon] .icon { width: 16px; height: 16px; }
+.companion-local { margin: 0; color: var(--ink-2); }
+.companion-local b { color: var(--ink); }
+.companion-call { min-height: 48px; white-space: nowrap; }
 
 /* Gentle pet animations per Guide state (disabled under prefers-reduced-motion) */
 @media (prefers-reduced-motion: no-preference) {
-  .companion-stage {
-    transition: border-color var(--dur-ui) var(--ease-out);
-  }
-
   .companion-stage .pet-head,
   .companion-stage .pet-tail,
   .companion-stage .pet-jaw,
@@ -366,20 +160,12 @@ body:has(.companion-stage) .assistant-launch {
   to { opacity: 1; transform: scale(1.04); }
 }
 
-@media (max-width: 860px) {
-  .companion-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .companion-pet-wrap {
-    width: min(100%, 260px);
-  }
-}
-
-@media (max-width: 600px) {
-  .companion-call {
-    width: 100%;
-  }
+/* ---------- Phones and tablets: the keeper above, the Guide below ---------- */
+@media (max-width: 1020px) {
+  .companion-room { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .companion-stage { position: relative; top: auto; min-height: 0; height: 52vh; height: 52svh; }
+  .companion-pet-wrap { width: min(60%, 240px); }
+  .companion-room .companion-identity { width: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,8 +10,7 @@ import { petStateFor } from "../guide/controller.js";
 import { mountGuide } from "../guide/panel.js";
 import { say } from "../guide/strings.js";
 import { pageTool, selectPageTool } from "../guide/voice-actions.js";
-import { burstParticles } from "./ambient.js";
-import { companion, currentPet, petSvg } from "./pets.js";
+import { calledName, companion, petSvg } from "./pets.js";
 
 /* ===================== Pure state & geometry logic (tested in Node) ===================== */
 
@@ -320,9 +319,11 @@ export function attachCompanionReactions({ host, petContainer, liveNode = null, 
   let scrollTimer = 0;
   let pressTimer = 0;
 
+  let shown = null;
   function render() {
     const mood = visualMood(state);
     host.dataset.mood = mood;
+    if (mood !== shown) dispatchEvent(new CustomEvent("vigilia:pet-mood", { detail: (shown = mood) })); // the keeper in the harbour does the same
     host.dataset.sway = state.sway;
     host.dataset.night = state.night ? "true" : "false";
     host.classList.toggle("is-walk-active", state.walkActive);
@@ -397,21 +398,14 @@ export function attachCompanionReactions({ host, petContainer, liveNode = null, 
 
   const onPetMove = (event) => {
     if (document.hidden) return;
-    const before = state.mood;
     dispatch({ type: "pet_sweep", x: event.clientX });
-    if (before !== "petted" && state.mood === "petted") {
-      burstParticles(event.clientX, event.clientY, { count: 10, kind: "gold" });
-    }
   };
 
   const onTouchStart = (event) => {
     const touch = event.touches?.[0];
     if (touch) scheduleGaze(touch.clientX, touch.clientY);
     clearTimeout(pressTimer);
-    pressTimer = setTimeout(() => {
-      dispatch({ type: "long_press" });
-      if (touch) burstParticles(touch.clientX, touch.clientY, { count: 10, kind: "gold" });
-    }, 450);
+    pressTimer = setTimeout(() => dispatch({ type: "long_press" }), 450);
   };
   const clearLongPress = () => clearTimeout(pressTimer);
 
@@ -419,9 +413,6 @@ export function attachCompanionReactions({ host, petContainer, liveNode = null, 
     if (!allowGlobalClick || document.hidden) return;
     if (event.target instanceof Element && event.target.closest(".pet-dock-collapse, .pet-dock-close")) return;
     dispatch({ type: "click" });
-    if (event.clientX || event.clientY) {
-      burstParticles(event.clientX, event.clientY, { count: 10, kind: "gold" });
-    }
   };
 
   const onTyping = (event) => {
@@ -444,12 +435,7 @@ export function attachCompanionReactions({ host, petContainer, liveNode = null, 
   };
 
   const onToast = (event) => {
-    const kind = event.detail?.kind === "error" ? "error" : "success";
-    dispatch({ type: "toast", kind });
-    if (kind === "success") {
-      const rect = petContainer.getBoundingClientRect();
-      if (rect.width) burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 3, { count: 14, kind: "sage" });
-    }
+    dispatch({ type: "toast", kind: event.detail?.kind === "error" ? "error" : "success" });
   };
 
   const onInvalid = () => dispatch({ type: "toast", kind: "error" });
@@ -505,7 +491,7 @@ export function attachCompanionReactions({ host, petContainer, liveNode = null, 
   };
 }
 
-/* ===================== Floating Pet Dock (every workspace page + public home) ===================== */
+/* ===================== Floating Pet Dock (every signed-in page) ===================== */
 
 const LANTERN_SVG =
   '<svg viewBox="0 0 24 28" aria-hidden="true" focusable="false">' +
@@ -523,15 +509,15 @@ const CLOSE_SVG =
 let dockMounted = false;
 
 /**
- * Mount the floating liquid-glass companion dock.
- * Hidden on /companion (where the full stage is already the companion).
+ * Mount the round companion in the corner and the panel it opens. ui/place.js puts the harbour's picture
+ * into it (`art`) while the band at the top of the page is out of sight; without 3D it shows the drawn pet.
+ * Not on the overview and the companion's own page, where the companion already stands in the picture.
  */
-export function mountCompanionDock({ mode = "app", page = "" } = {}) {
-  if (typeof document === "undefined" || dockMounted || page === "companion") return null;
+export function mountCompanionDock({ page = "" } = {}) {
+  if (typeof document === "undefined" || dockMounted || page === "companion" || page === "home") return null;
   dockMounted = true;
 
   const lang = () => (document.documentElement.lang === "kn" ? "kn" : "en");
-  const isPublic = mode === "public";
   const storage = globalThis.localStorage;
   let prefs = loadDockPrefs(storage);
 
@@ -568,7 +554,7 @@ export function mountCompanionDock({ mode = "app", page = "" } = {}) {
       "</header>" +
       '<div class="pet-dock-scroll"><div class="pet-dock-guide"></div></div>' +
       '<footer class="pet-dock-foot">' +
-        `<a class="btn sm pet-dock-link" data-dock-link href="${isPublic ? "/login?next=%2Fcompanion" : "/companion"}"></a>` +
+        `<a class="btn sm pet-dock-link" data-dock-link href="/companion"></a>` +
       "</footer>" +
     "</section>";
 
@@ -589,9 +575,10 @@ export function mountCompanionDock({ mode = "app", page = "" } = {}) {
   let guideInstance = null;
 
   function renderPet() {
-    const info = isPublic ? { pet: "dog", collar: "green", name: "" } : companion();
-    artHost.innerHTML = petSvg(info.pet, { collar: info.collar, className: "pet-dock-svg" });
-    nameEl.textContent = info.name || (lang() === "kn" ? "ಎಐ ಸಹಚರ" : "AI Companion");
+    const { pet, collar } = companion();
+    artHost.querySelector("svg")?.remove(); // the canvas of the harbour may be in here as well
+    artHost.insertAdjacentHTML("afterbegin", petSvg(pet, { collar, className: "pet-dock-svg" }));
+    nameEl.textContent = calledName() || (lang() === "kn" ? "ಎಐ ಸಹಚರ" : "AI Companion");
   }
 
   function renderLabels() {
@@ -610,8 +597,8 @@ export function mountCompanionDock({ mode = "app", page = "" } = {}) {
   function ensureGuide() {
     if (guideInstance) return guideInstance;
     guideInstance = mountGuide(guideSlot, {
-      mode,
-      page: page || (isPublic ? "landing" : "home"),
+      mode: "app",
+      page,
       voiceFirst: false,
       onCommand(id) {
         if (id === "close") {
@@ -640,7 +627,9 @@ export function mountCompanionDock({ mode = "app", page = "" } = {}) {
     return guideInstance;
   }
 
-  function setOpen(show) {
+  let opener = null; // where the keyboard goes back to
+  function setOpen(show, from = null) {
+    if (show) opener = from;
     if (show && prefs.collapsed) {
       prefs = saveDockPrefs(storage, { ...prefs, collapsed: false });
       dock.dataset.collapsed = "false";
@@ -654,7 +643,7 @@ export function mountCompanionDock({ mode = "app", page = "" } = {}) {
       greetingEl.focus({ preventScroll: true });
     } else {
       guideInstance?.close();
-      trigger.focus({ preventScroll: true });
+      (opener?.isConnected && !opener.hidden ? opener : trigger).focus({ preventScroll: true });
     }
     renderLabels();
   }
@@ -768,5 +757,5 @@ export function mountCompanionDock({ mode = "app", page = "" } = {}) {
     }
   });
 
-  return { dock, setOpen, reactions };
+  return { dock, art: artHost, setOpen, reactions };
 }

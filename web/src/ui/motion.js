@@ -48,19 +48,3 @@ export function play(element, className) {
   element.classList.add(className);
   element.addEventListener("animationend", () => element.classList.remove(className), { once: true });
 }
-
-/** Load the glass V inline so its ribbons can assemble one by one. */
-export async function inlineArt(container) {
-  const img = container.querySelector('img[src$="v-glass.svg"]');
-  if (!img) return;
-  try {
-    const svg = await (await fetch(img.src, { credentials: "same-origin" })).text();
-    const holder = document.createElement("div");
-    holder.className = "float";
-    holder.innerHTML = svg;
-    holder.querySelector("svg")?.setAttribute("aria-hidden", "true");
-    img.replaceWith(holder);
-  } catch {
-    /* keep the plain image */
-  }
-}

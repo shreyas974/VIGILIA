@@ -7,7 +7,9 @@ import { LOCAL, account, authMessage, call, checkConnection, saveProfile } from 
 import { onSubmit } from "../ui/forms.js";
 import { appShell, icon, initials, toast } from "../ui/shell.js";
 import { setTheme, theme } from "../ui/theme.js";
-import { COLLARS, COLLAR_NAMES, NAME_MAX, PETS, PET_NAMES, companion, petSvg, saveCompanion } from "../ui/pets.js";
+import { COLLARS, COLLAR_NAMES, NAME_MAX, PETS, PET_NAMES, calledName, companion, petSvg, saveCompanion } from "../ui/pets.js";
+import { graphicsChoice, motionPaused, setGraphics, setMotionPaused } from "../three/quality.js";
+import { allowWeather, weatherAllowed } from "../environment/weather.js";
 import { play } from "../ui/motion.js";
 
 const { user, name, profileKnown } = await appShell("settings", { profile: true });
@@ -48,6 +50,19 @@ $("#profile").theme.onchange = (event) => setTheme(event.target.value);
 addEventListener("vigilia:theme", () => {
   if ($("#profile")?.theme) $("#profile").theme.value = theme();
 });
+// How much 3D, and whether pictures move: the same choices as in the controls on the harbour.
+function showGraphics() {
+  $("#profile").graphics.value = graphicsChoice();
+  $("#profile").still.checked = motionPaused();
+}
+showGraphics();
+$("#profile").graphics.onchange = (event) => setGraphics(event.target.value);
+$("#profile").still.onchange = (event) => setMotionPaused(event.target.checked);
+addEventListener("vigilia:graphics", showGraphics);
+addEventListener("vigilia:motion", showGraphics);
+
+$("#weather-switch").checked = weatherAllowed();
+$("#weather-switch").onchange = (event) => allowWeather(event.target.checked);
 onSubmit($("#profile"), async (event) => {
   const value = event.target.name.value.trim();
   if (!value) return toast("Enter a name.");
@@ -155,7 +170,7 @@ function drawCompanion() {
   $("#pet-cards").innerHTML = PETS.map((pet) => `<button type="button" role="radio" class="pet-card" data-pet="${pet}" aria-checked="${pet === now.pet}">${petSvg(pet, { className: "pet-card-svg", collar: now.collar })}<span translate="no">${PET_NAMES[lang][pet]}</span></button>`).join("");
   $("#collar-swatches").innerHTML = Object.entries(COLLARS).map(([id, [band]]) => `<button type="button" role="radio" class="collar-swatch" data-collar="${id}" aria-checked="${id === now.collar}"><span class="swatch" style-band="${band}"></span><span translate="no">${COLLAR_NAMES[lang][id]}</span></button>`).join("");
   for (const swatch of document.querySelectorAll("[style-band]")) swatch.style.background = swatch.getAttribute("style-band");
-  $("#companion-preview-name").textContent = now.name || (lang === "kn" ? "ನಿಮ್ಮ ಸಹಚರ" : "Your companion");
+  $("#companion-preview-name").textContent = calledName(now) || (lang === "kn" ? "ನಿಮ್ಮ ಸಹಚರ" : "Your companion");
   if (document.activeElement !== $("#pet-name")) $("#pet-name").value = now.name;
   for (const holder of document.querySelectorAll(".companion-preview-art")) holder.innerHTML = petSvg(now.pet, { scene: true, collar: now.collar });
 }
@@ -173,8 +188,8 @@ $("#pet-name").addEventListener("change", (event) => {
   event.target.value = companion().name; // show the name as it was kept
 });
 $("#companion-reset").onclick = () => {
-  saveCompanion({ pet: "dog", name: "", collar: "green" });
-  toast("Your companion is the dog again.");
+  saveCompanion({ pet: "otter", name: "", collar: "green" });
+  toast("Your companion is Deepu the otter again.");
 };
 addEventListener("vigilia:pet", drawCompanion);
 addEventListener("vigilia:language", drawCompanion);

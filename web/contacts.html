@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scene="real">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,10 +12,17 @@
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
 <link rel="stylesheet" href="/src/ui/workspace.css">
+<link rel="stylesheet" href="/src/ui/harbour.css">
+<link rel="stylesheet" href="/src/ui/band.css">
 <title>Trusted circle · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/companion/facts.js">
+<link rel="modulepreload" href="/src/companion/mood.js">
+<link rel="modulepreload" href="/src/companion/readings.js">
 <link rel="modulepreload" href="/src/connection.js">
+<link rel="modulepreload" href="/src/environment/sun.js">
+<link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/guide/controller.js">
@@ -34,13 +41,18 @@
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/three/assets.js">
+<link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/quality.js">
 <link rel="modulepreload" href="/src/ui/companion-dock.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
 <link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/forms.js">
 <link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/living.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/place.js">
+<link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
@@ -51,7 +63,8 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/contacts.js"></script>
 </head>
-<body class="app">
+<body class="app on-harbour has-band">
+<div class="scene band" data-still="contacts" aria-hidden="true"></div>
 <main class="content stack" id="main">
  <section class="glass pad stack inbox-panel" id="inbox-panel" aria-labelledby="inbox-title" aria-live="polite" hidden>
   <div class="spread">
@@ -66,7 +79,7 @@
   <ul class="rows inbox" id="inbox"></ul>
  </section>
  <section class="glass pad stack" aria-labelledby="title">
-  <div class="page-head"><div><h1 id="title">Your trusted circle</h1><p class="sub">People who see your help requests in their VIGILIA app.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+  <div class="page-head"><div><h1 id="title">Your trusted circle</h1><p class="sub">People who see your help requests in their VIGILIA app.</p></div></div>
   <p class="note"><span data-icon="info"></span>Only contacts who accepted your invitation receive anything, and only when you ask for help in a live session. Alerts the engine raises on its own are only recorded.</p>
   <div class="split contact-board">
    <section class="glass strong pad-s stack" aria-label="Your contacts">

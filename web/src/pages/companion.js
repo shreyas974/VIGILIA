@@ -1,10 +1,11 @@
-// AI Companion: the full-size animated pet paired with the on-device VIGILIA Guide.
+// AI Companion: the keeper, large in its harbour (or the drawn pet), with the on-device VIGILIA Guide.
 
 import { petStateFor } from "../guide/controller.js";
 import { say } from "../guide/strings.js";
-import { companion, currentPet, petSvg } from "../ui/pets.js";
+import { calledName, companion, currentPet, petSvg } from "../ui/pets.js";
 import { appShell, icon } from "../ui/shell.js";
 import { attachCompanionReactions } from "../ui/companion-dock.js";
+import { mountHarbour } from "../ui/living.js";
 import { COMPANION_URL, companionConversationHref } from "../ui/companion-config.js";
 
 const stage = document.getElementById("stage");
@@ -35,9 +36,9 @@ function renderPetState(next) {
 }
 
 function renderCompanion() {
-  const { collar, name } = companion();
+  const { collar } = companion();
   if (petArt) petArt.innerHTML = petSvg(currentPet(), { scene: true, collar });
-  for (const node of document.querySelectorAll("[data-pet-name]")) node.textContent = name;
+  for (const node of document.querySelectorAll("[data-pet-name]")) node.textContent = calledName();
 }
 
 // Listen before appShell() mounts the inline Guide so the first state event is never missed.
@@ -45,7 +46,10 @@ document.addEventListener("vigilia:guide-state", (event) => {
   canTalk = !NO_VOICE.has(event.detail?.voice);
   renderPetState(petStateFor(event.detail));
 });
-addEventListener("vigilia:language", () => renderPetState(currentState));
+addEventListener("vigilia:language", () => {
+  renderCompanion();
+  renderPetState(currentState);
+});
 addEventListener("storage", (event) => {
   if (event.key === "vigiliaCompanion") renderCompanion();
 });
@@ -54,6 +58,7 @@ renderCompanion();
 renderPetState("idle");
 
 await appShell("companion");
+mountHarbour(document.querySelector(".scene"), { page: "companion" });
 for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(el.dataset.icon);
 
 // Attach the full live reaction engine (eye gaze, head tilt, petting hearts, typing bob, cursor spotlight).
@@ -74,6 +79,6 @@ if (stage && petArt) {
     petContainer: petArt,
     liveNode: live,
     spotlight: true,
-    allowGlobalClick: true,
+    allowGlobalClick: false,
   });
 }

@@ -6,8 +6,10 @@ import "../i18n.js";
 import { emailLinks, firstUser } from "../firebase.js";
 import { returnUrl } from "../return-url.js";
 import { onSubmit } from "../ui/forms.js";
+import { mountGate } from "../ui/gate.js";
 
 const $ = (s) => document.querySelector(s);
+const gate = mountGate("verify");
 const params = new URLSearchParams(location.search);
 const mode = params.get("mode");
 const code = params.get("oobCode") ?? "";
@@ -26,7 +28,10 @@ const say = (title, text) => {
   $("#title").textContent = title;
   $("#sub").textContent = text;
 };
-const failed = (error) => say("That link didn't work", MESSAGES[error?.code] ?? (error?.message || "Something went wrong."));
+const failed = (error) => {
+  say("That link didn't work", MESSAGES[error?.code] ?? (error?.message || "Something went wrong."));
+  gate.mood("reassuring");
+};
 
 async function done(href, label) {
   $("#next").href = href;
@@ -39,6 +44,7 @@ try {
   if (mode === "verifyEmail") {
     await emailLinks.verify(code);
     say("Email verified", "Thanks. Your VIGILIA account is ready.");
+    gate.mood("celebrating");
     if (back) {
       await done(back, "Continue");
     } else {
@@ -60,6 +66,7 @@ try {
         await emailLinks.setPassword(code, form.password.value);
         $("#reset").hidden = true;
         say("Password changed", "You can log in with your new password now.");
+        gate.mood("celebrating");
         await done(back ?? "/login", "Log in");
       } catch (error) {
         Object.assign(box, { hidden: false, textContent: MESSAGES[error?.code] ?? error.message });

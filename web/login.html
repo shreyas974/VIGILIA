@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scene>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ee">
+<meta name="description" content="Log in to VIGILIA, the walk companion from SKIT, Bengaluru.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -11,75 +12,52 @@
 <link rel="stylesheet" href="/src/ui/motion.css">
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/public.css">
+<link rel="stylesheet" href="/src/ui/harbour.css">
 <title>Log in · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
 <link rel="modulepreload" href="/src/connection.js">
+<link rel="modulepreload" href="/src/environment/sun.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
-<link rel="modulepreload" href="/src/guide/controller.js">
-<link rel="modulepreload" href="/src/guide/icons.js">
-<link rel="modulepreload" href="/src/guide/intents.js">
-<link rel="modulepreload" href="/src/guide/panel.js">
-<link rel="modulepreload" href="/src/guide/speech.js">
-<link rel="modulepreload" href="/src/guide/spoken-clips.js">
-<link rel="modulepreload" href="/src/guide/strings.js">
-<link rel="modulepreload" href="/src/guide/voice-actions.js">
-<link rel="modulepreload" href="/src/guide/voice-startup.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
-<link rel="modulepreload" href="/src/session/check-in-plan.js">
-<link rel="modulepreload" href="/src/session/left-walk.js">
-<link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/three/vglass.js">
-<link rel="modulepreload" href="/src/ui/ambient.js">
-<link rel="modulepreload" href="/src/ui/companion-dock.js">
-<link rel="modulepreload" href="/src/ui/connection-banner.js">
+<link rel="modulepreload" href="/src/three/assets.js">
+<link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/quality.js">
 <link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/forms.js">
-<link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/gate.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
-<link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
-<link rel="modulepreload" href="/src/ui/workspace.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
-<link rel="modulepreload" href="/vendor/three/RoomEnvironment.js">
-<link rel="modulepreload" href="/vendor/three/three.core.js">
-<link rel="modulepreload" href="/vendor/three/three.module.js">
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/auth.js"></script>
 </head>
-<body data-page="login">
-<span class="lang-slot lang-float"></span>
-<main class="auth-wrap">
- <section class="auth-art" aria-hidden="true">
-  <a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a>
-  <h1 class="display">Your context. Your control</h1>
-  <div class="art art-login">
-   <img src="/img/v-glass.svg" alt="" width="680" height="640">
-   <span class="glyph g-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 12h1M7 9v6M10 6v12M13 9v6M16 7.5v9M19 10.5v3"/></svg></span>
-   <span class="glyph g-move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4.5" r="1.8"/><path d="M10 21l2-6 2.5 2.5V21M8 12l2.5-4h3.5l2 3.5 2.5 1M10.5 8 9 14l3 1M2 10h4M3 13h3"/></svg></span>
-   <span class="glyph g-route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
-  </div>
-  <div class="lime-pill"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Sound and location stay on your device.</div>
- </section>
- <section class="auth-card glass strong" aria-labelledby="title">
-  <a class="btn sm back" href="/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</a>
-  <h2 id="title">Welcome back</h2>
+<body class="on-harbour gate" data-page="login">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="scene" data-still="door" aria-hidden="true"></div>
+<header class="gate-top"><a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a><span class="theme-slot"></span><span class="lang-slot"></span><span class="scene-slot"></span></header>
+<main class="gate-main" id="main">
+ <section class="deck solid gate-card" aria-labelledby="title">
+  <h1 id="title" tabindex="-1">Welcome back</h1>
   <p class="sub">Log in to continue.</p>
   <form method="post" class="form" id="form" novalidate>
-   <label class="field">Email<span class="input"><input name="email" type="email" autocomplete="email" placeholder="Enter your email" required></span></label>
-   <label class="field">Password<span class="input"><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="reveal" aria-label="Show password" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
-   <div class="row"><label class="check"><input type="checkbox" name="remember" checked>Remember me</label><a href="/reset">Forgot password?</a></div>
+   <label class="field">Email<span class="input"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><input name="email" type="email" autocomplete="email" placeholder="Enter your email" required></span></label>
+   <label class="field">Password<span class="input"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="reveal" aria-label="Show password" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+   <div class="row"><label class="check"><input type="checkbox" name="remember" checked>Remember me</label><a href="/reset" data-soft>Forgot password?</a></div>
    <p class="error" id="error" role="alert" hidden></p>
-   <button class="primary lg wide" type="submit">Log in <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-   <p class="center">New to VIGILIA? <a href="/signup" id="to-signup"><b>Create account</b></a></p>
+   <button class="primary lg wide" type="submit">Log in</button>
+   <p class="center">New to VIGILIA? <a href="/signup" id="to-signup" data-soft><b>Create account</b></a></p>
   </form>
-  <p class="foot"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.7" fill="currentColor"/></svg> VIGILIA never contacts emergency services by itself. In danger, call 112.</p>
+  <p class="foot">VIGILIA never contacts emergency services by itself. In danger, call 112.</p>
+  <p class="foot">Sound and location stay on your device.</p>
+  <a class="link-arrow" href="/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</a>
  </section>
 </main>
 </body>

@@ -1,13 +1,18 @@
-// Overview: the way into a live session, a live street map around the person's own location, the trusted
-// circle and the response levels.
+// Overview, the command centre: the way into a live session, what is true right now, the harbour that
+// shows it (ui/command.js), a live street map around the person's own location, the trusted circle and
+// the response levels.
 
 import { readWhenReachable } from "../connection.js";
-import { contacts } from "../firebase.js";
+import { contacts, firstUser } from "../firebase.js";
 import { KINDS, PRECISE_M, USABLE_M, accuracyNote, covered, formatDistance, loadPlaces, nearest, watchLocation } from "../nearby.js";
 import { openAreaPicker } from "../ui/area-picker.js";
 import { L, follow, streetMap } from "../ui/map.js";
+import { readings } from "../companion/readings.js";
+import { mountCommand } from "../ui/command.js";
 import { appShell, esc, icon, initials, onInbox, toast } from "../ui/shell.js";
 
+const command = mountCommand(); // drawn before anything waits for the account
+firstUser.then((someone) => someone && command.begin());
 const { user, me, meKnown, profileKnown } = await appShell("home", { profile: true });
 // Only someone whose profile was really read without the agreement is new.
 const needsSetup = (who) => !who.demoAcknowledged && location.replace("/setup");
@@ -38,7 +43,9 @@ onInbox((items) => {
 readWhenReachable(() => contacts(user.uid), () => {
   $("#circle-count").textContent = "Your contacts could not be loaded right now. They will appear here when you are back online.";
   $("#circle").innerHTML = "";
+  readings.set({ contacts: null });
 }).then((list) => {
+  readings.set({ contacts: list });
   const accepted = list.filter((c) => c.status === "accepted").length;
   $("#circle-count").textContent = list.length ? `${accepted} accepted · ${list.length - accepted} pending` : "No contacts yet";
   $("#circle").innerHTML = list.length
@@ -299,15 +306,3 @@ function aroundYou() {
 }
 
 aroundYou();
-
-// The lantern below the buttons loads once it is on screen, so it never holds up the page.
-const lanternHost = $("#overview-3d");
-if (lanternHost && "IntersectionObserver" in globalThis && !navigator.connection?.saveData) {
-  const io = new IntersectionObserver(([entry]) => {
-    if (!entry?.isIntersecting) return;
-    io.disconnect();
-    const trigger = $('[data-walk-home="start"]');
-    import("../three/lantern.js").then(({ mountLantern }) => mountLantern(lanternHost, { trigger })).catch(() => {});
-  });
-  io.observe(lanternHost);
-}

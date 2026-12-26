@@ -1,8 +1,9 @@
 /**
- * The companion's five pets: dog, cat, rabbit, parrot and owl. Each is drawn on the same 320 x 285
+ * The companion's six animals: otter, dog, cat, rabbit, parrot and owl. Until somebody chooses, it is
+ * the otter Deepu (a deepa is a lamp), who keeps watch in the harbour. three/keeper.js shows them in 3D;
+ * these drawings are for small places and for devices that cannot. Each is drawn on the same 320 x 285
  * stage with the same named parts (.pet-head, .pet-ear-left/right, .pet-jaw, .pet-tail, .pet-eye), so
- * the conversation page's listening, thinking, talking and wagging styles work for every pet. Every
- * pet wears VIGILIA's green collar with the gold star.
+ * the listening, thinking, talking and wagging styles work for every one of them.
  *
  * The person customises their companion: the pet, its name and its collar colour. All three are kept
  * on this device only (localStorage, `vigiliaCompanion`); they are a look, not account data.
@@ -17,18 +18,30 @@ export const COLLAR_NAMES = Object.freeze({
   en: { green: "Green", blue: "Blue", red: "Red", gold: "Gold" },
   kn: { green: "ಹಸಿರು", blue: "ನೀಲಿ", red: "ಕೆಂಪು", gold: "ಚಿನ್ನ" },
 });
-export const PETS = Object.freeze(["dog", "cat", "rabbit", "parrot", "owl"]);
+export const PETS = Object.freeze(["otter", "dog", "cat", "rabbit", "parrot", "owl"]);
 export const PET_NAMES = Object.freeze({
-  en: { dog: "Dog", cat: "Cat", rabbit: "Rabbit", parrot: "Parrot", owl: "Owl" },
-  kn: { dog: "ನಾಯಿ", cat: "ಬೆಕ್ಕು", rabbit: "ಮೊಲ", parrot: "ಗಿಣಿ", owl: "ಗೂಬೆ" },
+  en: { otter: "Otter", dog: "Dog", cat: "Cat", rabbit: "Rabbit", parrot: "Parrot", owl: "Owl" },
+  kn: { otter: "ನೀರುನಾಯಿ", dog: "ನಾಯಿ", cat: "ಬೆಕ್ಕು", rabbit: "ಮೊಲ", parrot: "ಗಿಣಿ", owl: "ಗೂಬೆ" },
 });
+/** The otter has a name of its own until somebody gives it another. */
+const DEEPU = Object.freeze({ en: "Deepu", kn: "ದೀಪು" });
+
+/** What to call the companion: the name it was given, the otter's own, or "". */
+export function calledName({ pet, name } = companion(), lang = globalThis.document?.documentElement.lang) {
+  return name || (pet === "otter" ? DEEPU[lang === "kn" ? "kn" : "en"] : "");
+}
+
+/** The companion as three/keeper.js wants it. */
+export function keeperLook({ pet, collar } = companion()) {
+  return { kind: pet, collar: COLLARS[collar][0] };
+}
 
 /** A pet name as typed, made safe to show: letters, digits, spaces and . ' - only, at most NAME_MAX. */
 export function cleanName(name) {
   return String(name ?? "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
 }
 
-/** This device's companion: { pet, name, collar } (the dog, unnamed, green collar by default). */
+/** This device's companion: { pet, name, collar } (the otter with the green scarf by default). */
 export function companion() {
   let saved = {};
   try {
@@ -37,7 +50,7 @@ export function companion() {
     /* storage blocked or damaged: the defaults */
   }
   return {
-    pet: PETS.includes(saved.pet) ? saved.pet : "dog",
+    pet: PETS.includes(saved.pet) ? saved.pet : "otter",
     name: cleanName(saved.name),
     collar: saved.collar in COLLARS ? saved.collar : "green",
   };
@@ -48,7 +61,7 @@ export const currentPet = () => companion().pet;
 /** Change part of the companion, remember it on this device, and redraw it everywhere on the page. */
 export function saveCompanion(change) {
   const next = { ...companion(), ...change };
-  next.pet = PETS.includes(next.pet) ? next.pet : "dog";
+  next.pet = PETS.includes(next.pet) ? next.pet : "otter";
   next.name = cleanName(next.name);
   next.collar = next.collar in COLLARS ? next.collar : "green";
   try {
@@ -59,7 +72,7 @@ export function saveCompanion(change) {
   for (const holder of document.querySelectorAll("[data-pet-art]")) {
     holder.innerHTML = petSvg(next.pet, { scene: holder.dataset.petArt === "scene", className: holder.dataset.petClass || "guardian-pet", collar: next.collar });
   }
-  for (const node of document.querySelectorAll("[data-pet-name]")) node.textContent = next.name;
+  for (const node of document.querySelectorAll("[data-pet-name]")) node.textContent = calledName(next);
   dispatchEvent(new CustomEvent("vigilia:pet", { detail: next }));
   return next;
 }
@@ -70,7 +83,7 @@ let serial = 0;
 
 /** One pet as an SVG string. `scene` adds the lamp, rings and sparkles of the large view. */
 export function petSvg(kind = currentPet(), { scene = false, className = "guardian-pet", collar = companion().collar } = {}) {
-  const p = LOOKS[PETS.includes(kind) ? kind : "dog"];
+  const p = LOOKS[PETS.includes(kind) ? kind : "otter"];
   const [band, edge] = COLLARS[collar] ?? COLLARS.green;
   const u = `pet${++serial}`;
   const stage = scene
@@ -112,6 +125,20 @@ const roundEyes = (fill) =>
   `<ellipse cx="132" cy="126" rx="6" ry="8" fill="${fill}"/><ellipse cx="187" cy="126" rx="6" ry="8" fill="${fill}"/><circle cx="133.5" cy="123.5" r="2" fill="#ffefcc"/><circle cx="188.5" cy="123.5" r="2" fill="#ffefcc"/>`;
 
 const LOOKS = {
+  otter: {
+    id: "otter", coat: ["#b07a4e", "#6b4226"], muzzle: ["#fff3dc", "#ecd0a2"], line: "#4a2d1b", chest: "#f3dcb4", paw: "#8a5a37",
+    tail: `<path d="M206 230c22 2 40-8 50-26 6-11 18-9 18 3 0 26-28 44-62 40-12-2-16-16-6-17z" fill="#7a4d2e" stroke="#4a2d1b" stroke-width="3" stroke-linejoin="round"/>`,
+    ears: [
+      `<circle cx="104" cy="92" r="14" fill="#7a4d2e" stroke="#4a2d1b" stroke-width="3"/><circle cx="106" cy="94" r="6.5" fill="#d79f77" opacity=".85"/>`,
+      `<circle cx="214" cy="92" r="14" fill="#7a4d2e" stroke="#4a2d1b" stroke-width="3"/><circle cx="212" cy="94" r="6.5" fill="#d79f77" opacity=".85"/>`,
+    ],
+    face: `<path d="M107 150c4-14 18-20 30-15 8 3 14 5 22 5s14-2 22-5c12-5 26 1 30 15-6 22-25 34-52 34s-46-12-52-34z" fill="MUZZLE"/>
+  <path d="M121 113q8-7 16-2m45 0q8-5 16 2" fill="none" stroke="#4a2d1b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M130 158l-34-5m34 11-33 6m92-12 34-5m-34 11 33 6" stroke="#4a2d1b" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`,
+    jaw: `<path d="M148 162q11 7 23 0-3 13-11.500 13-8.500 0-11.500-13z" fill="#5a3329"/>`,
+    nose: `<path d="M146 143q13.500-7 27 0c1 7-6 11-13.500 13-7.500-2-14.500-6-13.500-13z" fill="#33211a"/><path d="M159.500 156v5m-10 0q5 4 10 0 5 4 10 0" fill="none" stroke="#4a2d1b" stroke-width="2" stroke-linecap="round"/>`,
+    eyes: roundEyes("#2a1c15"),
+  },
   dog: {
     id: "dog", coat: ["#ffd691", "#b46e43"], muzzle: ["#fff6db", "#efc184"], line: "#724b38", chest: "#f8d6a2", paw: "#f1be81",
     tail: `<path d="M210 218c28-8 42-23 43-43 14 7 20 27 9 45-10 15-30 23-50 20z" fill="#bd7848" stroke="#6e4838" stroke-width="3"/>`,

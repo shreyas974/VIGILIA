@@ -159,6 +159,12 @@ function translateTitle() {
     : titleSource;
 }
 
+/** Another title, for a page that changes without loading again. */
+export function setTitle(title) {
+  titleSource = document.title = title;
+  translateTitle();
+}
+
 let observer = null;
 function watch() {
   if (observer) return;

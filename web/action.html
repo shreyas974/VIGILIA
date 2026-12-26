@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scene>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,31 +11,41 @@
 <link rel="stylesheet" href="/src/ui/motion.css">
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/public.css">
+<link rel="stylesheet" href="/src/ui/harbour.css">
 <title>VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
 <link rel="modulepreload" href="/src/connection.js">
+<link rel="modulepreload" href="/src/environment/sun.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
 <link rel="modulepreload" href="/src/return-url.js">
+<link rel="modulepreload" href="/src/three/assets.js">
+<link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/quality.js">
+<link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/forms.js">
+<link rel="modulepreload" href="/src/ui/gate.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/scene.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/action.js"></script>
 </head>
-<body>
-<span class="lang-slot lang-float"></span>
-<main class="card-page">
- <div class="card-top"><a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a></div>
- <section class="center-card glass strong" aria-labelledby="title">
-  <img src="/img/envelope.svg" alt="" width="200" height="150">
+<body class="on-harbour gate" data-page="action">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="scene" data-still="door" aria-hidden="true"></div>
+<header class="gate-top"><a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a><span class="theme-slot"></span><span class="lang-slot"></span><span class="scene-slot"></span></header>
+<main class="gate-main" id="main">
+ <section class="deck solid gate-card" aria-labelledby="title">
   <h1 id="title">One moment…</h1>
-  <p class="sub" id="sub">Checking your link.</p>
+  <p class="sub" id="sub" role="status">Checking your link.</p>
   <form method="post" class="form" id="reset" hidden>
    <label class="field">New password<span class="input"><input name="password" type="password" autocomplete="new-password" placeholder="8 or more characters" minlength="8" required></span></label>
    <label class="field">Confirm new password<span class="input"><input name="confirm" type="password" autocomplete="new-password" placeholder="Enter it again" required></span></label>

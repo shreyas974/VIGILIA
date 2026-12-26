@@ -13,7 +13,7 @@ let mounted = false;
 
 const INTERACTIVE_SEL = "a, button, summary, [role='button'], [role='tab'], .pet-dock-btn, label.check";
 const TEXT_SEL = "input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']), textarea, [contenteditable='true']";
-const DRAG_HIDE_SEL = ".live-map, .leaflet-container, .street-stage, .v3d, .overview-3d";
+const DRAG_HIDE_SEL = ".live-map, .leaflet-container";
 const MAGNETIC_SEL = ".primary:not(.danger), .btn:not(.danger):not(.workspace-emergency):not(.street-emergency):not(.companion-call), .guide-mic:not(:disabled), .street-steps button, [data-magnetic]";
 const MAX_PULL_PX = 6;
 const TRAIL_COUNT = 7;

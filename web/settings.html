@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-scene="real">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,10 +12,17 @@
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
 <link rel="stylesheet" href="/src/ui/workspace.css">
+<link rel="stylesheet" href="/src/ui/harbour.css">
+<link rel="stylesheet" href="/src/ui/band.css">
 <title>Settings · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/companion/facts.js">
+<link rel="modulepreload" href="/src/companion/mood.js">
+<link rel="modulepreload" href="/src/companion/readings.js">
 <link rel="modulepreload" href="/src/connection.js">
+<link rel="modulepreload" href="/src/environment/sun.js">
+<link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/guide/controller.js">
@@ -33,14 +40,19 @@
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/three/assets.js">
+<link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/quality.js">
 <link rel="modulepreload" href="/src/ui/companion-dock.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
 <link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/forms.js">
 <link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/living.js">
 <link rel="modulepreload" href="/src/ui/motion.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/place.js">
+<link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
@@ -51,7 +63,8 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/settings.js"></script>
 </head>
-<body class="app">
+<body class="app on-harbour has-band">
+<div class="scene band" data-still="settings" aria-hidden="true"></div>
 <main class="content" id="main">
  <section class="glass pad stack" data-view="settings" aria-labelledby="title">
   <div class="spread"><div><h1 id="title">Settings</h1><p class="sub">Manage your profile, privacy and permissions.</p></div></div>
@@ -66,12 +79,15 @@
 
   <div class="preferences-body">
   <section class="glass strong pad stack" data-panel="profile" aria-labelledby="profile-title">
-   <div class="page-head"><div><h2 id="profile-title">Profile</h2><p class="sub small">Your account details.</p></div><img class="v-mini" src="/img/v-glass.svg" alt=""></div>
+   <div class="page-head"><div><h2 id="profile-title">Profile</h2><p class="sub small">Your account details.</p></div></div>
    <div class="person profile-id"><span class="avatar big-avatar" id="avatar">V</span><span><b id="name-show"></b><span class="muted" id="email"></span></span></div>
    <form method="post" class="form narrow" id="profile">
     <label class="field">Name your contacts see<span class="input"><input name="name" maxlength="60" required autocomplete="name"></span></label>
     <label class="field">Language<span class="input"><select name="language" translate="no"><option value="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select></span></label>
     <label class="field">Appearance<span class="input"><select name="theme"><option value="light">Light theme</option><option value="dark">Dark theme</option></select></span></label>
+    <label class="field">3D graphics<span class="input"><select name="graphics" aria-describedby="graphics-note"><option value="auto">Automatic</option><option value="off">Off (still picture)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></span></label>
+    <p class="small muted" id="graphics-note">Automatic lowers the detail when this device gets slow. Off saves battery; every page works the same.</p>
+    <label class="check"><input type="checkbox" name="still">Pause moving pictures</label>
     <button class="primary" type="submit" disabled>Save changes</button>
    </form>
    <button type="button" class="row-button" id="to-delete"><span class="person"><span class="avatar coral" data-icon="trash"></span><b>Delete account</b></span><span data-icon="arrow"></span></button>
@@ -86,7 +102,7 @@
      <fieldset class="companion-field"><legend>Pet</legend><div class="pet-card-grid" id="pet-cards" role="radiogroup" aria-label="Pet"></div></fieldset>
      <label class="field">Your pet's name<span class="input"><input id="pet-name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="For example, Bruno"></span></label>
      <fieldset class="companion-field"><legend>Collar colour</legend><div class="collar-swatches" id="collar-swatches" role="radiogroup" aria-label="Collar colour"></div></fieldset>
-     <button type="button" class="ghost" id="companion-reset">Start again with the dog</button>
+     <button type="button" class="ghost" id="companion-reset">Start again with the otter</button>
     </div>
    </div>
   </section>
@@ -100,6 +116,10 @@
     <li><span class="person" data-icon="bell"></span><b class="grow-b">Alerts</b><span>Help you ask for in a live session reaches accepted contacts in their VIGILIA app; nothing else is delivered.</span></li>
     <li><span class="person" data-icon="wave"></span><b class="grow-b">Live sensing</b><span>Only while a live session you started is running.</span></li>
    </ul>
+   <div class="weather-choice">
+    <label class="check"><input type="checkbox" id="weather-switch">Show the weather in Bengaluru and the sea level</label>
+    <p class="small muted">Your browser asks the free service <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo</a> for the weather of the city. Your account and your location are not sent. Like every website, it sees your internet address.</p>
+   </div>
    <p class="note"><span data-icon="info"></span>VIGILIA is a student research prototype. Its live sessions have not yet been through an ethics review, and it is not an emergency service: in danger, call 112.</p>
    <div class="row-actions">
     <button type="button" id="export-data"><span data-icon="share"></span>Export my data (JSON)</button>

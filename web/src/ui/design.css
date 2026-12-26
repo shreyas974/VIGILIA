@@ -319,8 +319,8 @@ img { max-width: 100%; display: block; }
 
 b, strong { font-weight: 500; }
 em, i { font-style: normal; }
-h1, h2, h3, .display { margin: 0 0 8px; letter-spacing: -0.025em; line-height: 1.15; font-weight: 500; text-wrap: balance; }
-.display { font-weight: 500; letter-spacing: -0.03em; line-height: 1.08; }
+h1, h2, h3 { margin: 0 0 8px; letter-spacing: -0.025em; line-height: 1.15; font-weight: 500; text-wrap: balance; }
+
 h1 { font-size: var(--text-2xl); }
 h2 { font-size: var(--text-xl); letter-spacing: -0.02em; line-height: 1.18; }
 h3 { font-size: 1.0625rem; letter-spacing: -0.01em; font-weight: 500; line-height: 1.3; }
@@ -331,7 +331,7 @@ p { margin: 0 0 16px; max-width: 68ch; text-wrap: pretty; }
 .tiny { font-size: var(--text-xs); letter-spacing: 0; }
 .num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
 .kn, html[lang="kn"] body { line-height: 1.7; }
-html[lang="kn"] h1, html[lang="kn"] h2, html[lang="kn"] h3, html[lang="kn"] .display { line-height: 1.42; letter-spacing: 0; } /* Kannada vowel signs reach well below the baseline */
+html[lang="kn"] h1, html[lang="kn"] h2, html[lang="kn"] h3 { line-height: 1.42; letter-spacing: 0; } /* Kannada vowel signs reach well below the baseline */
 
 /* Layered liquid glass surfaces */
 .vg-svg-defs { position: fixed; width: 0; height: 0; overflow: hidden; pointer-events: none; }
@@ -371,13 +371,13 @@ html[lang="kn"] h1, html[lang="kn"] h2, html[lang="kn"] h3, html[lang="kn"] .dis
 .glass.vg-lit::after { opacity: 1; }
 .glass > * { position: relative; z-index: 1; }
 .glass.strong { background: var(--glass-bg-strong); }
-.vg-tilting { will-change: transform; transition: border-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out); }
+
 .pad { padding: 24px; }
 @media (max-width: 600px) { .pad { padding: 16px; } }
 .pad-s { padding: 16px; }
 .tint-lime { background: var(--glass-bg); border-color: var(--glass-border); color: var(--ink); }
 .tint-lime .muted { color: var(--ink-2); opacity: 1; }
-.tint-coral { background: var(--tint-coral-bg); border-color: var(--coral-border); }
+
 .tint-blue { background: var(--glass-bg); color: var(--ink); border-color: var(--glass-border); }
 .tint-blue .muted, .tint-blue p { color: var(--ink-2); }
 
@@ -534,7 +534,6 @@ img[src$="v-glass.svg"] { height: auto; aspect-ratio: 680 / 640; object-fit: con
 .lang-switch { min-height: 36px; height: 36px; padding: 0 12px; font-weight: 500; font-size: var(--text-sm); }
 .theme-switch { min-height: 36px; height: 36px; width: 36px; padding: 0; }
 .theme-switch .icon { width: 18px; height: 18px; }
-.lang-float { position: fixed; top: 16px; right: 16px; z-index: 30; }
 
 /* Phones (mobile-native pass, 18 Dec 2026) */
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
@@ -545,8 +544,8 @@ button, .btn { -webkit-user-select: none; user-select: none; } /* a long press d
 
 /* Worst-case content: long names, emails and place names wrap instead of pushing the layout */
 .person, .rows li > span, .inbox-item, .places li > span:first-child { min-width: 0; }
-.person b, .rows li b, .inbox-item b, .profile-name, .places b, td { overflow-wrap: anywhere; }
-html[lang="kn"] h1, html[lang="kn"] .display { margin-bottom: 0.4em; } /* stacked consonants hang below the line */
+.person b, .rows li b, .inbox-item b, .places b, td { overflow-wrap: anywhere; }
+html[lang="kn"] h1 { margin-bottom: 0.4em; } /* stacked consonants hang below the line */
 
 /* The glass V from the old direction is a cool blue image: soften it to sit with the warm page */
 img[src$="v-glass.svg"] { filter: sepia(0.55) hue-rotate(-28deg) saturate(0.8); opacity: 0.9; }
@@ -583,8 +582,7 @@ img[src$="v-glass.svg"] { filter: sepia(0.55) hue-rotate(-28deg) saturate(0.8); 
   }
   .glass, .glass.strong, .topbar, .workspace-rail, .tabbar, .nav, .toast, dialog.glass,
   .assistant, .input, button, .btn, .pet-dock-btn, .pet-dock-panel, .work-plain,
-  .workspace-records, .walk-setup-controls, .nearby-toolbar, .walk-home, .walk-companion,
-  .guide-section, .guide-card, .guide-detail, .guide-status, .ladder-steps li, .data-col,
+  .workspace-records, .walk-setup-controls, .nearby-toolbar, .walk-home, .walk-companion, .guide-card, .guide-detail, .guide-status, .ladder-steps li, .data-col,
   .companion-notes {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -611,5 +609,5 @@ img[src$="v-glass.svg"] { filter: sepia(0.55) hue-rotate(-28deg) saturate(0.8); 
 /* Reduced motion: disable spring squish and card tilt */
 @media (prefers-reduced-motion: reduce) {
   button, .btn, .glass { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
-  button:active, .btn:active, .vg-tilting { transform: none !important; }
+  button:active, .btn:active { transform: none !important; }
 }
