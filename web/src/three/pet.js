@@ -11,9 +11,9 @@ import { PETS } from "./pet-assets.js";
 import { loadPicture } from "./pictures.js";
 import { createLit } from "./shade.js";
 
-/** How each animal looks: colours of the eye (outer, inner), pupil in degrees by day and by night, slit 0–1, longest hair in metres. */
+/** How each animal looks: colours of the eye (outer, inner), pupil in degrees by day and by night, slit 0–1, longest hair in metres; how fast it goes, walking and running. */
 export const LOOKS = Object.freeze({
-  dog: { iris: [[0.022, 0.010, 0.005], [0.078, 0.035, 0.014]], pupil: [27, 43], slit: 0, long: 0.02, grain: 15, pace: 1.25, coats: ["fawn", "black", "cream"] },
+  dog: { iris: [[0.022, 0.010, 0.005], [0.078, 0.035, 0.014]], pupil: [27, 43], slit: 0, long: 0.02, grain: 15, pace: 1.25, run: 2.8, coats: ["fawn", "black", "cream"] },
 });
 
 /** clip: the movement · then: what follows a movement that plays once · look: how much it looks at you · the rest is the face, 0 to 1 */
@@ -27,6 +27,7 @@ export const STATES = Object.freeze({
   pointing: { clip: "point", smile: 0.35, brow: 0.2, look: 0 },
   guiding: { clip: "guide", smile: 0.9, look: 0.25 },
   walking: { clip: "walk", smile: 0.8, look: 0.25 },
+  running: { clip: "run", smile: 1, look: 0.1 },
   reassuring: { clip: "reassure", smile: 0.6, brow: 0.55, lids: 0.86, look: 1 },
   warning: { clip: "warn", smile: 0, brow: 0.3, lids: 1.08, look: 0.6 },
   error: { clip: "error", frown: 0.6, brow: 1, lids: 0.9, look: 0.9 },
@@ -98,12 +99,13 @@ export async function createPet(kind, { street, light, ground = () => 0, shells 
 
   const mixer = new AnimationMixer(figure);
   const actions = Object.fromEntries(gltf.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
-  let state = "idle", base = "idle", playing = null;
-  function play(name, fade = 0.42) {
+  let state = "idle", base = "idle", playing = null, gait = "walking";
+  function play(name, fade = 0.42, step = null) {
     const next = actions[STATES[name].clip];
     if (!next || next === playing) return;
     const once = Boolean(STATES[name].then) || name === "error";
     next.reset();
+    if (step !== null) next.time = step * next.getClip().duration; // the same paw is on the ground
     next.setLoop(once ? LoopOnce : LoopRepeat, once ? 1 : Infinity);
     next.clampWhenFinished = once;
     next.enabled = true;
@@ -142,15 +144,16 @@ export async function createPet(kind, { street, light, ground = () => 0, shells 
   function goAlong(dt) {
     const next = path.points[0];
     to.copy(next).sub(root.position).setY(0);
-    const left = to.length(), last = path.points.length === 1;
+    const left = to.length(), last = path.points.length === 1, quick = path.speed > look.pace * 1.5;
     const heading = angle(Math.atan2(to.x, to.z) - root.rotation.y);
-    const wish = Math.min(path.speed, last ? Math.max(0.35, Math.sqrt(2.4 * left)) : path.speed) * clamp(1.25 - Math.abs(heading), 0.25, 1);
-    now.speed += clamp(wish - now.speed, -4 * dt, 2.6 * dt);
+    const wish = Math.min(path.speed, last ? Math.max(0.35, Math.sqrt((quick ? 9 : 2.4) * left)) : path.speed) * clamp(1.25 - Math.abs(heading), 0.25, 1);
+    now.speed += clamp(wish - now.speed, -7 * dt, (quick ? 7 : 2.6) * dt);
     if (left > 0.02) root.rotation.y += heading * soften(dt, 5.5);
     const step = now.speed * dt;
-    if (step < left) root.position.addScaledVector(to, step / left);
+    // it does not go up to a corner, it goes round it
+    if (last ? step < left : left > 0.35) root.position.addScaledVector(to, step / left);
     else {
-      root.position.set(next.x, root.position.y, next.z);
+      if (last) root.position.set(next.x, root.position.y, next.z);
       path.points.shift();
       if (!path.points.length) {
         const { done, end, after } = path;
@@ -285,7 +288,7 @@ export async function createPet(kind, { street, light, ground = () => 0, shells 
   /** What the shaders of the coat, the lamp and the ground want to know about it just now. */
   function report(dt) {
     root.updateMatrixWorld(true);
-    const busy = ["walk", "greet", "guide", "cheer"].includes(STATES[state].clip) || turning;
+    const busy = ["walk", "greet", "guide", "cheer"].includes(STATES[state].clip) || turning; // running shows as walking
     now.breath += dt * (state === "sleeping" ? 1.25 : busy ? 13 : 2.1);
     bones.chest.getWorldPosition(v);
     lit.breath.set(v.x, v.y - 0.03, v.z, (0.5 + 0.5 * Math.sin(now.breath)) * (busy ? 0.0022 : 0.0038));
@@ -373,8 +376,9 @@ export async function createPet(kind, { street, light, ground = () => 0, shells 
       turning = false;
       return new Promise((done) => {
         path = { points: points.map((p) => p.clone()), speed, end, after, done };
-        state = ""; // also when it was walking already
-        pet.set("walking");
+        state = "walking";
+        base = "walking";
+        if (!["walk", "run"].includes(playing?.getClip().name)) play((gait = "walking"), 0.3);
       });
     },
     /** Which part of it a ray from the camera touches: "head", "body" or null. */
@@ -387,8 +391,15 @@ export async function createPet(kind, { street, light, ground = () => 0, shells 
       clock += dt;
       if (path) goAlong(dt);
       else if (face !== null) turnAround(dt);
-      const pace = actions.walk;
-      if (pace && playing === pace) pace.setEffectiveTimeScale(turning ? 0.8 : Math.max(0.45, now.speed / look.pace));
+      if (path) {
+        const way = now.speed > (gait === "running" ? 1.7 : 2) && actions.run ? "running" : "walking";
+        if (way !== gait) play((gait = way), 0.24, playing ? playing.time / playing.getClip().duration : null);
+      }
+      if (playing === actions.walk) playing.setEffectiveTimeScale(turning ? 0.8 : Math.max(0.45, now.speed / look.pace));
+      else if (playing === actions.run) {
+        const pace = now.speed / look.run; // the faster it is, the longer its strides
+        playing.setEffectiveTimeScale(pace > 1 ? Math.sqrt(pace) : Math.max(0.6, pace));
+      }
       // its feet on the ground, its body along the slope
       const c = Math.cos(root.rotation.y) * 0.19, s = Math.sin(root.rotation.y) * 0.19, { x, z } = root.position;
       const front = ground(x + s, z + c), back = ground(x - s, z - c), rate = path ? soften(dt, 12) : 1;

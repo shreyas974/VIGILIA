@@ -1,6 +1,6 @@
 /**
  * The mouth of somebody who speaks: which shape at which moment, worked out from the text. No DOM in here.
- * The shapes are the ones the animals have in Blender (SHAPES in three/keeper.js). English spelling is only a
+ * The shapes are the ones the animals have in Blender (SHAPES in three/pet.js). English spelling is only a
  * rough guide to its sound, Kannada spelling an exact one. Where the voice reports each word as it begins, the
  * mouth waits for it; a recorded clip brings its loudness instead.
  */

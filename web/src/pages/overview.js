@@ -1,9 +1,9 @@
-// Overview, the command centre: the way into a live session, what is true right now, the harbour that
-// shows it (ui/command.js), a live street map around the person's own location, the trusted circle and
-// the response levels.
+// Overview: the companion leads along the street and shows what VIGILIA does, stop by stop
+// (ui/command.js). Here is what the cards need from the account: the trusted circle, the last walks and
+// open help requests; and the live street map around the person's own location.
 
 import { readWhenReachable } from "../connection.js";
-import { contacts, firstUser } from "../firebase.js";
+import { contacts, firstUser, recentSessions } from "../firebase.js";
 import { KINDS, PRECISE_M, USABLE_M, accuracyNote, covered, formatDistance, loadPlaces, nearest, watchLocation } from "../nearby.js";
 import { openAreaPicker } from "../ui/area-picker.js";
 import { L, follow, streetMap } from "../ui/map.js";
@@ -13,11 +13,15 @@ import { appShell, esc, icon, initials, onInbox, toast } from "../ui/shell.js";
 
 const command = mountCommand(); // drawn before anything waits for the account
 firstUser.then((someone) => someone && command.begin());
-const { user, me, meKnown, profileKnown } = await appShell("home", { profile: true });
+const { user, me, name, meKnown, profileKnown } = await appShell("home", { profile: true });
+command.called(name);
 // Only someone whose profile was really read without the agreement is new.
 const needsSetup = (who) => !who.demoAcknowledged && location.replace("/setup");
 if (meKnown) needsSetup(me);
-else profileKnown.then((late) => needsSetup(late.me));
+else profileKnown.then((late) => {
+  command.called(late.name);
+  needsSetup(late.me);
+});
 
 const $ = (s) => document.querySelector(s);
 
@@ -29,6 +33,7 @@ onInbox((items) => {
     banner?.remove();
     return;
   }
+  command.interrupt(); // the tour can wait
   if (!banner) {
     banner = document.createElement("a");
     banner.className = "inbox-banner";
@@ -56,19 +61,14 @@ readWhenReachable(() => contacts(user.uid), () => {
     : '<li><span class="small muted">Invite someone you trust so SOS can reach them.</span><a class="btn sm" href="/contacts">Invite</a></li>';
 });
 
-const companionHome = {
-  en: { label: "Walk companion", title: "Let’s walk together", intro: "Set a check-in, find nearby help, or get ready for your walk. You choose what to share.", start: "Get ready to walk", emergency: "Call 112" },
-  kn: { label: "ನಡಿಗೆಯ ಸಂಗಾತಿ", title: "ಒಟ್ಟಿಗೆ ನಡೆಯೋಣ", intro: "ವಿಚಾರಿಸಲು ಸಮಯ ಆರಿಸಿ, ಹತ್ತಿರದ ಸಹಾಯ ಹುಡುಕಿ ಅಥವಾ ನಡಿಗೆಗೆ ಸಿದ್ಧರಾಗಿ. ಏನು ಹಂಚಬೇಕು ಎಂಬುದು ನಿಮ್ಮ ಆಯ್ಕೆ.", start: "ನಡಿಗೆಗೆ ಸಿದ್ಧರಾಗಿ", emergency: "112 ಗೆ ಕರೆ ಮಾಡಿ" },
-};
-function labelCompanionHome() {
-  const copy = companionHome[document.documentElement.lang === "kn" ? "kn" : "en"];
-  for (const node of document.querySelectorAll("[data-walk-home]")) {
-    node.setAttribute("translate", "no");
-    node.textContent = copy[node.dataset.walkHome];
-  }
-}
-labelCompanionHome();
-addEventListener("vigilia:language", labelCompanionHome);
+// The last walks that were saved: the cards name them, and the lamps show how far the newest one went.
+readWhenReachable(() => recentSessions(user.uid, 3), () => command.walked(null)).then((list) => {
+  command.walked(list.filter((s) => !s.demo && (s.startedAt ?? s.savedAt)).map((s) => ({
+    level: Math.min(4, Math.max(0, s.highestLevel ?? 0)),
+    at: (s.startedAt ?? s.savedAt).toDate(),
+    minutes: Math.max(1, Math.round((s.seconds ?? 0) / 60)),
+  })));
+});
 
 /**
  * Around you: OpenStreetMap streets around the person's live position, and nothing else. Before

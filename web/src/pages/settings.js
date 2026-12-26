@@ -188,8 +188,8 @@ $("#pet-name").addEventListener("change", (event) => {
   event.target.value = companion().name; // show the name as it was kept
 });
 $("#companion-reset").onclick = () => {
-  saveCompanion({ pet: "otter", name: "", collar: "green" });
-  toast("Your companion is Deepu the otter again.");
+  saveCompanion({ pet: PETS[0], name: "", collar: "green" });
+  toast("Your companion is Deepu the dog again.");
 };
 addEventListener("vigilia:pet", drawCompanion);
 addEventListener("vigilia:language", drawCompanion);

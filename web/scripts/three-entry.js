@@ -7,7 +7,7 @@ export {
   LoopOnce, LoopRepeat, Matrix3, Matrix4, Mesh, MeshBasicMaterial, NeutralToneMapping, OneFactor,
   OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, NearestFilter, RGBAFormat, SkinnedMesh, UnsignedIntType, OrthographicCamera, CubeCamera, WebGLCubeRenderTarget, PlaneGeometry, NoBlending, FrontSide,
   SRGBColorSpace, NoColorSpace, Texture,
-  PCFShadowMap, PerspectiveCamera, Plane, Quaternion, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry,
+  PCFShadowMap, PerspectiveCamera, Plane, Quaternion, Ray, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry,
   UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from "three";
 export { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";

@@ -46,7 +46,7 @@ export function moonAt(date, place = CITY) {
   return { ...horizontal(ra, dec, days, place), lit: (1 - Math.cos(ahead * RAD)) / 2, growing: ahead < 180 };
 }
 
-/** Which of the three pictures of the harbour fits: "day", "gold" (low sun and dusk) or "night". */
+/** Which of the three pictures of the street fits: "day", "gold" (low sun and dusk) or "night". */
 export const skyPhase = (altitude) => (altitude > 9 ? "day" : altitude > -5 ? "gold" : "night");
 
 /** Sunrise and sunset of the day that `date` falls on in India, as Dates. */

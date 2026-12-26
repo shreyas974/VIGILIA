@@ -14,13 +14,17 @@
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/public.css">
 <link rel="stylesheet" href="/src/ui/guide.css">
-<link rel="stylesheet" href="/src/ui/harbour.css">
+<link rel="stylesheet" href="/src/ui/street.css">
+<link rel="stylesheet" href="/src/ui/stills.css">
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
+<link rel="modulepreload" href="/src/companion/facts.js">
 <link rel="modulepreload" href="/src/companion/mood.js">
+<link rel="modulepreload" href="/src/companion/readings.js">
 <link rel="modulepreload" href="/src/companion/visemes.js">
 <link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/environment/sun.js">
+<link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/guide/clip-loudness.js">
@@ -39,10 +43,13 @@
 <link rel="modulepreload" href="/src/log.js">
 <link rel="modulepreload" href="/src/research.js">
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
-<link rel="modulepreload" href="/src/three/assets.js">
 <link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/pet-assets.js">
 <link rel="modulepreload" href="/src/three/quality.js">
+<link rel="modulepreload" href="/src/three/street-assets.js">
 <link rel="modulepreload" href="/src/ui/cursor.js">
+<link rel="modulepreload" href="/src/ui/living.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
 <link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
@@ -52,9 +59,9 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/landing.js"></script>
 </head>
-<body class="on-harbour tour">
+<body class="on-street tour">
 <a class="skip-link" href="#main">Skip to main content</a>
-<div class="scene" data-still="arrive" aria-hidden="true"></div>
+<div class="scene" data-still="now" aria-hidden="true"></div>
 <div class="public">
  <header class="nav">
   <a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a>
@@ -65,7 +72,7 @@
 
  <main id="main">
   <section class="stop arrive" data-place="arrive" aria-labelledby="hero-title">
-   <div class="on-sky" translate="no">
+   <div class="deck on-sky" translate="no">
     <p class="street-overline" data-street-copy="overline">The walk companion</p>
     <h1 id="hero-title"><span data-street-copy="title">A light on</span> <em data-street-copy="accent">the way home</em></h1>
     <p class="street-lede" data-street-copy="intro">Tell me what you need, or tap a picture. I can help you plan a walk, check in at a time you choose, or find nearby help.</p>
@@ -78,40 +85,17 @@
    </div>
   </section>
 
-  <section class="stop" data-place="talk" id="guide" translate="no" aria-labelledby="guide-title">
+  <section class="stop" data-place="notice" id="signals" aria-labelledby="notice-title">
    <div class="deck">
-    <h2 id="guide-title" tabindex="-1" data-street-copy="deepu">Talk to Deepu</h2>
-    <p class="muted" data-street-copy="deepuIntro">Deepu is the otter who keeps watch here. Speak, or tap a picture. Your voice stays on this device.</p>
-    <div class="guide-root voice-welcome"></div>
-   </div>
-  </section>
-
-  <section class="stop" data-place="jetty" id="street-practice" translate="no" aria-labelledby="street-label">
-   <div class="deck">
-    <h2 id="street-label" data-street-copy="preview">Try a practice walk</h2>
-    <p class="muted" data-street-copy="fictional">Deepu walks from the jetty to the house. Nothing is sent, and this is not a real route.</p>
-    <p class="street-status" id="street-status" aria-live="polite" data-street-copy="departReply">Ready when you are. Set a time for me to check in.</p>
-    <div class="street-steps" role="group" aria-label="Practice walk stages">
-     <button type="button" data-street-step="depart" aria-pressed="true" aria-controls="street-status"><span>1</span><b data-street-copy="depart">Start</b></button>
-     <button type="button" data-street-step="check" aria-pressed="false" aria-controls="street-status"><span>2</span><b data-street-copy="check">Check in</b></button>
-     <button type="button" data-street-step="arrive" aria-pressed="false" aria-controls="street-status"><span>3</span><b data-street-copy="arrive">Arrive</b></button>
-    </div>
-   </div>
-  </section>
-
-  <section class="stop right" data-place="ask" id="moment" aria-labelledby="moment-title">
-   <div class="deck">
-    <h2 id="moment-title">It asks before anything else happens</h2>
-    <ul class="plain-list">
-     <li><b>It listens on your phone.</b> Each half second of sound becomes one number; the sound itself is never kept or sent.</li>
-     <li><b>It asks you first.</b> When the evidence stays high, you get one quiet question, not an alarm.</li>
-     <li><b>You answer.</b> “I'm okay” calms it down. “I need help” tells the contacts you chose.</li>
+    <h2 id="notice-title">It notices five things on a walk</h2>
+    <p class="muted">One sign alone often means nothing. Together they can show, minutes ahead, that something is starting to go wrong.</p>
+    <ul class="plain-list tight">
+     <li><b>Sound.</b> Screams, crying, breaking glass</li>
+     <li><b>Movement.</b> Standing, walking or running</li>
+     <li><b>Pace and stops.</b> Hurrying, a long stop, a sudden ride</li>
+     <li><b>Route.</b> Moving away from your usual one, if you saved it</li>
+     <li><b>Surroundings.</b> Whether it is dark</li>
     </ul>
-    <figure class="app-frame is-listening" aria-label="The live session screen at the moment of a check-in">
-     <div class="app-bar"><span class="listen" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Live session</b><span class="chip num">04:12</span></div>
-     <p class="app-q">Are you okay?</p>
-     <div class="app-actions"><button type="button" class="primary" data-check="ok">I'm okay</button><button type="button" class="danger" data-check="help">I need help</button></div>
-    </figure>
    </div>
   </section>
 
@@ -128,7 +112,65 @@
    </div>
   </section>
 
-  <section class="stop right" data-place="home" id="privacy" aria-labelledby="privacy-title">
+  <section class="stop" data-place="ahead" id="ahead" aria-labelledby="ahead-title">
+   <div class="deck">
+    <h2 id="ahead-title">It looks ten minutes ahead</h2>
+    <p class="muted">From those five signs it estimates your walk, not a place: is something likely to go wrong within one, five or ten minutes?</p>
+    <dl class="numbers">
+     <div><dt>staged walks where it asked before the critical moment, with half of the early signs there</dt><dd>41 of 100</dd></div>
+     <div><dt>of the same walks when it could only listen</dt><dd>15 of 100</dd></div>
+    </dl>
+    <p class="small">An early result from staged walks, not from real emergencies.</p>
+   </div>
+  </section>
+
+  <section class="stop" data-place="talk" id="guide" translate="no" aria-labelledby="guide-title">
+   <div class="deck">
+    <h2 id="guide-title" tabindex="-1" data-street-copy="deepu">Talk to Deepu</h2>
+    <p class="muted" data-street-copy="deepuIntro">Deepu is a street dog with a small lamp, and walks with you. Speak, or tap a picture. Your voice stays on this device.</p>
+    <div class="guide-root voice-welcome"></div>
+   </div>
+  </section>
+
+  <section class="stop wide-deck" data-place="research" id="research" aria-labelledby="research-title">
+   <div class="deck">
+    <h2 id="research-title">What the research found</h2>
+    <p class="muted">Recorded once on held-out data from outside India, under a pre-registered protocol. Three tests passed, three did not, and two could not be run.</p>
+    <div class="table-wrap"><table class="table" id="research-table"></table></div>
+    <p class="small muted">Sound false alarms: 1.09 per hour against a design value of 1.0. Transfer to Indian cities is untested.</p>
+   </div>
+  </section>
+
+  <section class="stop" data-place="ask" id="moment" aria-labelledby="moment-title">
+   <div class="deck">
+    <h2 id="moment-title">It asks before anything else happens</h2>
+    <ul class="plain-list">
+     <li><b>It listens on your phone.</b> Each half second of sound becomes one number; the sound itself is never kept or sent.</li>
+     <li><b>It asks you first.</b> When the evidence stays high, you get one quiet question, not an alarm.</li>
+     <li><b>You answer.</b> “I'm okay” calms it down. “I need help” tells the contacts you chose.</li>
+    </ul>
+    <figure class="app-frame is-listening" aria-label="The live session screen at the moment of a check-in">
+     <div class="app-bar"><span class="listen" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Live session</b><span class="chip num">04:12</span></div>
+     <p class="app-q">Are you okay?</p>
+     <div class="app-actions"><button type="button" class="primary" data-check="ok">I'm okay</button><button type="button" class="danger" data-check="help">I need help</button></div>
+    </figure>
+   </div>
+  </section>
+
+  <section class="stop" data-place="practice" id="street-practice" translate="no" aria-labelledby="street-label">
+   <div class="deck">
+    <h2 id="street-label" data-street-copy="preview">Try a practice walk</h2>
+    <p class="muted" data-street-copy="fictional">Deepu walks from the bus stop to the door. Nothing is sent, and this is not a real route.</p>
+    <p class="street-status" id="street-status" aria-live="polite" data-street-copy="departReply">Ready when you are. Set a time for me to check in.</p>
+    <div class="street-steps" role="group" aria-label="Practice walk stages">
+     <button type="button" data-street-step="depart" aria-pressed="true" aria-controls="street-status"><span>1</span><b data-street-copy="depart">Start</b></button>
+     <button type="button" data-street-step="check" aria-pressed="false" aria-controls="street-status"><span>2</span><b data-street-copy="check">Check in</b></button>
+     <button type="button" data-street-step="arrive" aria-pressed="false" aria-controls="street-status"><span>3</span><b data-street-copy="arrive">Arrive</b></button>
+    </div>
+   </div>
+  </section>
+
+  <section class="stop" data-place="privacy" id="privacy" aria-labelledby="privacy-title">
    <div class="deck">
     <h2 id="privacy-title">Your sound and location stay on your device</h2>
     <h3>Stays on your phone</h3>
@@ -138,16 +180,7 @@
    </div>
   </section>
 
-  <section class="stop wide-deck" data-place="light" id="research" aria-labelledby="research-title">
-   <div class="deck">
-    <h2 id="research-title">What the research found</h2>
-    <p class="muted">Recorded once on held-out data from outside India, under a pre-registered protocol. Three tests passed, three did not, and two could not be run.</p>
-    <div class="table-wrap"><table class="table" id="research-table"></table></div>
-    <p class="small muted">Sound false alarms: 1.09 per hour against a design value of 1.0. Transfer to Indian cities is untested.</p>
-   </div>
-  </section>
-
-  <section class="stop close" data-place="shore" aria-labelledby="close-title">
+  <section class="stop close" data-place="close" aria-labelledby="close-title">
    <div class="deck">
     <h2 id="close-title">Walk home with a check-in, not an alarm</h2>
     <a class="btn primary lg" href="/signup" id="close-start">Create your account</a>

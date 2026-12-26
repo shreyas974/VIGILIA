@@ -263,6 +263,29 @@ def walk(t):
     return pant(p, t, 2, 5.0)
 
 
+def run(t):
+    """Runs ahead: a flying trot, 2.8 metres a second when it plays at its own speed."""
+    seconds, speed, duty = 0.40, 2.8, 0.34
+    reach = speed * seconds * duty / 2
+    beat = s(t, 2, 0.10)
+    p = stand(
+        move=(0.004 * s(t), 0, -0.030 + 0.015 * beat), hips=(2.0 * s(t, 2), 2.4 * s(t), 3.0 * s(t, 1, 0.25)), chest=(-1.8 * s(t, 2), -1.8 * s(t), -3.0 * s(t, 1, 0.25)),
+        neck=(13 - 2.2 * s(t, 2, 0.2), 0, 1.4 * s(t)), head=(-7 + 2.0 * s(t, 2, 0.45), 2.0 * s(t), 0),
+        ears=(-8 + 11 * s(t, 2, 0.35), 0, 0), tips=(52 + 26 * s(t, 2, 0.42), 34 + 28 * s(t, 2, 0.47)), blade=(0, 0),
+    )
+    blades = []
+    for leg, shift in (("FL", 0.0), ("HR", 0.02), ("FR", 0.5), ("HL", 0.52)):
+        u = (t + shift) % 1.0
+        front = leg[0] == "F"
+        y, z, foot, toes = paw_path(u, reach, 0.092 if front else 0.078, duty, -24 if front else -10, 40 if front else 38)
+        p[leg] = (-0.020, y + (0.012 if front else -0.012), z, foot, toes)
+        if front:
+            blades.append((leg, -23 * math.cos(TAU * (u / duty / 2 if u < duty else 0.5 + (u - duty) / (1 - duty) / 2))))
+    p["blade"] = tuple(v for _, v in sorted(blades))
+    p["tail"] = wag(p["tail"], t, 7, 1, 10)
+    return pant(p, t, 2, 7.0)
+
+
 def reassure(t):
     """Leans its head to you, ears soft, blinks slowly, puts a paw forward."""
     p = sit()
@@ -380,6 +403,7 @@ CLIPS = {  # name: (posture at a time, seconds, does it go round)
     "point": (point, 4.0, True),
     "guide": (guide, 3.6, True),
     "walk": (walk, 0.52, True),
+    "run": (run, 0.40, True),
     "reassure": (reassure, 5.0, True),
     "warn": (warn, 3.0, True),
     "error": (error, 2.4, False),

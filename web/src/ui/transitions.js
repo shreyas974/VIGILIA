@@ -74,7 +74,7 @@
   requestAnimationFrame(() => document.documentElement.classList.add("motion-ok"));
 
   // Theme chosen earlier, or dark when the system asks for it or it is night: before the first paint,
-  // so nothing flashes. Pages with the harbour (<html data-scene>) also get its sky: day, gold or night.
+  // so nothing flashes. Pages with the street (<html data-scene>) also get its sky: day, gold or night.
   // The sun's height over Bengaluru is worked out here because modules load later; the same formula
   // is in environment/sun.js, and a test compares the two.
   const root = document.documentElement;

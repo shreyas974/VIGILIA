@@ -1,7 +1,7 @@
 /**
- * The companion's six animals: otter, dog, cat, rabbit, parrot and owl. Until somebody chooses, it is
- * the otter Deepu (a deepa is a lamp), who keeps watch in the harbour. three/keeper.js shows them in 3D;
- * these drawings are for small places and for devices that cannot. Each is drawn on the same 320 x 285
+ * The companion's six animals: dog, cat, rabbit, otter, parrot and owl. Until somebody chooses, it is
+ * the street dog Deepu (a deepa is a lamp), who walks along with a small lamp on its collar. three/pet.js
+ * shows them in 3D; these drawings are for small places and for devices that cannot. Each is drawn on the same 320 x 285
  * stage with the same named parts (.pet-head, .pet-ear-left/right, .pet-jaw, .pet-tail, .pet-eye), so
  * the listening, thinking, talking and wagging styles work for every one of them.
  *
@@ -18,21 +18,22 @@ export const COLLAR_NAMES = Object.freeze({
   en: { green: "Green", blue: "Blue", red: "Red", gold: "Gold" },
   kn: { green: "ಹಸಿರು", blue: "ನೀಲಿ", red: "ಕೆಂಪು", gold: "ಚಿನ್ನ" },
 });
-export const PETS = Object.freeze(["otter", "dog", "cat", "rabbit", "parrot", "owl"]);
+export const PETS = Object.freeze(["dog", "cat", "rabbit", "otter", "parrot", "owl"]);
+const FIRST = PETS[0];
 export const PET_NAMES = Object.freeze({
   en: { otter: "Otter", dog: "Dog", cat: "Cat", rabbit: "Rabbit", parrot: "Parrot", owl: "Owl" },
   kn: { otter: "ನೀರುನಾಯಿ", dog: "ನಾಯಿ", cat: "ಬೆಕ್ಕು", rabbit: "ಮೊಲ", parrot: "ಗಿಣಿ", owl: "ಗೂಬೆ" },
 });
-/** The otter has a name of its own until somebody gives it another. */
+/** The dog has a name of its own until somebody gives it another. */
 const DEEPU = Object.freeze({ en: "Deepu", kn: "ದೀಪು" });
 
-/** What to call the companion: the name it was given, the otter's own, or "". */
+/** What to call the companion: the name it was given, the dog's own, or "". */
 export function calledName({ pet, name } = companion(), lang = globalThis.document?.documentElement.lang) {
-  return name || (pet === "otter" ? DEEPU[lang === "kn" ? "kn" : "en"] : "");
+  return name || (pet === FIRST ? DEEPU[lang === "kn" ? "kn" : "en"] : "");
 }
 
-/** The companion as three/keeper.js wants it. */
-export function keeperLook({ pet, collar } = companion()) {
+/** The companion as three/world.js wants it. */
+export function companionLook({ pet, collar } = companion()) {
   return { kind: pet, collar: COLLARS[collar][0] };
 }
 
@@ -41,7 +42,7 @@ export function cleanName(name) {
   return String(name ?? "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
 }
 
-/** This device's companion: { pet, name, collar } (the otter with the green scarf by default). */
+/** This device's companion: { pet, name, collar } (the dog with the green collar by default). */
 export function companion() {
   let saved = {};
   try {
@@ -50,7 +51,7 @@ export function companion() {
     /* storage blocked or damaged: the defaults */
   }
   return {
-    pet: PETS.includes(saved.pet) ? saved.pet : "otter",
+    pet: PETS.includes(saved.pet) ? saved.pet : FIRST,
     name: cleanName(saved.name),
     collar: saved.collar in COLLARS ? saved.collar : "green",
   };
@@ -61,7 +62,7 @@ export const currentPet = () => companion().pet;
 /** Change part of the companion, remember it on this device, and redraw it everywhere on the page. */
 export function saveCompanion(change) {
   const next = { ...companion(), ...change };
-  next.pet = PETS.includes(next.pet) ? next.pet : "otter";
+  next.pet = PETS.includes(next.pet) ? next.pet : FIRST;
   next.name = cleanName(next.name);
   next.collar = next.collar in COLLARS ? next.collar : "green";
   try {
@@ -83,7 +84,7 @@ let serial = 0;
 
 /** One pet as an SVG string. `scene` adds the lamp, rings and sparkles of the large view. */
 export function petSvg(kind = currentPet(), { scene = false, className = "guardian-pet", collar = companion().collar } = {}) {
-  const p = LOOKS[PETS.includes(kind) ? kind : "otter"];
+  const p = LOOKS[PETS.includes(kind) ? kind : FIRST];
   const [band, edge] = COLLARS[collar] ?? COLLARS.green;
   const u = `pet${++serial}`;
   const stage = scene

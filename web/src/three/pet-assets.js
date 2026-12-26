@@ -3,8 +3,8 @@
 export const PETS = Object.freeze({
   "dog": {
     "model": {
-      "url": "/3d/pet-dog.a884b6e1.glb.gz",
-      "bytes": 318616
+      "url": "/3d/pet-dog.8cec0427.glb.gz",
+      "bytes": 321361
     },
     "pictures": {
       "black": [

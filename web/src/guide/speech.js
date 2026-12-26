@@ -184,7 +184,8 @@ export function createSpeaker(env, locale, { onSpeaking, onMouth } = {}) {
     get speaking() {
       return speaking;
     },
-    canSpeak: () => Boolean(synth && Utterance && pickVoice(env, locale)) || canUseClips,
+    /** Whether there is a voice; with a text, whether that text can be said (a few prompts are recorded). */
+    canSpeak: (text) => Boolean(synth && Utterance && pickVoice(env, locale)) || (canUseClips && (!text || Boolean(clipFor(text)))),
     speak(text) {
       const voice = synth && Utterance ? pickVoice(env, locale) : null;
       const my = ++token;

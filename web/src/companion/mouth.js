@@ -1,6 +1,6 @@
 /**
- * What is being said aloud right now, for whoever has a mouth to move: the voice puts it here, the keeper in
- * the harbour takes it from here. Only the shapes of the lips and their timing, never what was heard.
+ * What is being said aloud right now, for whoever has a mouth to move: the voice puts it here, the companion in
+ * the street takes it from here. Only the shapes of the lips and their timing, never what was heard.
  */
 const listeners = new Set();
 let said = null;

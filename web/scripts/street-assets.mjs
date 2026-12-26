@@ -5,6 +5,7 @@
 // assets/exports/street/{mesh.json,mesh.bin}   → web/3d/street.<hash>.glb.gz (GLB, meshopt, gzip)
 // assets/exports/street/way.bin                → web/3d/way.<hash>.bin.gz
 // assets/exports/street/web/*.webp             → web/3d/<name>.<hash>.webp
+// assets/exports/street/diya.glb               → web/3d/diya.<hash>.glb.gz (from scripts/street/diya.py)
 // and the list of them all in src/three/street-assets.js. The old files of the same names go.
 
 import { createHash } from "node:crypto";
@@ -14,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { Accessor, Document, NodeIO } from "@gltf-transform/core";
 import { EXTMeshoptCompression, KHRMeshQuantization } from "@gltf-transform/extensions";
-import { reorder } from "@gltf-transform/functions";
+import { meshopt, prune, reorder, weld } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -72,6 +73,12 @@ const glb = await io.writeBinary(doc);
 const street = write("street", "glb.gz", gzipSync(glb, { level: 9 }));
 const way = write("way", "bin.gz", gzipSync(readFileSync(join(from, "way.bin")), { level: 9 }));
 
+// ---- the clay lamp of the contacts
+const lamp = await io.read(join(from, "diya.glb"));
+for (const mesh of lamp.getRoot().listMeshes()) mesh.setExtras({ part: mesh.listPrimitives()[0].getMaterial().getName() });
+await lamp.transform(prune({ keepExtras: true, keepAttributes: true }), weld(), meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8 }));
+const diya = write("diya", "glb.gz", gzipSync(await io.writeBinary(lamp), { level: 9 }));
+
 // ---- the pictures: every one in two sizes
 const pictures = {};
 for (const file of readdirSync(join(from, "web")).filter((f) => f.endsWith(".webp") && !f.endsWith("-half.webp")).sort()) {
@@ -81,11 +88,11 @@ for (const file of readdirSync(join(from, "web")).filter((f) => f.endsWith(".web
 const light = JSON.parse(readFileSync(join(from, "light.json"), "utf8"));
 writeFileSync(manifest, `// Written by scripts/street-assets.mjs: the files of the street in /3d, by content, so browsers can keep them.
 export const STREET = Object.freeze({
-${Object.entries({ mesh: street, way: { ...way, ...light.way }, scale: light.scale, lamps: light.lamps, sun: light.sun }).map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join("\n")}
+${Object.entries({ mesh: street, way: { ...way, ...light.way }, diya, scale: light.scale, lamps: light.lamps, sun: light.sun }).map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join("\n")}
   pictures: {
 ${Object.entries(pictures).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join("\n")}
   },
 });
 `);
 const sum = (i) => Object.values(pictures).reduce((n, p) => n + p[i].bytes, 0);
-console.log(`street: ${Math.round(triangles)} triangles, GLB ${(glb.length / 1024).toFixed(0)} KB, ${(street.bytes / 1024).toFixed(0)} KB packed; way ${(way.bytes / 1024).toFixed(0)} KB; pictures ${(sum(0) / 1024).toFixed(0)} KB large, ${(sum(1) / 1024).toFixed(0)} KB small`);
+console.log(`street: ${Math.round(triangles)} triangles, GLB ${(glb.length / 1024).toFixed(0)} KB, ${(street.bytes / 1024).toFixed(0)} KB packed; way ${(way.bytes / 1024).toFixed(0)} KB; clay lamp ${(diya.bytes / 1024).toFixed(1)} KB; pictures ${(sum(0) / 1024).toFixed(0)} KB large, ${(sum(1) / 1024).toFixed(0)} KB small`);

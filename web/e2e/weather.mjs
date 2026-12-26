@@ -10,9 +10,6 @@ export function weatherService(weather = {}, hour = null) {
       if (weather === null) return route.abort();
       const real = Date.now(), now = hour === null ? real : real + hour * 36e5 - ((real + INDIA) % DAY);
       const midnight = Math.floor((now + INDIA) / DAY) * DAY - INDIA, hour0 = midnight + Math.floor((now - midnight) / 36e5) * 36e5;
-      if (/marine/.test(route.request().url())) {
-        return route.fulfill({ json: { hourly: { time: [...Array(48)].map((_, i) => stamp(midnight + i * 36e5)), sea_level_height_msl: [...Array(48)].map((_, i) => +(0.55 * Math.sin((i / 12.4) * 2 * Math.PI)).toFixed(3)) }, current: { wave_height: 0.6 } } });
-      }
       const current = { time: stamp(now - 6e5), temperature_2m: 24.3, apparent_temperature: 25.9, relative_humidity_2m: 68, precipitation: 0, weather_code: 1, cloud_cover: 25, wind_speed_10m: 3.1, wind_direction_10m: 95, visibility: 20000, is_day: now > midnight + 6.65 * 36e5 && now < midnight + 18.02 * 36e5 ? 1 : 0, ...weather };
       return route.fulfill({ json: {
         current,

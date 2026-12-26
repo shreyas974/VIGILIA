@@ -1,10 +1,9 @@
 /**
- * The harbour behind a page: a still picture at once, then the real scene if this device can draw it.
+ * The street behind a page: a still picture at once, then the real scene if this device can draw it.
  * Also the small controls every moving page needs: pause, time of day, graphics level and, only when the
  * visitor asks for it, live weather. Loads three.js after everything else on the page has been drawn.
  */
 import { at, skyPhase, sunAt, sunTimes } from "../environment/sun.js";
-import { ASSETS } from "../three/assets.js";
 import { GRAPH } from "../three/graph.js";
 import { LEVELS, graphicsChoice, motionPaused, setGraphics, setMotionPaused } from "../three/quality.js";
 import { t } from "../i18n.js";
@@ -54,8 +53,8 @@ const LEVEL_NAMES = { auto: "Automatic", off: "Off (still picture)", low: "Low",
 
 const TALK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 1 0 14 0M12 18v4m-3 0h6"/></svg>';
 
-/** Fetches a scene's modules and models side by side, instead of one import after another. */
-function warm(name, models = []) {
+/** Fetches a scene's modules and large files side by side, instead of one import after another. */
+function warm(name, files = []) {
   const add = (rel, href, as) => {
     if (document.head.querySelector(`link[href="${href}"]`)) return;
     const link = Object.assign(document.createElement("link"), { rel, href });
@@ -63,18 +62,18 @@ function warm(name, models = []) {
     document.head.append(link);
   };
   for (const url of GRAPH[name] ?? []) add("modulepreload", url);
-  for (const model of models) if (ASSETS[model]) add("preload", ASSETS[model].url, "fetch");
+  for (const { url } of files) add("preload", url, "fetch");
 }
 
 /**
- * @param host the `.scene` element · name of the scene in three/ and its models, to fetch them early ·
+ * @param host the `.scene` element · name of the scene in three/ and its large files, to fetch them early ·
  *   open(host, options) loads and starts the scene for this page; it gets
  *   { when, weather, onReady, onLost, most } and returns an object with dispose() and set({ when, weather })
  * @param opened called with that object each time the scene has started · closed called when it has stopped
  * @param weather offer live weather in the controls · talk where the companion is on this page ("#guide")
  * @param real the scene always shows the present hour, and the page itself brings it the weather
  */
-export function mountScene(host, { name, models, open, opened, closed, weather = false, talk = null, real = false } = {}) {
+export function mountScene(host, { name, files, open, opened, closed, weather = false, talk = null, real = false } = {}) {
   let scene = null, opening = false, held = false, tries = 0, live = null, most;
   const root = document.documentElement;
   const moment = () => (real ? new Date() : sceneTime());
@@ -86,7 +85,7 @@ export function mountScene(host, { name, models, open, opened, closed, weather =
   async function start() {
     if (scene || opening || held || graphicsChoice() === "off" || document.hidden) return;
     opening = true;
-    warm(name, typeof models === "function" ? models() : models);
+    warm(name, files?.());
     try {
       const next = await open(host, {
         when: moment(),
@@ -129,21 +128,26 @@ export function mountScene(host, { name, models, open, opened, closed, weather =
   // ---- controls
   const tools = document.createElement("div");
   tools.className = "scene-tools";
-  tools.innerHTML = `${talk ? `<a href="${talk}" data-talk-link>${TALK}</a>` : ""}<button type="button" data-motion></button>
+  tools.innerHTML = `${talk ? `<a href="${talk}" data-talk-link>${TALK}</a>` : ""}<button type="button" data-motion="icon"></button>
    <button type="button" data-view-menu aria-expanded="false" aria-controls="scene-menu">${VIEW}</button>
    <form class="scene-menu" id="scene-menu" hidden>
     ${real ? "" : `<fieldset><legend>Time of day</legend><div class="scene-choices">${Object.entries(TIME_NAMES).map(([id, name]) => `<label><input type="radio" name="time" value="${id}"><span>${name}</span></label>`).join("")}</div></fieldset>`}
     <label class="scene-level"><span>3D graphics</span><select name="level">${LEVELS.map((id) => `<option value="${id}">${LEVEL_NAMES[id]}</option>`).join("")}</select></label>
+    <button type="button" class="scene-still" data-motion="words"></button>
     ${weather ? '<div class="scene-weather"><button type="button" class="sm" data-weather>Show today’s weather in Bengaluru</button><p class="small" data-weather-note>Asks Open-Meteo for the city’s weather. Your location is not sent.</p></div>' : ""}
-    <p class="small">${real ? "The harbour is a drawing, not a real place. Its light, sky and water follow the weather readings on the overview." : "The harbour is a drawing, not a real place. Its light follows the real sun over Bengaluru."}</p>
+    <p class="small">${real ? "This street is a model, not a real place. Its light and sky follow the hour and the weather readings on the overview." : "This street is a model, not a real place. Its light follows the real sun over Bengaluru."}</p>
    </form>`;
-  const motion = tools.querySelector("[data-motion]"), menuButton = tools.querySelector("[data-view-menu]"), menu = tools.querySelector(".scene-menu");
+  const motions = tools.querySelectorAll("[data-motion]"), menuButton = tools.querySelector("[data-view-menu]"), menu = tools.querySelector(".scene-menu");
   function labels() {
     const paused = motionPaused();
-    motion.innerHTML = paused ? PLAY : PAUSE;
-    motion.setAttribute("aria-label", t(paused ? "Play motion" : "Pause motion"));
-    motion.title = motion.getAttribute("aria-label");
-    motion.hidden = graphicsChoice() === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches; // already still
+    for (const motion of motions) {
+      const words = t(paused ? "Play motion" : "Pause motion");
+      motion.innerHTML = paused ? PLAY : PAUSE;
+      motion.hidden = graphicsChoice() === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches; // already still
+      if (motion.dataset.motion === "words") motion.append(words);
+      else motion.title = words;
+      motion.setAttribute("aria-label", words);
+    }
     const talkLink = tools.querySelector("[data-talk-link]");
     if (talkLink) {
       talkLink.setAttribute("aria-label", t("Talk to the companion"));
@@ -154,7 +158,7 @@ export function mountScene(host, { name, models, open, opened, closed, weather =
     if (!real) menu.elements.time.value = pickedTime();
     menu.elements.level.value = graphicsChoice();
   }
-  motion.onclick = () => {
+  for (const motion of motions) motion.onclick = () => {
     setMotionPaused(!motionPaused());
     labels();
   };
@@ -187,7 +191,7 @@ export function mountScene(host, { name, models, open, opened, closed, weather =
       const note = tools.querySelector("[data-weather-note]");
       const [{ SOURCE, loadWeather }, { skyWords }] = await Promise.all([import("../environment/weather.js"), import("../companion/facts.js")]);
       live = await loadWeather();
-      note.replaceChildren(live ? `${t("Bengaluru")}: ${Math.round(live.sky.temperature)} °C, ${skyWords(live.sky.code, root.lang)}. ` : t("The weather could not be loaded. The harbour keeps its ordinary sky."));
+      note.replaceChildren(live ? `${t("Bengaluru")}: ${Math.round(live.sky.temperature)} °C, ${skyWords(live.sky.code, root.lang)}. ` : t("The weather could not be loaded. The street keeps its ordinary sky."));
       if (live) note.append(Object.assign(document.createElement("a"), { href: SOURCE.url, textContent: SOURCE.name, target: "_blank", rel: "noopener noreferrer" }), ` (${SOURCE.licence})`);
       ask.hidden = Boolean(live);
       ask.disabled = false;

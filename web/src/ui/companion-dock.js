@@ -323,7 +323,7 @@ export function attachCompanionReactions({ host, petContainer, liveNode = null, 
   function render() {
     const mood = visualMood(state);
     host.dataset.mood = mood;
-    if (mood !== shown) dispatchEvent(new CustomEvent("vigilia:pet-mood", { detail: (shown = mood) })); // the keeper in the harbour does the same
+    if (mood !== shown) dispatchEvent(new CustomEvent("vigilia:pet-mood", { detail: (shown = mood) })); // the companion in the street does the same
     host.dataset.sway = state.sway;
     host.dataset.night = state.night ? "true" : "false";
     host.classList.toggle("is-walk-active", state.walkActive);
@@ -509,7 +509,7 @@ const CLOSE_SVG =
 let dockMounted = false;
 
 /**
- * Mount the round companion in the corner and the panel it opens. ui/place.js puts the harbour's picture
+ * Mount the round companion in the corner and the panel it opens. ui/place.js puts the street's picture
  * into it (`art`) while the band at the top of the page is out of sight; without 3D it shows the drawn pet.
  * Not on the overview and the companion's own page, where the companion already stands in the picture.
  */
@@ -576,7 +576,7 @@ export function mountCompanionDock({ page = "" } = {}) {
 
   function renderPet() {
     const { pet, collar } = companion();
-    artHost.querySelector("svg")?.remove(); // the canvas of the harbour may be in here as well
+    artHost.querySelector("svg")?.remove(); // the canvas of the street may be in here as well
     artHost.insertAdjacentHTML("afterbegin", petSvg(pet, { collar, className: "pet-dock-svg" }));
     nameEl.textContent = calledName() || (lang() === "kn" ? "ಎಐ ಸಹಚರ" : "AI Companion");
   }

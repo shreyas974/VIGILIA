@@ -8,12 +8,12 @@ import { TOPICS, answer, clock, factRows, readingAge, walkingAdvice } from "../s
 const MINUTE = 60000, HOUR = 60 * MINUTE;
 const NOW = Date.parse("2026-12-26T16:40:00+05:30");
 const SKY = { at: NOW - 10 * MINUTE, temperature: 26.4, code: 2, feels: 28.3, humidity: 61, rain: 0, cloud: 0.4, wind: 3, windFrom: 90, visibility: 20, day: true, next: [1, 2, 3].map((h) => ({ at: NOW + h * HOUR, chance: 10 * h + 15, rain: 0, code: 2, temperature: 25 })), sunset: NOW + 1.35 * HOUR, sunrise: null };
-const LIVE = { got: NOW, stale: false, sky: SKY, tide: { now: -0.31, rising: true, turn: { kind: "high", at: NOW + 3 * HOUR, level: 0.4 }, wave: 0.6, place: "Mangaluru", at: NOW } };
+const LIVE = { got: NOW, stale: false, sky: SKY };
 const KANNADA = /[ಀ-೿]/;
 const value = (rows, id) => rows.find((r) => r.id === id).value;
 
 test("the same rows, in the same order, whatever is known", () => {
-  const ids = ["weather", "rain", "wind", "light", "sea", "contacts", "connection"];
+  const ids = ["weather", "rain", "wind", "light", "contacts", "connection"];
   for (const lang of ["en", "kn"]) {
     for (const state of [{ live: LIVE, contacts: { accepted: 2, pending: 1 } }, { live: null, contacts: null, online: false }, { live: undefined }, { live: null, allowed: false }]) {
       const rows = factRows({ now: NOW, ...state }, lang);
@@ -29,18 +29,10 @@ test("the same rows, in the same order, whatever is known", () => {
 
 test("without a reading there is no number, only the reason", () => {
   const missing = factRows({ live: null, contacts: null, now: NOW });
-  for (const id of ["weather", "rain", "wind", "sea", "contacts"]) assert.equal(value(missing, id), "Not available right now");
+  for (const id of ["weather", "rain", "wind", "contacts"]) assert.equal(value(missing, id), "Not available right now");
   assert.equal(value(factRows({ live: undefined, now: NOW }), "weather"), "Loading…");
-  assert.equal(value(factRows({ live: null, allowed: false, now: NOW }), "sea"), "Switched off in Settings");
-  assert.equal(value(factRows({ live: { ...LIVE, tide: null }, now: NOW }), "sea"), "Not available right now");
+  assert.equal(value(factRows({ live: null, allowed: false, now: NOW }), "weather"), "Switched off in Settings");
   assert.match(value(factRows({ live: LIVE, now: NOW }), "weather"), /^26 °C, partly cloudy$/);
-  assert.match(value(factRows({ live: LIVE, now: NOW }), "sea"), /^−0\.31 m, rising$/);
-});
-
-test("the sea level always says that it is a model value and not for boats", () => {
-  assert.match(factRows({ live: LIVE, now: NOW }).find((r) => r.id === "sea").note, /model value\. Not for boats/);
-  assert.match(answer("sea", { live: LIVE, now: NOW }), /model value\. Do not use it for boats/);
-  assert.match(answer("sea", { live: LIVE, now: NOW }, "kn"), /ಮಾದರಿಯ ಅಂದಾಜು/);
 });
 
 test("offline it says that 112 still works", () => {

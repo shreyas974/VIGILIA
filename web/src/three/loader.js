@@ -5,7 +5,6 @@
  * end throws them away.
  */
 import { GLTFLoader, MeshoptDecoder } from "/vendor/three/three.js";
-import { ASSETS } from "./assets.js";
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const files = new Map();
@@ -42,14 +41,3 @@ export function fetchFile(file, onBytes) {
 
 /** A fresh glTF from unpacked bytes. */
 export const readModel = (bytes) => loader.parseAsync(bytes, "");
-
-/** A fresh glTF of one model from the list in assets.js. */
-export const loadModel = async (name) => readModel(await fetchFile(ASSETS[name]));
-
-/** Fetches several models side by side, with one progress value from 0 to 1. */
-export function fetchModels(names, onProgress) {
-  const total = names.reduce((sum, name) => sum + ASSETS[name].bytes, 0);
-  let have = 0;
-  const bytes = (count) => onProgress?.(Math.min(1, (have += count) / total));
-  return Promise.all(names.map((name) => fetchFile(ASSETS[name], bytes)));
-}

@@ -154,7 +154,7 @@ export function mountAssistant({ page, firebaseApp, local }) {
     ${aiBlock}
     </div>`;
   const inlineSlot = page === "home"
-    ? document.querySelector(".walk-home [data-guide-entry]")
+    ? document.querySelector("#stop-talk [data-guide-entry]")
     : page === "companion"
       ? document.querySelector(".companion-workspace [data-guide-entry]")
       : null;
@@ -172,7 +172,15 @@ export function mountAssistant({ page, firebaseApp, local }) {
     launcher.classList.add("open");
   } else document.body.append(panel);
   const guide = mountGuide(panel.querySelector(".guide-host"), { mode: "app", page, onCommand: runVoiceTool, voiceFirst: Boolean(inlineSlot) });
-  if (inlineSlot) guide.startOnEntry();
+  if (page === "home" && inlineSlot) {
+    // on the overview it is one stop of many: it may listen once somebody has come there by themself
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.at(-1).isIntersecting || "touring" in document.body.dataset) return;
+      seen.disconnect();
+      guide.startOnEntry();
+    }, { threshold: 0.4 });
+    seen.observe(panel);
+  } else if (inlineSlot) guide.startOnEntry();
   function runVoiceTool(id) {
     // This code never forwards a spoken phrase to the optional typed AI.
     if (id === "close") { open(false); return true; }

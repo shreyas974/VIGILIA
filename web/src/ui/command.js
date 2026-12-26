@@ -1,162 +1,184 @@
 /**
- * The page side of the command centre on the overview: what is true right now, in words and numbers, the
- * walk signal, the labels that stand at things in the harbour, and the harbour itself behind it all.
- * The words are complete without the harbour. Both show what companion/readings.js knows.
+ * The overview: the companion leads along a street, and each stop shows one thing VIGILIA does. This is
+ * the page side of it: the words that change (the greeting, what is true right now, the last walks), the
+ * tour (ui/tour.js) and the street behind it (ui/living.js). The cards are complete without the street,
+ * and both show what companion/readings.js knows.
  */
-import { factRows, readingAge, walkingAdvice } from "../companion/facts.js";
+import { clock, factRows, readingAge, walkingAdvice } from "../companion/facts.js";
 import { readings } from "../companion/readings.js";
 import { SOURCE } from "../environment/weather.js";
-import { mountHarbour } from "./living.js";
+import { motionAllowed } from "../three/quality.js";
+import { mountStreet } from "./living.js";
 import { calledName } from "./pets.js";
-import { mountSpots } from "./spots.js";
 import { esc, icon } from "./shell.js";
+import { STEPS } from "./signals.js";
+import { mountTour, toured } from "./tour.js";
 
 const MINUTE = 60000;
 const TEXT = {
   en: {
-    title: "Right now in Bengaluru", source: "Weather and sea level:",
+    title: (name) => (name ? `Walk with me, ${name}` : "Walk with me"),
+    first: (pet) => `${pet ? `I’m ${pet}. ` : ""}This street is your dashboard. Every stop shows one thing VIGILIA can do for you, and the last stop is your door.`,
+    again: "Everything is where you left it. Start a walk, or come along the street with me again.",
+    now: "Right now in Bengaluru", source: "Weather:",
     fine: "Good weather for a walk", care: "Take care on a walk now", wait: "Better to wait", none: "Look outside before you go",
-    walk: "Start a walk", contacts: "Contacts", nearby: "Nearby help", activity: "Activity", settings: "Settings",
-    talk: (name) => (name ? `Talk to ${name}` : "Talk"), places: "Places in the harbour",
   },
   kn: {
-    title: "ಬೆಂಗಳೂರಿನಲ್ಲಿ ಈಗ", source: "ಹವಾಮಾನ ಮತ್ತು ಸಮುದ್ರ ಮಟ್ಟ:",
+    title: (name) => (name ? `ನನ್ನ ಜೊತೆ ಬನ್ನಿ, ${name}` : "ನನ್ನ ಜೊತೆ ಬನ್ನಿ"),
+    first: (pet) => `${pet ? `ನಾನು ${pet}. ` : ""}ಈ ಬೀದಿಯೇ ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್. ಪ್ರತಿ ನಿಲ್ದಾಣವೂ VIGILIA ನಿಮಗಾಗಿ ಮಾಡುವ ಒಂದು ಕೆಲಸ ತೋರಿಸುತ್ತದೆ. ಕೊನೆಯ ನಿಲ್ದಾಣ ನಿಮ್ಮ ಮನೆ ಬಾಗಿಲು.`,
+    again: "ಎಲ್ಲವೂ ಇದ್ದ ಜಾಗದಲ್ಲೇ ಇದೆ. ನಡಿಗೆ ಆರಂಭಿಸಿ, ಅಥವಾ ಮತ್ತೆ ನನ್ನ ಜೊತೆ ಬೀದಿಯಲ್ಲಿ ಬನ್ನಿ.",
+    now: "ಬೆಂಗಳೂರಿನಲ್ಲಿ ಈಗ", source: "ಹವಾಮಾನ:",
     fine: "ನಡೆಯಲು ಒಳ್ಳೆಯ ಹವಾಮಾನ", care: "ಈಗ ಎಚ್ಚರಿಕೆಯಿಂದ ನಡೆಯಿರಿ", wait: "ಸ್ವಲ್ಪ ಕಾಯುವುದು ಒಳ್ಳೆಯದು", none: "ಹೊರಡುವ ಮೊದಲು ಹೊರಗೆ ನೋಡಿ",
-    walk: "ನಡಿಗೆ ಆರಂಭಿಸಿ", contacts: "ಸಂಪರ್ಕಗಳು", nearby: "ಹತ್ತಿರದ ಸಹಾಯ", activity: "ಚಟುವಟಿಕೆ", settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
-    talk: (name) => (name ? `${name} ಜೊತೆ ಮಾತನಾಡಿ` : "ಮಾತನಾಡಿ"), places: "ಬಂದರಿನ ಸ್ಥಳಗಳು",
   },
 };
-/** The labels: where they lead and their icon. */
-const PLACES = { walk: ["/session", "walk"], contacts: ["/contacts", "contacts"], nearby: ["/nearby", "nearby"], activity: ["/activity", "activity"], settings: ["/settings", "settings"] };
-/** The same three shapes as the lamps of the signal mast: circle, triangle, octagon. */
+/** Three shapes and three colours, so that the advice can be told apart without the colour. */
 const SHAPE = {
   fine: '<circle cx="12" cy="12" r="9"/>',
   care: '<path d="M12 3.2 21.6 20H2.4z"/>',
   wait: '<path d="M8.1 2.6h7.8l5.5 5.5v7.8l-5.5 5.5H8.1l-5.5-5.5V8.1z"/>',
   none: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>',
 };
-/** Things in the harbour that stand for a reading. */
-const READING = { signal: "walk-now", vane: "wind", weather: "weather", tide: "sea", light: "connection" };
+/** Milliseconds each row of these stops is shown in the street, when somebody comes there. */
+const SHOWN = { notice: 1700, levels: 1300 };
+const CAME = "vigiliaCameIn", FAR = [0.7, 17];
 const lang = () => (document.documentElement.lang === "kn" ? "kn" : "en");
 
-/** Fills #now and #walk-now and labels the harbour. begin() starts it, once somebody is signed in. */
-export function mountCommand() {
-  const $ = (s) => document.querySelector(s);
-  const now = $("#now"), walk = $("#walk-now"), layer = $("#spots"), first = $(".command"), levels = $(".levels");
-  let scene = null, row = -1;
+/** The part of a name to call somebody by, or "" when there is only an address. */
+export function firstName(name) {
+  const text = String(name ?? "").trim();
+  return text.includes("@") ? "" : (text.split(/\s+/)[0] ?? "").slice(0, 24);
+}
 
-  // ---- in words
+/** Draws the page. begin() opens the street, once somebody is signed in. */
+export function mountCommand() {
+  const $ = (s) => document.querySelector(s), main = $("#main"), now = $("#now"), walk = $("#walk-now");
+  const known = toured(); // before this visit
+  let name = "", scene = null, street = null, playing = false;
+  for (const el of main.querySelectorAll("[data-icon]")) el.innerHTML = icon(el.dataset.icon);
+
+  // ---- the words that change
+  function greet() {
+    const w = TEXT[lang()];
+    $("#t-now").textContent = w.title(name);
+    $("#hello").textContent = known ? w.again : w.first(calledName());
+  }
   function words() {
     const l = lang(), w = TEXT[l], at = Date.now(), state = readings.now;
     const counted = state.contacts && { accepted: state.contacts.filter((c) => c.accepted).length, pending: state.contacts.filter((c) => !c.accepted).length };
-    const rows = factRows({ ...state, contacts: counted, now: at }, l);
-    $("#now-title").textContent = w.title;
+    $("#now-title").textContent = w.now;
     $("#now-age").textContent = readingAge(state.live, l);
-    now.querySelector("dl").innerHTML = rows.map((r) => `<div data-reading="${r.id}"><dt>${esc(r.label)}</dt><dd><b>${esc(r.value)}</b>${r.note ? `<span>${esc(r.note)}</span>` : ""}</dd></div>`).join("");
+    now.querySelector("dl").innerHTML = factRows({ ...state, contacts: counted, now: at }, l).map((r) => `<div data-reading="${r.id}"><dt>${esc(r.label)}</dt><dd><b>${esc(r.value)}</b>${r.note ? `<span>${esc(r.note)}</span>` : ""}</dd></div>`).join("");
     $("#now-source").innerHTML = `${esc(w.source)} <a href="${SOURCE.url}" target="_blank" rel="noopener noreferrer">${SOURCE.name}</a> (<a href="${SOURCE.licenceUrl}" target="_blank" rel="noopener noreferrer">${SOURCE.licence}</a>)`;
     const { care, lines } = walkingAdvice(state.live ?? null, at, l);
     walk.dataset.care = care ?? "none";
     walk.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SHAPE[care ?? "none"]}</svg><p><b>${esc(w[care ?? "none"])}</b>${lines.filter((line) => line !== `${w[care]}.`).slice(0, 2).map((line) => ` <span>${esc(line)}</span>`).join("")}</p>`;
     walk.hidden = false;
-    scene?.world.measure(); // longer words leave the harbour less room
-  }
-  /** Each label stays hidden until the harbour has said where it belongs. */
-  function labels() {
-    const w = TEXT[lang()];
-    layer.setAttribute("aria-label", w.places);
-    layer.innerHTML = `<button type="button" class="is-hidden" data-spot="talk">${icon("mic")}<span>${esc(w.talk(calledName()))}</span></button>${Object.entries(PLACES).map(([id, [href, ic]]) => `<a href="${href}" class="is-hidden" data-spot="${id}">${icon(ic)}<span>${esc(w[id])}</span></a>`).join("")}`;
-    spots.measure();
+    scene?.measure(); // a longer card leaves the street less room
   }
 
-  // ---- the harbour
-  /** The part of the first screen that nothing covers. */
-  function area() {
-    const open = first.querySelector(".command-view").getBoundingClientRect(), top = scrollY + open.top;
-    return { left: open.left + 4, right: open.right - 4, top: top + 4, bottom: top + open.height };
+  // ---- the five signals and the five steps: the row and its thing in the street belong together
+  const rows = Object.fromEntries(Object.keys(SHOWN).map((place) => [place, [...main.querySelectorAll(`[data-lights="${place}"] > li`)]]));
+  let showing = 0;
+  function light(place, index) {
+    rows[place].forEach((row, i) => row.classList.toggle("is-lit", index >= 0 && (place === "levels" ? i <= index : i === index)));
+    if (place === "levels") scene?.read(index);
+    else scene?.signal(index);
   }
-  /** The same for the camera, with a margin for the labels above and beside what they name. */
-  const room = () => {
-    const { left, right, top, bottom } = area();
-    return right - left < 160 || bottom - top < 160 ? null : { x: left + 48, y: top + 40, w: right - left - 84, h: bottom - top - 52 };
-  };
-  const tools = () => {
-    const box = first.querySelector(".scene-tools")?.getBoundingClientRect();
-    return box ? [{ x: box.left, y: scrollY + box.top, w: box.width, h: box.height }] : [];
-  };
-  const spots = mountSpots(layer, { area, keep: { weather: [52, 4, 48], signal: [36, 4, 100] }, taken: tools });
-  const point = (id) => {
-    const target = id === "walk-now" ? walk : now.querySelector(`[data-reading="${id}"]`);
-    if (!target) return;
-    target.classList.remove("is-asked");
-    void target.offsetWidth; // starts the highlight again
-    target.classList.add("is-asked");
-  };
-  /** Someone touched a thing in the harbour: go where its label goes, or show its reading. */
-  function touched(kind) {
-    const label = { keeper: "talk", signpost: "nearby", logbook: "activity", compass: "settings", lantern: "walk", boat: "contacts" }[kind];
-    if (label) layer.querySelector(`[data-spot="${label}"]`)?.click();
-    else if (READING[kind]) point(READING[kind]);
-    return Boolean(label);
+  /** One after another, once, for whoever has just come to the stop. */
+  function through(place, index = 0) {
+    clearTimeout(showing);
+    if (!SHOWN[place] || !scene || !motionAllowed()) return;
+    showing = setTimeout(() => {
+      light(place, index);
+      showing = setTimeout(() => (index < 4 ? through(place, index + 1) : light(place, -1)), SHOWN[place]);
+    }, index ? 0 : 900);
   }
-  layer.addEventListener("click", (event) => {
-    if (event.target.closest('[data-spot="talk"]')) document.querySelector("[data-open-guide]")?.click();
+  for (const [place, list] of Object.entries(rows)) {
+    const over = (index) => {
+      clearTimeout(showing);
+      light(place, index);
+    };
+    list.forEach((row, i) => {
+      row.addEventListener("pointerenter", () => over(i));
+      row.addEventListener("click", () => over(i)); // a tap: there is nothing to point with
+    });
+    list[0].parentElement.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && over(-1));
+  }
+
+  // ---- the tour, and the street
+  const tour = mountTour(main, {
+    entered(place) {
+      $(".scene").dataset.still = place;
+      for (const other of Object.keys(SHOWN)) light(other, -1);
+      through(place);
+    },
+    lead: (place) => scene?.lead(place),
+    lips: (shapes) => scene?.say(shapes),
+    playing: (on) => (playing = on),
   });
-  const begin = () => {
-    mountHarbour($(".scene"), {
-      room,
-      touched,
-      track: spots.track,
+  /** On the first look of a visit the companion comes running; otherwise it is there. */
+  function from() {
+    try {
+      if (sessionStorage.getItem(CAME)) return null;
+      sessionStorage.setItem(CAME, "yes");
+    } catch {
+      return null;
+    }
+    return tour.place === "now" ? FAR : null;
+  }
+  function begin() {
+    street ??= mountStreet($(".scene"), {
+      sections: tour.stops,
+      from,
+      touched: (thing) => thing !== "pet" && tour.go(thing),
       opened(next) {
         scene = next;
-        scene.read(row);
-        look();
+        through(tour.place);
       },
       closed: () => (scene = null),
     });
-  };
-
-  /** Which part of the page is being read decides where the harbour is seen from. */
-  let queued = 0;
-  function look() {
-    queued = 0;
-    const height = innerHeight, steps = levels.getBoundingClientRect();
-    const place = first.getBoundingClientRect().bottom > height * 0.42 ? "command" : steps.top < height * 0.8 ? "lamps" : "below";
-    const lit = place === "lamps" ? Math.min(4, Math.max(0, Math.floor(((height * 0.86 - steps.top) / Math.max(1, steps.height * 0.9)) * 5))) : -1;
-    if (hovered < 0) read(lit);
-    scene?.look(place);
   }
-  const read = (index) => {
-    if (index === row) return;
-    row = index;
-    levels.querySelectorAll(".step").forEach((step, i) => step.classList.toggle("is-lit", i <= row));
-    scene?.read(row);
-  };
-  let hovered = -1;
-  levels.querySelectorAll(".step").forEach((step, i) => {
-    step.addEventListener("pointerenter", () => read((hovered = i)));
-    step.addEventListener("pointerleave", () => {
-      hovered = -1;
-      look();
-    });
-  });
-  const later = () => {
-    queued ||= requestAnimationFrame(look);
-  };
-  addEventListener("scroll", later, { passive: true });
-  addEventListener("resize", () => {
-    spots.measure();
-    later();
-  });
 
-  labels();
+  // ---- the last walks
+  let walks;
+  function drawWalks() {
+    if (walks === undefined) return;
+    const l = lang(), day = new Intl.DateTimeFormat(l === "kn" ? "kn-IN" : "en-IN", { day: "numeric", month: "short" });
+    $("#walks").innerHTML = walks === null ? '<li><span class="small muted">Your walks could not be loaded right now.</span></li>'
+      : !walks.length ? '<li><span class="small muted">No saved walks yet.</span></li>'
+        : walks.map((w) => `<li><span class="person"><span class="tag${w.level >= 2 ? ` l${w.level}` : ""}">L${w.level}</span><span><b>${esc(STEPS[w.level][1])}</b><span class="tiny muted"><span translate="no">${esc(day.format(w.at))}, ${esc(clock(+w.at, l))}</span> · <span>${w.minutes} min</span></span></span></span></li>`).join("");
+    if (walks?.length) $("#walks-say").textContent = "The lamps behind me show how far your last walk went. Every step I took is written down with its reason.";
+  }
+
+  const first = known ? $("#walk-first") : $("#stop-now [data-tour-play]"); // what somebody most likely wants
+  for (const button of [$("#walk-first"), $("#stop-now [data-tour-play]")]) button.classList.toggle("primary", button === first);
+  if (known) first.parentElement.prepend(first);
+  greet();
   words();
   readings.on(words);
   setInterval(() => document.hidden || words(), MINUTE);
   addEventListener("vigilia:language", () => {
-    labels();
+    greet();
     words();
+    drawWalks();
   });
-  addEventListener("vigilia:pet", labels);
-  document.fonts?.ready.then(() => spots.measure());
-  return { begin };
+  addEventListener("vigilia:pet", greet);
+
+  return {
+    begin,
+    /** Somebody's own name, once the profile has been read. */
+    called(next) {
+      name = firstName(next);
+      greet();
+    },
+    /** The last saved walks, newest first: [{ level, at, minutes }], or null when they could not be read. */
+    walked(list) {
+      walks = list;
+      drawWalks();
+      street?.lastWalk(list?.length ? list[0].level : null);
+      scene?.measure();
+    },
+    /** Something more important has come up. */
+    interrupt: () => playing && tour.stop(),
+  };
 }

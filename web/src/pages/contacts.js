@@ -102,7 +102,7 @@ if ("Notification" in globalThis && Notification.permission === "default") {
 
 const NOT_LOADED = '<li class="muted">Your contacts could not be loaded right now. They will appear here when you are back online.</li>';
 watchContacts(user.uid, (list, { known }) => {
-  readings.set({ contacts: known ? list : null }); // a boat in the harbour for each of them
+  readings.set({ contacts: known ? list : null }); // a lamp on the wall for each of them
   if (!known) {
     $("#list").innerHTML = NOT_LOADED;
     return;

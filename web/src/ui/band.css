@@ -1,10 +1,10 @@
-/* The signed-in pages other than the overview: a band of harbour behind the heading, calm paper below it.
+/* The signed-in pages other than the overview: a band of street behind the heading, calm paper below it.
    The band belongs to the page and scrolls away with it; then its picture moves into the round companion. */
 
 .has-band { background: var(--sky); --band: 344px; }
 .scene.band { position: absolute; inset: 0 0 auto; height: var(--band); }
-/* its lower edge is the edge of the water */
-.scene.band::after { content: ""; position: absolute; inset: auto 0 -1px; height: 28px; background: var(--sky); -webkit-mask: url("/img/edge.svg") 0 100% / 520px 28px repeat-x; mask: url("/img/edge.svg") 0 100% / 520px 28px repeat-x; }
+/* it ends at a painted kerb, like the footpaths of the street */
+.scene.band::after { content: ""; position: absolute; inset: auto 0 0; height: 8px; background: repeating-linear-gradient(90deg, #25241f 0 56px, #cfc293 56px 112px); }
 .has-band.no-band .scene.band { display: none; }
 .has-band.no-band .band-slot { display: none; }
 
@@ -12,11 +12,13 @@
 .has-band .workspace-heading { width: fit-content; max-width: min(100%, 30rem); min-width: 20rem; margin: 0; padding: 20px 24px; border: 1px solid var(--deck-line); border-radius: 18px; background: var(--deck); box-shadow: 0 24px 48px -28px rgb(10 20 16 / 0.5); }
 .has-band .workspace-heading h1 { font-size: 1.75rem; }
 html[lang="kn"] .has-band .workspace-heading h1 { font-size: 1.5rem; line-height: 1.35; letter-spacing: 0; }
+.next-stop { flex: 0 0 100%; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--divider); font-size: var(--text-sm); color: var(--ink-2); }
+.next-stop a { display: inline-flex; align-items: center; min-height: 28px; margin-left: 4px; font-weight: 500; color: var(--blue-link); }
 .has-band .page-head { overflow: visible; }
 /* the space beside and under it is the view, unless an open help request has taken the top of the page */
 .has-band main > section { position: relative; }
-.has-band:not(.no-band) .workspace-heading:has(+ .band-slot) { margin-bottom: max(0px, var(--band) - 104px - 132px - 28px); }
-.has-band:not(.no-band) .inbox-panel:not([hidden]) ~ section > .workspace-heading { margin-bottom: 0; }
+.has-band:not(.no-band) .band-head { min-height: calc(var(--band) - 104px + 24px); }
+.has-band:not(.no-band) .inbox-panel:not([hidden]) ~ section > .band-head { min-height: 0; }
 .has-band.no-band .workspace-heading { width: auto; max-width: none; padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; box-shadow: none; }
 
 .has-band .content .band-slot { position: absolute; z-index: 3; top: 0; right: 0; }
@@ -41,54 +43,8 @@ html[lang="kn"] .has-band .workspace-heading h1 { font-size: 1.5rem; line-height
   /* the view comes first, then the heading over its lower edge */
   .has-band { --view: calc(var(--band) - 76px - 64px); }
   .has-band:not(.no-band) main:not(:has(> .inbox-panel:not([hidden]))) { padding-top: var(--view); }
-  .has-band:not(.no-band) .workspace-heading:has(+ .band-slot) { margin-bottom: 0; }
+  .has-band:not(.no-band) .band-head { min-height: 0; }
   .has-band .content .band-slot { top: calc(-1 * var(--view)); }
-  .has-band .inbox-panel:not([hidden]) ~ section > .band-slot { position: relative; inset: auto; justify-self: end; }
+  .has-band .inbox-panel:not([hidden]) ~ section .band-slot { position: relative; inset: auto; justify-self: end; }
   .pet-dock-btn:has(.is-live) { width: 64px; height: 64px; min-height: 64px; padding: 3px; }
-}
-
-/* ---------- The still pictures (scripts/stills.mjs) ---------- */
-.scene[data-still="contacts"] { background-image: url("/img/harbour/contacts-day-wide.webp"); }
-:root[data-sky="gold"] .scene[data-still="contacts"] { background-image: url("/img/harbour/contacts-gold-wide.webp"); }
-:root[data-sky="night"] .scene[data-still="contacts"] { background-image: url("/img/harbour/contacts-night-wide.webp"); }
-.scene[data-still="activity"] { background-image: url("/img/harbour/activity-day-wide.webp"); }
-:root[data-sky="gold"] .scene[data-still="activity"] { background-image: url("/img/harbour/activity-gold-wide.webp"); }
-:root[data-sky="night"] .scene[data-still="activity"] { background-image: url("/img/harbour/activity-night-wide.webp"); }
-.scene[data-still="nearby"] { background-image: url("/img/harbour/nearby-day-wide.webp"); }
-:root[data-sky="gold"] .scene[data-still="nearby"] { background-image: url("/img/harbour/nearby-gold-wide.webp"); }
-:root[data-sky="night"] .scene[data-still="nearby"] { background-image: url("/img/harbour/nearby-night-wide.webp"); }
-.scene[data-still="settings"] { background-image: url("/img/harbour/settings-day-wide.webp"); }
-:root[data-sky="gold"] .scene[data-still="settings"] { background-image: url("/img/harbour/settings-gold-wide.webp"); }
-:root[data-sky="night"] .scene[data-still="settings"] { background-image: url("/img/harbour/settings-night-wide.webp"); }
-.scene[data-still="session"] { background-image: url("/img/harbour/session-day-wide.webp"); }
-:root[data-sky="gold"] .scene[data-still="session"] { background-image: url("/img/harbour/session-gold-wide.webp"); }
-:root[data-sky="night"] .scene[data-still="session"] { background-image: url("/img/harbour/session-night-wide.webp"); }
-.scene[data-still="research"] { background-image: url("/img/harbour/research-day-wide.webp"); }
-:root[data-sky="gold"] .scene[data-still="research"] { background-image: url("/img/harbour/research-gold-wide.webp"); }
-:root[data-sky="night"] .scene[data-still="research"] { background-image: url("/img/harbour/research-night-wide.webp"); }
-.scene[data-still="help"] { background-image: url("/img/harbour/help-day-wide.webp"); }
-:root[data-sky="gold"] .scene[data-still="help"] { background-image: url("/img/harbour/help-gold-wide.webp"); }
-:root[data-sky="night"] .scene[data-still="help"] { background-image: url("/img/harbour/help-night-wide.webp"); }
-@media (max-width: 600px) {
-  .scene[data-still="contacts"] { background-image: url("/img/harbour/contacts-day-tall.webp"); }
-  :root[data-sky="gold"] .scene[data-still="contacts"] { background-image: url("/img/harbour/contacts-gold-tall.webp"); }
-  :root[data-sky="night"] .scene[data-still="contacts"] { background-image: url("/img/harbour/contacts-night-tall.webp"); }
-  .scene[data-still="activity"] { background-image: url("/img/harbour/activity-day-tall.webp"); }
-  :root[data-sky="gold"] .scene[data-still="activity"] { background-image: url("/img/harbour/activity-gold-tall.webp"); }
-  :root[data-sky="night"] .scene[data-still="activity"] { background-image: url("/img/harbour/activity-night-tall.webp"); }
-  .scene[data-still="nearby"] { background-image: url("/img/harbour/nearby-day-tall.webp"); }
-  :root[data-sky="gold"] .scene[data-still="nearby"] { background-image: url("/img/harbour/nearby-gold-tall.webp"); }
-  :root[data-sky="night"] .scene[data-still="nearby"] { background-image: url("/img/harbour/nearby-night-tall.webp"); }
-  .scene[data-still="settings"] { background-image: url("/img/harbour/settings-day-tall.webp"); }
-  :root[data-sky="gold"] .scene[data-still="settings"] { background-image: url("/img/harbour/settings-gold-tall.webp"); }
-  :root[data-sky="night"] .scene[data-still="settings"] { background-image: url("/img/harbour/settings-night-tall.webp"); }
-  .scene[data-still="session"] { background-image: url("/img/harbour/session-day-tall.webp"); }
-  :root[data-sky="gold"] .scene[data-still="session"] { background-image: url("/img/harbour/session-gold-tall.webp"); }
-  :root[data-sky="night"] .scene[data-still="session"] { background-image: url("/img/harbour/session-night-tall.webp"); }
-  .scene[data-still="research"] { background-image: url("/img/harbour/research-day-tall.webp"); }
-  :root[data-sky="gold"] .scene[data-still="research"] { background-image: url("/img/harbour/research-gold-tall.webp"); }
-  :root[data-sky="night"] .scene[data-still="research"] { background-image: url("/img/harbour/research-night-tall.webp"); }
-  .scene[data-still="help"] { background-image: url("/img/harbour/help-day-tall.webp"); }
-  :root[data-sky="gold"] .scene[data-still="help"] { background-image: url("/img/harbour/help-gold-tall.webp"); }
-  :root[data-sky="night"] .scene[data-still="help"] { background-image: url("/img/harbour/help-night-tall.webp"); }
 }

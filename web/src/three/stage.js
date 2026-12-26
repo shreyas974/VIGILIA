@@ -3,7 +3,7 @@
  * it can be seen, slows down or stops when it should, and lets go of the graphics memory at the end.
  * createStage() returns null when there is nothing to draw with; the page then keeps its still picture.
  */
-import { NeutralToneMapping, PCFShadowMap, WebGLRenderer } from "/vendor/three/three.js";
+import { WebGLRenderer } from "/vendor/three/three.js";
 import { SETTINGS, aboutDevice, createGovernor, firstLevel, graphicsChoice, motionAllowed } from "./quality.js";
 
 const FOUND = "vigiliaGraphicsFound"; // the level "auto" settled on, for the next page of this visit
@@ -23,35 +23,41 @@ const remember = (level) => {
   }
 };
 
+/** A canvas and its graphics context. `soft`: smooth edges, which the levels with a finish of their own do not need. */
+function open(soft) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "stage-canvas";
+  return { canvas, gl: canvas.getContext("webgl2", { alpha: false, antialias: soft, depth: true, stencil: false, powerPreference: "high-performance" }) };
+}
+
 /**
  * @param host the element the canvas goes into (it decides the size)
- * @param alpha see-through background
  * @param most the highest level worth using here
  * @param frame called for every picture with { dt, step, time }; returns true while something still settles.
  *   dt is 0 while motion is paused; step is always the real time since the last picture.
  * @param lost called when the graphics card took the canvas away
  * @param lower called when "auto" had to go down a level: the page builds the stage again
  */
-export function createStage(host, { alpha = false, most = "ultra", frame, lost, lower } = {}) {
+export function createStage(host, { most = "ultra", frame, lost, lower } = {}) {
   const choice = graphicsChoice();
   if (choice === "off") return null;
-  const canvas = document.createElement("canvas");
-  canvas.className = "stage-canvas";
-  const gl = canvas.getContext("webgl2", { alpha, antialias: true, depth: true, stencil: false, powerPreference: "high-performance" });
+  const order = Object.keys(SETTINGS), upTo = (name) => order[Math.min(order.indexOf(name), order.indexOf(most))];
+  const known = choice === "auto" ? recall() : choice;
+  let soft = !(known && SETTINGS[upTo(known)].finish), { canvas, gl } = open(soft);
   if (!gl) return null;
-  const order = Object.keys(SETTINGS);
-  let level = choice === "auto" ? (recall() ?? firstLevel(aboutDevice(gl))) : choice;
+  let level = known ?? firstLevel(aboutDevice(gl));
   if (level === "off") {
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     return null;
   }
-  level = order[Math.min(order.indexOf(level), order.indexOf(most))];
+  level = upTo(level);
   const settings = SETTINGS[level];
-  const renderer = new WebGLRenderer({ canvas, context: gl, alpha, antialias: true, powerPreference: "high-performance" });
-  renderer.toneMapping = NeutralToneMapping;
-  renderer.setClearColor(0x000000, 0);
-  renderer.shadowMap.enabled = settings.shadow > 0;
-  renderer.shadowMap.type = PCFShadowMap;
+  if (soft && settings.finish) { // known only now, on the first page of a visit
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    ({ canvas, gl } = open((soft = false)));
+    if (!gl) return null;
+  }
+  const renderer = new WebGLRenderer({ canvas, context: gl, alpha: false, antialias: soft, powerPreference: "high-performance" });
   const governor = choice === "auto" ? createGovernor({ level, cap: settings.fps }) : null;
 
   let raf = 0, last = 0, time = 0, seen = true, ended = false, asked = true, started = false, drawn = false, width = 0, height = 0, ratio = 0, calm = false;
@@ -62,7 +68,7 @@ export function createStage(host, { alpha = false, most = "ultra", frame, lost, 
   /** A canvas is empty after a change of size, so the picture is drawn again before the browser shows it. */
   function resize() {
     const box = host.getBoundingClientRect(), w = Math.max(1, Math.round(box.width)), h = Math.max(1, Math.round(box.height));
-    const pixels = Math.min(devicePixelRatio || 1, settings.pixels) * (governor?.scale ?? 1);
+    const pixels = Math.max(0.5, Math.min(devicePixelRatio || 1, settings.pixels, Math.sqrt((settings.area * 1e6) / (w * h)))) * (governor?.scale ?? 1);
     if (w === width && h === height && pixels === ratio) return;
     [width, height, ratio] = [w, h, pixels];
     renderer.setPixelRatio(ratio);

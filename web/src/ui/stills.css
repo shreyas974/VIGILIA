@@ -1,0 +1,123 @@
+/* Written by scripts/stills.mjs: the still picture of every place, for the moment before the 3D scene and for devices without it. */
+.scene:not(.band)[data-still="now"] { background-image: url("/img/street/now-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="now"] { background-image: url("/img/street/now-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="now"] { background-image: url("/img/street/now-night-wide.webp"); }
+.scene:not(.band)[data-still="notice"] { background-image: url("/img/street/notice-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="notice"] { background-image: url("/img/street/notice-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="notice"] { background-image: url("/img/street/notice-night-wide.webp"); }
+.scene:not(.band)[data-still="levels"] { background-image: url("/img/street/levels-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="levels"] { background-image: url("/img/street/levels-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="levels"] { background-image: url("/img/street/levels-night-wide.webp"); }
+.scene:not(.band)[data-still="nearby"] { background-image: url("/img/street/nearby-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="nearby"] { background-image: url("/img/street/nearby-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="nearby"] { background-image: url("/img/street/nearby-night-wide.webp"); }
+.scene:not(.band)[data-still="talk"] { background-image: url("/img/street/talk-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="talk"] { background-image: url("/img/street/talk-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="talk"] { background-image: url("/img/street/talk-night-wide.webp"); }
+.scene:not(.band)[data-still="research"] { background-image: url("/img/street/research-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="research"] { background-image: url("/img/street/research-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="research"] { background-image: url("/img/street/research-night-wide.webp"); }
+.scene:not(.band)[data-still="walk"] { background-image: url("/img/street/walk-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="walk"] { background-image: url("/img/street/walk-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="walk"] { background-image: url("/img/street/walk-night-wide.webp"); }
+.scene:not(.band)[data-still="contacts"] { background-image: url("/img/street/contacts-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="contacts"] { background-image: url("/img/street/contacts-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="contacts"] { background-image: url("/img/street/contacts-night-wide.webp"); }
+.scene:not(.band)[data-still="activity"] { background-image: url("/img/street/activity-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="activity"] { background-image: url("/img/street/activity-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="activity"] { background-image: url("/img/street/activity-night-wide.webp"); }
+.scene:not(.band)[data-still="settings"] { background-image: url("/img/street/settings-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="settings"] { background-image: url("/img/street/settings-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="settings"] { background-image: url("/img/street/settings-night-wide.webp"); }
+.scene:not(.band)[data-still="home"] { background-image: url("/img/street/home-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="home"] { background-image: url("/img/street/home-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="home"] { background-image: url("/img/street/home-night-wide.webp"); }
+.scene:not(.band)[data-still="companion"] { background-image: url("/img/street/companion-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="companion"] { background-image: url("/img/street/companion-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="companion"] { background-image: url("/img/street/companion-night-wide.webp"); }
+.scene:not(.band)[data-still="door"] { background-image: url("/img/street/door-day-wide.webp"); }
+:root[data-sky="gold"] .scene:not(.band)[data-still="door"] { background-image: url("/img/street/door-gold-wide.webp"); }
+:root[data-sky="night"] .scene:not(.band)[data-still="door"] { background-image: url("/img/street/door-night-wide.webp"); }
+.scene.band[data-still="contacts"] { background-image: url("/img/street/band-contacts-day-wide.webp"); }
+:root[data-sky="gold"] .scene.band[data-still="contacts"] { background-image: url("/img/street/band-contacts-gold-wide.webp"); }
+:root[data-sky="night"] .scene.band[data-still="contacts"] { background-image: url("/img/street/band-contacts-night-wide.webp"); }
+.scene.band[data-still="activity"] { background-image: url("/img/street/band-activity-day-wide.webp"); }
+:root[data-sky="gold"] .scene.band[data-still="activity"] { background-image: url("/img/street/band-activity-gold-wide.webp"); }
+:root[data-sky="night"] .scene.band[data-still="activity"] { background-image: url("/img/street/band-activity-night-wide.webp"); }
+.scene.band[data-still="nearby"] { background-image: url("/img/street/band-nearby-day-wide.webp"); }
+:root[data-sky="gold"] .scene.band[data-still="nearby"] { background-image: url("/img/street/band-nearby-gold-wide.webp"); }
+:root[data-sky="night"] .scene.band[data-still="nearby"] { background-image: url("/img/street/band-nearby-night-wide.webp"); }
+.scene.band[data-still="settings"] { background-image: url("/img/street/band-settings-day-wide.webp"); }
+:root[data-sky="gold"] .scene.band[data-still="settings"] { background-image: url("/img/street/band-settings-gold-wide.webp"); }
+:root[data-sky="night"] .scene.band[data-still="settings"] { background-image: url("/img/street/band-settings-night-wide.webp"); }
+.scene.band[data-still="walk"] { background-image: url("/img/street/band-walk-day-wide.webp"); }
+:root[data-sky="gold"] .scene.band[data-still="walk"] { background-image: url("/img/street/band-walk-gold-wide.webp"); }
+:root[data-sky="night"] .scene.band[data-still="walk"] { background-image: url("/img/street/band-walk-night-wide.webp"); }
+.scene.band[data-still="research"] { background-image: url("/img/street/band-research-day-wide.webp"); }
+:root[data-sky="gold"] .scene.band[data-still="research"] { background-image: url("/img/street/band-research-gold-wide.webp"); }
+:root[data-sky="night"] .scene.band[data-still="research"] { background-image: url("/img/street/band-research-night-wide.webp"); }
+.scene.band[data-still="talk"] { background-image: url("/img/street/band-talk-day-wide.webp"); }
+:root[data-sky="gold"] .scene.band[data-still="talk"] { background-image: url("/img/street/band-talk-gold-wide.webp"); }
+:root[data-sky="night"] .scene.band[data-still="talk"] { background-image: url("/img/street/band-talk-night-wide.webp"); }
+@media (max-aspect-ratio: 95/100) {
+  .scene:not(.band)[data-still="now"] { background-image: url("/img/street/now-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="now"] { background-image: url("/img/street/now-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="now"] { background-image: url("/img/street/now-night-tall.webp"); }
+  .scene:not(.band)[data-still="notice"] { background-image: url("/img/street/notice-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="notice"] { background-image: url("/img/street/notice-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="notice"] { background-image: url("/img/street/notice-night-tall.webp"); }
+  .scene:not(.band)[data-still="levels"] { background-image: url("/img/street/levels-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="levels"] { background-image: url("/img/street/levels-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="levels"] { background-image: url("/img/street/levels-night-tall.webp"); }
+  .scene:not(.band)[data-still="nearby"] { background-image: url("/img/street/nearby-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="nearby"] { background-image: url("/img/street/nearby-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="nearby"] { background-image: url("/img/street/nearby-night-tall.webp"); }
+  .scene:not(.band)[data-still="talk"] { background-image: url("/img/street/talk-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="talk"] { background-image: url("/img/street/talk-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="talk"] { background-image: url("/img/street/talk-night-tall.webp"); }
+  .scene:not(.band)[data-still="research"] { background-image: url("/img/street/research-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="research"] { background-image: url("/img/street/research-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="research"] { background-image: url("/img/street/research-night-tall.webp"); }
+  .scene:not(.band)[data-still="walk"] { background-image: url("/img/street/walk-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="walk"] { background-image: url("/img/street/walk-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="walk"] { background-image: url("/img/street/walk-night-tall.webp"); }
+  .scene:not(.band)[data-still="contacts"] { background-image: url("/img/street/contacts-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="contacts"] { background-image: url("/img/street/contacts-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="contacts"] { background-image: url("/img/street/contacts-night-tall.webp"); }
+  .scene:not(.band)[data-still="activity"] { background-image: url("/img/street/activity-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="activity"] { background-image: url("/img/street/activity-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="activity"] { background-image: url("/img/street/activity-night-tall.webp"); }
+  .scene:not(.band)[data-still="settings"] { background-image: url("/img/street/settings-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="settings"] { background-image: url("/img/street/settings-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="settings"] { background-image: url("/img/street/settings-night-tall.webp"); }
+  .scene:not(.band)[data-still="home"] { background-image: url("/img/street/home-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="home"] { background-image: url("/img/street/home-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="home"] { background-image: url("/img/street/home-night-tall.webp"); }
+  .scene:not(.band)[data-still="companion"] { background-image: url("/img/street/companion-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="companion"] { background-image: url("/img/street/companion-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="companion"] { background-image: url("/img/street/companion-night-tall.webp"); }
+  .scene:not(.band)[data-still="door"] { background-image: url("/img/street/door-day-tall.webp"); }
+  :root[data-sky="gold"] .scene:not(.band)[data-still="door"] { background-image: url("/img/street/door-gold-tall.webp"); }
+  :root[data-sky="night"] .scene:not(.band)[data-still="door"] { background-image: url("/img/street/door-night-tall.webp"); }
+  .scene.band[data-still="contacts"] { background-image: url("/img/street/band-contacts-day-tall.webp"); }
+  :root[data-sky="gold"] .scene.band[data-still="contacts"] { background-image: url("/img/street/band-contacts-gold-tall.webp"); }
+  :root[data-sky="night"] .scene.band[data-still="contacts"] { background-image: url("/img/street/band-contacts-night-tall.webp"); }
+  .scene.band[data-still="activity"] { background-image: url("/img/street/band-activity-day-tall.webp"); }
+  :root[data-sky="gold"] .scene.band[data-still="activity"] { background-image: url("/img/street/band-activity-gold-tall.webp"); }
+  :root[data-sky="night"] .scene.band[data-still="activity"] { background-image: url("/img/street/band-activity-night-tall.webp"); }
+  .scene.band[data-still="nearby"] { background-image: url("/img/street/band-nearby-day-tall.webp"); }
+  :root[data-sky="gold"] .scene.band[data-still="nearby"] { background-image: url("/img/street/band-nearby-gold-tall.webp"); }
+  :root[data-sky="night"] .scene.band[data-still="nearby"] { background-image: url("/img/street/band-nearby-night-tall.webp"); }
+  .scene.band[data-still="settings"] { background-image: url("/img/street/band-settings-day-tall.webp"); }
+  :root[data-sky="gold"] .scene.band[data-still="settings"] { background-image: url("/img/street/band-settings-gold-tall.webp"); }
+  :root[data-sky="night"] .scene.band[data-still="settings"] { background-image: url("/img/street/band-settings-night-tall.webp"); }
+  .scene.band[data-still="walk"] { background-image: url("/img/street/band-walk-day-tall.webp"); }
+  :root[data-sky="gold"] .scene.band[data-still="walk"] { background-image: url("/img/street/band-walk-gold-tall.webp"); }
+  :root[data-sky="night"] .scene.band[data-still="walk"] { background-image: url("/img/street/band-walk-night-tall.webp"); }
+  .scene.band[data-still="research"] { background-image: url("/img/street/band-research-day-tall.webp"); }
+  :root[data-sky="gold"] .scene.band[data-still="research"] { background-image: url("/img/street/band-research-gold-tall.webp"); }
+  :root[data-sky="night"] .scene.band[data-still="research"] { background-image: url("/img/street/band-research-night-tall.webp"); }
+  .scene.band[data-still="talk"] { background-image: url("/img/street/band-talk-day-tall.webp"); }
+  :root[data-sky="gold"] .scene.band[data-still="talk"] { background-image: url("/img/street/band-talk-gold-tall.webp"); }
+  :root[data-sky="night"] .scene.band[data-still="talk"] { background-image: url("/img/street/band-talk-night-tall.webp"); }
+}

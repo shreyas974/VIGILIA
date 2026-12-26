@@ -3,7 +3,7 @@
  * - Injects one hidden inline SVG <filter id="vg-liquid"> per page (strict-CSP safe: no inline
  *   style sheets or style attributes; sized by .vg-svg-defs in design.css).
  * - Updates specular pointer highlights (--mx / --my via CSSOM) on hovered liquid-glass controls
- *   and glass cards. Depth itself comes from the harbour behind the page, not from tilted cards.
+ *   and glass cards. Depth itself comes from the street behind the page, not from tilted cards.
  */
 
 let mounted = false;

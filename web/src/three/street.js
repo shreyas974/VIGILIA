@@ -18,19 +18,6 @@ const TILED = ["asphalt", "granite", "pavers", "plaster", "concrete", "bark", "s
 /** Seen close and at a flat angle: these get the sharper filter. */
 const FLOOR = new Set(["asphalt", "granite", "pavers", "concrete"]);
 
-/** The shape of the road and the footpath, as in scripts/street/street.py: higher in the middle, one hump. */
-const ROAD = 3.2, KERB = 3.35, STEP = 0.16, KNOTS = [0, 1.2, 2.2, 2.9, 3.2], HUMP = { at: 25.5, half: 0.9 };
-const crown = (x) => 0.075 * (1 - (x / ROAD) ** 1.8);
-/** How high the ground is at a place of the scene (the road, the kerb and the footpath; not the ramps). */
-export function groundAt(x, z) {
-  const a = Math.abs(x);
-  if (a >= ROAD) return STEP;
-  const i = KNOTS.findIndex((k) => a <= k) || 1, t = (a - KNOTS[i - 1]) / (KNOTS[i] - KNOTS[i - 1]);
-  const from = Math.abs(-z - HUMP.at) / HUMP.half, hump = from < 1 ? 0.085 * Math.cos((from * Math.PI) / 2) ** 1.2 : 0;
-  return crown(KNOTS[i - 1]) + (crown(KNOTS[i]) - crown(KNOTS[i - 1])) * t + hump;
-}
-export const FOOTPATH = Object.freeze({ kerb: KERB, height: STEP });
-
 /** Everything the first picture needs, with one progress value from 0 to 1. */
 export async function fetchStreet(onProgress) {
   const names = [...LIGHT, "picture", "leaf", ...TILED.flatMap((n) => [`${n}-color`, `${n}-detail`])];
@@ -166,9 +153,10 @@ export async function createStreet(scene, files, { light, renderer, settings, di
       if (!stale) return;
       stale = false;
       slots.uAroundOn.value = 0;
+      const seen = others.map((o) => o.visible);
       for (const o of others) o.visible = false;
       lookAround();
-      for (const o of others) o.visible = true;
+      others.forEach((o, i) => (o.visible = seen[i]));
       slots.uAround.value = around.texture;
       slots.uAroundOn.value = 1;
     },

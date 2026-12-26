@@ -49,7 +49,7 @@ export function pointAt(id, page, doc = document) {
   (target.matches(FOCUSABLE) ? target : target.querySelector(FOCUSABLE))?.focus({ preventScroll: true });
   timer = setTimeout(() => target.classList.remove("is-pointed"), MARK_MS);
   const box = target.getBoundingClientRect();
-  dispatchEvent(new CustomEvent("vigilia:point", { detail: { x: box.left + box.width / 2, y: box.top + box.height / 2 } })); // the keeper looks there
+  dispatchEvent(new CustomEvent("vigilia:point", { detail: { x: box.left + box.width / 2, y: box.top + box.height / 2 } })); // the companion looks there
   return "here";
 }
 

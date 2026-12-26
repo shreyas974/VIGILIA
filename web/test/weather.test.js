@@ -1,9 +1,9 @@
-// The weather and the sea level: only checked numbers get through, and nothing about the person goes out.
+// The weather: only checked numbers get through, and nothing about the person goes out.
 
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { TOO_OLD, allowWeather, loadWeather, readSky, readTide, weatherAdvice, weatherAllowed, weatherSign, weatherWords } from "../src/environment/weather.js";
+import { TOO_OLD, allowWeather, loadWeather, readSky, weatherAdvice, weatherAllowed, weatherSign, weatherWords } from "../src/environment/weather.js";
 
 const MINUTE = 60000, HOUR = 60 * MINUTE;
 const NOW = Date.parse("2026-12-26T16:40:00+05:30");
@@ -16,7 +16,6 @@ const sky = (current = {}, more = {}) => ({
   daily: { sunrise: [stamp(midnight + 6.65 * HOUR), stamp(midnight + 30.65 * HOUR)], sunset: [stamp(midnight + 18 * HOUR), stamp(midnight + 42 * HOUR)] },
   ...more,
 });
-const sea = (level = (h) => 0.5 * Math.sin((h / 12.4) * 2 * Math.PI)) => ({ hourly: { time: [...Array(48)].map((_, h) => stamp(midnight + h * HOUR)), sea_level_height_msl: [...Array(48)].map((_, h) => level(h)) }, current: { wave_height: 0.7 } });
 
 const memory = () => {
   const kept = new Map();
@@ -26,8 +25,7 @@ beforeEach(() => {
   for (const name of ["localStorage", "sessionStorage"]) Object.defineProperty(globalThis, name, { configurable: true, value: memory() });
 });
 const reply = (body, ok = true) => ({ ok, status: ok ? 200 : 503, json: async () => body });
-const service = (forSky, forSea) => async (url) => {
-  const body = url.includes("marine") ? forSea : forSky;
+const service = (body) => async () => {
   if (body instanceof Error) throw body;
   return reply(body);
 };
@@ -52,63 +50,45 @@ test("a missing or impossible number never becomes a reading", () => {
   assert.equal(readSky(sky({}, { hourly: undefined, daily: undefined })).next.length, 0);
 });
 
-test("the sea level is read between two hours, with its next turn", () => {
-  const read = readTide(sea(), NOW), h = (NOW - midnight) / HOUR;
-  assert.ok(Math.abs(read.now - 0.5 * Math.sin((h / 12.4) * 2 * Math.PI)) < 0.02);
-  assert.equal(read.rising, false);
-  assert.equal(read.turn.kind, "low");
-  assert.ok(Math.abs(read.turn.at - (midnight + 21.7 * HOUR)) < 10 * MINUTE, new Date(read.turn.at).toISOString());
-});
-
-test("a hole in the sea level, or a level outside the possible, is no reading at all", () => {
-  assert.equal(readTide(sea((h) => (h === 18 ? null : 0.2)), NOW), null);
-  assert.equal(readTide(sea((h) => (h === 17 ? 40 : 0.2)), NOW), null);
-  assert.equal(readTide(sea(), NOW + 60 * HOUR), null, "after the end of the series");
-  for (const nothing of [null, {}, { hourly: {} }]) assert.equal(readTide(nothing, NOW), null);
-});
-
 test("the request names the city and says nothing about the person", async () => {
   const asked = [];
-  await loadWeather({ now: NOW, request: async (url, options) => (asked.push([url, options]), reply(url.includes("marine") ? sea() : sky())) });
-  assert.equal(asked.length, 2);
-  const places = asked.map(([url]) => new URL(url).searchParams).map((q) => `${q.get("latitude")},${q.get("longitude")}`);
-  assert.deepEqual(places, ["12.97,77.59", "12.85,74.75"]);
-  for (const [url, options] of asked) {
-    assert.match(url, /^https:\/\/(marine-)?api\.open-meteo\.com\/v1\//);
-    assert.deepEqual([options.credentials, options.referrerPolicy, options.headers, options.body], ["omit", "no-referrer", undefined, undefined]);
-  }
+  await loadWeather({ now: NOW, request: async (url, options) => (asked.push([url, options]), reply(sky())) });
+  assert.equal(asked.length, 1);
+  const [[url, options]] = asked, place = new URL(url).searchParams;
+  assert.equal(`${place.get("latitude")},${place.get("longitude")}`, "12.97,77.59");
+  assert.match(url, /^https:\/\/api\.open-meteo\.com\/v1\//);
+  assert.deepEqual([options.credentials, options.referrerPolicy, options.headers, options.body], ["omit", "no-referrer", undefined, undefined]);
 });
 
 test("asked again within 15 minutes it answers from memory; after that it asks once more", async () => {
   let calls = 0;
-  const request = async (url) => ((calls += 1), reply(url.includes("marine") ? sea() : sky()));
+  const request = async () => ((calls += 1), reply(sky()));
   await loadWeather({ now: NOW, request });
   await loadWeather({ now: NOW + 14 * MINUTE, request });
-  assert.equal(calls, 2);
+  assert.equal(calls, 1);
   await loadWeather({ now: NOW + 16 * MINUTE, request });
-  assert.equal(calls, 4);
+  assert.equal(calls, 2);
 });
 
 test("when the service fails, the last good reading is shown as old, and after three hours not at all", async () => {
-  await loadWeather({ now: NOW, request: service(sky(), sea()) });
-  const failing = service(new Error("offline"), new Error("offline"));
+  await loadWeather({ now: NOW, request: service(sky()) });
+  const failing = service(new Error("offline"));
   const old = await loadWeather({ now: NOW + 40 * MINUTE, request: failing });
   assert.equal(old.stale, true);
   assert.equal(old.sky.temperature, 26.4);
   assert.equal(await loadWeather({ now: NOW + TOO_OLD + MINUTE, request: failing }), null);
 });
 
-test("an answer that is already too old, a refusal, or only the sea is no weather", async () => {
-  assert.equal(await loadWeather({ now: NOW + 4 * HOUR, request: service(sky(), sea()) }), null);
+test("an answer that is already too old, a refusal, or no answer is no weather", async () => {
+  assert.equal(await loadWeather({ now: NOW + 4 * HOUR, request: service(sky()) }), null);
   assert.equal(await loadWeather({ now: NOW, request: async () => reply({}, false) }), null);
-  assert.equal(await loadWeather({ now: NOW, request: service(new Error("x"), sea()) }), null);
-  const withoutSea = await loadWeather({ now: NOW, request: service(sky(), new Error("x")) });
-  assert.equal(withoutSea.tide, null, "the weather still counts without the sea");
+  assert.equal(await loadWeather({ now: NOW, request: service(new Error("x")) }), null);
+  assert.equal(await loadWeather({ now: NOW, request: async () => ({ ok: true, status: 200, json: async () => JSON.parse("<html>") }) }), null);
 });
 
 test("the switch in Settings forgets what was kept", async () => {
   assert.equal(weatherAllowed(), true);
-  await loadWeather({ now: NOW, request: service(sky(), sea()) });
+  await loadWeather({ now: NOW, request: service(sky()) });
   allowWeather(false);
   assert.equal(weatherAllowed(), false);
   assert.equal(sessionStorage.getItem("vigiliaWeatherNow"), null);

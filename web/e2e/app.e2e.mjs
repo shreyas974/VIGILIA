@@ -181,7 +181,7 @@ async function main() {
   const still = await evaluate(`(async () => {
     const scene = document.querySelector(".scene"), name = (getComputedStyle(scene, "::before").backgroundImage + getComputedStyle(scene).backgroundImage).match(/arrive-[a-z]+-tall[.]webp/)?.[0];
     const call = document.querySelector("#hero-actions .street-emergency"), box = call.getBoundingClientRect();
-    return { wide: document.documentElement.scrollWidth, canvas: !!scene.querySelector("canvas"), picture: name && (await createImageBitmap(await (await fetch("/img/harbour/" + name)).blob())).width, call: call.getAttribute("href"), seen: box.top > 0 && box.bottom < innerHeight };
+    return { wide: document.documentElement.scrollWidth, canvas: !!scene.querySelector("canvas"), picture: name && (await createImageBitmap(await (await fetch("/img/street/" + name)).blob())).width, call: call.getAttribute("href"), seen: box.top > 0 && box.bottom < innerHeight };
   })()`);
   if (still.wide > 361 || still.canvas || !still.picture || still.call !== "tel:112" || !still.seen) throw new Error(`the still picture on a phone failed: ${JSON.stringify(still)}`);
   await evaluate(`document.querySelector(".lang-switch").click(); document.querySelector('[data-street-step="arrive"]').click(); true`);

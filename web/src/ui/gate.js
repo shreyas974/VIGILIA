@@ -1,11 +1,12 @@
 /**
  * The pages at VIGILIA's door (log in, sign up, reset, verify, email links, "not found"): the theme and
- * language switches, and the harbour behind the form with this device's companion in it.
+ * language switches, and the end of the street behind the form with this device's companion in it.
  */
 import { mountScene } from "./scene.js";
 import { mountThemeSwitch } from "./theme.js";
 import { startCursorEffects } from "./cursor.js";
-import { COLLARS, companion } from "./pets.js";
+import { sceneFiles } from "./living.js";
+import { companionLook } from "./pets.js";
 
 /** The kind of field in use: "secret" for passwords (also while they are shown), "text", or null. */
 function fieldKind(el) {
@@ -20,21 +21,20 @@ export function mountGate(place) {
   startCursorEffects();
   mountScene(document.querySelector(".scene"), {
     name: "gate",
-    models: () => ["harbour", "motion", "mark", companion().pet],
+    files: sceneFiles,
     async open(host, options) {
       const { openGate } = await import("../three/gate.js");
-      const { pet, collar } = companion();
-      return openGate(host, { ...options, place: now, keeper: { kind: pet, collar: COLLARS[collar][0] } });
+      return openGate(host, { ...options, place: now, card: () => document.querySelector(".gate-card"), pet: companionLook() });
     },
     opened(next) {
       gate = next;
     },
   });
   // The companion knows which field somebody is in, never what they type there.
-  document.addEventListener("focusin", ({ target }) => gate?.typing(fieldKind(target)));
+  document.addEventListener("focusin", ({ target }) => gate?.typing(fieldKind(target), target));
   document.addEventListener("focusout", ({ relatedTarget }) => relatedTarget || gate?.typing(null));
   return {
-    /** The harbour moves to another of these pages. */
+    /** The street moves to another of these pages. */
     go(next) {
       now = next;
       gate?.go(next);

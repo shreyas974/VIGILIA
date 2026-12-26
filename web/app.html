@@ -13,7 +13,8 @@
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
 <link rel="stylesheet" href="/src/ui/workspace.css">
-<link rel="stylesheet" href="/src/ui/harbour.css">
+<link rel="stylesheet" href="/src/ui/street.css">
+<link rel="stylesheet" href="/src/ui/stills.css">
 <link rel="stylesheet" href="/src/ui/command.css">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <!-- modulepreload: written by web/scripts/build.mjs -->
@@ -46,9 +47,11 @@
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/three/assets.js">
+<link rel="modulepreload" href="/src/three/follow.js">
 <link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/pet-assets.js">
 <link rel="modulepreload" href="/src/three/quality.js">
+<link rel="modulepreload" href="/src/three/street-assets.js">
 <link rel="modulepreload" href="/src/ui/area-picker.js">
 <link rel="modulepreload" href="/src/ui/command.js">
 <link rel="modulepreload" href="/src/ui/companion-dock.js">
@@ -61,9 +64,10 @@
 <link rel="modulepreload" href="/src/ui/place.js">
 <link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
-<link rel="modulepreload" href="/src/ui/spots.js">
+<link rel="modulepreload" href="/src/ui/signals.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
+<link rel="modulepreload" href="/src/ui/tour.js">
 <link rel="modulepreload" href="/src/ui/workspace.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
@@ -72,34 +76,63 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/overview.js"></script>
 </head>
-<body class="app on-harbour">
-<div class="scene" data-still="command" aria-hidden="true"></div>
-<nav class="spots" id="spots" translate="no"></nav>
-<main class="content stack command-page" id="main">
- <section class="command" aria-labelledby="day-title">
-  <div class="deck walk-home">
-   <div class="walk-home-copy">
-    <p class="walk-home-label" data-walk-home="label">Walk companion</p>
-    <h1 id="day-title" data-walk-home="title">Let’s walk together</h1>
-    <p data-walk-home="intro">Set a check-in, find nearby help, or get ready for your walk. You choose what to share.</p>
-    <div class="row-actions">
-     <a class="btn primary lg" href="/session" data-walk-home="start">Get ready to walk</a>
-     <a class="btn danger lg" href="tel:112" data-walk-home="emergency">Call 112</a>
-    </div>
+<body class="app on-street">
+<div class="scene" data-still="now" aria-hidden="true"></div>
+<main class="content way" id="main">
+ <section class="stop" id="stop-now" data-stop="now" aria-labelledby="t-now">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="sun"></span>Right now</p>
+   <h1 id="t-now" tabindex="-1" translate="no">Walk with me</h1>
+   <p data-say id="hello" translate="no">I’m Deepu. This street is your dashboard. Every stop shows one thing VIGILIA can do for you, and the last stop is your door.</p>
+   <div class="row-actions">
+    <button type="button" class="primary lg" data-tour-play><span data-icon="play"></span><span class="label">Show me around</span></button>
+    <a class="btn lg" id="walk-first" href="/session">Start a walk</a>
    </div>
    <div class="walk-now" id="walk-now" translate="no" hidden></div>
-   <section class="guide-entry" data-guide-entry aria-label="VIGILIA Guide"></section>
+   <section class="now" id="now" aria-labelledby="now-title" translate="no">
+    <h2 id="now-title">Right now in Bengaluru</h2>
+    <dl></dl>
+    <p><span id="now-age"></span> <span id="now-source"></span></p>
+   </section>
   </div>
-  <div class="command-view"><div class="scene-slot"></div></div>
-  <section class="deck now" id="now" aria-labelledby="now-title" translate="no">
-   <div class="now-head"><h2 id="now-title">Right now in Bengaluru</h2><p><span id="now-age"></span> <span id="now-source"></span></p></div>
-   <dl></dl>
-  </section>
  </section>
 
- <div class="split">
-  <section class="deck stack" aria-labelledby="route-title">
-   <div class="spread"><h2 id="route-title">Around you</h2><span class="chip tiny" id="here-live" hidden><span class="live-dot on" aria-hidden="true"></span><span id="here-text">Finding you…</span></span></div>
+ <section class="stop" id="stop-notice" data-stop="notice" aria-labelledby="t-notice">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="wave"></span>What I notice</p>
+   <h2 id="t-notice" tabindex="-1">On a walk I notice five things</h2>
+   <p data-say>One sign alone often means nothing. Together they can tell me, minutes ahead, that something is starting to go wrong. I only look while a walk is running.</p>
+   <ul class="five" data-lights="notice">
+    <li><span data-icon="mic"></span><b>Sound</b><span>Screams, crying, breaking glass. Judged on this device, never recorded.</span></li>
+    <li><span data-icon="walk"></span><b>Movement</b><span>Standing, walking or running, from how the phone moves.</span></li>
+    <li><span data-icon="pin"></span><b>Pace and stops</b><span>Hurrying, a long stop, or suddenly moving as fast as a vehicle.</span></li>
+    <li><span data-icon="route"></span><b>Route</b><span>Moving away from your usual route, if you have saved one.</span></li>
+    <li><span data-icon="moon"></span><b>Surroundings</b><span>Whether it is dark. The weather is shown, but not counted.</span></li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="stop" id="stop-levels" data-stop="levels" aria-labelledby="t-levels">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="layers"></span>What I do</p>
+   <h2 id="t-levels" tabindex="-1">I take the smallest step that helps</h2>
+   <p data-say>Each lamp on this street is one step. When I am not sure, I ask you first. Your silence alone never sends anything to anybody.</p>
+   <ol class="five steps" data-lights="levels">
+    <li><span class="tag">L0</span><b>Watching</b><span>Nothing needs you</span></li>
+    <li><span class="tag">L1</span><b>Asking you</b><span>Are you okay?</span></li>
+    <li><span class="tag">L2</span><b>Contacts</b><span>Recorded. Sent only if you ask</span></li>
+    <li><span class="tag">L3</span><b>Your place</b><span>Shared only if you agree</span></li>
+    <li><span class="tag">L4</span><b>112</b><span>Only you can call</span></li>
+   </ol>
+  </div>
+ </section>
+
+ <section class="stop" id="stop-nearby" data-stop="nearby" aria-labelledby="t-nearby">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="cross"></span>Help near you</p>
+   <h2 id="t-nearby" tabindex="-1">Somewhere lit and open</h2>
+   <p data-say>If you feel uneasy, go where people are. I know the police stations, hospitals and pharmacies on the map of Bengaluru.</p>
+   <div class="spread"><h3 id="route-title">Around you</h3><span class="chip tiny" id="here-live" hidden><span class="live-dot on" aria-hidden="true"></span><span id="here-text">Finding you…</span></span></div>
    <p class="sub small" id="here-sub">The real streets around your live location. Your position stays on this device; only map images come from OpenStreetMap.</p>
    <div class="map-wrap">
     <div class="map-card live-map" id="here-map" role="region" aria-label="Street map around your live location"></div>
@@ -111,31 +144,123 @@
     <button type="button" class="sm map-recenter" id="here-recenter" hidden><span data-icon="pin"></span>Back to me</button>
    </div>
    <div class="spread here-foot"><p class="tiny muted" id="here-help" aria-live="polite"></p><button type="button" class="sm" id="here-set" hidden><span data-icon="pin"></span><span class="label">Set where I am</span></button></div>
-  </section>
-  <div class="stack">
-   <section class="deck" aria-labelledby="circle-title">
-    <h2 id="circle-title">Your trusted circle</h2>
-    <p class="sub small" id="circle-count">Your trusted contacts</p>
-    <ul class="rows" id="circle"><li class="skeleton-row" aria-busy="true" aria-label="Loading"><span class="skeleton mid"></span><span class="skeleton short"></span></li></ul>
-    <p><a class="link-arrow" href="/contacts">Manage contacts</a></p>
-   </section>
-   <section class="deck private" aria-labelledby="private-title">
-    <svg class="icon big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
-    <div><h2 id="private-title">Private by design</h2><p class="small">Audio never recorded. Location stays on device.</p></div>
-   </section>
+   <div class="row-actions"><a class="btn primary lg" href="/nearby">All nearby help</a></div>
   </div>
- </div>
+ </section>
 
- <div class="lamps-view">
-  <section class="deck levels" aria-labelledby="levels-title">
-   <h2 id="levels-title">A proportionate response</h2>
-   <div class="step"><span class="tag">L0</span><b>Monitor</b><span>Keep context active.</span></div>
-   <div class="step"><span class="tag">L1</span><b>Check in</b><span>Prompt a quick check-in.</span></div>
-   <div class="step"><span class="tag l2">L2</span><b>Record contact alert</b><span>Log an alert with your trusted circle.</span></div>
-   <div class="step"><span class="tag l3">L3</span><b>Ask approval</b><span>Get your confirmation before the next step.</span></div>
-   <div class="step"><span class="tag l4">L4</span><b>Confirm dialler</b><span>Open the dialler to call for help.</span></div>
-  </section>
- </div>
+ <section class="stop" id="stop-talk" data-stop="talk" aria-labelledby="t-talk">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="chat"></span>Talk to me</p>
+   <h2 id="t-talk" tabindex="-1">Sit down and talk to me</h2>
+   <p data-say>Ask about the weather, the light, your contacts or this app, in English or Kannada. Your voice stays on this device.</p>
+   <section class="guide-entry" data-guide-entry aria-label="VIGILIA Guide"></section>
+   <p class="more"><a class="link-arrow" href="/companion">Open the companion’s own page</a></p>
+  </div>
+ </section>
+
+ <section class="stop" id="stop-research" data-stop="research" aria-labelledby="t-research">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="research"></span>How sure I am</p>
+   <h2 id="t-research" tabindex="-1">I am sometimes wrong</h2>
+   <p data-say>These numbers come from public recordings and staged walks, not from real emergencies. Read them before you rely on me.</p>
+   <dl class="numbers">
+    <div><dt>staged walks where I asked before the critical moment, with half of the early signs there</dt><dd>41 of 100</dd></div>
+    <div><dt>of the same walks when I could only listen</dt><dd>15 of 100</dd></div>
+    <div><dt>of ordinary walking for one question nobody needed</dt><dd>1 to 3 hours</dd></div>
+   </dl>
+   <p class="small">No recording comes from India.</p>
+   <div class="row-actions"><a class="btn primary lg" href="/research">See all tests</a></div>
+  </div>
+ </section>
+
+ <section class="stop" id="stop-walk" data-stop="walk" aria-labelledby="t-walk">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="walk"></span>Your walk</p>
+   <h2 id="t-walk" tabindex="-1">Start the walk, and I come with you</h2>
+   <p data-say>Keep this page open while you walk. When something seems wrong I ask “Are you okay?”, and one tap is enough to answer.</p>
+   <div class="row-actions"><a class="btn primary lg" href="/session">Get ready to walk</a></div>
+   <p class="ask-after" id="ask-after">Ask me how I am even if nothing seems wrong, after</p>
+   <ul class="minutes" aria-labelledby="ask-after">
+    <li><a class="btn" href="/session?checkin=5">5 min</a></li>
+    <li><a class="btn" href="/session?checkin=10">10 min</a></li>
+    <li><a class="btn" href="/session?checkin=20">20 min</a></li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="stop" id="stop-contacts" data-stop="contacts" aria-labelledby="t-contacts">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="contacts"></span>Your people</p>
+   <h2 id="t-contacts" tabindex="-1">One lamp for everyone who said yes</h2>
+   <p data-say>They hear from me only when you ask for help. A lamp without a flame is an invitation that is still waiting.</p>
+   <p class="sub small" id="circle-count">Your trusted contacts</p>
+   <ul class="rows" id="circle"><li class="skeleton-row" aria-busy="true" aria-label="Loading"><span class="skeleton mid"></span><span class="skeleton short"></span></li></ul>
+   <div class="row-actions"><a class="btn primary lg" href="/contacts">Manage contacts</a></div>
+  </div>
+ </section>
+
+ <section class="stop" id="stop-activity" data-stop="activity" aria-labelledby="t-activity">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="activity"></span>Past walks</p>
+   <h2 id="t-activity" tabindex="-1">Look back at your walks</h2>
+   <p data-say id="walks-say">When you have saved a walk, the lamps behind me show how far it went. Every step I took is written down with its reason.</p>
+   <ul class="rows" id="walks"><li class="skeleton-row" aria-busy="true" aria-label="Loading"><span class="skeleton mid"></span><span class="skeleton short"></span></li></ul>
+   <div class="row-actions"><a class="btn primary lg" href="/activity">All activity</a></div>
+  </div>
+ </section>
+
+ <section class="stop" id="stop-settings" data-stop="settings" aria-labelledby="t-settings">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="lock"></span>Privacy</p>
+   <h2 id="t-settings" tabindex="-1">What stays behind this gate</h2>
+   <p data-say>Sound is never recorded. Your place stays on this device unless you share it. The rest you can see, change or delete.</p>
+   <dl class="kept">
+    <div><dt>Only on this device</dt><dd>Your usual routes, how you moved, and what you say to me aloud</dd></div>
+    <div><dt>In your account</dt><dd>Your name, your contacts, and the times, steps and reasons of the walks you save</dd></div>
+    <div><dt>To your contacts</dt><dd>A help request you send, with your place if you agree</dd></div>
+   </dl>
+   <div class="row-actions"><a class="btn primary lg" href="/settings">Open Settings</a></div>
+  </div>
+ </section>
+
+ <section class="stop" id="stop-home" data-stop="home" aria-labelledby="t-home">
+  <div class="deck solid say">
+   <p class="stop-name"><span data-icon="home"></span>Your door</p>
+   <h2 id="t-home" tabindex="-1">That is the whole street</h2>
+   <p data-say>I wait in the corner of every page, so you can call me from anywhere. Shall we go for a real walk?</p>
+   <div class="row-actions">
+    <a class="btn primary lg" href="/session">Start a walk</a>
+    <a class="btn lg" href="/help">Help and questions</a>
+   </div>
+   <p class="more"><a class="link-arrow" href="#stop-now" data-tour-to="now">Back to the start of the street</a></p>
+  </div>
+ </section>
+
+ <nav class="way-controls" aria-label="The stops on this street">
+  <ol class="way-list" id="way-list" hidden>
+   <li><a href="#stop-now"><span data-icon="sun"></span>Right now</a></li>
+   <li><a href="#stop-notice"><span data-icon="wave"></span>What I notice</a></li>
+   <li><a href="#stop-levels"><span data-icon="layers"></span>What I do</a></li>
+   <li><a href="#stop-nearby"><span data-icon="cross"></span>Help near you</a></li>
+   <li><a href="#stop-talk"><span data-icon="chat"></span>Talk to me</a></li>
+   <li><a href="#stop-research"><span data-icon="research"></span>How sure I am</a></li>
+   <li><a href="#stop-walk"><span data-icon="walk"></span>Your walk</a></li>
+   <li><a href="#stop-contacts"><span data-icon="contacts"></span>Your people</a></li>
+   <li><a href="#stop-activity"><span data-icon="activity"></span>Past walks</a></li>
+   <li><a href="#stop-settings"><span data-icon="lock"></span>Privacy</a></li>
+   <li><a href="#stop-home"><span data-icon="home"></span>Your door</a></li>
+  </ol>
+  <div class="way-bar">
+   <button type="button" class="way-back" aria-label="Previous stop" title="Previous stop"><span data-icon="back"></span></button>
+   <button type="button" class="way-where" aria-expanded="false" aria-controls="way-list"><b class="way-count" translate="no">1 / 11</b><span class="way-name" translate="no">Right now</span><span data-icon="chevron"></span></button>
+   <button type="button" class="way-voice" aria-pressed="true" aria-label="Read aloud" title="Read aloud" hidden></button>
+   <button type="button" class="way-play" data-tour-play aria-label="Show me around" title="Show me around"><span data-icon="play"></span></button>
+   <button type="button" class="way-next" aria-label="Next stop" title="Next stop"><span data-icon="arrow"></span></button>
+   <i class="way-line" aria-hidden="true"></i>
+  </div>
+  <div class="scene-slot"></div>
+  <p class="sr-only" id="way-said" role="status" translate="no"></p>
+ </nav>
 </main>
 </body>
 </html>

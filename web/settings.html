@@ -12,7 +12,8 @@
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
 <link rel="stylesheet" href="/src/ui/workspace.css">
-<link rel="stylesheet" href="/src/ui/harbour.css">
+<link rel="stylesheet" href="/src/ui/street.css">
+<link rel="stylesheet" href="/src/ui/stills.css">
 <link rel="stylesheet" href="/src/ui/band.css">
 <title>Settings · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
@@ -43,9 +44,10 @@
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/three/assets.js">
 <link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/pet-assets.js">
 <link rel="modulepreload" href="/src/three/quality.js">
+<link rel="modulepreload" href="/src/three/street-assets.js">
 <link rel="modulepreload" href="/src/ui/companion-dock.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
 <link rel="modulepreload" href="/src/ui/cursor.js">
@@ -66,7 +68,7 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/settings.js"></script>
 </head>
-<body class="app on-harbour has-band">
+<body class="app on-street has-band">
 <div class="scene band" data-still="settings" aria-hidden="true"></div>
 <main class="content" id="main">
  <section class="glass pad stack" data-view="settings" aria-labelledby="title">
@@ -105,7 +107,7 @@
      <fieldset class="companion-field"><legend>Pet</legend><div class="pet-card-grid" id="pet-cards" role="radiogroup" aria-label="Pet"></div></fieldset>
      <label class="field">Your pet's name<span class="input"><input id="pet-name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="For example, Bruno"></span></label>
      <fieldset class="companion-field"><legend>Collar colour</legend><div class="collar-swatches" id="collar-swatches" role="radiogroup" aria-label="Collar colour"></div></fieldset>
-     <button type="button" class="ghost" id="companion-reset">Start again with the otter</button>
+     <button type="button" class="ghost" id="companion-reset">Start again with the dog</button>
     </div>
    </div>
   </section>
@@ -120,7 +122,7 @@
     <li><span class="person" data-icon="wave"></span><b class="grow-b">Live sensing</b><span>Only while a live session you started is running.</span></li>
    </ul>
    <div class="weather-choice">
-    <label class="check"><input type="checkbox" id="weather-switch">Show the weather in Bengaluru and the sea level</label>
+    <label class="check"><input type="checkbox" id="weather-switch">Show the weather in Bengaluru</label>
     <p class="small muted">Your browser asks the free service <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo</a> for the weather of the city. Your account and your location are not sent. Like every website, it sees your internet address.</p>
    </div>
    <p class="note"><span data-icon="info"></span>VIGILIA is a student research prototype. Its live sessions have not yet been through an ethics review, and it is not an emergency service: in danger, call 112.</p>

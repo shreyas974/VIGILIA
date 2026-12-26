@@ -36,7 +36,7 @@ for (const name of MODULES) {
 }
 writeFileSync(join(vendor, "VERSION"), `${version}\n`);
 
-// three.js for the harbour and the companion: only the parts in scripts/three-entry.js, in one small file.
+// three.js for the street and the companion: only the parts in scripts/three-entry.js, in one small file.
 const threeOut = join(web, "vendor", "three");
 rmSync(threeOut, { recursive: true, force: true }); // written only by this script
 mkdirSync(threeOut, { recursive: true });

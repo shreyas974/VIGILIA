@@ -12,7 +12,8 @@
 <script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
 <link rel="stylesheet" href="/src/ui/workspace.css">
-<link rel="stylesheet" href="/src/ui/harbour.css">
+<link rel="stylesheet" href="/src/ui/street.css">
+<link rel="stylesheet" href="/src/ui/stills.css">
 <link rel="stylesheet" href="/src/ui/companion.css">
 <title>AI Companion · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
@@ -43,9 +44,10 @@
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/three/assets.js">
 <link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/pet-assets.js">
 <link rel="modulepreload" href="/src/three/quality.js">
+<link rel="modulepreload" href="/src/three/street-assets.js">
 <link rel="modulepreload" href="/src/ui/companion-config.js">
 <link rel="modulepreload" href="/src/ui/companion-dock.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
@@ -65,11 +67,11 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/companion.js"></script>
 </head>
-<body class="app on-harbour">
+<body class="app on-street">
 <div class="scene" data-still="companion" aria-hidden="true"></div>
 <main class="content" id="main">
  <section class="companion-room" aria-labelledby="title">
-  <!-- The keeper stands here, in the harbour behind the page; without 3D the drawn pet does. -->
+  <!-- The companion is here, in the street behind the page; without 3D its picture is. -->
   <section class="companion-stage" id="stage" data-state="idle" aria-labelledby="pet-heading">
    <div class="scene-slot"></div>
    <div class="companion-pet-wrap">

@@ -15,7 +15,8 @@
 <link rel="stylesheet" href="/src/ui/workspace.css">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="/src/ui/walk-companion.css">
-<link rel="stylesheet" href="/src/ui/harbour.css">
+<link rel="stylesheet" href="/src/ui/street.css">
+<link rel="stylesheet" href="/src/ui/stills.css">
 <link rel="stylesheet" href="/src/ui/band.css">
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/assistant-guard.js">
@@ -62,9 +63,10 @@
 <link rel="modulepreload" href="/src/session/sensors.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
 <link rel="modulepreload" href="/src/session/walk-companion.js">
-<link rel="modulepreload" href="/src/three/assets.js">
 <link rel="modulepreload" href="/src/three/graph.js">
+<link rel="modulepreload" href="/src/three/pet-assets.js">
 <link rel="modulepreload" href="/src/three/quality.js">
+<link rel="modulepreload" href="/src/three/street-assets.js">
 <link rel="modulepreload" href="/src/types.js">
 <link rel="modulepreload" href="/src/ui/assistant.js">
 <link rel="modulepreload" href="/src/ui/charts.js">
@@ -91,8 +93,8 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/session.js"></script>
 </head>
-<body class="app on-harbour has-band">
-<div class="scene band" data-still="session" aria-hidden="true"></div>
+<body class="app on-street has-band">
+<div class="scene band" data-still="walk" aria-hidden="true"></div>
 <main class="content" id="main">
 
  <!-- 1. Start a live session -->

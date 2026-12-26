@@ -1,45 +1,33 @@
 /**
- * Pointing at the harbour: boats and buoys rock, the V turns, the lighthouse flares, the water rings, and
- * the keeper answers. Links and buttons on the page always come first; everything here is also reachable
- * without it.
+ * Pointing at the street: the companion answers a touch, and the places of the way can be chosen where
+ * they stand. Links and buttons on the page always come first; everything here is also reachable without it.
  */
 import { Vector3 } from "/vendor/three/three.js";
 import { motionAllowed } from "./quality.js";
 
-const OVER_PAGE = "a, button, input, select, textarea, label, summary, iframe, .deck, .on-sky, .nav, .topbar, .workspace-rail, .tabbar, .scene-tools, .leaflet-container, dialog";
+const OVER_PAGE = "a, button, input, select, textarea, label, summary, iframe, .deck, .on-sky, .nav, .topbar, .workspace-rail, .tabbar, .scene-tools, .way-bar, .leaflet-container, dialog";
 
 /**
- * @param things more things to touch, as [{ kind, at, up, radius }]: `at` is a point of the scene, `up` how
- *   far above it the middle is, `radius` in metres
- * @param touched({ kind, i }) called for a click or tap; return true when the page has dealt with it
- * @param hovered({ kind, i } or null) called when the pointer moves to another thing
+ * @param things places to touch, as [{ name, at: Vector3, radius }], radius in metres
+ * @param touched(name, part) called for a click or tap on one of them; the companion is "pet", with the part
+ *   of it that was touched: "head" or "body"
  */
-export function watchTouch(world, { things = [], touched, hovered } = {}) {
-  const { harbour } = world;
+export function watchTouch(world, { things = [], touched } = {}) {
   const fine = matchMedia("(pointer: fine)"), root = document.documentElement, { canvas } = world.stage;
-  const spotA = {}, spotB = {}, middle = new Vector3(), side = new Vector3(), drop = new Vector3();
-  let hover = null, lastAt = 0, seaX = 0, seaY = 0;
+  const middle = {}, edge = {}, side = new Vector3();
+  let over = null, lastAt = 0;
 
-  /** How far a point of the page is from a thing: under 1 is on it. */
-  function reach(x, y, point, radius) {
-    world.spot(point, spotA);
-    if (!spotA.front) return Infinity;
-    side.setFromMatrixColumn(world.camera.matrixWorld, 0).multiplyScalar(radius).add(point);
-    world.spot(side, spotB);
-    return Math.hypot(x - spotA.x, y - spotA.y) / Math.max(14, Math.hypot(spotB.x - spotA.x, spotB.y - spotA.y));
-  }
   function find(x, y) {
+    const part = world.touched(x, y);
+    if (part) return { name: "pet", part };
     let best = null, least = 1;
-    const test = (kind, at, up, radius, i) => {
-      const far = reach(x, y, middle.copy(at).setY(at.y + up), radius);
-      if (far < least) [best, least] = [{ kind, i }, far];
-    };
-    if (world.keeper) test("keeper", world.keeper.root.position, 1.05, 1);
-    if (harbour.mark) test("mark", harbour.mark.root.position, 0.7, 0.8);
-    test("light", harbour.anchors.Lens.at, 0, 1.7);
-    for (const t of things) test(t.kind, t.at, t.up ?? 0, t.radius);
-    harbour.boats.forEach((b, i) => harbour.level.boats[i] > 0.5 && test("boat", b.at, 0.35, 1.25, i));
-    harbour.buoys.forEach((b, i) => test("buoy", b.at, 0.9, 1, i));
+    for (const { name, at, radius } of things) {
+      world.spot(at, middle);
+      if (!middle.front) continue;
+      world.spot(side.setFromMatrixColumn(world.camera.matrixWorld, 0).multiplyScalar(radius).add(at), edge);
+      const far = Math.hypot(x - middle.x, y - middle.y) / Math.max(18, Math.hypot(edge.x - middle.x, edge.y - middle.y));
+      if (far < least) [best, least] = [{ name }, far];
+    }
     return best;
   }
   /** The place of a pointer on the picture, in its own pixels. */
@@ -56,32 +44,16 @@ export function watchTouch(world, { things = [], touched, hovered } = {}) {
     lastAt = event.timeStamp;
     const p = inside(event);
     world.regard(p.x, p.y);
-    const free = p.on && !onPage(event.target), hit = free ? find(p.x, p.y) : null;
-    const name = hit && `${hit.kind}${hit.i ?? ""}`;
-    if (name !== hover) {
-      hover = name;
-      root.classList.toggle("can-touch", Boolean(hit));
-      if (hit?.kind === "boat" || hit?.kind === "buoy") harbour.nudge(hit.kind, hit.i, 0.045);
-      hovered?.(hit);
-    }
-    if (free && !hit && Math.hypot(p.x - seaX, p.y - seaY) > 46 && world.water(p.x, p.y, drop) && drop.distanceTo(world.camera.position) < 60) {
-      harbour.sea.touch(drop.x, drop.z, 0.13);
-      [seaX, seaY] = [p.x, p.y];
-    }
+    const hit = p.on && !onPage(event.target) ? find(p.x, p.y)?.name ?? null : null;
+    if (hit === over) return;
+    over = hit;
+    root.classList.toggle("can-touch", Boolean(hit));
   };
   const onClick = (event) => {
     if (event.defaultPrevented || onPage(event.target)) return;
-    const p = inside(event);
-    if (!p.on) return;
-    const hit = find(p.x, p.y);
-    if (hit && touched?.(hit)) return world.ask();
-    if (hit?.kind === "mark") harbour.mark.turn();
-    else if (hit?.kind === "light") {
-      const before = Math.min(1, harbour.level.beam); // 0 while there is no connection
-      harbour.level.beam = 1.7;
-      setTimeout(() => (harbour.level.beam = before), 3000);
-    } else if (hit) harbour.nudge(hit.kind, hit.i, 0.13);
-    else if (world.water(p.x, p.y, drop)) harbour.sea.touch(drop.x, drop.z, 0.3);
+    const p = inside(event), hit = p.on ? find(p.x, p.y) : null;
+    if (!hit) return;
+    touched?.(hit.name, hit.part);
     world.ask();
   };
   addEventListener("pointermove", onMove, { passive: true });

@@ -52,7 +52,7 @@ test("layout and accessibility polish rules are in place", () => {
 
   // floating, the Guide scrolls inside its window; on the overview it is part of the page and scrolls with it
   assert.match(read("src/ui/layout.css"), /\.assistant \{ position: fixed;[^}]*max-height: calc\(100dvh - 48px\)/);
-  assert.match(read("src/ui/command.css"), /\.command \.assistant\.assistant-inline \{ position: static;[^}]*max-height: none;[^}]*overflow: visible/);
+  assert.match(read("src/ui/command.css"), /\.way \.assistant\.assistant-inline \{ position: static;[^}]*max-height: none;[^}]*overflow: visible/);
   const workspace = read("src/ui/workspace.css");
   assert.match(workspace, /\[data-workspace=nearby\]\s*\.map-wrap\s*\{\s*overflow:\s*visible\s*\}/);
 });

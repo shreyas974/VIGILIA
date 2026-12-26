@@ -12,15 +12,17 @@ const MOTION_KEY = "vigiliaMotion";
 export const LEVELS = Object.freeze(["auto", "off", "low", "medium", "high", "ultra"]);
 
 /**
- * pixels: the most device pixels per CSS pixel. sea: grid lines across the water. shadow: sun shadow map
- * size (0: only the shadow baked into the models). mirror: size of the water's mirror picture (0: sky and
- * lamps only). fps: a cap that saves battery.
+ * pixels: the most device pixels per CSS pixel; area: the most pixels in all, in millions. finish: samples per
+ * pixel for the picture with glow and film (0: the materials do the film themselves). fine: 1 for the large
+ * pictures. haze: steps of light in the air. sharp: how clear the road is far away. shells: layers of fur
+ * (0: painted hair only). shadow: size of the pet's shadow picture. around: size of what glass reflects.
+ * rain: drops. fps: a cap that saves battery.
  */
 export const SETTINGS = Object.freeze({
-  low: { pixels: 1, sea: 72, shadow: 0, mirror: 0, lamps: 3, clouds: 0, tufts: 0, rain: 250, fps: 30 },
-  medium: { pixels: 1.5, sea: 120, shadow: 1024, mirror: 0, lamps: 7, clouds: 1, tufts: 0.5, rain: 600, fps: 60 },
-  high: { pixels: 2, sea: 176, shadow: 2048, mirror: 512, lamps: 7, clouds: 1, tufts: 1, rain: 1200, fps: 60 },
-  ultra: { pixels: 2.5, sea: 256, shadow: 4096, mirror: 1024, lamps: 7, clouds: 1, tufts: 1, rain: 2200, fps: 120 },
+  low: { pixels: 1.25, area: 0.95, finish: 0, fine: 0, haze: 0, sharp: 2, shells: 0, shadow: 384, around: 64, rain: 300, fps: 30 },
+  medium: { pixels: 2, area: 1.6, finish: 0, fine: 0, haze: 2, sharp: 4, shells: 6, shadow: 512, around: 96, rain: 700, fps: 60 },
+  high: { pixels: 2, area: 3.7, finish: 4, fine: 1, haze: 5, sharp: 8, shells: 12, shadow: 768, around: 128, rain: 1200, fps: 60 },
+  ultra: { pixels: 3, area: 8.3, finish: 4, fine: 1, haze: 5, sharp: 8, shells: 18, shadow: 1024, around: 192, rain: 1800, fps: 120 },
 });
 const ORDER = ["low", "medium", "high", "ultra"];
 

@@ -1,11 +1,12 @@
-// AI Companion: the keeper, large in its harbour (or the drawn pet), with the on-device VIGILIA Guide.
+// AI Companion: the companion itself, close by (or its picture), with the on-device VIGILIA Guide.
 
 import { petStateFor } from "../guide/controller.js";
 import { say } from "../guide/strings.js";
 import { calledName, companion, currentPet, petSvg } from "../ui/pets.js";
 import { appShell, icon } from "../ui/shell.js";
 import { attachCompanionReactions } from "../ui/companion-dock.js";
-import { mountHarbour } from "../ui/living.js";
+import { mountStreet } from "../ui/living.js";
+import { nextStop } from "../ui/place.js";
 import { COMPANION_URL, companionConversationHref } from "../ui/companion-config.js";
 
 const stage = document.getElementById("stage");
@@ -58,7 +59,16 @@ renderCompanion();
 renderPetState("idle");
 
 await appShell("companion");
-mountHarbour(document.querySelector(".scene"), { page: "companion" });
+mountStreet(document.querySelector(".scene"), {
+  page: "companion",
+  /** Everything beside the panel, or on a phone what is above the name; the street stands still while the page scrolls. */
+  room() {
+    const all = stage.getBoundingClientRect(), name = stage.querySelector(".companion-identity").getBoundingClientRect(), down = matchMedia("(max-width: 1020px)").matches ? scrollY : 0;
+    const top = Math.max(76, all.top + down);
+    return { x: all.left, y: top, w: all.width, h: Math.max(120, name.top + down - 12 - top) };
+  },
+});
+document.querySelector(".companion-workspace").append(nextStop("companion"));
 for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(el.dataset.icon);
 
 // Attach the full live reaction engine (eye gaze, head tilt, petting hearts, typing bob, cursor spotlight).

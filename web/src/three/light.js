@@ -46,7 +46,7 @@ export function createLight() {
     uBreeze: { value: 0.5 },
   };
   const steps = [1, 1, 1, 1, 1];
-  let altitude = -18, power = 1;
+  let altitude = -18, power = 1, film = 1, wide = 1;
 
   /** @param when a Date · weather { cloud 0–1, rain mm/h, wind m/s, windFrom degrees, visibility km } or null */
   function set({ when, weather = null }) {
@@ -73,7 +73,8 @@ export function createLight() {
     mix(5, u.uSunTint.value).multiplyScalar(1 - 0.93 * grey);
     power = one(6) > 0 ? one(6) : rain > 2 && altitude < 12 ? 0.6 : 0;
     u.uHouse.value = one(7);
-    u.uExposure.value = one(8) * (1 + 0.35 * grey * (altitude > 0 ? 1 : 0));
+    film = one(8) * (1 + 0.35 * grey * (altitude > 0 ? 1 : 0));
+    expose();
     u.uRain.value = Math.min(1, rain / 5);
     u.uCloud.value = cloud;
     const seen = weather?.visibility ?? 12;
@@ -82,6 +83,9 @@ export function createLight() {
     const to = ((weather?.windFrom ?? 250) + 180) * (Math.PI / 180);
     u.uWind.value.set(Math.sin(to), -Math.cos(to));
     lamps();
+  }
+  function expose() {
+    u.uExposure.value = film * wide ** Math.max(0, Math.min(1, (altitude + 2) / 8));
   }
   function lamps() {
     steps.forEach((v, i) => (u.uOn.value[i] = v * power));
@@ -93,6 +97,12 @@ export function createLight() {
     set,
     get altitude() {
       return altitude;
+    },
+    /** How much wider than in the sun the camera opens at this place by day, as an eye does in the shade (1: not at all). */
+    open(times) {
+      if (Math.abs(times - wide) < 0.002) return;
+      wide = times;
+      expose();
     },
     /** How bright each of the five lamps is, 0 to 1; by day they stay off unless `always`. */
     lamps(values, always = false) {

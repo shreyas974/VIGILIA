@@ -1,7 +1,7 @@
 /**
- * What is known right now, in one place: the weather and the sea level (checked, with their age), who is
- * in the circle, open help requests and the connection. The harbour, the words beside it and the
- * companion's answers all read it here, so they can never say different things.
+ * What is known right now, in one place: the weather (checked, with its age), who is in the circle, open
+ * help requests and the connection. The street, the words beside it and the companion's answers all read
+ * it here, so they can never say different things.
  */
 import { connection } from "../connection.js";
 import { loadWeather, weatherAllowed, weatherSign } from "../environment/weather.js";

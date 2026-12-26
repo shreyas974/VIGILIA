@@ -1,5 +1,5 @@
-/* The companion's own page: the keeper stands large in the harbour behind the page, the Guide beside it.
-   Without 3D the drawn pet stands on the still picture and does the same. */
+/* The companion's own page: it sits in the street behind the page, the Guide beside it.
+   Without 3D its picture stands on the still one. */
 
 .companion-room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 27rem); gap: 24px; align-items: start; pointer-events: none; }
 .companion-room > * { min-width: 0; }
@@ -9,16 +9,7 @@
 .companion-workspace .page-head h1 { font-size: 1.75rem; font-weight: 500; letter-spacing: -0.02em; margin: 4px 0; }
 .companion-workspace .page-head .sub { margin: 0; color: var(--ink-2); }
 
-.scene[data-still="companion"] { background-image: url("/img/harbour/companion-day-wide.webp"); }
-:root[data-sky="gold"] .scene[data-still="companion"] { background-image: url("/img/harbour/companion-gold-wide.webp"); }
-:root[data-sky="night"] .scene[data-still="companion"] { background-image: url("/img/harbour/companion-night-wide.webp"); }
-@media (max-aspect-ratio: 95/100) {
-  .scene[data-still="companion"] { background-image: url("/img/harbour/companion-day-tall.webp"); }
-  :root[data-sky="gold"] .scene[data-still="companion"] { background-image: url("/img/harbour/companion-gold-tall.webp"); }
-  :root[data-sky="night"] .scene[data-still="companion"] { background-image: url("/img/harbour/companion-night-tall.webp"); }
-}
-
-/* ---------- Where the keeper is ---------- */
+/* ---------- Where the companion is ---------- */
 .companion-stage { position: sticky; top: 104px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: calc(100vh - 128px); min-height: calc(100svh - 128px); }
 .companion-stage .scene-slot { justify-self: end; min-height: 44px; pointer-events: auto; }
 .companion-stage .scene-tools.in-bar { padding: 4px; }
@@ -28,7 +19,7 @@
 .companion-fx { position: absolute; top: 24px; left: 50%; z-index: 3; pointer-events: none; }
 .companion-fx > span { display: none; padding: 4px 10px; border-radius: 10px; background: var(--deck-solid); border: 1px solid var(--deck-line); font-size: 0.9rem; font-weight: 600; color: var(--ink); }
 .companion-stage[data-mood="petted"] .fx-hearts, .companion-stage[data-mood="celebrate"] .fx-sparkles, .companion-stage[data-mood="sleep"] .fx-zzz, .companion-stage[data-mood="dizzy"] .fx-dizzy { display: inline-block; }
-.scene.is-live ~ main .companion-fx { display: none; } /* the keeper shows it itself */
+.scene.is-live ~ main .companion-fx { display: none; } /* it shows it itself */
 
 /* Its name, and what it is doing in words */
 .companion-room .companion-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; width: fit-content; max-width: 100%; padding: 12px 12px 12px 20px; pointer-events: auto; }
@@ -160,7 +151,7 @@ body:has(.companion-stage) .assistant-launch { display: none; }
   to { opacity: 1; transform: scale(1.04); }
 }
 
-/* ---------- Phones and tablets: the keeper above, the Guide below ---------- */
+/* ---------- Phones and tablets: the companion above, the Guide below ---------- */
 @media (max-width: 1020px) {
   .companion-room { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .companion-stage { position: relative; top: auto; min-height: 0; height: 52vh; height: 52svh; }

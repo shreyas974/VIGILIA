@@ -1,4 +1,4 @@
-// How loud each spoken clip of the Guide is, 25 times a second, so that the keeper's mouth can follow it without
+// How loud each spoken clip of the Guide is, 25 times a second, so that the companion's mouth can follow it without
 // decoding audio in the browser. Run again when a clip in audio/guide/ changes: node scripts/loudness.mjs
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
