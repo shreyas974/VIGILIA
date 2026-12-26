@@ -66,3 +66,7 @@ web/.vercel/
 docs/report/
 docs/poster/
 output/
+
+# Full-size exports and test renders of the 3D models (the served ones are web/3d/*.glb.gz)
+assets/exports/
+*.blend1
