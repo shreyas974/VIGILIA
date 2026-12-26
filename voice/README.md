@@ -12,7 +12,7 @@ Qwen3 4B in Ollama → the voice of the computer → playback. No sound or text 
 | `intents.py` | Which request a sentence is. Rules first; the model may only pick from the list, and never "I am okay" |
 | `speaker.py` | The voice: Windows' own, or Flite in FFmpeg where that is missing |
 | `check.py` | Measures the real service. `--model` includes the language model |
-| `test_intents.py` | Tests of the rules |
+| `test_intents.py`, `test_speaker.py` | Tests of the rules and of starting the voice |
 
 The assistant never sends a message, calls anyone or judges danger. It names a request; the page answers from
 its own state and shows a button that the person presses.

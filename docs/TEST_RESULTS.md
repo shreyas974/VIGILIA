@@ -12,7 +12,7 @@ VIGILIA notices danger.
 | Backend against the Firestore emulator | 19 of 19 |
 | Database rules | 10 of 10 |
 | Python | 234 of 234, one of which runs the backend and browser tests |
-| Voice rules | 4 of 4 |
+| Voice rules and voice start | 7 of 7 |
 | Ruff, format, mypy (strict) | No findings |
 | Known faults in the app's packages (`npm audit`) | 0 |
 | Secrets in the code and its history | 0 found |

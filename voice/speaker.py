@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import logging
 import re
 import shutil
 import sys
@@ -35,6 +36,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
 }
 """
 RATE = 22050
+log = logging.getLogger("vigilia.voice")
 
 
 def spoken(text: str) -> str:
@@ -51,29 +53,37 @@ class Speaker:
         self.name = "none"
 
     async def start(self) -> None:
-        """Open the Windows voice; keep Flite in reserve."""
+        """Open the Windows voice, at most three tries; keep Flite in reserve."""
         shell = shutil.which("powershell") if sys.platform == "win32" else None
-        if shell:
-            code = base64.b64encode(_SCRIPT.encode("utf-16-le")).decode()
-            with suppress(OSError, TimeoutError, asyncio.TimeoutError):
-                self.process = await asyncio.create_subprocess_exec(
-                    shell,
-                    "-NoProfile",
-                    "-NonInteractive",
-                    "-EncodedCommand",
-                    code,
-                    stdin=asyncio.subprocess.PIPE,
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.DEVNULL,
-                    limit=1 << 24,
-                )
-                assert self.process.stdout is not None
-                line = await asyncio.wait_for(self.process.stdout.readline(), 20)
-                if line.strip() == b"ready":
-                    self.name = "windows"
-                    return
+        for attempt in range(1, 4 if shell else 1):
+            problem = await self._open(str(shell))
+            if problem is None:
+                self.name = "windows"
+                return
+            log.warning("the Windows voice did not start (try %d of 3): %s", attempt, problem)
             await self.stop()
         self._reserve()
+
+    async def _open(self, shell: str) -> str | None:
+        """Start the voice process. Returns what went wrong, or None."""
+        code = base64.b64encode(_SCRIPT.encode("utf-16-le")).decode()
+        try:
+            self.process = await asyncio.create_subprocess_exec(
+                shell,
+                "-NoProfile",
+                "-NonInteractive",
+                "-EncodedCommand",
+                code,
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.DEVNULL,
+                limit=1 << 24,
+            )
+            assert self.process.stdout is not None
+            line = await asyncio.wait_for(self.process.stdout.readline(), 10)
+        except (OSError, TimeoutError, asyncio.TimeoutError) as error:
+            return repr(error)
+        return None if line.strip() == b"ready" else f"it said {line[:80]!r}"
 
     def _reserve(self) -> None:
         self.name = "flite" if shutil.which("ffmpeg") else "none"
