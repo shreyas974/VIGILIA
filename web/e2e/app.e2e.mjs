@@ -48,6 +48,8 @@ async function person(part, { width = 1280, height = 900, ...more } = {}) {
   const fault = (text) => {
     // The emulator closes its long request when a page is left; Firebase then loads a test picture.
     if (/open-meteo|cleardot\.gif|Listen\/channel|transport errored/.test(text) || (who.cut && NO_SIGNAL.test(text))) return;
+    // The browser notes that the optional voice service is off; the page has to say so in words (part "pages").
+    if (/ERR_CONNECTION_REFUSED http:\/\/127\.0\.0\.1:5160\/health/.test(text)) return;
     if (/Failed to load resource: (net::ERR_FAILED|the server responded with a status of 400)/.test(text)) return;
     part.problems.push(text);
   };
@@ -362,6 +364,12 @@ const parts = {
     await who.says("#places", /police/i);
     check((await page.locator('[data-kind="police"]').getAttribute("aria-pressed")) === "true", "?view=police is not followed");
     part.ok("nearby help opens at the kind that was asked for");
+    if (!(await fetch("http://127.0.0.1:5160/health").catch(() => null))) {
+      await who.go("/assistant");
+      await who.says("main", /Typed requests only/);
+      await who.says("main", /voice service is not running/);
+      part.ok("without the voice service the assistant says so and still takes typed requests");
+    }
     await who.context.setPermissions?.([]).catch(() => {});
     await who.context.clearPermissions();
     await who.go("/session");

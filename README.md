@@ -22,7 +22,7 @@ crime, and an AI score alone never contacts emergency services.
 | M1 Data platform | Tier-1 datasets validated; splits in `configs/splits/`; see [docs/m1/M1_log.md](docs/m1/M1_log.md) |
 | M2 Temporal processing | Module and property tests done; see [docs/m2/M2_notes.md](docs/m2/M2_notes.md) |
 | M3-M13 Experts, fusion, engine | Research components implemented (the research server was replaced by Firebase on 8 Dec 2026); failed and deferred hypotheses remain. Recorded evaluations on 23 Nov 2026: [docs/results/summary.md](docs/results/summary.md) |
-| Everyday app (8 Dec 2026) | A web app for daily users in Bengaluru, served by Vercel, with Firebase's free plan as its backend (Auth and Firestore in `asia-south1`; the backend code runs in the app under Firestore security rules), live at https://vigilia-skit.vercel.app, with live OpenStreetMap street maps and an "Ask VIGILIA" assistant (Gemini through Firebase AI Logic): live sessions (since 12 Dec 2026; no demo mode) with the sound and route experts and the engine running in the browser, trusted contacts by one-time invitation, help requests delivered to accepted contacts inside the app, English and Kannada, nearby police stations, hospitals and pharmacies from OpenStreetMap, and account deletion. Evaluation: [docs/EVALUATION_2026_12_08.md](docs/EVALUATION_2026_12_08.md); measurements of the browser models: [docs/software_plan.md](docs/software_plan.md) |
+| Everyday app (26 Dec 2026) | Rebuilt around the two objectives: live journeys, short forecasts, five-step help, a local voice assistant. State: [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md). The live site still shows the older version |
 
 ## The everyday app
 
@@ -30,30 +30,30 @@ A web app for daily users in the Bengaluru districts, live at https://vigilia-sk
 serves the pages; the backend is Firebase's free plan (Auth, Firestore in `asia-south1`) with no
 server code: it runs in the app and the Firestore security rules enforce it.
 
-**Try it on this computer:** double-click `start.cmd`, or run `npm start` in `web/`. It uses practice
-accounts only. **How the pages and Firebase connect, in plain words:**
-[docs/HOW_IT_CONNECTS.md](docs/HOW_IT_CONNECTS.md).
+**Try it on this computer:** double-click `START_VIGILIA.cmd` (stop with `STOP_VIGILIA.cmd`; `CHECK_VIGILIA.cmd`
+says what is missing). It uses practice accounts only. A guided tour: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
 
-- **Live sessions (with an account; there is no demo mode since 12 Dec 2026):** the frozen sound expert (v1) listens
-  through the microphone and, on a usual route you saved, the route expert follows your GPS; the
-  same engine decides every 5 seconds, and you see when it checks on you, why ("Why this check-in?"), and that the next step stays yours. No audio is recorded, kept or sent, and a session stops by
-  itself after 3 hours. The team switched live sessions on before an ethics review, and the app
-  says so.
-- **With an account:** sessions saved to Activity, a trusted circle by one-time invitation links,
-  and account deletion. When you ask for help in a live session (SOS, "I need help", or confirming
-  an emergency), your accepted contacts see it in their VIGILIA app (Contacts and Overview, plus a
-  browser notification while VIGILIA is open, if they allowed one), with your location only if you
-  approve sharing it. It is not an SMS or a call. Alerts the engine raises from the evidence alone,
-  are only recorded.
+| Read | About |
+| --- | --- |
+| [Architecture](docs/PRODUCT_ARCHITECTURE.md) | Parts, database, API |
+| [Models](docs/AI_MODEL_REPORT.md) and [data](docs/DATASET_AUDIT.md) | What was measured, on which recordings |
+| [Bengaluru](docs/BENGALURU_DATA.md) | Map, places, routes, lighting |
+| [Voice assistant](docs/VOICE_ASSISTANT.md) | Qwen3 4B on this computer |
+| [Tests](docs/TEST_RESULTS.md) and [limits](docs/KNOWN_LIMITATIONS.md) | What works, what does not |
+| [How it connects](docs/HOW_IT_CONNECTS.md) and [setup](docs/LOCAL_SETUP.md) | Running and publishing |
+
+- **Live journeys:** sound, movement and position are read in the browser and never sent. The page shows one of
+  five plain levels and its reason, asks "Are you okay?" when signs last, and names every sensor that is missing.
+  A journey ends by itself after 3 hours. The team switched them on before an ethics review, and the app says so.
+- **Trusted contacts:** only people who accepted an invitation receive a request, inside their VIGILIA app. It is
+  not an SMS or a call. The sender sees whether it was delivered and seen, and can withdraw it.
 - **English or ಕನ್ನಡ:** switch in the top bar, on the sign-in pages or in Settings. The Kannada
   has not yet been reviewed by a native speaker.
 - **Around you:** a live street map of your real location (never a made-up one) with the nearest
   police station and hospital; nearby hospitals, police and pharmacies across Bengaluru Urban,
   Rural and South from OpenStreetMap; on a device without GPS, type your area instead.
-- **Ask VIGILIA:** an assistant (Gemini through Firebase AI Logic, signed-in users only) that
-  explains the app and the page on screen. "Call 112" appears at once for messages that sound like
-  danger, and every answer is checked before it is shown: claims that it alerted or called anyone
-  get a correction, and invented phone numbers are removed.
+- **Ask VIGILIA:** a voice assistant on this computer (Faster-Whisper, Qwen3 4B, the computer's voice). It cannot
+  send, call or decide anything. On the website only typed requests with fixed answers work.
 - **Fair use on the free plan:** per-person daily budgets (20 invitations, 60 saved sessions, 30
   profile changes, 10 alerts an hour), enforced by the database rules.
 - **Without internet:** a banner says that help requests cannot be sent, a page that cannot be
@@ -77,7 +77,7 @@ of `vigilia-skit-2026`):
   `https://vigilia-skit-2026.web.app/*`, `https://vigilia-skit-2026.firebaseapp.com/*` and
   `http://localhost/*` (plus `http://localhost:5050/*`).
 - **API restrictions:** Identity Toolkit API, Token Service API, Cloud Firestore API, Firebase App
-  Check API, and the Firebase AI Logic / Generative Language APIs the assistant uses.
+  Check API. The Gemini APIs are no longer used and can be switched off.
 
 Firebase App Check (reCAPTCHA Enterprise) is wired in for the production hosts but stays off
 until it has a site key: create a reCAPTCHA Enterprise key for the domains above, register it

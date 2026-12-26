@@ -13,7 +13,7 @@ flowchart LR
   P -- "contacts, sessions, help requests" --> R{"Rules<br>firebase/firestore.rules"}
   R -- "allowed" --> D[("Cloud Firestore<br>database in Mumbai")]
   D -- "live updates" --> P
-  P -- "Ask VIGILIA" --> G["Gemini, through<br>Firebase AI Logic"]
+  P -. "Ask VIGILIA, local copy only" .-> G["Voice service<br>on this computer"]
   P -- "map pictures" --> O["OpenStreetMap"]
 ```
 
@@ -40,16 +40,15 @@ The address decides it (`backend()` in `web/src/firebase-config.js`).
 
 ## Run it on this computer
 
-1. Double-click `start.cmd` in the VIGILIA folder. (Or in a terminal: `cd web`, then `npm start`.)
+1. Double-click `START_VIGILIA.cmd` in the VIGILIA folder. (Or in a terminal: `cd web`, then `npm start`.)
 2. If something is missing, the window says what and how to get it. Otherwise your browser opens
    http://127.0.0.1:5050.
 3. Create an account with any made-up email. No email is sent; "Check your inbox" has a button
    that verifies the practice account.
 4. To stop, press Ctrl+C in the window. Practice accounts are gone after that.
 
-`start-voice.cmd` does the same and also starts the **live voice conversation**: a spoken chat with
-your pet, in English, on this computer only. Open **AI Companion → Open conversation**. It is a
-separate experiment ([voice/README.md](../voice/README.md)); the live site does not have it.
+It also starts the local voice assistant when it is set up ([voice/README.md](../voice/README.md)). The live site does
+not have it. `STOP_VIGILIA.cmd` stops everything.
 
 ## Check the connection
 
@@ -79,7 +78,8 @@ A page runs an action with `call(name, data)` from `web/src/firebase.js`, for ex
 | ends a link | `removeContact` | both people's lists |
 | asks for help | `recordAlert` | `alerts`, `users/{contact}/inbox` |
 | shares their location, or stops | `shareLocation`, `stopSharingLocation` | the same alert and inbox entries |
-| marks a help request as seen | `dismissAlert`, `dismissAllAlerts` | removed from their own `inbox` |
+| marks a help request as seen | `dismissAlert`, `dismissAllAlerts` | removed from their own `inbox`; the sender sees "seen" |
+| takes a help request back | `withdrawAlert` | removed from every contact's `inbox` |
 | finishes a session | `saveSession` | `users/{me}/sessions` |
 | changes name or language | `saveProfile` | `users/{me}` |
 | downloads or deletes everything | `exportMyData`, `deleteMyData` | every place above |

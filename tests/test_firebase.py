@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -43,6 +44,8 @@ def _chrome() -> str | None:
 
 
 CHROME = _chrome()
+# The voice part needs the local service and Ollama, so it is run by hand (docs/VOICE_ASSISTANT.md).
+PARTS = ("account", "journey", "research", "help", "pages")
 TOOLS = all(shutil.which(t) for t in ("firebase", "java", "node")) and CHROME is not None
 
 
@@ -59,7 +62,7 @@ def test_backend_and_app_on_emulators(tmp_path: Path) -> None:
     out = tmp_path / "app.json"
     script = (
         "node --test --test-timeout=120000 web/test-backend/backend.test.mjs && "
-        f'node web/e2e/app.e2e.mjs --base http://127.0.0.1:5050 --out "{out}" --chrome "{CHROME}"'
+        f'node web/e2e/app.e2e.mjs --out "{out}" --only {",".join(PARTS)}'
     )
     result = subprocess.run(  # noqa: S603 - the Firebase CLI on the demo project only
         [
@@ -75,13 +78,19 @@ def test_backend_and_app_on_emulators(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         timeout=600,
+        encoding="utf-8",
+        env=os.environ | {"CHROME": CHROME or ""},
         check=False,
     )
     assert result.returncode == 0, result.stdout[-4000:] + result.stderr[-3000:]
-    assert "# fail 0" in result.stdout
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
+    assert re.search(r"^\S fail 0\s*$", plain, re.MULTILINE)
     record = json.loads(out.read_text(encoding="utf-8"))
-    names = [s["name"] for s in record["steps"]]
-    assert any(n.startswith("a live session listens through the microphone") for n in names)
-    assert any(n.startswith("the Kannada interface") for n in names)
-    assert any("sent to log in" in n for n in names)
-    assert record["problems"] == []
+    assert set(record["parts"]) == set(PARTS)
+    for name, part in record["parts"].items():
+        assert part["steps"], name
+        assert not part["problems"], name
+        assert "error" not in part, name
+    steps = [s["step"] for part in record["parts"].values() for s in part["steps"]]
+    assert any(s.startswith("the level rises from Routine to Monitor") for s in steps)
+    assert any(s.startswith("Kannada stays from page to page") for s in steps)

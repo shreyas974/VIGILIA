@@ -1,6 +1,6 @@
 # Run VIGILIA
 
-**In a hurry?** Double-click `start.cmd` in the VIGILIA folder, or run `npm start` in `web/`. How
+**In a hurry?** Double-click `START_VIGILIA.cmd` in the VIGILIA folder, or run `npm start` in `web/`. How
 the pages and Firebase fit together, in plain words: [HOW_IT_CONNECTS.md](HOW_IT_CONNECTS.md).
 
 The everyday app is a static web app, served by **Vercel** at https://vigilia-skit.vercel.app. Its
@@ -36,17 +36,8 @@ Languages: English and Kannada (`web/src/i18n.js`, with the dictionary in `web/s
 switch is in the top bar, on the sign-in pages and in Settings; the choice is kept on the device
 and in the profile. The Kannada has not yet been reviewed by a native speaker.
 
-Assistant: "Ask VIGILIA" on every signed-in page answers with Google Gemini through **Firebase AI
-Logic** (Gemini Developer API, free tier; `web/src/ui/assistant.js`). It explains the app and the
-page on screen, cannot act, never receives the person's position, and shows "Call 112" at once for
-messages that sound like danger, whatever the model does. It was switched on for
-`vigilia-skit-2026` on 9 Dec 2026 (the `firebasevertexai` and `generativelanguage` APIs and the AI
-Logic config, as the console's **AI Logic → Get started → Gemini Developer API** does). It tries
-`gemini-3.5-flash-lite` first (about 2-3 s on the free tier), then `gemini-3.8-flash` and
-`gemini-2.5-flash` if a model is busy or silent for 25 s. It does not run on the emulators. Since 12 Dec 2026 AI Logic
-accepts signed-in users only (`trafficFilter.firebaseAuthRequired`), so the public site key alone
-cannot use the free Gemini quota. Every answer passes `web/src/assistant-guard.js` before it is
-shown (claimed actions get a correction; invented phone numbers are removed).
+Assistant: "Ask VIGILIA" uses the voice service on the same computer (`voice/`), never a cloud model. The hosted
+site cannot reach it and says so. See [VOICE_ASSISTANT.md](VOICE_ASSISTANT.md).
 
 Fair use: the rules give each person daily budgets (20 invitations, 60 saved sessions, 30 profile
 changes; 10 alerts an hour), so one account cannot use up the free plan's 20,000 writes a day.
@@ -78,8 +69,8 @@ cd web && npm start
 `npm start` (`web/scripts/start.mjs`) checks Node, Java, the Firebase CLI and the ports, fetches the
 packages the first time, builds (`npm run build`: the Firebase web SDK into `web/vendor`, the models,
 each page's preload list, the offline page's version) and starts the emulators, then opens
-http://127.0.0.1:5050. With `npm start -- --voice` (or `start-voice.cmd`) it also starts the live
-voice conversation of [voice/README.md](../voice/README.md). The emulators alone:
+http://127.0.0.1:5050. With `npm start -- --voice` (as `START_VIGILIA.cmd` does) it also starts the local
+voice assistant of [voice/README.md](../voice/README.md). The emulators alone:
 `firebase --project demo-vigilia emulators:start --only auth,firestore,hosting`.
 
 New accounts must verify their email. No email is sent here: "Check your inbox" has a button for it,

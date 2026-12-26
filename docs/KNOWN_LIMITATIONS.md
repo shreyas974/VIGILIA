@@ -1,0 +1,37 @@
+# Known limitations
+
+## What it can notice
+
+- **VIGILIA does not predict danger.** Nobody knows how often it would miss an emergency.
+- The rules that combine the signs are written by hand and could not be tested as a whole.
+- The models learned from people in China, the USA and Europe. None was tested on people in Bengaluru.
+- It does not recognise a fall.
+- Loud but harmless sounds are taken for distress about once an hour in city sound.
+- On a planned route it only measures the distance. The forecast of leaving a route works on usual routes only.
+
+## Phones and browsers
+
+- It watches only while its page is open. A locked phone or another app can stop the sensors.
+- Help requests reach contacts **inside VIGILIA**. There is no SMS, call or push message, and a contact with VIGILIA
+  closed sees it later. In danger, call 112.
+- Nothing can be sent without internet. It says so, and never sends later by itself.
+- Tested in Chrome and Edge on one computer. Not on real phones, Safari or Firefox.
+
+## Assistant
+
+- Works only on a computer that runs the local service, not on the website.
+- Voice in English only. Real voices and noise were not tested.
+- Qwen3 4B can still be wrong. It never decides anything.
+
+## Data
+
+- OpenStreetMap is incomplete. For almost every street, nothing is known about lighting.
+- The official Bengaluru lists on OpenCity could not be downloaded by a program. See
+  [BENGALURU_DATA.md](BENGALURU_DATA.md).
+
+## Before real use
+
+- An ethics review has not taken place. Volunteer recordings must wait for it.
+- A native speaker must read the Kannada text.
+- The project's owner must, in the consoles: add `vigilia-skit.vercel.app` to the authorised domains in Firebase,
+  restrict the web key, and switch App Check on.
