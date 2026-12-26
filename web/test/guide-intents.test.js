@@ -96,13 +96,27 @@ test("only emergency lines show the 112 card, and it keeps the call note", () =>
 });
 
 test("unknown or empty phrases offer the six choices and take no action", () => {
-  for (const phrase of ["banana", "what is the weather", "asdf qwer", "ಹವಾಮಾನ"]) {
+  for (const phrase of ["banana", "asdf qwer", "ಬಾಳೆಹಣ್ಣು"]) {
     const result = routeIntent(phrase);
     assert.equal(result.kind, "choose", phrase);
     assert.deepEqual(result.choices, CARDS, phrase);
     assert.equal(result.route, undefined, phrase);
   }
   for (const empty of ["", "   ", null, undefined]) assert.equal(routeIntent(empty).kind, "empty");
+});
+
+test("a question gets an answer and a 'where' is pointed at, and neither opens or does anything", () => {
+  const answers = {
+    "what is the weather": "weather", "will it rain": "weather", "ಹವಾಮಾನ": "weather",
+    "when does it get dark": "light", "is it safe to walk now": "walk", "what's new": "now",
+    "are you recording me": "private", "who sees my help request": "requests",
+    "what happens if I don't answer": "checkin", "what can you do": "you",
+  };
+  for (const [phrase, topic] of Object.entries(answers)) assert.deepEqual(routeIntent(phrase), { kind: "answer", topic }, phrase);
+  const things = { "where do I add a contact": "addContact", "how do I start a walk": "startWalk", "where is dark mode": "theme", "how can I delete my account": "deleteAccount" };
+  for (const [phrase, target] of Object.entries(things)) assert.deepEqual(routeIntent(phrase), { kind: "point", target }, phrase);
+  assert.equal(routeIntent("open my contacts").kind, "go", "an order is not a question");
+  assert.equal(routeIntent("is it safe, someone is following me").kind, "emergency", "danger comes first");
 });
 
 test("two different screens in one phrase is not a guess: both are offered", () => {

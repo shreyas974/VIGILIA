@@ -112,8 +112,9 @@ export function createGuide({ env = globalThis, speech = realSpeech, mode = "app
       set({ heard, thinking: false });
       show(result.intent, { note: result.note ?? null, minutes: result.minutes });
     } else {
-      const message = result.kind === "empty" ? "voice.nomatch" : result.choices.length < CARDS.length ? "choose" : "notUnderstood";
-      set({ phase: "choose", thinking: false, selected: null, heard, note: null, message, choices: result.choices ?? [...CARDS] });
+      const choices = result.choices ?? [...CARDS]; // answers and pointing are not shown yet: the six pictures, as before
+      const message = result.kind === "empty" ? "voice.nomatch" : choices.length < CARDS.length ? "choose" : "notUnderstood";
+      set({ phase: "choose", thinking: false, selected: null, heard, note: null, message, choices });
       prompt(messageKey(message));
     }
   }

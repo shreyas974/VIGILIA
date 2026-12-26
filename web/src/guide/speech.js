@@ -8,11 +8,14 @@
  * when the person taps Install (`installLanguage`). One phrase per tap, with a time limit.
  *
  * Speaking: `speechSynthesis` with a voice the browser runs locally (`localService`) for the locale;
- * without one, nothing is spoken. The caller decides when to speak (an explicit switch).
+ * without one, only the recorded English prompts. The caller decides when to speak. While it speaks,
+ * `onMouth` gets the shapes of the lips (companion/visemes.js), kept in step with the voice.
  *
  * `env` is the window (or a test double). Nothing here stores, sends or logs what was heard.
  */
 
+import { createClipMouth, createMouth } from "../companion/visemes.js";
+import { FPS, LOUDNESS } from "./clip-loudness.js";
 import { clipFor, CLIPS } from "./spoken-clips.js";
 
 const LOCALES = Object.freeze({ en: "en-IN", kn: "kn-IN" });
@@ -152,9 +155,14 @@ function pickVoice(env, locale) {
   return voices.find((v) => norm(v.lang) === want) ?? voices.find((v) => norm(v.lang).split("-")[0] === want.split("-")[0]) ?? null;
 }
 
+const RATE = 0.92; // a little slower than default: clearer for new listeners
+/** The loudness of a recorded clip, from its address. */
+const loudnessOf = (url) => ({ fps: FPS, levels: [...(LOUDNESS[url.match(/([^/]+)\.mp3$/)?.[1]] ?? "")].map((digit) => parseInt(digit, 16) / 15) });
+
 /** Speaks short prompts in `locale` with a local voice, or not at all. */
-export function createSpeaker(env, locale, { onSpeaking } = {}) {
+export function createSpeaker(env, locale, { onSpeaking, onMouth } = {}) {
   const synth = env?.speechSynthesis;
+  const lang = locale.split("-")[0];
   const Utterance = env?.SpeechSynthesisUtterance;
   let clip = null;
   let speaking = false;
@@ -164,6 +172,7 @@ export function createSpeaker(env, locale, { onSpeaking } = {}) {
     const active = Boolean(next);
     if (active === speaking) return;
     speaking = active;
+    if (!active) onMouth?.(null);
     onSpeaking?.(active);
   }
   function stopClip() {
@@ -196,6 +205,7 @@ export function createSpeaker(env, locale, { onSpeaking } = {}) {
             if (token === my) setSpeaking(false);
           };
           clip.src = url;
+          onMouth?.(createClipMouth(text, { lang, loudness: loudnessOf(url), time: () => clip.currentTime }));
           setSpeaking(true);
           const playing = clip.play();
           playing?.catch?.(() => {
@@ -211,13 +221,20 @@ export function createSpeaker(env, locale, { onSpeaking } = {}) {
       const utterance = new Utterance(text);
       utterance.voice = voice;
       utterance.lang = locale;
-      utterance.rate = 0.92; // a little slower than default: clearer for new listeners
+      utterance.rate = RATE;
+      const lips = onMouth ? createMouth(text, { lang, rate: RATE }) : null;
       utterance.onstart = () => {
-        if (token === my) setSpeaking(true);
+        if (token !== my) return;
+        lips?.start();
+        setSpeaking(true);
+      };
+      utterance.onboundary = (event) => {
+        if (token === my && (event?.name ?? "word") === "word") lips?.word(event.charIndex);
       };
       utterance.onend = utterance.onerror = () => {
         if (token === my) setSpeaking(false);
       };
+      if (lips) onMouth(lips);
       setSpeaking(true);
       synth.speak(utterance);
       return true;

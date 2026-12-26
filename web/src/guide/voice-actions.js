@@ -14,6 +14,7 @@ const TEXT = {
  profile: ["show my profile","open profile","ಪ್ರೊಫೈಲ್ ತೋರಿಸಿ"],
  privacy: ["show privacy settings","show privacy","ಗೌಪ್ಯತೆ ತೋರಿಸಿ"],
  permissions: ["show permissions","ಅನುಮತಿ ತೋರಿಸಿ"],
+ pet: ["change my pet","change the pet","choose a pet","ಪ್ರಾಣಿ ಬದಲಿಸಿ"],
  faq: ["show help","open help","ಸಹಾಯ ಪುಟ ತೆರೆಯಿರಿ"],
  study: ["show the research","open research","ಸಂಶೋಧನೆ ತೆರೆಯಿರಿ"],
  okay: ["i m okay","im okay","i am okay","i am fine","ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ","ನಾನು ಸರಿಯಾಗಿದ್ದೇನೆ"],
@@ -34,6 +35,7 @@ export const PAGE_TOOLS = Object.freeze({
  hospitals:["nearby","/nearby","[data-kind=hospital]"], police:["nearby","/nearby","[data-kind=police]"], pharmacies:["nearby","/nearby","[data-kind=pharmacy]"],
  all:["activity","/activity","[data-filter=all]"], checks:["activity","/activity","[data-filter=check]"],
  profile:["settings","/settings","[data-tab=profile]"], privacy:["settings","/settings","[data-tab=privacy]"], permissions:["settings","/settings","[data-tab=permissions]"],
+ pet:["settings","/settings","[data-tab=companion]"],
  faq:["help","/help",null], study:["research","/research",null],
 });
 export function pageTool(id) { return Object.hasOwn(PAGE_TOOLS,id) ? PAGE_TOOLS[id] : null; }

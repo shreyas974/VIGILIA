@@ -161,9 +161,9 @@ export async function createKeeper({ kind = "otter", collar = "#306b59", air } =
     head(out) {
       return bones.head.getWorldPosition(out);
     },
-    /** Moves the mouth along a list of [seconds, shape]; `at()` gives the seconds that have been spoken. */
-    speak(timeline, at) {
-      words = timeline ? { timeline, at, i: 0 } : null;
+    /** Moves the mouth along a list of [seconds, shape]; `at()` gives the seconds that have been spoken, `loud()` how loud it is just now. */
+    speak(timeline, at, loud = null) {
+      words = timeline ? { timeline, at, loud, i: 0 } : null;
       loudness = null;
     },
     /** Moves the mouth by how loud the voice is right now (0 to 1), for recorded speech. */
@@ -278,8 +278,9 @@ export async function createKeeper({ kind = "otter", collar = "#306b59", air } =
         while (words.i < list.length - 1 && list[words.i + 1][0] <= t) words.i += 1;
         const shape = t < list[0][0] ? null : list[words.i][1];
         if (shape && want[shape] !== undefined) {
-          want[shape] = 1;
-          jaw = JAW[shape];
+          const wide = words.loud ? Math.min(1, words.loud() * 1.6) : 1;
+          want[shape] = shape === "PP" ? 1 : wide;
+          jaw = JAW[shape] * wide;
         }
       } else if (loudness) {
         const loud = Math.min(1, loudness());

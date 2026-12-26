@@ -1,12 +1,13 @@
 /**
  * The Guide's intent routing: a short phrase (spoken or typed by the Guide's own cards) becomes one
- * of six screens, the 112 card, or the choices again. Fully local and deterministic: no model, no
- * network. It only ever names a screen; opening it is the person's tap (controller.js), and the
+ * of six screens, the 112 card, a question it can answer, something it can point at (questions.js), or the
+ * choices again. Fully local and deterministic: no model, no network. It only ever names a screen; opening it is the person's tap (controller.js), and the
  * actions that matter (sharing location, help requests, calls, deleting data, permissions) stay on
  * their own screens, where the person confirms them.
  */
 
 import { WALK_MINUTES, requestedCheckIn } from "../session/check-in-plan.js";
+import { FINDING, ORDER, QUESTIONS, THINGS } from "./questions.js";
 export { WALK_MINUTES };
 
 /** The only places the Guide can open. */
@@ -82,6 +83,8 @@ const count = (said, { en = [], kn = [] }) => en.filter((p) => hasEnglish(said, 
  * What a phrase asks for:
  * - `{ kind: "go", intent, route, note? }`: one screen (opened only on the person's tap);
  * - `{ kind: "emergency", note? }`: the 112 card;
+ * - `{ kind: "answer", topic }`: a question of questions.js;
+ * - `{ kind: "point", target }`: "where is …", for something of that list;
  * - `{ kind: "choose", choices }`: not understood, or two screens at once;
  * - `{ kind: "empty" }`: nothing was said.
  * `note` names a request the Guide will not carry out ("share", "delete", "permission", "call").
@@ -93,9 +96,15 @@ export function routeIntent(text) {
   if (matches(said, DANGER)) return act?.note === "call" ? { kind: "emergency", note: "call" } : { kind: "emergency" };
   const minutes = requestedCheckIn(said);
   if (!act && minutes) return { kind: "go", intent: "walk", route: ROUTES.walk, minutes };
+  if (matches(said, FINDING)) {
+    const [target] = THINGS.find(([, phrases]) => matches(said, phrases)) ?? [];
+    if (target) return { kind: "point", target };
+  }
   if (act) {
     return { kind: "go", intent: act.to, route: ROUTES[act.to], note: act.note };
   }
+  const [topic] = (!ORDER.test(said) && QUESTIONS.find(([, phrases]) => matches(said, phrases))) || [];
+  if (topic) return { kind: "answer", topic };
   const scores = CARDS.map((card) => [card, count(said, WORDS[card])]);
   const best = Math.max(...scores.map(([, s]) => s));
   if (!best) return { kind: "choose", choices: [...CARDS] };

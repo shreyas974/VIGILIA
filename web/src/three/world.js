@@ -26,7 +26,7 @@ const ease = (x) => x * x * (3 - 2 * x);
 export async function openHarbour(host, { places, start, split = 0.95, keeper: who = null, mark: float = null, room, air, most, onProgress, onReady, onLost } = {}) {
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.1, 900);
-  let harbour = null, keeper = null, tick = null, shown = false, goal = start, blend = null, speed = 0, eyesUntil = 0, wearing = 0, rooms = {};
+  let harbour = null, keeper = null, tick = null, shown = false, goal = start, blend = null, speed = 0, eyesUntil = 0, wearing = 0, rooms = {}, lips = null;
   const pose = { from: new Vector3(), to: new Vector3(), fov: 40, x: 0, y: 0 };
   const aim = { from: new Vector3(), to: new Vector3(), fov: 40, x: 0, y: 0 };
   const flame = new Vector3(), sway = new Vector3(), eyes = new Vector3(), pointer = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -182,6 +182,13 @@ export async function openHarbour(host, { places, start, split = 0.95, keeper: w
       eyesUntil = performance.now() + 3500;
       stage.ask();
     },
+    /** The keeper's lips say this (companion/mouth.js); null when nobody speaks. */
+    say(next) {
+      lips = next;
+      if (next) keeper?.speak(next.timeline, () => next.at(), next.loud && (() => next.loud()));
+      else keeper?.quiet();
+      stage.ask();
+    },
     /** What it looks at because of regard(), or null. */
     get eyes() {
       return performance.now() < eyesUntil ? eyes : null;
@@ -220,7 +227,7 @@ export async function openHarbour(host, { places, start, split = 0.95, keeper: w
       }
       scene.add(next.root);
       keeper = next;
-      stage.ask();
+      api.say(lips);
     },
     dispose() {
       harbour?.mark?.dispose();
