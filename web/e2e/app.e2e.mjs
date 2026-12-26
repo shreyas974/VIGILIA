@@ -4,19 +4,19 @@
 //
 //   node web/e2e/app.e2e.mjs --out result.json [--base http://127.0.0.1:5050] [--only help,pages] [--browser edge]
 //
-// Parts: account, journey, help, pages, voice (voice needs the local service, see voice/README.md).
+// Parts: account, journey, research, help, pages, voice (voice needs the local service, see voice/README.md).
 //
 // The positions and the microphone are test inputs of the browser. They check that the software does what
 // it should; they say nothing about how well VIGILIA notices danger.
 
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { practiceAccount } from "./account.mjs";
 import { defaultChrome } from "./chrome.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((p, v, i, a) => (v.startsWith("--") ? [...p, [v.slice(2), a[i + 1]?.startsWith("--") ? true : (a[i + 1] ?? true)]] : p), []));
 if (!args.out) {
-  console.error("usage: --out result.json [--base url] [--only account,journey,help,pages,voice] [--browser edge]");
+  console.error("usage: --out result.json [--base url] [--only account,journey,research,help,pages,voice] [--browser edge]");
   process.exit(2);
 }
 const base = args.base ?? "http://127.0.0.1:5050";
@@ -198,6 +198,52 @@ const parts = {
     await page.goBack();
     await page.waitForFunction(() => document.body.dataset.ready === "1" && !globalThis.vigiliaSession?.session);
     part.ok("leaving the page ends the journey, and the next page says so");
+    await context.close();
+  },
+
+  /** The volunteer recordings: off until agreed, kept only when asked, nothing private in the file, deletable. */
+  async research(part) {
+    const who = await person(part, { acceptDownloads: true }), { page, context } = who;
+    await logIn(who, await practiceAccount());
+    const walk = async () => {
+      await who.go("/session");
+      await page.check("#live-consent");
+      await page.click("#start");
+      await who.shown("[data-view=active]");
+      for (let i = 0, lat = HOME.latitude; i < 66; i++) {
+        await context.setGeolocation({ ...HOME, latitude: (lat += 0.000011) });
+        await page.waitForTimeout(1000);
+      }
+      await page.click("#stop");
+      await who.shown("[data-view=ended]");
+    };
+    await who.go("/settings#research");
+    await who.says("#research-state", /^Off\. 0 journeys/);
+    check(await page.locator("#research-on").isDisabled(), "it can be switched on without saying you are an adult");
+    await page.check("#research-adult");
+    await page.click("#research-on");
+    await who.says("#research-state", /^On since/);
+    part.ok("off at first; it needs an adult's agreement");
+
+    await walk();
+    await who.shown("#feedback-home form");
+    await page.click("#feedback-home button[type=submit]");
+    await who.says("#feedback-home", /Kept in this browser/);
+    await who.go("/settings#research");
+    await who.says("#research-state", /1 journey kept/);
+    const [file] = await Promise.all([page.waitForEvent("download"), page.click("#research-get")]);
+    const text = readFileSync(await file.path(), "utf8"), [one] = JSON.parse(text);
+    check(one.schema === "vigilia-journey-1" && one.rows.length >= 12 && one.reported.travel === "walk", "the file is not a journey");
+    check(one.rows.some((r) => r.speed > 0.5), "no speed was measured");
+    check(!/latitude|longitude|"lat"|"lon"|12\.97|77\.59|example\.test|danger|incident/i.test(text), "a position, a person or a danger label is in the file");
+    part.ok("a journey is kept when asked, and the file holds no position, name or danger label", { rows: one.rows.length });
+
+    page.on("dialog", (dialog) => dialog.accept());
+    await page.click("#research-clear");
+    await who.says("#research-state", /0 journeys kept/);
+    await page.click("#research-off");
+    await who.says("#research-state", /^Off\./);
+    part.ok("everything can be deleted and switched off");
     await context.close();
   },
 

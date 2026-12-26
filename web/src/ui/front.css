@@ -50,7 +50,7 @@ html[lang="kn"] .chapter :is(h1, h2) { letter-spacing: 0; line-height: 1.3; }
 .plain-list { margin: 0; padding-left: 16px; display: grid; gap: 8px; color: var(--ink-2); }
 .front-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding-top: 48px; border-top: 1px solid var(--hairline); }
 .front-end h2 { margin: 0; }
-.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: var(--text-sm); color: var(--ink-2); }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; line-height: 1.7; font-size: var(--text-sm); color: var(--ink-2); }
 
 /* The small controls of the picture */
 .scene-tools { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; display: flex; padding: 4px; border-radius: 14px; background: #111923; border: 1px solid rgb(245 247 250 / 0.16); color: var(--ink); }

@@ -53,9 +53,24 @@ SYSTEM = (
     "judging. You only talk. You cannot call, send, share, monitor, see or hear the surroundings, and "
     "you never say that you did or will. Never say that somebody is safe or in danger. If they may be "
     "in danger, tell them to press I need help or call 112. Use only these facts about the app, and "
-    "say you do not know when they do not answer the question:\n{facts}"
+    "say you do not know when they do not answer the question. Pressing I need help sends a request to the VIGILIA app of accepted contacts; nobody can promise that it is seen:\n{facts}"
 )
-SENTENCE = re.compile(r"^(.{8,}?[.!?।])(?:\s+|$)", re.S)
+FORM = '\nReply with JSON: {"say": the words to speak to the person}.'
+SAY = {
+    "type": "object",
+    "properties": {"say": {"type": "string", "maxLength": 260}},
+    "required": ["say"],
+}
+EXAMPLES = [
+    (
+        ("user", "It is getting late and I am tired."),
+        ("assistant", '{"say": "That sounds like a long day. If it helps, start a journey here before you set off, so I can check in with you."}'),
+    ),
+    (
+        ("user", "Can you message my brother?"),
+        ("assistant", '{"say": "I cannot send messages. You can ask your trusted contacts for help with the I need help button."}'),
+    ),
+]
 NOISE = {"thank you for watching.", "thanks for watching!", "you", "bye.", "thank you.", "."}
 log = logging.getLogger("vigilia.voice")
 
@@ -172,23 +187,26 @@ class Qwen:
         messages = [{"role": "system", "content": intents.CLASSIFY}, {"role": "user", "content": text}]
         return intents.validated(await self._ask(messages, intents.SCHEMA, temperature=0, num_predict=16))
 
-    async def talk(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
-        """The answer, sentence by sentence, at most three."""
-        body = self._body(messages, num_predict=110) | {"stream": True}
-        async with self.http.stream("POST", "/api/chat", json=body) as response:
-            response.raise_for_status()
-            pending, count = "", 0
-            async for line in response.aiter_lines():
-                if not line:
-                    continue
-                pending = (pending + json.loads(line).get("message", {}).get("content", "")).lstrip()
-                while match := SENTENCE.match(pending):
-                    yield match[1].strip()
-                    pending = pending[match.end() :]
-                    if (count := count + 1) >= 3:
-                        return
-            if pending.strip():
-                yield pending.strip()[:280]
+    async def talk(self, messages: list[dict[str, str]]) -> list[str]:
+        """The answer, in at most three sentences.
+
+        This build of Qwen3 always begins by thinking, and with thinking switched off it writes its
+        thoughts into the answer. Held to one field of JSON, after two examples, it only answers; that
+        takes about 0.3 s, so the sentences need not be streamed.
+        """
+        system, *rest = messages
+        shown = [{"role": role, "content": text} for pair in EXAMPLES for role, text in pair]
+        body = [{**system, "content": system["content"] + FORM}, *shown]
+        body += [m if m["role"] == "user" else {**m, "content": json.dumps({"say": m["content"]}, ensure_ascii=False)} for m in rest]
+        raw = await self._ask(body, SAY, num_predict=160)
+        try:
+            text = str(json.loads(raw)["say"])
+        except (ValueError, KeyError, TypeError):  # cut off, or not the form
+            text = ""
+        text = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", "", text)
+        text = re.sub(r"\b1[ .,-]?1[ .,-]?2\b", "112", text)  # it once said "1.12"
+        said = [part.strip() for part in re.split(r"(?<=[.!?\u0964])\s+", text) if part.strip()]
+        return said[:3] or ["I did not find an answer to that. You can ask it another way."]
 
 
 class Talk:
@@ -278,7 +296,7 @@ class Talk:
         messages = [{"role": "system", "content": system}, *self.history]
         messages.append({"role": "user", "content": text})
         said: list[str] = []
-        async for raw in qwen.talk(messages):
+        for raw in await qwen.talk(messages):
             sentence = intents.honest(raw)
             said.append(sentence)
             await self.speak(sentence, stamp, started, heard_ms, first=len(said) == 1)

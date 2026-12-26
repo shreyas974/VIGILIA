@@ -85,7 +85,11 @@ CLAIM = re.compile(
     r"\bI(?:'ve| have|'ll| will|'m| am)?\s+(?:just |already |now )?"
     r"(?:call(?:ed|ing)?|sen[dt](?:ing)?|alert(?:ed|ing)?|shar(?:e|ed|ing)|notif(?:y|ied|ying)|"
     r"dispatch(?:ed|ing)?|contact(?:ed|ing)?|track(?:ed|ing)?|monitor(?:ed|ing)?|watch(?:ed|ing)?)\b|"
-    r"\byou(?:'re| are) (?:completely |perfectly )?safe\b|\bhelp is (?:on|coming)\b|\bpolice are\b",
+    r"(?<!if )(?<!whether )(?<!that )\byou(?:'re| are) (?:completely |perfectly |quite )?safe\b|\bstay safe\b|"
+    r"\b(?:road|street|area|place|it)(?:'s| is) (?:very |quite |generally )?safe\b|"
+    r"\bhelp (?:is (?:on|coming)|will (?:come|arrive|be))\b|\bpolice (?:are|will)\b|"
+    r"\bcontacts? (?:will|have been|has been|were|was) (?:be )?(?:notified|alerted|called|contacted|told)\b|"
+    r"\bbutton will help\b",
     re.I,
 )
 INSTEAD = "I can't do that or see around you myself. Use the buttons here, or call 112 in danger."

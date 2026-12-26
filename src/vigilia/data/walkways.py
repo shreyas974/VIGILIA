@@ -6,8 +6,8 @@ routes on the device, so neither the start nor the destination is sent to a rout
     python -m vigilia.data.walkways
 
 writes ``processed/web_models/bengaluru_walk.bin.gz`` and ``bengaluru_transport.json`` and prints
-how much there is. File layout (little endian): ``VWG1``, a u32 length, that many bytes of JSON, zeros up
-to a multiple of four, then the arrays named there in order.
+how much there is. File layout (little endian): ``VWG1``, a u32 length, as many bytes of JSON, zeros
+up to a multiple of four, then the arrays named there in order.
 
 * Only ways people may walk on: no motorways, nothing tagged ``foot=no`` or private.
 * ``lit`` is what mappers wrote (1 yes, 2 no, 0 nobody said). It says nothing about a lamp working.

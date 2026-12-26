@@ -46,6 +46,10 @@ src = ["src", "tests"]
 # `voice` is the local conversation prototype: run and tested by hand (see voice/README.md).
 extend-exclude = ["src/vigilia/third_party", "archive", "voice"]
 
+# The Blender generators keep their long rows of numbers as written.
+[tool.ruff.format]
+exclude = ["scripts/blender/*.py", "scripts/street/*.py", "scripts/pets/*.py"]
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF"]
 
