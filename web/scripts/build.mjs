@@ -19,7 +19,7 @@ const repo = join(web, "..");
 const dataRoot = process.env.VIGILIA_DATA_DIR ?? join(repo, "data");
 const sdk = join(web, "node_modules", "firebase");
 const MODULES = ["firebase-app.js", "firebase-auth.js", "firebase-firestore.js", "firebase-ai.js", "firebase-app-check.js"];
-const MODELS = ["route_web.json", "bengaluru_places.json", "bengaluru_areas.json", "yamnet_web.json", "yamnet_web.bin"];
+const MODELS = ["route_web.json", "bengaluru_places.json", "bengaluru_areas.json", "yamnet_web.json", "yamnet_web.bin", "bengaluru_walk.bin.gz", "bengaluru_transport.json"];
 
 if (!existsSync(sdk)) {
   console.error("Run `npm install` in web/ first (the Firebase web SDK is a dev dependency).");
@@ -75,8 +75,9 @@ for (const name of MODELS) {
   if (existsSync(source)) copyFileSync(source, join(models, name));
   else missing.push(name);
 }
-copyFileSync(join(repo, "docs", "models", "engine_v1.json"), join(models, "engine_v1.json")); // tuned engine settings
-copyFileSync(join(repo, "docs", "models", "forecast_v2_browser.json"), join(models, "forecast_v2.json")); // early forecast
+copyFileSync(join(repo, "docs", "models", "engine_v1.json"), join(models, "engine_v1.json")); // engine settings
+const small = join(repo, "docs", "models", "browser"); // movement, short forecasts and the concern rules
+for (const name of readdirSync(small)) copyFileSync(join(small, name), join(models, name));
 console.log(`vendored Firebase ${version}; models copied: ${MODELS.length - missing.length}/${MODELS.length} (+ engine and forecast settings)`);
 if (missing.length) console.log(`missing (the app runs without them, with those features off): ${missing.join(", ")}`);
 

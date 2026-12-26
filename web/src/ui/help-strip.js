@@ -4,7 +4,7 @@
  */
 
 import { showIn, statusStack } from "./connection-banner.js";
-import { icon } from "./shell.js";
+import { icon } from "./icons.js";
 
 const make = (tag, props = {}, ...children) => {
   const element = Object.assign(document.createElement(tag), props);
@@ -28,11 +28,12 @@ export function mountHelpStrip({ onCall, onRetry, onShare, onHide }) {
   stack.prepend(strip);
   let drawn = "";
 
-  function draw(status, { canShare = false } = {}) {
+  function draw(status, { canShare = false, seen = null } = {}) {
     const { text, phase } = status;
     stack.dataset.help = phase;
     share.hidden = !canShare;
-    const now = text ? JSON.stringify([status.presses, text]) : "";
+    const seenText = seen > 0 ? `Seen by ${seen} contact${seen === 1 ? "" : "s"}.` : null;
+    const now = text ? JSON.stringify([status.presses, text, seenText]) : "";
     if (now === drawn) return; // said already: a screen reader must not hear it twice
     drawn = now;
     const hadFocus = strip.contains(document.activeElement);
@@ -41,7 +42,7 @@ export function mountHelpStrip({ onCall, onRetry, onShare, onHide }) {
       // A fresh element each time, because that is what screen readers announce.
       const fresh = make("div", { className: "help-strip-message" }, make("b", { id: "alert-text", textContent: text.title }));
       fresh.setAttribute("role", text.urgent ? "alert" : "status");
-      for (const line of [text.reason, text.detail, text.earlier]) if (line) fresh.append(make("p", { textContent: line }));
+      for (const line of [text.reason, text.detail, seenText, text.earlier]) if (line) fresh.append(make("p", { textContent: line }));
       message.replaceChildren(fresh);
       actions.replaceChildren(
         ...(text.call ? [make("a", { className: "btn danger", href: "tel:112", onclick: () => void onCall() }, ...labelled("phone", "Call 112"))] : []),

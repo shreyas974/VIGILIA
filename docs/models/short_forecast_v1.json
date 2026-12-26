@@ -1,0 +1,322 @@
+{
+ "version": 1,
+ "status": "exploratory; real recordings only; not a forecast of danger",
+ "built_at": "2026-12-26T14:39:04+00:00",
+ "horizons_s": [
+  10,
+  30,
+  60
+ ],
+ "results": {
+  "stop": {
+   "10": {
+    "moments": 42766,
+    "events": 2803,
+    "people": 25,
+    "base_rate": 0.06554272085301407,
+    "average_precision": {
+     "estimate": 0.36900906008551987,
+     "low": 0.31836369756958405,
+     "high": 0.3946322122463714,
+     "p_value": 0.001996007984031936,
+     "units": 25,
+     "margin": 0.0
+    },
+    "average_precision_simple_rule": 0.30232025225167297,
+    "roc_auc": 0.8849590839418007,
+    "brier_skill": {
+     "estimate": 0.20317650205804427,
+     "low": 0.15609477594047552,
+     "high": 0.22296431241591508,
+     "p_value": 0.001996007984031936,
+     "units": 25,
+     "margin": 0.0
+    },
+    "calibration_error": 0.002972401106322342,
+    "cross_validation_on_training_people": {
+     "line": 0.28204328113370986,
+     "trees": 0.35282325182755925
+    },
+    "model": "boosted trees",
+    "train_people": 62
+   },
+   "30": {
+    "moments": 40983,
+    "events": 6850,
+    "people": 25,
+    "base_rate": 0.16714247370861088,
+    "average_precision": {
+     "estimate": 0.45167279711345387,
+     "low": 0.3973258270550708,
+     "high": 0.4816801100579928,
+     "p_value": 0.001996007984031936,
+     "units": 25,
+     "margin": 0.0
+    },
+    "average_precision_simple_rule": 0.3802650096559794,
+    "roc_auc": 0.7839152875794365,
+    "brier_skill": {
+     "estimate": 0.17590936815232894,
+     "low": 0.12840887718488497,
+     "high": 0.19745444973165235,
+     "p_value": 0.001996007984031936,
+     "units": 25,
+     "margin": 0.0
+    },
+    "calibration_error": 0.013019269211463524,
+    "cross_validation_on_training_people": {
+     "line": 0.375210936906096,
+     "trees": 0.4548397473779848
+    },
+    "model": "boosted trees",
+    "train_people": 62
+   },
+   "60": {
+    "moments": 38437,
+    "events": 10419,
+    "people": 25,
+    "base_rate": 0.27106694070817183,
+    "average_precision": {
+     "estimate": 0.5296600213157611,
+     "low": 0.49057725881968745,
+     "high": 0.5526200912138831,
+     "p_value": 0.001996007984031936,
+     "units": 25,
+     "margin": 0.0
+    },
+    "average_precision_simple_rule": 0.44355989226149223,
+    "roc_auc": 0.7360696804601043,
+    "brier_skill": {
+     "estimate": 0.15373927098794304,
+     "low": 0.11113073251988467,
+     "high": 0.16954256758565486,
+     "p_value": 0.001996007984031936,
+     "units": 25,
+     "margin": 0.0
+    },
+    "calibration_error": 0.02237073629963137,
+    "cross_validation_on_training_people": {
+     "line": 0.4898671412246479,
+     "trees": 0.5583164064948636
+    },
+    "model": "boosted trees",
+    "train_people": 62
+   }
+  },
+  "stay": {
+   "10": {
+    "moments": 6864,
+    "events": 4433,
+    "people": 21,
+    "base_rate": 0.6458333333333334,
+    "average_precision": {
+     "estimate": 0.8458516402156508,
+     "low": 0.7973416376691161,
+     "high": 0.8975959531650841,
+     "p_value": 0.001996007984031936,
+     "units": 21,
+     "margin": 0.0
+    },
+    "average_precision_simple_rule": 0.7778476533084668,
+    "roc_auc": 0.7426936991300521,
+    "brier_skill": {
+     "estimate": 0.1521532275677111,
+     "low": 0.11527331273359936,
+     "high": 0.21182084487996514,
+     "p_value": 0.001996007984031936,
+     "units": 21,
+     "margin": 0.0
+    },
+    "calibration_error": 0.04429005576119194,
+    "cross_validation_on_training_people": {
+     "line": 0.8348161629867306,
+     "trees": 0.8349836378335752
+    },
+    "model": "logistic regression",
+    "train_people": 55
+   },
+   "30": {
+    "moments": 6573,
+    "events": 2395,
+    "people": 21,
+    "base_rate": 0.3643693899284954,
+    "average_precision": {
+     "estimate": 0.6192818189834308,
+     "low": 0.49934824461578464,
+     "high": 0.751004938339808,
+     "p_value": 0.001996007984031936,
+     "units": 21,
+     "margin": 0.0
+    },
+    "average_precision_simple_rule": 0.5650310866744064,
+    "roc_auc": 0.733445096144333,
+    "brier_skill": {
+     "estimate": 0.15961096870107172,
+     "low": 0.090750182797148,
+     "high": 0.2483511572572752,
+     "p_value": 0.001996007984031936,
+     "units": 21,
+     "margin": 0.0
+    },
+    "calibration_error": 0.025352888393118302,
+    "cross_validation_on_training_people": {
+     "line": 0.6478793837018164,
+     "trees": 0.6498103020439215
+    },
+    "model": "logistic regression",
+    "train_people": 55
+   },
+   "60": {
+    "moments": 6147,
+    "events": 1260,
+    "people": 21,
+    "base_rate": 0.20497803806734993,
+    "average_precision": {
+     "estimate": 0.44813439039446934,
+     "low": 0.2535340414689532,
+     "high": 0.6341054987033407,
+     "p_value": 0.001996007984031936,
+     "units": 21,
+     "margin": 0.0
+    },
+    "average_precision_simple_rule": 0.4075927659221038,
+    "roc_auc": 0.7390113387964831,
+    "brier_skill": {
+     "estimate": 0.1356891826016957,
+     "low": 0.01728943152083963,
+     "high": 0.2438923490094812,
+     "p_value": 0.005988023952095809,
+     "units": 21,
+     "margin": 0.0
+    },
+    "calibration_error": 0.013928365693420139,
+    "cross_validation_on_training_people": {
+     "line": 0.5460620426115883,
+     "trees": 0.5527681425408322
+    },
+    "model": "logistic regression",
+    "train_people": 53
+   }
+  },
+  "leave": {
+   "10": {
+    "moments": 30175,
+    "events": 173,
+    "people": 11,
+    "base_rate": 0.005733222866611433,
+    "average_precision": {
+     "estimate": 0.30456113891731607,
+     "low": 0.16369542693696387,
+     "high": 0.4602745717126104,
+     "p_value": 0.001996007984031936,
+     "units": 11,
+     "margin": 0.0
+    },
+    "average_precision_simple_rule": 0.14100633624650266,
+    "roc_auc": 0.9653034691714194,
+    "brier_skill": {
+     "estimate": 0.1881129432033165,
+     "low": 0.000583794925369828,
+     "high": 0.2878780049882213,
+     "p_value": 0.027944111776447105,
+     "units": 11,
+     "margin": 0.0
+    },
+    "calibration_error": 0.0010662306216479382,
+    "cross_validation_on_training_people": {
+     "line": 0.1733309658750855,
+     "trees": 0.2351523551522043
+    },
+    "model": "boosted trees",
+    "train_people": 33
+   },
+   "30": {
+    "moments": 28731,
+    "events": 508,
+    "people": 11,
+    "base_rate": 0.017681250217535065,
+    "average_precision": {
+     "estimate": 0.2242241481078654,
+     "low": 0.08695462379263333,
+     "high": 0.3764941049697799,
+     "p_value": 0.001996007984031936,
+     "units": 11,
+     "margin": 0.0
+    },
+    "average_precision_simple_rule": 0.146423821120588,
+    "roc_auc": 0.8736543825176373,
+    "brier_skill": {
+     "estimate": 0.12080376339799581,
+     "low": -0.04432829402533308,
+     "high": 0.2120546889509508,
+     "p_value": 0.043912175648702596,
+     "units": 11,
+     "margin": 0.0
+    },
+    "calibration_error": 0.005166987551620825,
+    "cross_validation_on_training_people": {
+     "line": 0.1523215328308696,
+     "trees": 0.17827689549190656
+    },
+    "model": "boosted trees",
+    "train_people": 33
+   },
+   "60": {
+    "moments": 26669,
+    "events": 926,
+    "people": 11,
+    "base_rate": 0.03472196182834002,
+    "average_precision": {
+     "estimate": 0.19676451689521005,
+     "low": 0.09456429516108301,
+     "high": 0.3299319967907079,
+     "p_value": 0.001996007984031936,
+     "units": 11,
+     "margin": 0.0
+    },
+    "average_precision_simple_rule": 0.168129537608575,
+    "roc_auc": 0.7896771031886963,
+    "brier_skill": {
+     "estimate": 0.07854571373703645,
+     "low": -0.061004233498467834,
+     "high": 0.13574061277468355,
+     "p_value": 0.06786427145708583,
+     "units": 11,
+     "margin": 0.0
+    },
+    "calibration_error": 0.010585768352501326,
+    "cross_validation_on_training_people": {
+     "line": 0.15440815521718015,
+     "trees": 0.1871705695043042
+    },
+    "model": "boosted trees",
+    "train_people": 33
+   }
+  },
+  "change": {
+   "moments": 50159,
+   "events": 940,
+   "people": 12,
+   "base_rate": 0.018740405510476683,
+   "average_precision": {
+    "estimate": 0.057533372481738426,
+    "low": 0.04600060743302164,
+    "high": 0.07003262550155967,
+    "p_value": 0.001996007984031936,
+    "units": 12,
+    "margin": 0.0
+   },
+   "average_precision_simple_rule": 0.043484634083948405,
+   "roc_auc": 0.7672129406002612,
+   "brier_skill": {
+    "estimate": 0.016495277867611624,
+    "low": 0.005332743487213626,
+    "high": 0.02865073493923957,
+    "p_value": 0.001996007984031936,
+    "units": 12,
+    "margin": 0.0
+   },
+   "calibration_error": 0.0045478892833317915
+  }
+ }
+}

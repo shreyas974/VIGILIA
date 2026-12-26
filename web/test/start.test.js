@@ -24,13 +24,12 @@ test("a ready computer has nothing missing; otherwise each line names one thing 
   assert.equal(missing({ node: "v18.0.0", java: "", firebase: "" }).length, 3);
 });
 
-test("the voice conversation names what it still needs", () => {
-  const ready = { python: true, filters: " .. flite             |->A       Synthesize voice from text using libflite.\n", models: "NAME          ID              SIZE\nqwen2.5:3b    357c53fb659c    1.9 GB\n" };
+test("the voice assistant names what it still needs", () => {
+  const ready = { python: true, models: "NAME          ID              SIZE\nqwen3:4b      359d7dd4bcda    2.5 GB\n" };
   assert.deepEqual(missingForVoice(ready), []);
   assert.match(missingForVoice({ ...ready, python: false })[0], /\.venv-voice/);
-  assert.match(missingForVoice({ ...ready, filters: " .. volume  A->A  Change input volume.\n" })[0], /flite/);
   assert.match(missingForVoice({ ...ready, models: "" })[0], /Ollama, running/);
-  assert.match(missingForVoice({ ...ready, models: "NAME ID SIZE\nqwen2.5:3b-instruct 1 2\n" })[0], /ollama pull qwen2\.5:3b/);
+  assert.match(missingForVoice({ ...ready, models: "NAME ID SIZE\nqwen3:4b-instruct 1 2\n" })[0], /ollama pull qwen3:4b/);
 });
 
 test("only the request log is hidden, never a warning or a verification link", () => {

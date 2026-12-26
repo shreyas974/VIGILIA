@@ -1,43 +1,28 @@
 <!doctype html>
-<html lang="en" data-scene>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#070d16">
 <meta name="description" content="Create a VIGILIA account to plan walks with check-ins and choose who can help.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
+<link rel="stylesheet" href="/src/ui/gate.css">
 <script src="/src/ui/transitions.js"></script>
-<link rel="stylesheet" href="/src/ui/public.css">
-<link rel="stylesheet" href="/src/ui/street.css">
-<link rel="stylesheet" href="/src/ui/stills.css">
 <title>Create account · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/backend.js">
-<link rel="modulepreload" href="/src/companion/facts.js">
-<link rel="modulepreload" href="/src/companion/mood.js">
-<link rel="modulepreload" href="/src/companion/readings.js">
 <link rel="modulepreload" href="/src/connection.js">
-<link rel="modulepreload" href="/src/environment/sun.js">
-<link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
-<link rel="modulepreload" href="/src/three/graph.js">
-<link rel="modulepreload" href="/src/three/pet-assets.js">
-<link rel="modulepreload" href="/src/three/quality.js">
-<link rel="modulepreload" href="/src/three/street-assets.js">
-<link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/forms.js">
 <link rel="modulepreload" href="/src/ui/gate.js">
-<link rel="modulepreload" href="/src/ui/living.js">
-<link rel="modulepreload" href="/src/ui/pets.js">
-<link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
@@ -46,12 +31,12 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/auth.js"></script>
 </head>
-<body class="on-street gate" data-page="signup">
+<body class="gate" data-page="signup">
 <a class="skip-link" href="#main">Skip to main content</a>
-<div class="scene" data-still="door" aria-hidden="true"></div>
-<header class="gate-top"><a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a><span class="theme-slot"></span><span class="lang-slot"></span><span class="scene-slot"></span></header>
+<div class="gate-picture" aria-hidden="true"></div>
+<header class="gate-top"><a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a><span class="theme-slot"></span><span class="lang-slot"></span></header>
 <main class="gate-main" id="main">
- <section class="deck solid gate-card" aria-labelledby="title">
+ <section class="gate-card" aria-labelledby="title">
   <h1 id="title" tabindex="-1">Create account</h1>
   <p class="sub">Create your VIGILIA account.</p>
   <form method="post" class="form" id="form" novalidate>
@@ -64,6 +49,7 @@
    <button class="primary lg wide" type="submit">Create account</button>
    <p class="center">Already have an account? <a href="/login" id="to-login" data-soft><b>Log in</b></a></p>
   </form>
+  <p class="foot">In danger, <a href="tel:112">call 112</a>.</p>
  </section>
 </main>
 </body>

@@ -20,7 +20,7 @@ const withNext = (path, more = {}) => {
   return query ? `${path}?${query}` : path;
 };
 
-const gate = mountGate(document.body.dataset.page);
+mountGate();
 
 /** The test copy keeps its own accounts and starts empty each time: say so, and where the real one is. */
 function testCopyNotice() {
@@ -35,7 +35,6 @@ function fail(error) {
   if (LOCAL && error?.code === "auth/user-not-found") box.replaceChildren(...testCopyNotice());
   else box.textContent = typeof error === "string" ? error : authMessage(error);
   box.hidden = false;
-  gate.mood("error", 2600);
 }
 
 /** Where to go after signing in: verify the email, get ready, or carry on. */
@@ -72,7 +71,6 @@ const pages = {
         const email = form.email.value.trim();
         if (!email || !form.password.value) throw "Enter your email and password.";
         const { user } = await account.signIn(email, form.password.value, form.remember.checked);
-        gate.mood("celebrating");
         await onward(user);
       });
     });
@@ -92,7 +90,6 @@ const pages = {
         if (form.password.value !== form.confirm.value) throw "The two passwords do not match.";
         if (!form.understand.checked) throw "Please confirm you understand VIGILIA never contacts emergency services by itself.";
         await account.signUp(name, email, form.password.value);
-        gate.mood("celebrating");
         location.replace(withNext("/verify", account.emailSent ? {} : { unsent: "1" }));
       });
     });
@@ -110,7 +107,6 @@ const pages = {
           if (error?.code !== "auth/user-not-found") throw error; // never reveal whether an account exists
         }
         $("#sent").hidden = false;
-        gate.mood("reassuring", 4000);
       });
     });
   },
@@ -213,7 +209,6 @@ async function change(url, { back = false } = {}) {
     card.classList.add("is-new");
     $(".gate-card").replaceWith(document.adoptNode(card));
     setTitle(next.title);
-    gate.go(page);
     scrollTo({ top: 0, behavior: "instant" });
     $("#title").focus({ preventScroll: true }); // read out, like a new page
     await enter();

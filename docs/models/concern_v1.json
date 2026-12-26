@@ -1,0 +1,30 @@
+{
+ "version": 1,
+ "about": "signs per hour in ordinary real recordings; the rules as a whole cannot be scored",
+ "walks": {
+  "hours": 85.01666666666667,
+  "stop": 22,
+  "stop_strong": 0,
+  "vehicle": 24,
+  "people": 34
+ },
+ "walks_per_hour": {
+  "stop": 0.2587727896490884,
+  "stop_strong": 0.0,
+  "vehicle": 0.28229758870809646
+ },
+ "usual_routes": {
+  "hours": 109.85833333333335,
+  "route": 229,
+  "route_strong": 27,
+  "people": 17
+ },
+ "usual_routes_per_hour": {
+  "route": 2.0845027687172872,
+  "route_strong": 0.2457710688007282
+ },
+ "sound": {
+  "false_alarms_per_hour": 0.9836065573770493,
+  "hours": 32.53333333333333
+ }
+}

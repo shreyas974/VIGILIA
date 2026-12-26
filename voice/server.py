@@ -1,532 +1,466 @@
-"""Local VIGILIA conversation, not connected to the walk engine or contact system."""
+"""VIGILIA's voice assistant, entirely on this computer.
+
+Microphone -> Silero (is somebody speaking) -> Faster-Whisper (what was said) -> a fixed request, or
+Qwen3 4B in Ollama for conversation -> the local voice. Nothing leaves the computer, nothing is
+stored, and there is no other model or service to fall back to: what is missing is reported.
+
+The service cannot send, share, call, start or stop anything. It tells the page which request it
+recognised (intents.py); the page shows it and waits for the person's own press.
+"""
+
+from __future__ import annotations
+
 import asyncio
-import base64
-from collections import deque
-from contextlib import asynccontextmanager, suppress
 import json
 import logging
 import os
-from pathlib import Path
 import re
-import shutil
-import tempfile
 import time
-import uuid
+from collections import deque
+from collections.abc import AsyncIterator, Callable, Coroutine
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager, suppress
+from pathlib import Path
+from typing import Any
 
-import av
 import httpx
+import intents
 import numpy as np
 import onnxruntime
 import uvicorn
-from aiortc import RTCBundlePolicy, RTCConfiguration, RTCPeerConnection, RTCSessionDescription
-from aiortc.mediastreams import MediaStreamError
-from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse, Response
 from faster_whisper import WhisperModel
 from faster_whisper.utils import get_assets_path
+from speaker import RATE, Speaker
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("VIGILIA_VOICE_PORT", "5160"))
-ORIGIN = f"http://{HOST}:{PORT}"
-OLLAMA = "http://127.0.0.1:11434/api/chat"
-MODEL = os.environ.get("VIGILIA_VOICE_LLM", "qwen2.5:3b")
+OLLAMA = "http://127.0.0.1:11434"
+MODEL = os.environ.get("VIGILIA_VOICE_LLM", "qwen3:4b")  # never replaced by another one silently
 WHISPER = os.environ.get("VIGILIA_VOICE_STT", "tiny")
-WEB = Path(__file__).resolve().parents[1] / "web"
+# Only VIGILIA's own pages on this computer may talk to the service.
+ORIGINS = frozenset(
+    os.environ.get("VIGILIA_VOICE_ORIGINS", "http://127.0.0.1:5050,http://localhost:5050").split(",")
+)
+HOSTS = {f"{HOST}:{PORT}", f"localhost:{PORT}"}
 WINDOW = 512  # 32 ms at 16 kHz
-SYSTEM = ("One short, warm English sentence as VIGILIA, an AI walk companion, for casual chat only. No tools, advice, or personal questions. "
-          "Never claim to call, notify, monitor or share. For immediate danger in India: call 112 yourself.")
-CSP = f"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' ws://127.0.0.1:{PORT}; media-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-DANGER = re.compile(r"\b(emergency|sos|112|unsafe|in danger|being followed|someone.{0,25}following|"
-                    r"help me|need help|hurt|bleeding|attack|call (?:the )?police|ambulance|weapon|"
-                    r"kill|suicid\w*|overdose|fire|threat\w*|stalk\w*|not safe)\b", re.I)
-PRIVATE = re.compile(r"\b(share|send|message|text|call|notify|dial|delete|export|transfer|permission|contacts?)\b", re.I)
-SENTENCE = re.compile(r"^(.{10,}?[.!?])(?:\s+|$)", re.S)
-DEFAULT_VAD = Path(get_assets_path()) / "silero_vad_v6.onnx"
+LANGUAGES = {"en": "English", "kn": "Kannada", "hi": "Hindi"}
+SESSION_S = 1800
+SYSTEM = (
+    "You are VIGILIA, a calm and professional voice assistant in a personal-safety app for Bengaluru. "
+    "Answer in at most two short spoken sentences, in {language}. Be warm, never alarming, never "
+    "judging. You only talk. You cannot call, send, share, monitor, see or hear the surroundings, and "
+    "you never say that you did or will. Never say that somebody is safe or in danger. If they may be "
+    "in danger, tell them to press I need help or call 112. Use only these facts about the app, and "
+    "say you do not know when they do not answer the question:\n{facts}"
+)
+SENTENCE = re.compile(r"^(.{8,}?[.!?।])(?:\s+|$)", re.S)
+NOISE = {"thank you for watching.", "thanks for watching!", "you", "bye.", "thank you.", "."}
+log = logging.getLogger("vigilia.voice")
 
-def guidance(text):
-    if DANGER.search(text):
-        return "If you are in immediate danger, call one one two. I haven't called anyone.", "help"
-    if re.search(r"\b(stay with me|keep me company|feel scared|i am scared|i'm scared|feel nervous|feel alone)\b", text, re.I):
-        return "I can keep you company while this is open. If you want a timed check-in, we can open walk setup. I can't see what is around you.", "walk"
-    if PRIVATE.search(text):
-        return "I can't send alerts, share your location, or make calls. You choose those actions yourself.", None
-    if re.search(r"\b(walk|check in|check-in|timer)\b", text, re.I):
-        return "You can set a check-in in VIGILIA. This conversation doesn't start or monitor a walk.", "walk"
-    if re.search(r"\b(nearby|hospitals?|police station|pharmacies|pharmacy)\b", text, re.I):
-        return "Open Nearby Help to look up places. I haven't requested your position.", "nearby"
-    if re.search(r"\b(what can you do|who are you|is (?:this|it) private)\b", text, re.I):
-        return "I can talk with you on this computer. Nothing is saved, and I can't monitor danger or call for help.", None
-    return None, None
 
 class Gate:
-    """Streaming, independent Silero recurrent state for each WebRTC peer."""
-    def __init__(self, engine):
+    """Finds where speech begins and ends (streaming Silero, one state for each connection)."""
+
+    def __init__(self, engine: Any) -> None:
         self.engine = engine
+        self.reset()
+
+    def reset(self) -> None:
+        """Forget what was heard."""
         self.h = np.zeros((1, 1, 128), dtype=np.float32)
         self.c = np.zeros((1, 1, 128), dtype=np.float32)
         self.context = np.zeros(64, dtype=np.float32)
-        self.pre = deque(maxlen=6)
-        self.windows = []
+        self.pre: deque[np.ndarray] = deque(maxlen=8)
+        self.windows: list[np.ndarray] = []
         self.high = self.low = 0
         self.active = False
 
-    def feed(self, chunk):
+    def feed(self, chunk: np.ndarray) -> tuple[bool, np.ndarray | None]:
+        """(speech began, the finished sentence or None) for 32 ms of sound."""
         window = np.concatenate((self.context, chunk))
-        prob, self.h, self.c = self.engine.run(None, {"input": window[None, :], "h":self.h, "c":self.c})
+        p, self.h, self.c = self.engine.run(None, {"input": window[None, :], "h": self.h, "c": self.c})
         self.context = window[-64:].copy()
-        score = float(prob.reshape(-1)[0])
+        score = float(p.reshape(-1)[0])
         if not self.active:
             self.pre.append(chunk)
-            self.high = self.high + 1 if score >= .58 else 0
+            self.high = self.high + 1 if score >= 0.58 else 0
             if self.high < 3:
                 return False, None
             self.active = True
             self.windows = list(self.pre)
             self.pre.clear()
-            self.high = self.low = 0
+            self.low = 0
             return True, None
         self.windows.append(chunk)
-        self.low = self.low + 1 if score < .38 else 0
-        if self.low < 14 and len(self.windows) < 380:
+        self.low = self.low + 1 if score < 0.38 else 0
+        if self.low < 18 and len(self.windows) < 470:
             return False, None
-        heard = self.windows[:-max(0, self.low-3)] if self.low > 3 else self.windows
-        self.windows = []
-        self.active = False
-        self.high = self.low = 0
-        return False, np.concatenate(heard) if len(heard) >= 7 else None
+        return False, self.finish()
 
-def record_text(model, audio):
-    started = time.monotonic()
-    seg, _ = model.transcribe(audio, language="en", beam_size=1, temperature=0,
-                               condition_on_previous_text=False, without_timestamps=True)
-    return " ".join(s.text.strip() for s in seg).strip()[:350], round((time.monotonic()-started)*1000)
+    def finish(self) -> np.ndarray | None:
+        """The sentence so far (also when a push-to-talk button is let go)."""
+        heard = self.windows[: -(self.low - 3)] if self.low > 3 else self.windows
+        self.windows, self.active, self.high, self.low = [], False, 0, 0
+        return np.concatenate(heard) if len(heard) >= 7 else None
 
-async def speech_stream(text):
-    """The exact text is sent only to the local loopback model. No tools and no persistence."""
-    async with httpx.AsyncClient(timeout=httpx.Timeout(48), trust_env=False) as client:
-        async with client.stream("POST", OLLAMA, json={"model":MODEL,"stream":True,"keep_alive":"5m",
-                    "messages":[{"role":"system","content":SYSTEM},{"role":"user","content":text}],
-                    "options":{"num_predict":47,"temperature":.4,"num_ctx":1024,"num_thread":4}}) as response:
+
+def write_down(model: Any, sound: np.ndarray, language: str) -> str:
+    """The words in the sound."""
+    parts, _ = model.transcribe(
+        sound,
+        language=language,
+        beam_size=1,
+        temperature=0,
+        condition_on_previous_text=False,
+        without_timestamps=True,
+    )
+    return " ".join(p.text.strip() for p in parts).strip()[:350]
+
+
+class Qwen:
+    """The local language model, through Ollama on this computer only."""
+
+    def __init__(self) -> None:
+        self.http = httpx.AsyncClient(
+            base_url=OLLAMA, timeout=httpx.Timeout(60, connect=2), trust_env=False
+        )
+        self.problem: str | None = "starting"
+        self.load_ms: int | None = None
+
+    async def check(self) -> None:
+        """Is Ollama there, is the model installed, and does it answer?"""
+        try:
+            names = {m["name"] for m in (await self.http.get("/api/tags")).json()["models"]}
+        except (httpx.HTTPError, KeyError, ValueError):
+            self.problem = "ollama-off"
+            return
+        if MODEL not in names and f"{MODEL}:latest" not in names:
+            self.problem = "model-missing"
+            return
+        started = time.monotonic()
+        try:
+            await self._ask([{"role": "user", "content": "Hi"}], num_predict=1)
+        except (httpx.HTTPError, ValueError, KeyError):
+            self.problem = "model-failed"
+            return
+        self.load_ms = round((time.monotonic() - started) * 1000)
+        self.problem = None
+
+    @staticmethod
+    def _body(messages: list[dict[str, str]], **options: Any) -> dict[str, Any]:
+        settings = {"temperature": 0.4, "num_ctx": 2048, **options}
+        return {
+            "model": MODEL,
+            "think": False,
+            "keep_alive": "30m",
+            "messages": messages,
+            "options": settings,
+        }
+
+    async def _ask(self, messages: list[dict[str, str]], schema: Any = None, **options: Any) -> str:
+        body = self._body(messages, **options) | {"stream": False}
+        if schema:
+            body["format"] = schema
+        answer = await self.http.post("/api/chat", json=body)
+        answer.raise_for_status()
+        return str(answer.json()["message"]["content"])
+
+    async def pick(self, text: str) -> str:
+        """The request in a sentence that no fixed pattern knew: a name from the list, or chat."""
+        messages = [{"role": "system", "content": intents.CLASSIFY}, {"role": "user", "content": text}]
+        return intents.validated(await self._ask(messages, intents.SCHEMA, temperature=0, num_predict=16))
+
+    async def talk(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
+        """The answer, sentence by sentence, at most three."""
+        body = self._body(messages, num_predict=110) | {"stream": True}
+        async with self.http.stream("POST", "/api/chat", json=body) as response:
             response.raise_for_status()
-            pending = ""
-            for_count = 0
+            pending, count = "", 0
             async for line in response.aiter_lines():
                 if not line:
                     continue
-                event=json.loads(line)
-                if event.get("error"):
-                    raise RuntimeError("Local generator failed")
-                pending += event.get("message",{}).get("content","")
-                if match := SENTENCE.match(pending.strip()):
-                    yield match[1][:280]
-                    pending=pending.strip()[match.end():]
-                    for_count += 1
-                    if for_count >= 2:
+                pending = (pending + json.loads(line).get("message", {}).get("content", "")).lstrip()
+                while match := SENTENCE.match(pending):
+                    yield match[1].strip()
+                    pending = pending[match.end() :]
+                    if (count := count + 1) >= 3:
                         return
-                if len(pending) > 240:
-                    yield pending[:240]
-                    return
             if pending.strip():
-                yield pending.strip()[:240]
+                yield pending.strip()[:280]
 
-async def tts(text):
-    """Local sentence synthesis; FFmpeg exits or is killed if interrupted."""
-    if not hasattr(os, "memfd_create"):
-        return await _tts_tempfile(text)
-    # Feed text through a private anonymous memory file, not in arguments or on disk.
-    read = os.memfd_create("vigilia-speech", os.MFD_CLOEXEC)
-    proc = None
-    try:
-        os.write(read, text.replace("112","one one two").encode("utf-8"))
-        os.lseek(read, 0, os.SEEK_SET)
-        proc = await asyncio.create_subprocess_exec("ffmpeg","-v","error","-f","lavfi","-i",
-                  f"flite=textfile=/dev/fd/{read}:voice=slt","-c:a","libmp3lame","-b:a","32k","-f","mp3","pipe:1",
-                  pass_fds=(read,),stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
-        output, _ = await asyncio.wait_for(proc.communicate(), 8)
-        if proc.returncode or not output:
-            raise RuntimeError("Local speech synthesizer failed")
-        return output
-    finally:
-        os.close(read)
-        if proc and proc.returncode is None:
-            with suppress(ProcessLookupError):
-                proc.kill()
-            await proc.wait()
 
-async def _tts_tempfile(text):
-    """Windows (no memfd or /dev/fd): the sentence goes through a file in a private temporary
-    folder that is deleted as soon as FFmpeg finishes. FFmpeg runs inside that folder so the filter
-    gets a relative name (a drive colon would break the filter options)."""
-    proc = None
-    with tempfile.TemporaryDirectory(prefix="vigilia-speech-") as folder:
-        Path(folder, "speech.txt").write_text(text.replace("112","one one two"), encoding="utf-8")
-        try:
-            proc = await asyncio.create_subprocess_exec("ffmpeg","-v","error","-f","lavfi","-i",
-                      "flite=textfile=speech.txt:voice=slt","-c:a","libmp3lame","-b:a","32k","-f","mp3","pipe:1",
-                      cwd=folder,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
-            output, _ = await asyncio.wait_for(proc.communicate(), 8)
-            if proc.returncode or not output:
-                raise RuntimeError("Local speech synthesizer failed")
-            return output
-        finally:
-            if proc and proc.returncode is None:
-                with suppress(ProcessLookupError):
-                    proc.kill()
-                await proc.wait()
+class Talk:
+    """One open page."""
 
-class Conversation:
-    def __init__(self, pc, whisper, vad):
-        self.pc=pc
-        self.whisper=whisper
-        self.gate=Gate(vad)
-        self.channel=None
-        self.generation=0
-        self.turn=None
-        self.background=set()
-        self.reply_active=False
-        self.audio_next=0.
-        self.welcomed=False
-        self.closed=False
+    def __init__(self, socket: WebSocket) -> None:
+        self.socket = socket
+        self.gate = Gate(app.state.vad)
+        self.turn: asyncio.Task[None] | None = None
+        self.stamp = 0
+        self.language = "en"
+        self.facts = "The person is not on a journey."
+        self.history: deque[dict[str, str]] = deque(maxlen=6)  # in memory, gone with the page
+        self.lock = asyncio.Lock()
+        self.speaking = False
 
-    def emit(self, kind, **data):
-        if not self.closed and self.channel and self.channel.readyState=="open":
-            self.channel.send(json.dumps({"type":kind,"turn":self.generation,**data}))
+    async def emit(self, kind: str, **data: Any) -> None:
+        """A message for the page."""
+        async with self.lock:
+            await self.socket.send_text(json.dumps({"type": kind, "turn": self.stamp, **data}))
 
-    def track(self, coro):
-        task=asyncio.create_task(coro)
-        self.background.add(task)
-        task.add_done_callback(self.background.discard)
-        return task
-
-    def interrupt(self):
-        if self.turn and not self.turn.done():
+    async def interrupt(self) -> None:
+        """Somebody speaks or presses Stop: the answer ends at once."""
+        running = bool(self.turn and not self.turn.done())
+        if self.turn and running:
             self.turn.cancel()
-        if self.reply_active:
-            self.generation += 1
-            self.emit("interrupt")
-            self.reply_active=False
-        self.audio_next=0.
+        if self.speaking or running:
+            self.stamp += 1
+            await self.emit("interrupt")
+        self.speaking = False
 
-    async def receive(self, track):
-        resampler=av.AudioResampler(format="s16",layout="mono",rate=16000)
-        buffer=np.empty(0,dtype=np.float32)
+    def begin(self, work: Callable[[int], Coroutine[Any, Any, None]]) -> None:
+        """Start the next turn."""
+        self.stamp += 1
+        self.turn = asyncio.create_task(self._guarded(work(self.stamp)))
+
+    async def _guarded(self, work: Coroutine[Any, Any, None]) -> None:
         try:
-            while not self.closed:
-                frame=await track.recv()
-                for fixed in resampler.resample(frame):
-                    chunk=fixed.to_ndarray().reshape(-1).astype(np.float32)/32768.
-                    buffer=np.concatenate((buffer,chunk))
-                while len(buffer)>=WINDOW:
-                    window,buffer=buffer[:WINDOW],buffer[WINDOW:]
-                    self.frame(window)
-        except (MediaStreamError, asyncio.CancelledError):
-            pass
-        except Exception:
-            self.emit("error",text="Voice input stopped.")
+            await work
+        except (httpx.HTTPError, RuntimeError, ValueError, OSError) as error:
+            log.warning("A turn failed: %s", type(error).__name__)
+            with suppress(RuntimeError, WebSocketDisconnect):
+                await self.emit("error", code="turn-failed")
+                await self.emit("state", state="ready")
 
-    def frame(self, window):
-        began,audio=self.gate.feed(window)
+    async def sound(self, chunk: np.ndarray) -> None:
+        """32 ms from the microphone."""
+        began, sentence = self.gate.feed(chunk)
         if began:
-            self.interrupt()
-            self.emit("state",state="listening")
-        if audio is not None:
-            self.interrupt()
-            self.generation+=1
-            self.turn=self.track(self.respond(audio,self.generation))
+            await self.interrupt()
+            await self.emit("state", state="listening")
+        if sentence is not None:
+            self.begin(lambda stamp: self.heard(sentence, stamp))
 
-    def control(self, value):
-        if value=="stop":
-            self.interrupt()
-            self.emit("state",state="ready")
-        elif (value=="hello" or value.startswith("hello:")) and not self.welcomed:
-            self.welcomed=True
-            self.pet_name=spoken_name(value[6:])
-            if self.generation == 0 and not self.gate.active and not self.turn:
-                self.generation += 1
-                self.reply_active=True
-                self.turn=self.track(self.welcome(self.generation))
-        elif value=="played":
-            if not self.turn or self.turn.done():
-                self.reply_active=False
-
-    async def welcome(self, stamp):
-        name = getattr(self, "pet_name", "")
-        text = (f"Hi, I'm {name}, your VIGILIA walk companion." if name else "Hi, I'm Vigilia, your AI walk companion.") + " Would you like to talk, or set up a walk check-in?"
-        try:
-            output=await tts(text)
-            if self.closed or self.generation != stamp:
-                return
-            self.emit("answer",text=text)
-            for index in range(0,len(output),7500):
-                if self.closed or self.generation != stamp:
-                    return
-                self.emit("audio",part=base64.b64encode(output[index:index+7500]).decode("ascii"),
-                          last=index+7500>=len(output))
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            self.emit("answer",text=text)
-        finally:
-            if not self.closed and self.generation == stamp:
-                self.emit("replyDone")
-
-    async def respond(self,audio,stamp):
-        start=time.monotonic()
-        self.reply_active=True
-        self.emit("state",state="thinking")
-        first=True
-        try:
-            # Cancelled CPU inference may finish in its worker but cannot publish stale results.
-            async with app.state.recognizing:
-                text, stt = await asyncio.get_running_loop().run_in_executor(app.state.executor, record_text,self.whisper,audio)
-            if stamp != self.generation or self.closed:
-                return
-            if not text or text.lower() in {"thank you for watching.","you","bye.","thanks for watching!"}:
-                self.emit("state",state="ready")
-                return
-            self.emit("heard",text=text)
-            fixed, action=guidance(text)
-            if action:
-                self.emit("choice",value=action)
-            async def choices():
-                if fixed:
-                    yield fixed
-                else:
-                    async for sentence in speech_stream(text):
-                        if re.search(r"\b(i(?:'ve| have)? (?:called|sent|alerted|shared|notified|dispatched)|you are safe)\b",
-                                     sentence,re.I):
-                            yield "I can't verify safety or contact anyone for you."
-                            return
-                        yield sentence
-            async for sentence in choices():
-                tts_start=time.monotonic()
-                output=await tts(sentence)
-                if stamp !=self.generation or self.closed:
-                    return
-                if first:
-                    self.emit("timing",stt=stt,tts=round((time.monotonic()-tts_start)*1000),
-                              firstAudio=round((time.monotonic()-start)*1000))
-                    first=False
-                self.emit("answer",text=sentence)
-                for index in range(0,len(output),7500):
-                    if stamp !=self.generation or self.closed:
-                        return
-                    if not self.channel or self.channel.bufferedAmount>256000:
-                        await asyncio.sleep(.04)
-                    self.emit("audio",part=base64.b64encode(output[index:index+7500]).decode("ascii"),
-                              last=index+7500>=len(output))
-                self.emit("state",state="speaking")
-            self.emit("replyDone")
-        except asyncio.CancelledError:
-            raise
-        except Exception as e:
-            logging.getLogger("vigilia.voice").warning("Local reply stage failed: %s",type(e).__name__)
-            if stamp==self.generation and not self.closed:
-                self.emit("error",text="The local voice engine could not finish that reply.")
-                self.emit("replyDone")
-
-    async def close(self):
-        if self.closed:
+    async def heard(self, sentence: np.ndarray, stamp: int) -> None:
+        """Speech to words, then on to the answer."""
+        started = time.monotonic()
+        await self.emit("state", state="thinking")
+        async with app.state.recognising:
+            text = await asyncio.get_running_loop().run_in_executor(
+                app.state.pool, write_down, app.state.whisper, sentence, self.language
+            )
+        if stamp != self.stamp:
             return
-        self.closed=True
-        active=asyncio.current_task()
-        for task in list(self.background):
-            if task is not active:
-                task.cancel()
-        if self.pc is not None:
-            await self.pc.close()
+        if not text or text.lower() in NOISE:
+            await self.emit("state", state="ready")
+            return
+        await self.answer(text, stamp, started, round((time.monotonic() - started) * 1000))
+
+    async def answer(self, text: str, stamp: int, started: float, heard_ms: int | None = None) -> None:
+        """A recognised request goes to the page; everything else is conversation."""
+        await self.emit("heard", text=text)
+        name, source = intents.recognise(text), "rule"
+        qwen: Qwen = app.state.qwen
+        if name is None and qwen.problem is None:
+            await self.emit("state", state="thinking")
+            name, source = await qwen.pick(text), "model"
+        if name and name != intents.CHAT:
+            # The page answers from its real state and sends the words back to be spoken ("say").
+            await self.emit("intent", name=name, touch=intents.needs_touch(name), source=source)
+            return
+        if qwen.problem is not None:
+            await self.emit("error", code=qwen.problem)
+            await self.emit("state", state="ready")
+            return
+        system = SYSTEM.format(language=LANGUAGES[self.language], facts=self.facts)
+        messages = [{"role": "system", "content": system}, *self.history]
+        messages.append({"role": "user", "content": text})
+        said: list[str] = []
+        async for raw in qwen.talk(messages):
+            sentence = intents.honest(raw)
+            said.append(sentence)
+            await self.speak(sentence, stamp, started, heard_ms, first=len(said) == 1)
+            if sentence is not raw:
+                break
+        self.history.append({"role": "user", "content": text})
+        self.history.append({"role": "assistant", "content": " ".join(said)})
+        await self.emit("done")
+
+    async def say(self, text: str, stamp: int) -> None:
+        """Words the page made from its own state."""
+        started = time.monotonic()
+        for i, part in enumerate(p for p in re.split(r"(?<=[.!?])\s+", text) if p):
+            await self.speak(part, stamp, started, None, first=i == 0)
+        await self.emit("done")
+
+    async def speak(
+        self, text: str, stamp: int, started: float, heard_ms: int | None, *, first: bool
+    ) -> None:
+        """One sentence, written and spoken. Kannada and Hindi are written only: no voice here has them."""
+        if stamp != self.stamp:
+            return
+        await self.emit("answer", text=text)
+        speaker: Speaker = app.state.speaker
+        if speaker.name == "none" or re.search(r"[\u0900-\u097f\u0c80-\u0cff]", text):
+            return
+        sound = await speaker.say(text)
+        if stamp != self.stamp:
+            return
+        self.speaking = True
+        if first:
+            took = round((time.monotonic() - started) * 1000)
+            await self.emit("timing", heardMs=heard_ms, firstSoundMs=took)
+            await self.emit("state", state="speaking")
+        async with self.lock:
+            await self.socket.send_bytes(sound)
+
+    async def command(self, raw: str) -> bool:
+        """A message from the page; False when it is not one of the known ones."""
+        try:
+            message = json.loads(raw)
+            kind = message["type"]
+        except (ValueError, KeyError, TypeError):
+            return False
+        text = message.get("text")
+        words = text.strip() if isinstance(text, str) else ""
+        if kind == "stop":
+            await self.interrupt()
+            self.gate.reset()
+            await self.emit("state", state="ready")
+        elif kind == "played":
+            self.speaking = False
+        elif kind == "release":  # a push-to-talk button was let go
+            sentence = self.gate.finish() if self.gate.active else None
+            if sentence is not None:
+                self.begin(lambda stamp: self.heard(sentence, stamp))
+            elif not self.turn or self.turn.done():
+                await self.emit("state", state="ready")
+        elif kind == "text" and words:
+            await self.interrupt()
+            self.begin(lambda stamp: self.answer(words[:350], stamp, time.monotonic()))
+        elif kind == "say" and words:
+            await self.interrupt()
+            self.begin(lambda stamp: self.say(words[:600], stamp))
+        elif kind == "facts" and words:
+            self.facts = re.sub(r"[^\w\s.,:;%()'/-]", " ", words)[:900]
+        elif kind == "language" and message.get("language") in LANGUAGES:
+            self.language = message["language"]
+        elif kind == "forget":
+            self.history.clear()
+        else:
+            return False
+        return True
+
+
+def vad_model() -> Path:
+    """The Silero file that comes with Faster-Whisper."""
+    found = sorted(Path(get_assets_path()).glob("silero*.onnx"))
+    if not found:
+        raise RuntimeError("the Silero model is missing")
+    return found[-1]
+
 
 @asynccontextmanager
-async def lifespan(app):
-    # Fail explicitly if local model is missing; never auto-download and never fall back to cloud.
-    if not shutil.which("ffmpeg"):
-        raise RuntimeError("FFmpeg with flite is required")
-    path=Path(os.environ.get("VIGILIA_VAD_MODEL",DEFAULT_VAD))
-    if not path.is_file():
-        choices=list(Path(get_assets_path()).glob("silero*.onnx"))
-        if len(choices)!=1:
-            raise RuntimeError("Streaming Silero model is missing")
-        path=choices[0]
-    options=onnxruntime.SessionOptions()
-    options.intra_op_num_threads=1
-    options.inter_op_num_threads=1
-    app.state.vad=onnxruntime.InferenceSession(str(path),sess_options=options,providers=["CPUExecutionProvider"])
-    if {i.name for i in app.state.vad.get_inputs()} != {"input","h","c"}:
-        raise RuntimeError("Silero model has a different input contract")
-    app.state.whisper=WhisperModel(WHISPER,device="cpu",compute_type="int8",cpu_threads=4,num_workers=1,
-                                 local_files_only=True)
-    app.state.peers={}
-    app.state.recognizing=asyncio.Semaphore(1)
-    app.state.executor=ThreadPoolExecutor(1,thread_name_prefix="vigilia-stt")
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Load everything that is on this computer; nothing is ever downloaded."""
+    options = onnxruntime.SessionOptions()
+    options.intra_op_num_threads = options.inter_op_num_threads = 1
+    app.state.vad = onnxruntime.InferenceSession(
+        str(vad_model()), sess_options=options, providers=["CPUExecutionProvider"]
+    )
+    app.state.whisper = WhisperModel(
+        WHISPER, device="cpu", compute_type="int8", cpu_threads=4, local_files_only=True
+    )
+    app.state.recognising = asyncio.Semaphore(1)
+    app.state.pool = ThreadPoolExecutor(1, thread_name_prefix="vigilia-stt")
+    app.state.open = 0
+    app.state.speaker = Speaker()
+    await app.state.speaker.start()
+    app.state.qwen = Qwen()
+    loading = asyncio.create_task(app.state.qwen.check())
     yield
-    await asyncio.gather(*(peer.close() for peer in list(app.state.peers.values())),return_exceptions=True)
-    app.state.executor.shutdown(wait=False,cancel_futures=True)
+    loading.cancel()
+    await app.state.speaker.stop()
+    await app.state.qwen.http.aclose()
+    app.state.pool.shutdown(wait=False, cancel_futures=True)
 
-app=FastAPI(lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+
 
 @app.middleware("http")
-async def localhost_only(request, call_next):
-    if request.headers.get("host") != f"{HOST}:{PORT}" or not request.client or request.client.host not in {HOST,"::1"}:
-        return JSONResponse({"detail":"Local browser only"},status_code=403)
-    response=await call_next(request)
-    response.headers["Content-Security-Policy"]=CSP
-    response.headers["Cache-Control"]="no-store"
-    response.headers["Referrer-Policy"]="no-referrer"
-    response.headers["X-Content-Type-Options"]="nosniff"
+async def only_this_computer(request: Request, call_next: Any) -> Response:
+    """No other computer, and no other website in this computer's browser."""
+    origin = request.headers.get("origin")
+    if request.headers.get("host") not in HOSTS or (origin is not None and origin not in ORIGINS):
+        return JSONResponse({"detail": "VIGILIA on this computer only"}, status_code=403)
+    response: Response = await call_next(request)
+    if origin:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Vary"] = "Origin"
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
-class LoopbackChannel:
-    readyState="open"
-    def __init__(self):
-        self.queue=asyncio.Queue(maxsize=60)
-
-    @property
-    def bufferedAmount(self):
-        return self.queue.qsize()*7500
-
-    def send(self,value):
-        if not self.queue.full():
-            self.queue.put_nowait(value)
-
-@app.websocket("/wire")
-async def wire(socket: WebSocket):
-    if (socket.headers.get("host")!=f"{HOST}:{PORT}" or socket.headers.get("origin")!=ORIGIN
-        or not socket.client or socket.client.host!=HOST or len(app.state.peers)>=2):
-        await socket.close(code=1008)
-        return
-    key=uuid.uuid4().hex
-    session=Conversation(None,app.state.whisper,app.state.vad)
-    channel=LoopbackChannel()
-    session.channel=channel
-    app.state.peers[key]=session
-    await socket.accept()
-    async def send():
-        try:
-            while True:
-                await socket.send_text(await channel.queue.get())
-        except (WebSocketDisconnect,RuntimeError):
-            pass
-    session.track(send())
-    session.emit("state",state="ready")
-    deadline=time.monotonic()+900
-    try:
-        while deadline>time.monotonic():
-            packet=await asyncio.wait_for(socket.receive(),timeout=min(30,deadline-time.monotonic()))
-            if packet.get("type")=="websocket.disconnect" or packet.get("text")=="close":
-                break
-            if (samples:=packet.get("bytes")) is not None:
-                if len(samples)!=WINDOW*2:
-                    break
-                session.frame(np.frombuffer(samples,dtype="<i2").astype(np.float32)/32768.)
-            elif packet.get("text") in {"stop","played","hello"} or str(packet.get("text") or "").startswith("hello:"):
-                session.control(packet["text"][:64])
-            else:
-                break
-    except (WebSocketDisconnect,asyncio.TimeoutError,ConnectionError):
-        pass
-    finally:
-        await session.close()
-        app.state.peers.pop(key,None)
-        with suppress(RuntimeError,WebSocketDisconnect):
-            await socket.close()
-
-def spoken_name(raw):
-    """The pet's name for the spoken greeting: plain Latin letters only (the voice is English Flite)."""
-    name=re.sub(r"[^A-Za-z .'-]","",str(raw))[:24].strip()
-    return name if re.search(r"[A-Za-z]",name) else ""
-
-ASSETS={"/":"conversation.html","/conversation":"conversation.html",
-        "/src/pages/conversation.js":"src/pages/conversation.js","/src/pages/conversation-capture.js":"src/pages/conversation-capture.js","/src/ui/conversation.css":"src/ui/conversation.css","/src/ui/pets.js":"src/ui/pets.js",
-        **{f"/audio/companion/{name}.mp3":f"audio/companion/{name}.mp3" for name in ("depart","check","okay","help","arrive")},
-        "/fonts/inter-regular.woff2":"fonts/inter-regular.woff2","/fonts/inter-black.woff2":"fonts/inter-black.woff2"}
 
 @app.get("/health")
-async def health():
-    return {"ready":True,"speech":"faster-whisper/"+WHISPER,"generator":MODEL,"local":True}
+async def health() -> dict[str, Any]:
+    """What is loaded. ``problem`` says what is missing, or null."""
+    qwen: Qwen = app.state.qwen
+    if qwen.problem in ("ollama-off", "model-missing"):
+        await qwen.check()
+    return {
+        "ready": qwen.problem is None,
+        "problem": qwen.problem,
+        "model": MODEL,
+        "speech": f"faster-whisper {WHISPER}",
+        "voice": app.state.speaker.name,
+        "sampleRate": RATE,
+        "loadMs": qwen.load_ms,
+        "local": True,
+    }
 
-@app.post("/offer")
-async def offer(request: Request):
-    if request.headers.get("origin") != ORIGIN:
-        raise HTTPException(403,"Voice signaling requires the same local origin")
-    if len(app.state.peers)>=2:
-        raise HTTPException(429,"Close the other voice session and retry")
-    body=bytearray()
-    async for chunk in request.stream():
-        body.extend(chunk)
-        if len(body)>35000:
-            raise HTTPException(413,"Offer too large")
+
+@app.websocket("/ws/voice")
+async def wire(socket: WebSocket) -> None:
+    """The conversation: 32 ms pieces of sound and small messages in, words and sound out."""
+    allowed = socket.headers.get("host") in HOSTS and socket.headers.get("origin") in ORIGINS
+    if not allowed or app.state.open >= 2:
+        await socket.close(code=1008)
+        return
+    await socket.accept()
+    app.state.open += 1
+    talk = Talk(socket)
+    deadline = time.monotonic() + SESSION_S
     try:
-        spec=json.loads(body)
-        if spec["type"]!="offer" or not isinstance(spec["sdp"],str):
-            raise ValueError()
-        # The browser and server gather local ICE only. Never accept candidates with relay URLs.
-        if len(re.findall(r"(?m)^m=audio ",spec["sdp"]))!=1 or re.search(r"(?m)^m=video ",spec["sdp"]):
-            raise ValueError()
-    except (ValueError,KeyError,TypeError):
-        raise HTTPException(400,"Invalid offer")
-    pc=RTCPeerConnection(RTCConfiguration(iceServers=[],bundlePolicy=RTCBundlePolicy.MAX_BUNDLE))
-    key=uuid.uuid4().hex
-    session=Conversation(pc,app.state.whisper,app.state.vad)
-    app.state.peers[key]=session
+        await talk.emit("state", state="ready")
+        while (left := deadline - time.monotonic()) > 0:
+            packet = await asyncio.wait_for(socket.receive(), timeout=left)
+            if packet.get("type") == "websocket.disconnect":
+                break
+            if (samples := packet.get("bytes")) is not None:
+                if len(samples) != WINDOW * 2:
+                    break
+                await talk.sound(np.frombuffer(samples, dtype="<i2").astype(np.float32) / 32768.0)
+            elif not await talk.command(packet.get("text") or ""):
+                break
+    except (WebSocketDisconnect, TimeoutError, asyncio.TimeoutError, RuntimeError):
+        pass
+    finally:
+        app.state.open -= 1
+        if talk.turn:
+            talk.turn.cancel()
+        with suppress(RuntimeError, WebSocketDisconnect):
+            await socket.close()
 
-    async def retire():
-        await session.close()
-        app.state.peers.pop(key,None)
 
-    async def expiry():
-        await asyncio.sleep(900)
-        await retire()
-    session.track(expiry())
+@app.get("/")
+async def about() -> dict[str, str]:
+    """For a person who opens the address in a browser."""
+    return {"vigilia": "The voice assistant is running. Open http://127.0.0.1:5050/assistant"}
 
-    async def handshake_timeout():
-        await asyncio.sleep(15)
-        if pc.connectionState!="connected":
-            await retire()
-    session.track(handshake_timeout())
 
-    @pc.on("datachannel")
-    def data(channel):
-        if channel.label!="vigilia" or session.channel is not None:
-            channel.close()
-            return
-        session.channel=channel
-        session.emit("state",state="ready")
-        @channel.on("message")
-        def message(value):
-            if value=="close":
-                session.track(retire())
-            else:
-                session.control(value)
-        @channel.on("close")
-        def disconnected():
-            if not session.closed:
-                session.track(retire())
-
-    @pc.on("track")
-    def track_received(track):
-        if track.kind=="audio":
-            session.track(session.receive(track))
-
-    @pc.on("connectionstatechange")
-    async def changed():
-        if pc.connectionState in {"failed","closed","disconnected"}:
-            await retire()
-
-    try:
-        await pc.setRemoteDescription(RTCSessionDescription(sdp=spec["sdp"],type="offer"))
-        await pc.setLocalDescription(await pc.createAnswer())
-        return {"type":pc.localDescription.type,"sdp":pc.localDescription.sdp}
-    except Exception:
-        await retire()
-        raise HTTPException(400,"Could not start the local voice connection")
-
-@app.get("/{asset:path}")
-async def static(asset: str):
-    path=ASSETS.get("/"+asset)
-    if path is None:
-        raise HTTPException(404)
-    return FileResponse(WEB/path)
-
-if __name__=="__main__":
-    uvicorn.run(app,host=HOST,port=PORT,access_log=False,ws_max_size=2048,ws_max_queue=12)
+if __name__ == "__main__":
+    uvicorn.run(app, host=HOST, port=PORT, access_log=False, ws_max_size=4096, ws_max_queue=32)

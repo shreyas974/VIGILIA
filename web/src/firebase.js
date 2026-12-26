@@ -287,6 +287,10 @@ export const recentSessions = (uid, count = 3) =>
 export const recentAlerts = (uid, count = 5) =>
   rowsOf(query(collection(db, "alerts"), where("ownerUid", "==", uid), orderBy("createdAt", "desc"), limit(count)));
 
+/** How many contacts have marked a help request as seen; returns the function that stops looking. */
+export const watchSeen = (alertId, onChange) =>
+  onSnapshot(doc(db, "alerts", alertId), (snap) => onChange((snap.get("seenBy") ?? []).length), () => {});
+
 /** Test the parts VIGILIA needs, for Settings: the sign-in service, the database and live updates. */
 export async function checkConnection() {
   const user = auth.currentUser;

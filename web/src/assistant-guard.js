@@ -91,7 +91,7 @@ const nearPhoneWords = (text, start, end) => PHONE_WORDS.test(text.slice(Math.ma
 // A number "stands alone" when it is the whole line or sentence: "999." or "Dial:\n000".
 const standsAlone = (text, start, end) => /(?:^|[\n:])\s*$/.test(text.slice(0, start)) && /^\s*[.!]?\s*(?:$|\n)/.test(text.slice(end));
 
-export const CORRECTION = "Note: I can't take actions or contact anyone. To ask for help in a session, use \"I need help\"; in an emergency, call 112.";
+export const CORRECTION = "Note: I can't take actions or contact anyone. To ask for help on a journey, use \"I need help\"; in an emergency, call 112.";
 const REMOVED = "[number removed: use Nearby help for verified numbers]";
 
 export function guardAnswer(text, { allowed = [] } = {}) {

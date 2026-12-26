@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node scripts/start.mjs",
     "build": "node scripts/build.mjs",
-    "assets": "node scripts/optimize-assets.mjs",
+    "assets": "node scripts/street-assets.mjs",
     "stills": "node scripts/stills.mjs",
     "test": "node --test test/*.test.js",
     "test:rules": "firebase --project demo-vigilia-rules emulators:exec --only firestore \"node --test test-rules/\""

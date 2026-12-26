@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { TOPICS, answer, clock, factRows, readingAge, walkingAdvice } from "../src/companion/facts.js";
+import { TOPICS, answer, clock, factRows, readingAge, walkingAdvice } from "../src/environment/facts.js";
 
 const MINUTE = 60000, HOUR = 60 * MINUTE;
 const NOW = Date.parse("2026-12-26T16:40:00+05:30");

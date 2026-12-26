@@ -2,7 +2,7 @@
 // you look out for, and their help requests (delivered from their live sessions). Every change goes
 // through ../backend.js, checked by the Firestore rules.
 
-import { readings } from "../companion/readings.js";
+import { readings } from "../environment/readings.js";
 import { call, watchContacts, watchGuarding, watchInbox } from "../firebase.js";
 import { t } from "../i18n.js";
 import { formatDistance, mapsLinkAttrs } from "../nearby.js";
@@ -19,6 +19,7 @@ const HOW = {
   MANUAL_SOS: "pressed \u201cI need help\u201d",
   HELP_REPLY: "asked for help at a check-in",
   HUMAN_CONFIRMED: "confirmed an emergency",
+  COUNTDOWN: "did not answer a check-in, and their countdown ran out",
 };
 function ago(date) {
   if (!date) return "just now";
@@ -48,7 +49,7 @@ function drawInbox() {
         : "";
       return `<li class="inbox-item">
         <div class="inbox-item-head">
-          <div class="inbox-item-who"><span class="tag l${a.level}">L${a.level}</span><b>${esc(a.fromName)}</b><span>${HOW[a.reason] ?? "asked for help"}</span></div>
+          <div class="inbox-item-who"><b>${esc(a.fromName)}</b><span>${HOW[a.reason] ?? "asked for help"}</span></div>
           <span class="chip tiny">${ago(a.createdAt?.toDate?.())}</span>
         </div>
         ${where}
@@ -102,7 +103,7 @@ if ("Notification" in globalThis && Notification.permission === "default") {
 
 const NOT_LOADED = '<li class="muted">Your contacts could not be loaded right now. They will appear here when you are back online.</li>';
 watchContacts(user.uid, (list, { known }) => {
-  readings.set({ contacts: known ? list : null }); // a lamp on the wall for each of them
+  readings.set({ contacts: known ? list : null });
   if (!known) {
     $("#list").innerHTML = NOT_LOADED;
     return;

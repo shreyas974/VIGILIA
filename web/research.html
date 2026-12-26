@@ -1,80 +1,57 @@
 <!doctype html>
-<html lang="en" data-scene="real">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#070d16">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
-<script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
-<link rel="stylesheet" href="/src/ui/workspace.css">
-<link rel="stylesheet" href="/src/ui/street.css">
-<link rel="stylesheet" href="/src/ui/stills.css">
-<link rel="stylesheet" href="/src/ui/band.css">
+<link rel="stylesheet" href="/src/ui/shell.css">
+<link rel="stylesheet" href="/src/ui/pages.css">
+<script src="/src/ui/transitions.js"></script>
 <title>Research results · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/assistant/state.js">
 <link rel="modulepreload" href="/src/backend.js">
-<link rel="modulepreload" href="/src/companion/facts.js">
-<link rel="modulepreload" href="/src/companion/mood.js">
-<link rel="modulepreload" href="/src/companion/readings.js">
-<link rel="modulepreload" href="/src/companion/visemes.js">
 <link rel="modulepreload" href="/src/connection.js">
-<link rel="modulepreload" href="/src/environment/sun.js">
+<link rel="modulepreload" href="/src/environment/readings.js">
 <link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
-<link rel="modulepreload" href="/src/guide/clip-loudness.js">
-<link rel="modulepreload" href="/src/guide/controller.js">
-<link rel="modulepreload" href="/src/guide/icons.js">
-<link rel="modulepreload" href="/src/guide/intents.js">
-<link rel="modulepreload" href="/src/guide/panel.js">
-<link rel="modulepreload" href="/src/guide/questions.js">
-<link rel="modulepreload" href="/src/guide/speech.js">
-<link rel="modulepreload" href="/src/guide/spoken-clips.js">
-<link rel="modulepreload" href="/src/guide/strings.js">
-<link rel="modulepreload" href="/src/guide/voice-actions.js">
-<link rel="modulepreload" href="/src/guide/voice-startup.js">
+<link rel="modulepreload" href="/src/guard.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/nearby.js">
 <link rel="modulepreload" href="/src/research.js">
-<link rel="modulepreload" href="/src/session/check-in-plan.js">
+<link rel="modulepreload" href="/src/session/help-request.js">
+<link rel="modulepreload" href="/src/session/help-status.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/three/graph.js">
-<link rel="modulepreload" href="/src/three/pet-assets.js">
-<link rel="modulepreload" href="/src/three/quality.js">
-<link rel="modulepreload" href="/src/three/street-assets.js">
-<link rel="modulepreload" href="/src/ui/companion-dock.js">
+<link rel="modulepreload" href="/src/types.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
-<link rel="modulepreload" href="/src/ui/cursor.js">
-<link rel="modulepreload" href="/src/ui/glass.js">
-<link rel="modulepreload" href="/src/ui/living.js">
-<link rel="modulepreload" href="/src/ui/pets.js">
-<link rel="modulepreload" href="/src/ui/place.js">
-<link rel="modulepreload" href="/src/ui/scene.js">
+<link rel="modulepreload" href="/src/ui/icons.js">
+<link rel="modulepreload" href="/src/ui/quick-help.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
-<link rel="modulepreload" href="/src/ui/workspace.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/research.js"></script>
 </head>
-<body class="app on-street has-band">
-<div class="scene band" data-still="research" aria-hidden="true"></div>
+<body class="app">
 <main class="content" id="main">
- <section class="glass pad stack" aria-labelledby="title">
+ <section class="stack" aria-labelledby="title">
   <div class="page-head"><div><h1 id="title">Research results</h1><p class="sub">Reported benchmark outcomes. Indian-city transfer untested.</p></div></div>
-  <div class="glass strong pad-s workspace-records"><div class="table-wrap"><table class="table cards" id="results"></table></div></div>
+  <div class="panel workspace-records"><div class="table-wrap"><table class="table cards" id="results"></table></div></div>
   <div class="row-actions"><span class="note"><span data-icon="info"></span>Sound false alarms: 1.09/hour; design value: 1.0.</span><span class="note">Indian-city transfer untested.</span></div>
-  <section class="glass strong pad-s stack" aria-labelledby="v2-title">
+  <section class="panel stack" aria-labelledby="v2-title">
    <h2 id="v2-title">Exploratory follow-ups (9 Dec 2026)</h2>
    <p class="small">After the tests above, each expert was retrained as a v2 and compared on development data only: people or clips its models never trained or tuned on, and never the test splits. These were designed knowing the test results, so they are not confirmatory and do not change the table above.</p>
    <div class="table-wrap"><table class="table cards followups"><thead><tr><th>Expert</th><th>Measure</th><th class="num">Baseline</th><th class="num">v1</th><th class="num">v2</th><th class="num">v2 − baseline (95% interval)</th><th>Outcome</th></tr></thead><tbody>
@@ -86,8 +63,8 @@
    <p class="small muted">Movement v2 adds a larger model and smoothing over the last few minutes; it beats the old recipe clearly (+0.029, 95% interval +0.018 to +0.041) and is now just ahead of the rule, which also uses GPS speed. Route v2 did not hold up on new people: with about 40 people's routines, distance from your usual route remains the best signal.</p>
   </section>
   <div class="grid-2">
-   <section class="glass strong pad-s"><h2>How it was tested</h2><p class="small">The protocol was frozen on 13 November 2026 and each test split was opened once, on 23 November 2026, with a Holm correction over 8 tests. Failed and unrun tests are reported as they came out.</p></section>
-   <section class="glass strong pad-s"><h2>What it means</h2><p class="small">Place-and-time forecasting and the sound expert beat their baselines, and fusing the experts did not lose accuracy. Movement and route did not beat simple rules in the tests; movement v2 has since drawn level on development data. Falls and real reply delays were never tested, and all data came from outside India.</p></section>
+   <section class="panel"><h2>How it was tested</h2><p class="small">The protocol was frozen on 13 November 2026 and each test split was opened once, on 23 November 2026, with a Holm correction over 8 tests. Failed and unrun tests are reported as they came out.</p></section>
+   <section class="panel"><h2>What it means</h2><p class="small">Place-and-time forecasting and the sound expert beat their baselines, and fusing the experts did not lose accuracy. Movement and route did not beat simple rules in the tests; movement v2 has since drawn level on development data. Falls and real reply delays were never tested, and all data came from outside India.</p></section>
   </div>
  </section>
 </main>

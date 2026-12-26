@@ -1,6 +1,5 @@
-import { selectPageTool } from "../guide/voice-actions.js";
 // Alert history: check-ins, replies and help steps from saved sessions, plus the contact
-// alerts (delivered only for help asked for in live sessions).
+// alerts (delivered only for help asked for during journeys).
 
 import { rows as unpack } from "../backend.js";
 import { readWhenReachable } from "../connection.js";
@@ -62,7 +61,7 @@ function render() {
           return `<tr><td>${time}<span class="tiny muted"> · ${day}</span></td><td><span class="person">${icon(r.ic)}${esc(r.label)}</span></td><td><span class="tag${r.level >= 2 ? ` l${r.level}` : ""}">L${r.level}</span></td><td><span class="status ${r.status[1]}">${r.status[0]}</span></td></tr>`;
         })
         .join("")
-    : '<tr><td colspan="4" class="muted">Nothing here yet. Run a session and save it.</td></tr>';
+    : '<tr><td colspan="4" class="muted">Nothing here yet. Finish a journey and save it.</td></tr>';
   $("#table").innerHTML = `${head}<tbody>${body}</tbody>`;
 }
 
@@ -74,5 +73,3 @@ for (const button of document.querySelectorAll("[data-filter]")) {
   };
 }
 
-// Select only the harmless view named by a local voice command.
-selectPageTool(document, new URLSearchParams(location.search).get("view"), 'activity');

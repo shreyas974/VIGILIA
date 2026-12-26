@@ -1,13 +1,12 @@
-import { selectPageTool } from "../guide/voice-actions.js";
 // Settings: profile (name, log out, delete account), privacy, permissions; and account deletion
 // after confirming the password.
 
-import { language, setLanguage } from "../i18n.js";
+import { language, setLanguage, t } from "../i18n.js";
 import { LOCAL, account, authMessage, call, checkConnection, saveProfile } from "../firebase.js";
 import { onSubmit } from "../ui/forms.js";
 import { appShell, icon, initials, toast } from "../ui/shell.js";
 import { setTheme, theme } from "../ui/theme.js";
-import { COLLARS, COLLAR_NAMES, NAME_MAX, PETS, PET_NAMES, calledName, companion, petSvg, saveCompanion } from "../ui/pets.js";
+import { consent, records } from "../session/collect.js";
 import { graphicsChoice, motionPaused, setGraphics, setMotionPaused } from "../three/quality.js";
 import { allowWeather, weatherAllowed } from "../environment/weather.js";
 import { play } from "../ui/motion.js";
@@ -30,7 +29,7 @@ profileKnown.then((saved) => {
   $("#profile").querySelector('[type="submit"]').disabled = false;
 });
 
-const LINKED = ["companion", "connection"]; // tabs with an address of their own
+const LINKED = ["safety", "research", "connection"]; // tabs with an address of their own
 for (const button of document.querySelectorAll("[data-tab]")) {
   button.onclick = () => {
     history.replaceState(null, "", LINKED.includes(button.dataset.tab) ? `#${button.dataset.tab}` : location.pathname);
@@ -50,7 +49,7 @@ $("#profile").theme.onchange = (event) => setTheme(event.target.value);
 addEventListener("vigilia:theme", () => {
   if ($("#profile")?.theme) $("#profile").theme.value = theme();
 });
-// How much 3D, and whether pictures move: the same choices as in the controls on the harbour.
+// How much 3D, and whether pictures move: for the street on the front page.
 function showGraphics() {
   $("#profile").graphics.value = graphicsChoice();
   $("#profile").still.checked = motionPaused();
@@ -84,18 +83,18 @@ $("#signout").onclick = async () => {
   }
 };
 
+/** Hand a file to the person's own downloads. */
+function save(name, data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  Object.assign(document.createElement("a"), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 $("#export-data").onclick = async () => {
   const btn = $("#export-data");
   btn.disabled = true;
   try {
     const data = await call("exportMyData");
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `vigilia-data-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    save(`vigilia-data-${new Date().toISOString().slice(0, 10)}.json`, data);
     toast("Your data export downloaded.");
   } catch (error) {
     toast(error.message);
@@ -106,7 +105,7 @@ $("#export-data").onclick = async () => {
 
 try {
   const state = (await navigator.permissions.query({ name: "geolocation" })).state;
-  $("#perm-location").textContent = { granted: "Allowed (Overview, Nearby help and live sessions)", denied: "Blocked in this browser", prompt: "Not asked yet" }[state] ?? state;
+  $("#perm-location").textContent = { granted: "Allowed", denied: "Blocked in this browser", prompt: "Not asked yet" }[state] ?? state;
 } catch {
   $("#perm-location").textContent = "Your browser does not report it.";
 }
@@ -160,38 +159,54 @@ onSubmit($("#delete-form"), async (event) => {
 });
 
 
-// Select only the harmless view named by a local voice command.
-selectPageTool(document, new URLSearchParams(location.search).get("view"), 'settings');
-
-// Your companion: pet, name and collar, applied at once and kept on this device only.
-function drawCompanion() {
-  const lang = document.documentElement.lang === "kn" ? "kn" : "en";
-  const now = companion();
-  $("#pet-cards").innerHTML = PETS.map((pet) => `<button type="button" role="radio" class="pet-card" data-pet="${pet}" aria-checked="${pet === now.pet}">${petSvg(pet, { className: "pet-card-svg", collar: now.collar })}<span translate="no">${PET_NAMES[lang][pet]}</span></button>`).join("");
-  $("#collar-swatches").innerHTML = Object.entries(COLLARS).map(([id, [band]]) => `<button type="button" role="radio" class="collar-swatch" data-collar="${id}" aria-checked="${id === now.collar}"><span class="swatch" style-band="${band}"></span><span translate="no">${COLLAR_NAMES[lang][id]}</span></button>`).join("");
-  for (const swatch of document.querySelectorAll("[style-band]")) swatch.style.background = swatch.getAttribute("style-band");
-  $("#companion-preview-name").textContent = calledName(now) || (lang === "kn" ? "ನಿಮ್ಮ ಸಹಚರ" : "Your companion");
-  if (document.activeElement !== $("#pet-name")) $("#pet-name").value = now.name;
-  for (const holder of document.querySelectorAll(".companion-preview-art")) holder.innerHTML = petSvg(now.pet, { scene: true, collar: now.collar });
-}
-$("#pet-name").maxLength = NAME_MAX;
-$("#pet-cards").addEventListener("click", (event) => {
-  const card = event.target.closest("[data-pet]");
-  if (card) saveCompanion({ pet: card.dataset.pet });
+// Automatic help requests: a choice made beforehand, kept in the profile, where the server looks too.
+const autoHelp = $("#auto-help");
+const sayAuto = (on) => ($("#auto-help-state").textContent = on ? "On. The countdown can run during a journey." : "Off. If you don't answer, nobody is contacted.");
+profileKnown.then(({ me }) => {
+  autoHelp.checked = me.autoHelp === true;
+  autoHelp.disabled = false;
+  sayAuto(autoHelp.checked);
 });
-$("#collar-swatches").addEventListener("click", (event) => {
-  const swatch = event.target.closest("[data-collar]");
-  if (swatch) saveCompanion({ collar: swatch.dataset.collar });
-});
-$("#pet-name").addEventListener("input", (event) => saveCompanion({ name: event.target.value }));
-$("#pet-name").addEventListener("change", (event) => {
-  event.target.value = companion().name; // show the name as it was kept
-});
-$("#companion-reset").onclick = () => {
-  saveCompanion({ pet: PETS[0], name: "", collar: "green" });
-  toast("Your companion is Deepu the dog again.");
+autoHelp.onchange = async () => {
+  autoHelp.disabled = true;
+  try {
+    await saveProfile(user.uid, $("#name-show").textContent, { autoHelp: autoHelp.checked });
+  } catch (error) {
+    autoHelp.checked = !autoHelp.checked;
+    toast(`Could not save: ${error.message}`);
+  }
+  autoHelp.disabled = false;
+  sayAuto(autoHelp.checked);
 };
-addEventListener("vigilia:pet", drawCompanion);
-addEventListener("vigilia:language", drawCompanion);
-drawCompanion();
+
+// Research recordings (../session/collect.js): only for a volunteer who agreed here.
+async function showResearch() {
+  const given = consent.read(), kept = await records.all().catch(() => []);
+  $("#research-adult").closest("label").hidden = $("#research-on").hidden = Boolean(given);
+  $("#research-off").hidden = !given;
+  $("#research-state").textContent = `${given ? `On since ${new Date(given.agreedAt).toLocaleDateString()}. After each journey you decide whether to keep it.` : "Off."} ${kept.length} journey${kept.length === 1 ? "" : "s"} kept in this browser.`;
+  $("#research-get").hidden = $("#research-clear").hidden = !kept.length;
+}
+$("#research-adult").onchange = (event) => ($("#research-on").disabled = !event.target.checked);
+$("#research-on").onclick = () => {
+  try {
+    consent.give();
+  } catch {
+    toast("This browser blocks storage, so journeys cannot be kept.");
+  }
+  showResearch();
+};
+$("#research-off").onclick = () => {
+  consent.withdraw();
+  $("#research-adult").checked = false;
+  $("#research-on").disabled = true;
+  showResearch();
+};
+$("#research-get").onclick = async () => save(`vigilia-journeys-${new Date().toISOString().slice(0, 10)}.json`, await records.all());
+$("#research-clear").onclick = async () => {
+  if (!confirm(t("Delete all research recordings in this browser? This cannot be undone."))) return;
+  await records.clear();
+  showResearch();
+};
+showResearch();
 if (LINKED.includes(location.hash.slice(1))) document.querySelector(`[data-tab="${location.hash.slice(1)}"]`).click();

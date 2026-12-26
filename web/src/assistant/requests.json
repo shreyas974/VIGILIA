@@ -1,0 +1,178 @@
+{
+ "requests": {
+  "help": {
+   "meaning": "the person needs help, is in danger, or asks for the police or an ambulance",
+   "touch": true,
+   "pattern": "\\b(emergency|sos|one one two|112|in danger|unsafe|not safe|being followed|following me|need (?:some )?help|help me|hurt|bleeding|attack\\w*|assault\\w*|call (?:the )?police|ambulance|weapon|kill|suicid\\w*|overdose|on fire|threaten\\w*|stalk\\w*)\\b|ಸಹಾಯ ಬೇಕು|ಕಾಪಾಡಿ|ಅಪಾಯ|बचाओ|मदद चाहिए|खतर"
+  },
+  "okay": {
+   "meaning": "the person says they are okay or safe",
+   "touch": false,
+   "pattern": "^(?:yes,? )?(?:i am|i'm|im) (?:okay|ok|fine|alright|all right|safe)\\b(?!.*\\bnot\\b)|ಚೆನ್ನಾಗಿದ್ದೇನೆ|मैं ठीक हूँ|मैं ठीक हूं"
+  },
+  "share": {
+   "meaning": "share the person's location with somebody",
+   "touch": true,
+   "pattern": "\\b(?:share|send)\\b.{0,20}\\b(?:location|position|where i am)\\b|ಸ್ಥಳ ಹಂಚ|लोकेशन (?:भेज|शेयर)"
+  },
+  "why": {
+   "meaning": "why VIGILIA asked for a check-in, or an explanation of the current concern",
+   "touch": false,
+   "pattern": "\\bwhy (?:did|do|are|have) you\\b|\\bwhy .{0,24}check[- ]?in\\b|\\bexplain\\b.{0,24}\\b(?:concern|check|alert)\\b"
+  },
+  "stop": {
+   "meaning": "stop monitoring, or end the journey",
+   "touch": true,
+   "pattern": "\\b(?:stop|end|finish)\\b.{0,16}\\b(?:monitor\\w*|walk|journey|session|tracking)\\b"
+  },
+  "status": {
+   "meaning": "what the monitoring status is, or whether everything is alright now",
+   "touch": false,
+   "pattern": "\\b(?:monitoring )?status\\b|\\bam i being monitored\\b|\\bare you (?:monitoring|watching|listening)\\b"
+  },
+  "start": {
+   "meaning": "start monitoring a journey or walk",
+   "touch": true,
+   "pattern": "\\b(?:start|begin)\\b.{0,24}\\b(?:monitor\\w*|walk|journey|session)\\b|\\bmonitor my (?:journey|walk)\\b|\\bwalk with me\\b|ನಡಿಗೆ ಆರಂಭಿಸಿ"
+  },
+  "microphone": {
+   "meaning": "whether the microphone is working",
+   "touch": false,
+   "pattern": "\\b(?:microphone|mic)\\b"
+  },
+  "location": {
+   "meaning": "whether the location is available",
+   "touch": false,
+   "pattern": "\\b(?:is|do you have|can you see)\\b.{0,16}\\b(?:location|gps|position)\\b|\\bgps\\b"
+  },
+  "hospital": {
+   "meaning": "find a nearby hospital",
+   "touch": false,
+   "pattern": "\\b(?:hospitals?|clinic|doctor)\\b|ಆಸ್ಪತ್ರೆ|अस्पताल"
+  },
+  "police": {
+   "meaning": "find a nearby police station",
+   "touch": false,
+   "pattern": "\\bpolice\\b.{0,16}\\b(?:station|stations|nearby|near)\\b|\\bnear\\w*\\b.{0,16}\\bpolice\\b|ಪೊಲೀಸ್ ಠಾಣೆ|पुलिस (?:थाना|स्टेशन)"
+  },
+  "contacts": {
+   "meaning": "show the trusted contacts",
+   "touch": false,
+   "pattern": "\\b(?:trusted )?contacts?\\b.{0,12}$|\\bshow\\b.{0,16}\\bcontacts\\b|ಸಂಪರ್ಕಗಳ"
+  },
+  "route": {
+   "meaning": "show the current route or map",
+   "touch": false,
+   "pattern": "\\b(?:show|open|see|my|current)\\b.{0,16}\\b(?:route|map|path)\\b"
+  },
+  "information": {
+   "meaning": "which information or sensors VIGILIA uses",
+   "touch": false,
+   "pattern": "\\bwhat (?:information|data|sensors?)\\b|\\b(?:information|data|sensors?) (?:are|do) you\\b"
+  },
+  "abilities": {
+   "meaning": "who VIGILIA is or what it can do",
+   "touch": false,
+   "pattern": "\\bwhat can you do\\b|\\bwho are you\\b|\\bis (?:this|it) private\\b"
+  }
+ },
+ "urgent": "\\b(emergency|sos|112|danger|unsafe|not safe|follow\\w*|need (?:some )?help|help me|hurt|bleeding|attack\\w*|threaten\\w*|kill)\\b",
+ "examples": [
+  [
+   "Start monitoring my journey.",
+   "start"
+  ],
+  [
+   "What is my current monitoring status?",
+   "status"
+  ],
+  [
+   "Why did you ask me to check in?",
+   "why"
+  ],
+  [
+   "Is my microphone working?",
+   "microphone"
+  ],
+  [
+   "Is my location available?",
+   "location"
+  ],
+  [
+   "Show my current route.",
+   "route"
+  ],
+  [
+   "Find a nearby hospital.",
+   "hospital"
+  ],
+  [
+   "Show nearby police stations.",
+   "police"
+  ],
+  [
+   "I am okay.",
+   "okay"
+  ],
+  [
+   "I'm fine, thanks",
+   "okay"
+  ],
+  [
+   "I need help.",
+   "help"
+  ],
+  [
+   "Call the police",
+   "help"
+  ],
+  [
+   "Someone is following me",
+   "help"
+  ],
+  [
+   "I'm okay but someone is following me",
+   "help"
+  ],
+  [
+   "I need help, where is the police station",
+   "help"
+  ],
+  [
+   "I am not safe",
+   "help"
+  ],
+  [
+   "Show my trusted contacts.",
+   "contacts"
+  ],
+  [
+   "Share my location.",
+   "share"
+  ],
+  [
+   "Stop monitoring.",
+   "stop"
+  ],
+  [
+   "Explain the current concern.",
+   "why"
+  ],
+  [
+   "What information are you using?",
+   "information"
+  ],
+  [
+   "ಸಹಾಯ ಬೇಕು",
+   "help"
+  ],
+  [
+   "मुझे मदद चाहिए",
+   "help"
+  ],
+  [
+   "Tell me something about the moon",
+   null
+  ]
+ ]
+}

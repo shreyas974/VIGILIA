@@ -73,35 +73,16 @@
   // or throttled page (background tab, power saving) shows everything instead of nothing.
   requestAnimationFrame(() => document.documentElement.classList.add("motion-ok"));
 
-  // Theme chosen earlier, or dark when the system asks for it or it is night: before the first paint,
-  // so nothing flashes. Pages with the street (<html data-scene>) also get its sky: day, gold or night.
-  // The sun's height over Bengaluru is worked out here because modules load later; the same formula
-  // is in environment/sun.js, and a test compares the two.
+  // The look chosen earlier (theme.js), midnight otherwise: before the first paint, so nothing flashes.
   const root = document.documentElement;
-  const sunHeight = (ms) => {
-    const rad = Math.PI / 180, d = ms / 86400000 - 10957.5, tilt = 23.439 * rad, lat = 12.97 * rad;
-    const g = (357.529 + 0.98560028 * d) * rad;
-    const l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad;
-    const dec = Math.asin(Math.sin(tilt) * Math.sin(l)), ra = Math.atan2(Math.cos(tilt) * Math.sin(l), Math.cos(l));
-    const hour = ((18.697374558 + 24.06570982441908 * d) * 15 + 77.59) * rad - ra;
-    return Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(hour)) / rad;
-  };
-  const height = sunHeight(Date.now());
-  const outside = height > 9 ? "day" : height > -5 ? "gold" : "night";
-  let dark = outside === "night", sky = outside;
+  let dark = true;
   try {
-    const saved = localStorage.getItem("vigiliaTheme");
-    dark = saved === "dark" || (saved !== "light" && (dark || matchMedia("(prefers-color-scheme: dark)").matches));
-    const picked = sessionStorage.getItem("vigiliaSkyTime");
-    sky = { now: outside, morning: "gold", noon: "day", evening: "gold", night: "night" }[picked] ?? (dark ? "night" : outside);
+    dark = localStorage.getItem("vigiliaTheme") !== "light";
   } catch {
-    /* storage blocked: the time of day decides */
+    /* storage blocked: midnight */
   }
   root.dataset.theme = dark ? "dark" : "light";
-  if (root.dataset.scene === "real") sky = outside; // signed-in pages always show the present hour
-  if ("scene" in root.dataset) root.dataset.sky = sky;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", "scene" in root.dataset ? { day: "#a9c9d6", gold: "#dcc3ae", night: "#0b1a29" }[sky] : dark ? "#161513" : "#f7f4ee");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#070d16" : "#eef2f6");
 
   // Kannada chosen earlier: keep the page hidden until it is translated (i18n.js), at most 1.5 s.
   try {

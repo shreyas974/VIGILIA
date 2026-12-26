@@ -10,8 +10,10 @@
  * - `recordAlert` records an alert, at most 10 an hour. In a live session, an alert the person
  *   asked for themself ("I need help", a help reply, a confirmed emergency) is delivered to their
  *   accepted contacts' in-app inbox; alerts the engine raised on its own are
- *   recorded only (`delivered: false`). `shareLocation` adds the position after the person
- *   approves; `dismissAlert` lets a contact mark a request as seen.
+ *   recorded only (`delivered: false`). The one exception is `COUNTDOWN`: a cancellable countdown
+ *   ran out, for somebody who switched `autoHelp` on in their profile beforehand (the rules look
+ *   there themselves). `shareLocation` adds the position after the person approves; `dismissAlert`
+ *   lets a contact mark a request as seen, which the sender is shown (`seenBy`).
  * - `saveSession` stores a session's decision records (time, level, reason, estimate) and timeline
  *   (time, kind), checked here and again by the rules; no audio, positions or free text.
  * - `saveProfile` writes the profile (name, language, the "how it works" agreement).
@@ -42,6 +44,8 @@ export const MAX_EVENTS = 500;
 export const MAX_TRAIL = 30;
 /** Reasons that mean the person asked for help themself: only these are ever delivered. */
 export const DELIVERABLE = ["MANUAL_SOS", "HELP_REPLY", "HUMAN_CONFIRMED"];
+/** Delivered too, but only while the person's own profile says `autoHelp: true`. */
+export const COUNTDOWN = "COUNTDOWN";
 export const REASONS = [
   "EXPECTED_COST",
   "MANUAL_SOS",
@@ -140,7 +144,7 @@ export function rows(columns) {
 
 export function backend(firestore, db, auth) {
   const {
-    Timestamp, collection, deleteDoc, deleteField, doc, getDocFromServer: getDoc, getDocsFromServer: getDocs, query,
+    Timestamp, arrayUnion, collection, deleteDoc, deleteField, doc, getDocFromServer: getDoc, getDocsFromServer: getDocs, query,
     runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch,
   } = firestore;
   const me = () => auth.currentUser?.uid ?? fail("unauthenticated", "Sign in first.");
@@ -298,9 +302,12 @@ export function backend(firestore, db, auth) {
       const uid = me();
       if (!Number.isInteger(level) || level < 2 || level > 4) fail("invalid-argument", "level must be 2, 3 or 4.");
       reason = text(reason, "reason", 40);
-      if (!REASONS.includes(reason)) fail("invalid-argument", "Unknown reason.");
+      if (!REASONS.includes(reason) && reason !== COUNTDOWN) fail("invalid-argument", "Unknown reason.");
       sessionId = text(sessionId, "sessionId", 64);
-      const deliver = live === true && DELIVERABLE.includes(reason);
+      const deliver = live === true && (DELIVERABLE.includes(reason) || reason === COUNTDOWN);
+      if (reason === COUNTDOWN && (!deliver || (await getDoc(doc(db, "users", uid))).get("autoHelp") !== true)) {
+        fail("permission-denied", "Automatic help requests are not switched on.");
+      }
       // P9: only contacts who accepted (which only they can set) ever receive anything.
       const [accepted, fromName] = await Promise.all([
         getDocs(query(collection(db, "users", uid, "contacts"), where("status", "==", "accepted"))),
@@ -382,8 +389,22 @@ export function backend(firestore, db, auth) {
     /** A contact marks a help request as seen (removes it from their inbox). */
     async dismissAlert({ alertId } = {}) {
       const uid = me();
-      await deleteDoc(doc(db, "users", uid, "inbox", text(alertId, "alertId", 64)));
+      alertId = text(alertId, "alertId", 64);
+      // The sender learns that it was seen; not possible when they deleted the request meanwhile.
+      await updateDoc(doc(db, "alerts", alertId), { seenBy: arrayUnion(uid) }).catch(() => {});
+      await deleteDoc(doc(db, "users", uid, "inbox", alertId));
       return { dismissed: true };
+    },
+
+    /** The sender takes a request back: it leaves every contact's inbox, with the position in it. */
+    async withdrawAlert({ alertId } = {}) {
+      const uid = me();
+      alertId = text(alertId, "alertId", 64);
+      const alert = await getDoc(doc(db, "alerts", alertId));
+      if (!alert.exists() || alert.get("ownerUid") !== uid) fail("not-found", "No such alert.");
+      const recipients = alert.get("delivered") ? alert.get("recipientUids") ?? [] : [];
+      // Removing an entry that a contact already marked as seen is refused, and is what we want anyway.
+      return { withdrawn: await toEach(recipients, (rid) => deleteDoc(doc(db, "users", rid, "inbox", alertId))) };
     },
 
     /** A contact clears all help requests in their own inbox. */
@@ -391,6 +412,7 @@ export function backend(firestore, db, auth) {
       const uid = me();
       const snap = await getDocs(collection(db, "users", uid, "inbox"));
       if (!snap.size) return { dismissed: 0 };
+      await Promise.allSettled(snap.docs.map((d) => updateDoc(doc(db, "alerts", d.id), { seenBy: arrayUnion(uid) })));
       await deleteAll(snap.docs.map((d) => d.ref));
       return { dismissed: snap.size };
     },

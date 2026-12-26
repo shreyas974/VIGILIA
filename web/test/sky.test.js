@@ -33,15 +33,3 @@ test("the moon is full and new when it should be", () => {
   assert.equal(moonAt(new Date("2026-12-16T00:00:00Z")).growing, true);
   assert.equal(moonAt(new Date("2026-12-30T00:00:00Z")).growing, false);
 });
-
-test("the first paint knows the same sun as the scene: transitions.js and sun.js agree all year", () => {
-  const code = readFileSync(join(web, "src/ui/transitions.js"), "utf8");
-  const [, body] = code.match(/const sunHeight = \(ms\) => \{([\s\S]*?)\n {2}\};/);
-  const early = new Function("ms", body);
-  for (let ms = Date.UTC(2026, 0, 1); ms < Date.UTC(2027, 0, 1); ms += 7.3 * HOUR) assert.ok(Math.abs(early(ms) - sunAt(ms).altitude) < 0.001, new Date(ms).toISOString());
-  const [, day, gold] = code.match(/height > (\d+) \? "day" : height > -(\d+) \? "gold" : "night"/);
-  assert.equal(skyPhase(+day + 0.1), "day");
-  assert.equal(skyPhase(+day - 0.1), "gold");
-  assert.equal(skyPhase(-gold + 0.1), "gold");
-  assert.equal(skyPhase(-gold - 0.1), "night");
-});

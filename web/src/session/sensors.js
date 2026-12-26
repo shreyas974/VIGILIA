@@ -24,9 +24,9 @@ export function microphoneErrorMessage(error) {
     return "The microphone is busy or could not be opened. Close other apps using it and try again.";
   }
   if (name === "OverconstrainedError") {
-    return "Your microphone does not support the settings needed for a live session.";
+    return "Your microphone does not support the settings needed for a journey.";
   }
-  return "The session could not start. Check your microphone and try again.";
+  return "The journey could not start. Check your microphone and try again.";
 }
 
 /**

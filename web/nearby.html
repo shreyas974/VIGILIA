@@ -1,73 +1,47 @@
 <!doctype html>
-<html lang="en" data-scene="real">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#070d16">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
-<script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
-<link rel="stylesheet" href="/src/ui/workspace.css">
+<link rel="stylesheet" href="/src/ui/shell.css">
+<link rel="stylesheet" href="/src/ui/pages.css">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="/src/ui/street.css">
-<link rel="stylesheet" href="/src/ui/stills.css">
-<link rel="stylesheet" href="/src/ui/band.css">
+<script src="/src/ui/transitions.js"></script>
 <title>Nearby help · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/area-search.js">
-<link rel="modulepreload" href="/src/assistant-guard.js">
+<link rel="modulepreload" href="/src/assistant/state.js">
 <link rel="modulepreload" href="/src/backend.js">
-<link rel="modulepreload" href="/src/companion/facts.js">
-<link rel="modulepreload" href="/src/companion/mood.js">
-<link rel="modulepreload" href="/src/companion/readings.js">
-<link rel="modulepreload" href="/src/companion/visemes.js">
 <link rel="modulepreload" href="/src/connection.js">
-<link rel="modulepreload" href="/src/environment/sun.js">
+<link rel="modulepreload" href="/src/environment/readings.js">
 <link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
-<link rel="modulepreload" href="/src/guide/clip-loudness.js">
-<link rel="modulepreload" href="/src/guide/controller.js">
-<link rel="modulepreload" href="/src/guide/icons.js">
-<link rel="modulepreload" href="/src/guide/intents.js">
-<link rel="modulepreload" href="/src/guide/panel.js">
-<link rel="modulepreload" href="/src/guide/questions.js">
-<link rel="modulepreload" href="/src/guide/speech.js">
-<link rel="modulepreload" href="/src/guide/spoken-clips.js">
-<link rel="modulepreload" href="/src/guide/strings.js">
-<link rel="modulepreload" href="/src/guide/voice-actions.js">
-<link rel="modulepreload" href="/src/guide/voice-startup.js">
+<link rel="modulepreload" href="/src/guard.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
 <link rel="modulepreload" href="/src/nearby.js">
-<link rel="modulepreload" href="/src/session/check-in-plan.js">
+<link rel="modulepreload" href="/src/session/help-request.js">
+<link rel="modulepreload" href="/src/session/help-status.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/three/graph.js">
-<link rel="modulepreload" href="/src/three/pet-assets.js">
-<link rel="modulepreload" href="/src/three/quality.js">
-<link rel="modulepreload" href="/src/three/street-assets.js">
+<link rel="modulepreload" href="/src/types.js">
 <link rel="modulepreload" href="/src/ui/area-picker.js">
-<link rel="modulepreload" href="/src/ui/assistant.js">
-<link rel="modulepreload" href="/src/ui/companion-dock.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
-<link rel="modulepreload" href="/src/ui/cursor.js">
-<link rel="modulepreload" href="/src/ui/glass.js">
-<link rel="modulepreload" href="/src/ui/living.js">
+<link rel="modulepreload" href="/src/ui/icons.js">
 <link rel="modulepreload" href="/src/ui/map.js">
-<link rel="modulepreload" href="/src/ui/motion.js">
-<link rel="modulepreload" href="/src/ui/pets.js">
-<link rel="modulepreload" href="/src/ui/place.js">
-<link rel="modulepreload" href="/src/ui/scene.js">
+<link rel="modulepreload" href="/src/ui/quick-help.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
-<link rel="modulepreload" href="/src/ui/workspace.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
@@ -75,23 +49,24 @@
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/nearby.js"></script>
 </head>
-<body class="app on-street has-band">
-<div class="scene band" data-still="nearby" aria-hidden="true"></div>
+<body class="app">
 <main class="content" id="main">
- <section class="glass pad stack" aria-labelledby="title">
-  <div class="page-head"><div><h1 id="title">Nearby help</h1><p class="sub">Find nearby hospitals, police and pharmacies anywhere in the Bengaluru districts.</p></div></div>
+ <section class="stack" aria-labelledby="title">
+  <div class="page-head"><div><h1 id="title">Nearby help</h1><p class="sub">Hospitals, police stations, pharmacies, metro stations and bus stops in the Bengaluru districts.</p></div></div>
   <div class="nearby-toolbar">
   <div class="segments" role="group" aria-label="Kind of place">
    <button type="button" aria-pressed="true" data-kind="hospital"><span data-icon="cross"></span>Hospitals</button>
    <button type="button" aria-pressed="false" data-kind="police"><span data-icon="shield"></span>Police</button>
    <button type="button" aria-pressed="false" data-kind="pharmacy"><span data-icon="pill"></span>Pharmacies</button>
+   <button type="button" aria-pressed="false" data-kind="metro"><span data-icon="route"></span>Metro</button>
+   <button type="button" aria-pressed="false" data-kind="bus_stop"><span data-icon="bus"></span>Bus stops</button>
   </div>
   <div class="row-actions"><button type="button" id="locate" aria-pressed="false"><span data-icon="pin"></span><span class="label">Follow my location live</span></button>
     <button type="button" class="ghost sm" id="pick">Or set where I am (type an area)</button></div>
   </div>
-  <div class="split">
+  <div class="nearby-grid">
    <div class="map-wrap">
-    <div class="map-card live-map glass strong" id="map" role="region" aria-label="Street map of nearby help"></div>
+    <div class="live-map" id="map" role="region" aria-label="Street map of nearby help"></div>
     <span class="map-live chip" id="live" hidden><span class="live-dot on" aria-hidden="true"></span><span id="live-text">Finding you…</span></span>
     <button type="button" class="sm map-recenter" id="recenter" hidden><span data-icon="pin"></span>Back to me</button>
    </div>

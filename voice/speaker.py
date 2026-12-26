@@ -1,0 +1,135 @@
+"""Speech made on this computer: the Windows voice, or Flite through FFmpeg where there is none.
+
+The Windows voice runs in one small process that stays open, so a sentence takes tens of
+milliseconds instead of a program start. Text goes to it through a pipe: never on a command line,
+never in a file.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import re
+import shutil
+import sys
+import tempfile
+from contextlib import suppress
+from pathlib import Path
+
+_SCRIPT = """
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+Add-Type -AssemblyName System.Speech
+$voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$voice.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]::Female)
+$bits = [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen
+$mono = [System.Speech.AudioFormat.AudioChannel]::Mono
+$format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(22050, $bits, $mono)
+[Console]::Out.WriteLine('ready')
+while ($null -ne ($line = [Console]::In.ReadLine())) {
+  $out = New-Object System.IO.MemoryStream
+  $voice.SetOutputToAudioStream($out, $format)
+  $voice.Speak([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($line)))
+  $voice.SetOutputToNull()
+  [Console]::Out.WriteLine([Convert]::ToBase64String($out.ToArray()))
+}
+"""
+RATE = 22050
+
+
+def spoken(text: str) -> str:
+    """The words as they are said: 112 digit by digit, no markup."""
+    return re.sub(r"[*_`#<>|]", "", text).replace("112", "one one two").strip()[:400]
+
+
+class Speaker:
+    """``say(text)`` returns 16-bit mono samples at ``RATE``."""
+
+    def __init__(self) -> None:
+        self.process: asyncio.subprocess.Process | None = None
+        self.lock = asyncio.Lock()
+        self.name = "none"
+
+    async def start(self) -> None:
+        """Open the Windows voice; keep Flite in reserve."""
+        shell = shutil.which("powershell") if sys.platform == "win32" else None
+        if shell:
+            code = base64.b64encode(_SCRIPT.encode("utf-16-le")).decode()
+            with suppress(OSError, TimeoutError, asyncio.TimeoutError):
+                self.process = await asyncio.create_subprocess_exec(
+                    shell,
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-EncodedCommand",
+                    code,
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.DEVNULL,
+                    limit=1 << 24,
+                )
+                assert self.process.stdout is not None
+                line = await asyncio.wait_for(self.process.stdout.readline(), 20)
+                if line.strip() == b"ready":
+                    self.name = "windows"
+                    return
+            await self.stop()
+        self._reserve()
+
+    def _reserve(self) -> None:
+        self.name = "flite" if shutil.which("ffmpeg") else "none"
+
+    async def stop(self) -> None:
+        """End the voice process."""
+        if self.process and self.process.returncode is None:
+            with suppress(ProcessLookupError):
+                self.process.kill()
+            await self.process.wait()
+        self.process = None
+
+    async def say(self, text: str) -> bytes:
+        """One sentence as sound. A cancelled turn lets the voice finish, so answers never mix."""
+        words = spoken(text)
+        if not words:
+            return b""
+        if self.name == "windows":
+            try:
+                return await asyncio.shield(asyncio.create_task(self._windows(words)))
+            except (OSError, RuntimeError, TimeoutError, asyncio.TimeoutError):
+                await self.stop()
+                self._reserve()
+        if self.name == "flite":
+            return await self._flite(words)
+        raise RuntimeError("no local voice")
+
+    async def _windows(self, words: str) -> bytes:
+        async with self.lock:
+            if not self.process or self.process.stdin is None or self.process.stdout is None:
+                raise RuntimeError("the voice process ended")
+            self.process.stdin.write(base64.b64encode(words.encode("utf-8")) + b"\n")
+            await self.process.stdin.drain()
+            line = await asyncio.wait_for(self.process.stdout.readline(), 15)
+            if not line:
+                raise RuntimeError("the voice process ended")
+            return base64.b64decode(line)
+
+    async def _flite(self, words: str) -> bytes:
+        with tempfile.TemporaryDirectory(prefix="vigilia-speech-") as folder:
+            Path(folder, "speech.txt").write_text(words, encoding="utf-8")
+            source = "flite=textfile=speech.txt:voice=slt"
+            process = await asyncio.create_subprocess_exec(
+                *("ffmpeg", "-v", "error", "-f", "lavfi", "-i", source),
+                *("-f", "s16le", "-ar", str(RATE), "-ac", "1", "pipe:1"),
+                cwd=folder,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            try:
+                sound, _ = await asyncio.wait_for(process.communicate(), 8)
+            finally:
+                if process.returncode is None:
+                    with suppress(ProcessLookupError):
+                        process.kill()
+                    await process.wait()
+            if process.returncode or not sound:
+                raise RuntimeError("Flite failed")
+            return sound

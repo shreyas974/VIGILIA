@@ -1,4 +1,3 @@
-import { selectPageTool } from "../guide/voice-actions.js";
 // Nearby help: the closest hospitals, police stations and pharmacies from OpenStreetMap on a live
 // street map, around a sample point (MG Road) or, if you choose, your own position, followed as you
 // move. Places are searched on this device; only the map images come from OpenStreetMap.
@@ -7,7 +6,6 @@ import { KINDS, accuracyNote, covered, formatDistance, loadPlaces, mapsLinkAttrs
 import { appShell, esc, icon, toast } from "../ui/shell.js";
 import { openAreaPicker } from "../ui/area-picker.js";
 import { L, follow, numberPin, personIcon, smallIcon, streetMap } from "../ui/map.js";
-import { setAssistantContext } from "../ui/assistant.js";
 
 await appShell("nearby");
 const $ = (s) => document.querySelector(s);
@@ -16,7 +14,9 @@ for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(e
 const SAMPLE = { lat: 12.9756, lon: 77.6066, label: "around MG Road (a sample point)" };
 const MOVED_M = 15; // a new fix this far away refreshes the list
 let here = SAMPLE;
-let kind = "hospital";
+const asked = new URLSearchParams(location.search).get("view");
+let kind = Object.hasOwn(KINDS, asked) ? asked : "hospital";
+for (const b of document.querySelectorAll("[data-kind]")) b.setAttribute("aria-pressed", String(b.dataset.kind === kind));
 let data = null;
 let stopWatching = null;
 let lastFixAt = 0;
@@ -128,12 +128,6 @@ function render(fit = false) {
     };
   }
   $("#where").textContent = `Showing the nearest ${KINDS[kind].plural.toLowerCase()} ${here.label}.${here.note ? ` ${here.note}` : ""}`;
-  // The assistant never learns the person's position: with their own location on, it hears only
-  // that a list is on screen, not which places are nearest.
-  setAssistantContext(here === SAMPLE
-    ? `Nearby help, showing ${KINDS[kind].plural.toLowerCase()} around MG Road (a sample point, not the person's position): ${shown.slice(0, 3).map((p, i) => `${i + 1}. ${p.n ?? "unnamed"} (${formatDistance(p.distance)}${p.ph ? ", has a phone number" : ""})`).join("; ")}.`
-    : `Nearby help, following the person's own location (kept on the phone; you do not know where they are). A numbered list of the nearest ${KINDS[kind].plural.toLowerCase()} with distance, Call and Open in maps buttons is on screen.`,
-    { numbers: shown.map((p) => p.ph) }); // stays on the device: the answer check keeps these numbers
   if (fit && shown.length) map.fitBounds(L.latLngBounds([[here.lat, here.lon], ...shown.map((p) => [p.lat, p.lon])]), { padding: [36, 36], maxZoom: 16 });
   layoutPins();
   drawDots();
@@ -261,5 +255,3 @@ try {
   $("#places").innerHTML = `<li class="muted">${esc(error.message)}</li>`;
 }
 
-// Select only the harmless view named by a local voice command.
-selectPageTool(document, new URLSearchParams(location.search).get("view"), 'nearby');

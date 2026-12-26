@@ -1,78 +1,55 @@
 <!doctype html>
-<html lang="en" data-scene="real">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#070d16">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
-<script src="/src/ui/transitions.js"></script>
 <link rel="stylesheet" href="/src/ui/layout.css">
-<link rel="stylesheet" href="/src/ui/workspace.css">
-<link rel="stylesheet" href="/src/ui/street.css">
-<link rel="stylesheet" href="/src/ui/stills.css">
-<link rel="stylesheet" href="/src/ui/band.css">
+<link rel="stylesheet" href="/src/ui/shell.css">
+<link rel="stylesheet" href="/src/ui/pages.css">
+<script src="/src/ui/transitions.js"></script>
 <title>Alert history · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/assistant/state.js">
 <link rel="modulepreload" href="/src/backend.js">
-<link rel="modulepreload" href="/src/companion/facts.js">
-<link rel="modulepreload" href="/src/companion/mood.js">
-<link rel="modulepreload" href="/src/companion/readings.js">
-<link rel="modulepreload" href="/src/companion/visemes.js">
 <link rel="modulepreload" href="/src/connection.js">
-<link rel="modulepreload" href="/src/environment/sun.js">
+<link rel="modulepreload" href="/src/environment/readings.js">
 <link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
-<link rel="modulepreload" href="/src/guide/clip-loudness.js">
-<link rel="modulepreload" href="/src/guide/controller.js">
-<link rel="modulepreload" href="/src/guide/icons.js">
-<link rel="modulepreload" href="/src/guide/intents.js">
-<link rel="modulepreload" href="/src/guide/panel.js">
-<link rel="modulepreload" href="/src/guide/questions.js">
-<link rel="modulepreload" href="/src/guide/speech.js">
-<link rel="modulepreload" href="/src/guide/spoken-clips.js">
-<link rel="modulepreload" href="/src/guide/strings.js">
-<link rel="modulepreload" href="/src/guide/voice-actions.js">
-<link rel="modulepreload" href="/src/guide/voice-startup.js">
+<link rel="modulepreload" href="/src/guard.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/nearby.js">
 <link rel="modulepreload" href="/src/session/activity-status.js">
-<link rel="modulepreload" href="/src/session/check-in-plan.js">
+<link rel="modulepreload" href="/src/session/help-request.js">
+<link rel="modulepreload" href="/src/session/help-status.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/three/graph.js">
-<link rel="modulepreload" href="/src/three/pet-assets.js">
-<link rel="modulepreload" href="/src/three/quality.js">
-<link rel="modulepreload" href="/src/three/street-assets.js">
-<link rel="modulepreload" href="/src/ui/companion-dock.js">
+<link rel="modulepreload" href="/src/types.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
-<link rel="modulepreload" href="/src/ui/cursor.js">
-<link rel="modulepreload" href="/src/ui/glass.js">
-<link rel="modulepreload" href="/src/ui/living.js">
-<link rel="modulepreload" href="/src/ui/pets.js">
-<link rel="modulepreload" href="/src/ui/place.js">
-<link rel="modulepreload" href="/src/ui/scene.js">
+<link rel="modulepreload" href="/src/ui/icons.js">
+<link rel="modulepreload" href="/src/ui/quick-help.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
-<link rel="modulepreload" href="/src/ui/workspace.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
 <!-- /modulepreload -->
 <script type="module" src="/src/pages/activity.js"></script>
 </head>
-<body class="app on-street has-band">
-<div class="scene band" data-still="activity" aria-hidden="true"></div>
+<body class="app">
 <main class="content" id="main">
- <section class="glass pad stack" aria-labelledby="title">
-  <div class="spread"><div><h1 id="title">Alert history</h1><p class="sub">A record of your session activity.</p></div></div>
-  <p class="note lime wide-note"><span data-icon="info"></span>Alerts the engine raises on its own are recorded, never delivered; help you ask for in a session reaches your contacts.</p>
+ <section class="stack" aria-labelledby="title">
+  <div class="spread"><div><h1 id="title">History</h1><p class="sub">Check-ins, answers and help requests from the journeys you saved.</p></div></div>
+  <p class="small muted">Alerts the engine raises on its own are recorded, never delivered; help you ask for on a journey reaches your contacts.</p>
   <div class="workspace-records">
   <div class="segments" role="group" aria-label="Show">
    <button type="button" aria-pressed="true" data-filter="all">All</button>

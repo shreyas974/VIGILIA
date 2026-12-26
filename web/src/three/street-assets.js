@@ -2,7 +2,6 @@
 export const STREET = Object.freeze({
   mesh: {"url":"/3d/street.9e25b947.glb.gz","bytes":2194091},
   way: {"url":"/3d/way.bf490ece.bin.gz","bytes":36371,"x":[-4.5,1.5,7],"y":[-8,1,77],"z":[0.32,0.6799999999999999,2],"sides":6,"values":7},
-  diya: {"url":"/3d/diya.3658d7ee.glb.gz","bytes":6521},
   scale: {"sky":1.25,"lamps0":3,"lamps1":3,"sun":1.25,"house":2},
   lamps: [[1.83,5,7.58],[1.83,18.5,7.58],[1.83,32,7.58],[1.83,45.5,7.58],[1.83,59,7.58]],
   sun: [-0.52,-0.46,0.6],

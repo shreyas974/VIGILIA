@@ -1,0 +1,77 @@
+{
+  "checked_at": "2026-12-26T14:34:49+00:00",
+  "datasets": {
+    "extrasensory": {
+      "files": 4,
+      "bytes": 228681705,
+      "verified": 4,
+      "problems": []
+    },
+    "fsd50k": {
+      "files": 11,
+      "bytes": 24678734449,
+      "verified": 11,
+      "problems": []
+    },
+    "geolife": {
+      "files": 1,
+      "bytes": 313164406,
+      "verified": 1,
+      "problems": []
+    },
+    "open_meteo_historical": {
+      "files": 13,
+      "bytes": 4995780,
+      "verified": 13,
+      "problems": []
+    },
+    "openstreetmap": {
+      "files": 2,
+      "bytes": 55676190,
+      "verified": 2,
+      "problems": []
+    },
+    "osm_bengaluru_places": {
+      "files": 1,
+      "bytes": 4196538,
+      "verified": 1,
+      "problems": []
+    },
+    "osm_india_southern": {
+      "files": 1,
+      "bytes": 560962619,
+      "verified": 1,
+      "problems": []
+    },
+    "sf_dispatch_closed": {
+      "files": 143,
+      "bytes": 351183204,
+      "verified": 143,
+      "problems": []
+    },
+    "tau_urban_2020_mobile": {
+      "files": 18,
+      "bytes": 27364817167,
+      "verified": 18,
+      "problems": []
+    },
+    "uci_har": {
+      "files": 1,
+      "bytes": 61005872,
+      "verified": 1,
+      "problems": []
+    },
+    "wisdm_2019": {
+      "files": 1,
+      "bytes": 310292805,
+      "verified": 1,
+      "problems": []
+    },
+    "yamnet": {
+      "files": 5,
+      "bytes": 15325066,
+      "verified": 5,
+      "problems": []
+    }
+  }
+}

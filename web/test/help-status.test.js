@@ -127,7 +127,7 @@ test("a late answer to an older press never replaces the newest one's state", ()
   help.failed(second, "No connection.");
   help.answered(first, all); // the older one did arrive after all: said, but the newest still failed
   assert.equal(help.phase, "failed");
-  assert.equal(help.text.earlier, "An earlier help request in this session did reach your contacts.");
+  assert.equal(help.text.earlier, "An earlier help request in this journey did reach your contacts.");
   assert.deepEqual(seen, ["sending", "sending", "failed", "failed"]);
 });
 

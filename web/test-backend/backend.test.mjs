@@ -306,7 +306,7 @@ test("session timelines keep only known event kinds", async () => {
   await rejects(asha.call("saveSession", { sessionId: "d4", decisions, monitoringShare: 1, startedAt: "2001-01-01T00:00:00Z" }), "invalid-argument");
 });
 
-test("the demo agreement is the only extra profile field", async () => {
+test("the agreement and the automatic help switch are the only extra profile fields", async () => {
   const uid = asha.uid();
   await asha.call("saveProfile", { displayName: "Asha", extra: { demoAcknowledged: true } });
   assert.equal((await getDoc(doc(asha.db, "users", uid))).get("demoAcknowledged"), true);
@@ -377,6 +377,34 @@ test("live help requests reach accepted contacts' inboxes; the engine alone and 
   // Bala marks it as seen.
   assert.deepEqual(await bala.call("dismissAlert", { alertId: sos.alertId }), { dismissed: true });
   assert.equal((await getDoc(inbox(bala, sos.alertId))).exists(), false);
+  // Asha sees that; nobody else can say so, and Bala can say nothing for others or change anything else.
+  const alertOf = (p, id = sos.alertId) => doc(p.db, "alerts", id);
+  assert.deepEqual((await getDoc(alertOf(asha))).get("seenBy"), [bala.uid()]);
+  await rejects(updateDoc(alertOf(chitra), { seenBy: [bala.uid(), chitra.uid()] }), "permission-denied");
+  await rejects(updateDoc(alertOf(asha), { seenBy: [] }), "permission-denied");
+  await rejects(updateDoc(alertOf(bala), { seenBy: [] }), "permission-denied");
+  await rejects(updateDoc(alertOf(bala), { seenBy: [bala.uid(), chitra.uid()] }), "permission-denied");
+  await rejects(updateDoc(alertOf(bala), { level: 4 }), "permission-denied");
+});
+
+test("a countdown sends help only for somebody who switched it on beforehand", async () => {
+  const countdown = { level: 2, reason: "COUNTDOWN", sessionId: "cd", live: true };
+  const uid = asha.uid();
+  /** The same alert without the app's own check. */
+  const direct = async () => {
+    const ref = doc(collection(asha.db, "alerts")), limit = doc(asha.db, "users", uid, "limits", "alerts"), now = await getDoc(limit), batch = writeBatch(asha.db);
+    batch.set(limit, { windowStart: now.get("windowStart"), count: now.get("count") + 1, last: ref.id });
+    batch.set(ref, { ownerUid: uid, sessionId: "cd", level: 2, reason: "COUNTDOWN", delivered: true, mode: "live", recipientUids: [bala.uid()], createdAt: serverTimestamp() });
+    return batch.commit();
+  };
+  await rejects(asha.call("recordAlert", countdown), "permission-denied");
+  await rejects(direct(), "permission-denied");
+  await asha.call("saveProfile", { displayName: "Asha", extra: { autoHelp: true } });
+  const sent = await asha.call("recordAlert", countdown);
+  assert.equal(sent.deliveredTo, 1);
+  assert.equal((await getDoc(doc(bala.db, "users", bala.uid(), "inbox", sent.alertId))).get("reason"), "COUNTDOWN");
+  await asha.call("saveProfile", { displayName: "Asha", extra: { autoHelp: false } });
+  await rejects(direct(), "permission-denied");
 });
 
 test("one contact who has seen it, or whose link is broken, never cuts off the others", async () => {

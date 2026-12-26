@@ -5,7 +5,6 @@
 // assets/exports/street/{mesh.json,mesh.bin}   → web/3d/street.<hash>.glb.gz (GLB, meshopt, gzip)
 // assets/exports/street/way.bin                → web/3d/way.<hash>.bin.gz
 // assets/exports/street/web/*.webp             → web/3d/<name>.<hash>.webp
-// assets/exports/street/diya.glb               → web/3d/diya.<hash>.glb.gz (from scripts/street/diya.py)
 // and the list of them all in src/three/street-assets.js. The old files of the same names go.
 
 import { createHash } from "node:crypto";
@@ -74,10 +73,6 @@ const street = write("street", "glb.gz", gzipSync(glb, { level: 9 }));
 const way = write("way", "bin.gz", gzipSync(readFileSync(join(from, "way.bin")), { level: 9 }));
 
 // ---- the clay lamp of the contacts
-const lamp = await io.read(join(from, "diya.glb"));
-for (const mesh of lamp.getRoot().listMeshes()) mesh.setExtras({ part: mesh.listPrimitives()[0].getMaterial().getName() });
-await lamp.transform(prune({ keepExtras: true, keepAttributes: true }), weld(), meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8 }));
-const diya = write("diya", "glb.gz", gzipSync(await io.writeBinary(lamp), { level: 9 }));
 
 // ---- the pictures: every one in two sizes
 const pictures = {};
@@ -88,7 +83,7 @@ for (const file of readdirSync(join(from, "web")).filter((f) => f.endsWith(".web
 const light = JSON.parse(readFileSync(join(from, "light.json"), "utf8"));
 writeFileSync(manifest, `// Written by scripts/street-assets.mjs: the files of the street in /3d, by content, so browsers can keep them.
 export const STREET = Object.freeze({
-${Object.entries({ mesh: street, way: { ...way, ...light.way }, diya, scale: light.scale, lamps: light.lamps, sun: light.sun }).map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join("\n")}
+${Object.entries({ mesh: street, way: { ...way, ...light.way }, scale: light.scale, lamps: light.lamps, sun: light.sun }).map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join("\n")}
   pictures: {
 ${Object.entries(pictures).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join("\n")}
   },

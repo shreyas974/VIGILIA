@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "about": "Engineering choices, not learned weights. Checked signal by signal on real recordings: docs/models/concern_v1.md",
+  "step_s": 5,
+  "sound": { "llr": 1.5642301767569575, "remember_s": 60, "repeats": 2 },
+  "running": { "p": 0.8, "for_s": 15, "remember_s": 30 },
+  "stop": { "speed": 0.35, "after_moving_s": 30, "for_s": 180, "strong_s": 900 },
+  "vehicle": { "speed": 4.5, "for_s": 60 },
+  "route": { "metres": 100, "for_s": 60, "strong_s": 600 },
+  "together_s": 10,
+  "quiet_after_ok_s": 600
+}

@@ -1,14 +1,11 @@
 /**
- * Opens the street in an element of a page: loads it, puts the companion in it, and moves the camera
- * between places. Pages only say where to look and what is true ("lamp 2 is lit", "it rains"); they never
- * touch three.js themselves.
+ * Opens the street in an element of a page: loads it and moves the camera between places. Pages only say
+ * where to look and what time it is; they never touch three.js themselves.
  */
-import { PerspectiveCamera, Ray, Scene, Vector3 } from "/vendor/three/three.js";
+import { PerspectiveCamera, Scene, Vector3 } from "/vendor/three/three.js";
 import { createFinish } from "./finish.js";
 import { groundAt } from "./ground.js";
 import { createLight } from "./light.js";
-import { PETS } from "./pet-assets.js";
-import { createPet } from "./pet.js";
 import { motionAllowed } from "./quality.js";
 import { createStage } from "./stage.js";
 import { createStreet, fetchStreet } from "./street.js";
@@ -19,14 +16,11 @@ const FOV = 6, X = 7, Y = 8, OPEN = 9, SIZE = 10;
 /** Seconds the camera takes to settle, and while it follows a flight. */
 const SETTLE = 0.62, FLYING = 0.24;
 
-/** The animal somebody chose, or the dog while that one has no realistic model yet. */
-export const petKind = (kind) => (kind in PETS ? kind : "dog");
-
 /**
  * @param host element for the canvas · places { name: pose or { wide: pose, tall: pose } }
  *   pose: { from [x, y, z], to [x, y, z], fov, shift [x, y], shade } (shift moves the picture, in parts of its size;
  *   shade: how much more light the camera lets in there by day, 1 in the sun)
- * @param start the first place · pet { kind, coat, collar } or null · when a Date · weather see light.js, or null
+ * @param start the first place · when a Date · weather see light.js, or null
  * @param split below this width for one of height a picture is "tall"
  * @param room(name) the part of the host that nothing covers at that place, { x, y, w, h } in its pixels, or
  *   null. A pose with `fit`, a list of points, is moved to its middle, and seen from as wide an angle as they
@@ -34,11 +28,11 @@ export const petKind = (kind) => (kind in PETS ? kind : "dog");
  * @param lane metres to the right of the middle of the road where the camera goes on long ways, clear of everything
  * @param built(api) called when everything stands, before the first picture is drawn
  */
-export async function openStreet(host, { places, start, lane = null, split = 0.95, pet: who = null, room, when = new Date(), weather = null, most, built, onProgress, onReady, onLost } = {}) {
+export async function openStreet(host, { places, start, lane = null, split = 0.95, room, when = new Date(), weather = null, most, built, onProgress, onReady, onLost } = {}) {
   const scene = new Scene(), camera = new PerspectiveCamera(40, 1, 0.1, 600), light = createLight();
-  let street = null, pet = null, finish = null, tick = null, open = false, shown = false, ended = false, goal = start, blend = null, flight = null, speed = 0, eyesUntil = 0, wearing = 0, rooms = {}, lips = null;
+  let street = null, finish = null, tick = null, open = false, shown = false, ended = false, goal = start, blend = null, flight = null, speed = 0, rooms = {};
   const pose = new Float64Array(SIZE), rate = new Float64Array(SIZE), aim = new Float64Array(SIZE), other = new Float64Array(SIZE);
-  const sway = new Vector3(), look = new Vector3(), eyes = new Vector3(), at = new Vector3(), pointer = { x: 0, y: 0, sx: 0, sy: 0 }, ray = new Ray();
+  const sway = new Vector3(), look = new Vector3(), at = new Vector3(), pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   light.set({ when, weather });
 
   const tall = () => stage.size.width / stage.size.height < split;
@@ -134,10 +128,6 @@ export async function openStreet(host, { places, start, lane = null, split = 0.9
       const { renderer } = stage;
       street.update(dt, !dt);
       street.prepare(camera, api.apart);
-      if (pet) {
-        pet.update(dt);
-        pet.light(renderer);
-      }
       if (finish) finish.render(scene, camera);
       else renderer.render(scene, camera);
       if (!shown) {
@@ -150,22 +140,15 @@ export async function openStreet(host, { places, start, lane = null, split = 0.9
   });
   if (!stage) return null;
   const { renderer, settings } = stage, direct = !settings.finish;
-  const makePet = ({ kind, coat, collar }) => createPet(petKind(kind), {
-    street, light, ground: groundAt, coat, collar, direct, shells: settings.shells, haze: settings.haze, shadow: settings.shadow, large: Boolean(settings.fine),
-  });
-
   const api = {
     stage,
     scene,
     camera,
     light,
-    /** Things that glass and paint do not mirror: the companion and what the pages add. */
+    /** Things that glass and paint do not mirror: what the pages add. */
     apart: [],
     get street() {
       return street;
-    },
-    get pet() {
-      return pet;
     },
     /** How fast the camera moves, in metres a second. */
     get travel() {
@@ -211,26 +194,6 @@ export async function openStreet(host, { places, start, lane = null, split = 0.9
       pointer.x = x;
       pointer.y = y;
     },
-    /** The companion looks at this place on the picture (pixels of the host) for a few seconds. */
-    regard(x, y) {
-      if (!pet) return;
-      pet.head(at);
-      const far = camera.position.distanceTo(at) * 0.6;
-      eyes.set((x / stage.size.width) * 2 - 1, 1 - (y / stage.size.height) * 2, 0.5).unproject(camera).sub(camera.position).normalize().multiplyScalar(far).add(camera.position);
-      eyesUntil = performance.now() + 3500;
-      stage.ask();
-    },
-    /** What it looks at because of regard(), or null. */
-    get eyes() {
-      return performance.now() < eyesUntil ? eyes : null;
-    },
-    /** Its lips say this (companion/mouth.js); null when nobody speaks. */
-    say(next) {
-      lips = next;
-      if (next) pet?.speak(next.timeline, () => next.at(), next.loud && (() => next.loud()));
-      else pet?.quiet();
-      stage.ask();
-    },
     /** Where a point of the scene is on the page, in pixels of the host; `front` is false behind the camera. */
     spot(point, out = {}) {
       const v = at.copy(point).project(camera);
@@ -239,13 +202,6 @@ export async function openStreet(host, { places, start, lane = null, split = 0.9
       out.front = v.z < 1;
       return out;
     },
-    /** Which part of the companion is under a place on the page: "head", "body" or null. */
-    touched(x, y) {
-      if (!pet) return null;
-      ray.origin.copy(camera.position);
-      ray.direction.set((x / stage.size.width) * 2 - 1, 1 - (y / stage.size.height) * 2, 0.5).unproject(camera).sub(camera.position).normalize();
-      return pet.touched(ray);
-    },
     ask: () => stage.ask(),
     /** Another hour or other weather. */
     set(next) {
@@ -253,28 +209,9 @@ export async function openStreet(host, { places, start, lane = null, split = 0.9
       street?.changed();
       stage.ask();
     },
-    /** Another animal, another coat or another collar. */
-    async wear(next) {
-      const turn = (wearing += 1);
-      if (pet && pet.kind === petKind(next.kind) && (!next.coat || next.coat === pet.coat || !pet.coats.includes(next.coat))) {
-        if (next.collar) pet.collar(next.collar);
-        return stage.ask();
-      }
-      const made = await makePet(next), before = pet;
-      if (turn !== wearing || ended) return made.dispose(); // somebody has already chosen another one
-      if (before) {
-        made.place(before.root.position, before.root.rotation.y);
-        before.dispose();
-      }
-      scene.add(made.root);
-      pet = made;
-      api.apart = [made.root, ...api.apart.filter((o) => o !== before?.root)];
-      api.say(lips);
-    },
     dispose() {
       if (ended) return;
       ended = true;
-      pet?.dispose();
       street?.dispose();
       finish?.dispose();
       stage.dispose();
@@ -285,7 +222,6 @@ export async function openStreet(host, { places, start, lane = null, split = 0.9
   if (ended) return null;
   street = await createStreet(scene, files, { light, renderer, settings, direct });
   if (!direct) finish = createFinish(renderer, light, { samples: settings.finish });
-  if (who) await api.wear(who);
   stage.resized = () => api.measure();
   stage.start();
   await built?.(api);

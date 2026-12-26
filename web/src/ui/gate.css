@@ -1,0 +1,31 @@
+/* Log in, sign up, reset, verify and the other pages before the app: the form on the left, the street beside it. */
+
+body.gate { display: grid; grid-template: "top picture" auto "main picture" 1fr / minmax(440px, 1fr) 1.25fr; min-height: 100dvh; }
+.gate-picture { grid-area: picture; position: sticky; top: 0; height: 100dvh; background: #0a1420 url("/img/street/arrive-wide.webp") 82% 50% / cover no-repeat; }
+.gate-top { grid-area: top; display: flex; align-items: center; gap: 8px; padding: 20px 40px 0; }
+.gate-top .wordmark { margin-right: auto; }
+.wordmark { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; }
+.wordmark .mark { width: 24px; height: 20px; color: var(--logo-mark); }
+.gate-main { grid-area: main; display: grid; align-items: center; justify-items: center; padding: 32px 40px 48px; }
+.gate-card { width: min(100%, 25rem); }
+.gate-card h1 { margin: 0 0 4px; font-size: 2rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; outline: none; }
+html[lang="kn"] .gate-card h1 { font-size: 1.5rem; letter-spacing: 0; line-height: 1.35; }
+.gate-card > .sub { margin: 0 0 24px; }
+.gate-card .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; font-size: var(--text-sm); }
+.gate-card .row a, .gate-card .center a { display: inline-flex; align-items: center; min-height: 44px; }
+.gate-card .center { margin: 0; text-align: center; font-size: var(--text-sm); }
+.gate-card .foot { margin: 0 0 4px; font-size: 0.8125rem; color: var(--ink-2); }
+.gate-card form + .foot { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+.gate-card .link-arrow { min-height: 44px; margin-top: 8px; }
+.gate-card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.gate-card .actions > * { flex: 1 1 auto; }
+.gate-card .chip.lime { max-width: 100%; margin: 0 0 12px; overflow-wrap: anywhere; font-size: 1rem; }
+.gate-card .local-verify { display: grid; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+@media (prefers-reduced-motion: no-preference) { .gate-card.is-new { animation: gate-in 240ms var(--ease-out); } }
+@keyframes gate-in { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 960px) {
+  body.gate { grid-template: "top" auto "main" 1fr / minmax(0, 1fr); }
+  .gate-picture { display: none; }
+  .gate-top { padding: 12px 16px 0; }
+  .gate-main { padding: 24px 16px 40px; align-items: start; }
+}

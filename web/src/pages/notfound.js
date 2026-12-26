@@ -2,4 +2,4 @@
 import "../i18n.js";
 import { mountGate } from "../ui/gate.js";
 
-mountGate("lost");
+mountGate();

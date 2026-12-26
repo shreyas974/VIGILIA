@@ -88,6 +88,12 @@ service cloud.firestore {
       return ['MANUAL_SOS', 'HELP_REPLY', 'HUMAN_CONFIRMED'];
     }
 
+    // The one request VIGILIA may send by itself: after a countdown the person can cancel, and only
+    // while their own profile says that they switched it on.
+    function allowedCountdown(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.get('autoHelp', false) == true;
+    }
+
     function validLocation(l) {
       return l is map && exactly(l, ['lat', 'lon', 'accuracy'])
         && l.lat is number && l.lat >= -90 && l.lat <= 90
@@ -137,11 +143,12 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if owner(uid);
       allow create, update: if owner(uid)
-        && request.resource.data.keys().hasOnly(['displayName', 'language', 'updatedAt', 'demoAcknowledged'])
+        && request.resource.data.keys().hasOnly(['displayName', 'language', 'updatedAt', 'demoAcknowledged', 'autoHelp'])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 60
         && request.resource.data.language in ['en', 'kn']
         && (!('demoAcknowledged' in request.resource.data) || request.resource.data.demoAcknowledged is bool)
+        && (!('autoHelp' in request.resource.data) || request.resource.data.autoHelp is bool)
         && request.resource.data.updatedAt == request.time
         && counted(uid, 'profile', uid);
       allow delete: if owner(uid);
@@ -231,7 +238,8 @@ service cloud.firestore {
           && request.resource.data.fromUid == request.auth.uid
           && shortText(request.resource.data.fromName, 60)
           && request.resource.data.level in [2, 3, 4]
-          && request.resource.data.reason in deliverable()
+          && (request.resource.data.reason in deliverable() || request.resource.data.reason == 'COUNTDOWN')
+          && request.resource.data.reason == sentAlert().reason
           && shortText(request.resource.data.sessionId, 64)
           && request.resource.data.createdAt == request.time
           && request.resource.data.location == null
@@ -291,7 +299,8 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && shortText(request.resource.data.sessionId, 64)
         && request.resource.data.level in [2, 3, 4]
-        && request.resource.data.reason in reasons()
+        && (request.resource.data.reason in reasons()
+          || (request.resource.data.reason == 'COUNTDOWN' && allowedCountdown(request.auth.uid)))
         && request.resource.data.mode in ['pilot', 'live']
         // Delivered only when the person asked for help themself, in a live session; the engine
         // alone, and every demo, only records.
@@ -300,10 +309,18 @@ service cloud.firestore {
         && ((request.resource.data.delivered == false && request.resource.data.recipientUids.size() == 0)
           || (request.resource.data.delivered == true
             && request.resource.data.mode == 'live'
-            && request.resource.data.reason in deliverable()
+            && (request.resource.data.reason in deliverable() || request.resource.data.reason == 'COUNTDOWN')
             && request.resource.data.recipientUids.size() > 0))
         && request.resource.data.createdAt == request.time
         && getAfter(limitPath(request.auth.uid)).data.last == alertId;
+      // A contact who received it says that they have seen it: themself only, and nothing else.
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.recipientUids
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seenBy'])
+        && request.resource.data.seenBy is list
+        && request.resource.data.seenBy.size() <= 20
+        && request.resource.data.seenBy.toSet().hasAll(resource.data.get('seenBy', []))
+        && [request.auth.uid].toSet().hasAll(request.resource.data.seenBy.toSet().difference(resource.data.get('seenBy', []).toSet()));
     }
 
     match /invites/{inviteId} {

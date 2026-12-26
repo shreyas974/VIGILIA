@@ -56,7 +56,7 @@ export class SessionController {
 
   /** Run one update at `timeS` (seconds since the start); returns the decision. */
   update(timeS, { sessionEnd = null } = {}) {
-    if (this.ended) throw new Error("the session has ended");
+    if (this.ended) throw new Error("the journey has ended");
     const gap = timeS - this.lastTimeS;
     if (gap < 0) throw new Error("updates must not go back in time");
     const experts = this.readings(timeS);

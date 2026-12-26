@@ -1,12 +1,12 @@
-// Runs VIGILIA on this computer: `npm start` in web/, or double-click start.cmd. With `--voice`
-// (start-voice.cmd) also the live voice conversation, a separate server described in voice/README.md.
+// Runs VIGILIA on this computer: `npm start` in web/, or double-click START_VIGILIA.cmd. With `--voice`
+// (START_VIGILIA.cmd) also the local voice assistant, a separate server described in voice/README.md.
 //
 // The pages come from this folder and the backend is Firebase's own emulators, for a project that
 // exists only here (`demo-vigilia`). Nothing reaches the real site, real accounts or real people.
 // It checks what it needs first and says, in plain words, what is missing.
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
@@ -16,9 +16,11 @@ const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(web, "..");
 const windows = process.platform === "win32";
 export const SITE = "http://127.0.0.1:5050";
-const PORTS = { 5050: "the pages", 9099: "sign-in", 8080: "the database" };
-const VOICE = "http://127.0.0.1:5160";
-const VOICE_MODEL = process.env.VIGILIA_VOICE_LLM ?? "qwen2.5:3b"; // the same as in voice/server.py
+export const PORTS = { 5050: "the pages", 9099: "sign-in", 8080: "the database" };
+/** The process id of a running start, for STOP_VIGILIA.cmd (stop.mjs). */
+export const PID_FILE = join(web, "node_modules", ".vigilia-start");
+export const VOICE = "http://127.0.0.1:5160";
+export const VOICE_MODEL = process.env.VIGILIA_VOICE_LLM ?? "qwen3:4b"; // the same as in voice/server.py
 
 /** The first number in the output of `node --version`, `java -version` or `firebase --version`. */
 export const majorVersion = (text) => Number(/(?:version "|^v?)(\d+)/m.exec(text ?? "")?.[1] ?? 0);
@@ -38,11 +40,10 @@ export function missing({ node, java, firebase }) {
   return list;
 }
 
-/** What the live voice conversation still needs; nothing when all is ready. */
-export function missingForVoice({ python, filters, models }) {
+/** What the local voice assistant still needs; nothing when all is ready. */
+export function missingForVoice({ python, models }) {
   const list = [];
   if (!python) list.push("its Python environment (.venv-voice)");
-  if (!/\bflite\b/.test(filters)) list.push('FFmpeg with the "flite" voice');
   if (!models) list.push("Ollama, running on this computer");
   else if (!models.split(/\s+/).includes(VOICE_MODEL)) list.push(`the language model (run: ollama pull ${VOICE_MODEL})`);
   return list;
@@ -51,17 +52,17 @@ export function missingForVoice({ python, filters, models }) {
 /** A line of the hosting emulator's request log, such as `i  hosting: 127.0.0.1 - - [...] "GET / HTTP/1.1" 200`. */
 export const REQUEST_LOG = /hosting: .*"[A-Z]+ \S+ HTTP\/[\d.]+" /;
 
-const output = (command) => {
+export const output = (command) => {
   const { stdout, stderr, status } = spawnSync(command, { shell: true, encoding: "utf8", timeout: 60_000 });
   return status === 0 ? `${stdout}${stderr}` : "";
 };
-const busy = (port) => new Promise((resolve) => {
+export const busy = (port) => new Promise((resolve) => {
   const socket = connect({ host: "127.0.0.1", port: Number(port), timeout: 1500 });
   const end = (answer) => { socket.destroy(); resolve(answer); };
   socket.on("connect", () => end(true)).on("error", () => end(false)).on("timeout", () => end(false));
 });
 /** Whether VIGILIA's own pages answer at the address. */
-const running = async () => {
+export const running = async () => {
   try {
     return (await (await fetch(`${SITE}/src/firebase-config.js`, { signal: AbortSignal.timeout(3000) })).text()).includes("demo-vigilia");
   } catch {
@@ -71,15 +72,15 @@ const running = async () => {
 /** Start the voice server and wait until it answers; null when it cannot start (it says why). */
 async function startVoice() {
   const ready = () => fetch(`${VOICE}/health`, { signal: AbortSignal.timeout(2000) }).then((r) => r.ok, () => false);
-  const say = () => console.log(`  Live voice conversation (English):    ${VOICE}/conversation\n`);
+  const say = () => console.log(`  Voice assistant (English), on this computer only:  ${SITE}/assistant\n`);
   if (await ready()) {
     say();
     return null;
   }
   const python = join(repo, ".venv-voice", windows ? "Scripts/python.exe" : "bin/python");
-  const needs = missingForVoice({ python: existsSync(python), filters: output("ffmpeg -hide_banner -filters"), models: output("ollama list") });
+  const needs = missingForVoice({ python: existsSync(python), models: output("ollama list") });
   if (needs.length) {
-    console.error(`  The live voice conversation cannot start. It needs ${needs.join(", ")}.\n  voice/README.md says how to set it up. Everything else works without it.\n`);
+    console.error(`  The voice assistant cannot start. It needs ${needs.join(", ")}.\n  voice/README.md says how to set it up. Everything else works without it.\n`);
     return null;
   }
   const server = spawn(python, [join("voice", "server.py")], { cwd: repo, stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } });
@@ -90,7 +91,7 @@ async function startVoice() {
   fetch("http://127.0.0.1:11434/api/generate", { method: "POST", body: JSON.stringify({ model: VOICE_MODEL, keep_alive: "30m" }) }).catch(() => {});
   while (!over && !(await ready())) await new Promise((resolve) => setTimeout(resolve, 500));
   if (over) {
-    console.error(`  The live voice conversation stopped while starting:\n${last}`);
+    console.error(`  The voice assistant stopped while starting:\n${last}`);
     return null;
   }
   say();
@@ -121,6 +122,8 @@ async function main(options) {
   }
   if (spawnSync(process.execPath, [join(web, "scripts", "build.mjs")], { stdio: "inherit" }).status !== 0) return 1;
 
+  writeFileSync(PID_FILE, String(process.pid));
+  process.on("exit", () => rmSync(PID_FILE, { force: true }));
   const emulators = spawn("firebase --project demo-vigilia emulators:start --only auth,firestore,hosting", { cwd: repo, shell: true, stdio: ["inherit", "pipe", "inherit"] });
   // One line for every page and picture asked for would push the message below off the screen.
   createInterface({ input: emulators.stdout }).on("line", (line) => { if (!REQUEST_LOG.test(line)) console.log(line); });

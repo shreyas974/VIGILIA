@@ -102,7 +102,7 @@ export class HelpStatus {
       reason: this.reason,
       detail,
       earlier: this.earlier && !this.reached && this.phase !== "sending"
-        ? "An earlier help request in this session did reach your contacts." : "",
+        ? "An earlier help request in this journey did reach your contacts." : "",
       urgent: !this.reached && this.phase !== "sending",
       call: this.phase !== "sending",
       retry: RETRY[this.phase] ?? null,
