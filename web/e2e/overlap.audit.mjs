@@ -93,7 +93,7 @@ const AUDIT = `(() => {
   };
   const ownText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
   const candidates = [...document.querySelectorAll("body *")].filter((el) => {
-    if (el.closest("svg, .leaflet-container, canvas, .hero-v, .v-mini, .map-gate, .bg, .backdrop, [data-decor], .table-wrap")) return false;
+    if (el.closest("svg, .leaflet-container, canvas, .scene, .map-gate, .bg, .backdrop, [data-decor], .table-wrap")) return false;
     if (el.closest("details:not([open])") && el.tagName !== "SUMMARY" && !el.closest("summary")) return false;
     if (!visible(el)) return false;
     return ownText(el) || el.matches("button, a, input, select, textarea, img, label, summary") || el.matches(".chip, .tag, .badge, .avatar");

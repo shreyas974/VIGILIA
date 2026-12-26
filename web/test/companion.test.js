@@ -20,7 +20,7 @@ test("every menu opens /companion, on every copy; only that page offers the loca
   const dock = read("src/ui/companion-dock.js");
   const page = read("src/pages/companion.js");
   assert.match(shell, /<a class="companion-nav" href="\/companion" data-companion-nav\$\{companionCurrent\}>/);
-  assert.match(dock, /data-dock-link href="\$\{isPublic \? "\/login\?next=%2Fcompanion" : "\/companion"\}"/);
+  assert.match(dock, /data-dock-link href="\/companion"/);
   for (const [name, code] of Object.entries({ shell, dock, landing: read("src/pages/landing.js") })) {
     assert.doesNotMatch(code, /5160|COMPANION_URL/, `${name}: the voice server usually is not running, so no menu may lead to it`);
   }

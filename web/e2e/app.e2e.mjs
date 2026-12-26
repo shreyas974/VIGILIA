@@ -159,28 +159,38 @@ async function main() {
   await go("/", `document.querySelectorAll("#research-table tr").length === 9`);
   step("landing shows the research table");
 
-  await until(`document.querySelector(".street-stage").dataset.rendered === "true"`, 20, "the real WebGL street to render");
+  // this Chrome draws with the processor, where "auto" keeps the still picture: ask for the lowest level once
+  if (await evaluate(`!!document.querySelector(".scene canvas")`)) throw new Error("the 3D scene started on a computer without a graphics card");
+  await evaluate(`localStorage.setItem("vigiliaGraphics", "low"); true`);
+  await go("/", `document.querySelectorAll("#research-table tr").length === 9`);
+  await until(`!!document.querySelector(".scene.is-live canvas")`, 60, "the real WebGL harbour to render");
   await evaluate(`document.querySelector('[data-street-step="check"]').click(); true`);
-  if (!await evaluate(`document.querySelector('[data-street-step="check"]').getAttribute("aria-pressed") === "true" && /How are you doing/.test(document.querySelector("#street-status").textContent)`)) throw new Error("the street controls did not show the check-in");
+  if (!await evaluate(`document.querySelector('[data-street-step="check"]').getAttribute("aria-pressed") === "true" && /How are you doing/.test(document.querySelector("#street-status").textContent)`)) throw new Error("the practice walk did not show the check-in");
   if (args.screenshot) {
     await page("Emulation.setDeviceMetricsOverride", { width: 1280, height: 950, deviceScaleFactor: 1, mobile: false });
     const capture = await page("Page.captureScreenshot", {format: "png", captureBeyondViewport: false});
     writeFileSync(args.screenshot, Buffer.from(capture.data, "base64"));
     await page("Emulation.clearDeviceMetricsOverride", {});
   }
-  step("WebGL street rendered and its check-in step responded");
+  await evaluate(`localStorage.removeItem("vigiliaGraphics"); true`);
+  step("the WebGL harbour rendered and its check-in step responded");
 
   await page("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
   await page("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await go("/", `!!document.querySelector("#guide-title")`);
-  if (!await evaluate(`document.documentElement.scrollWidth <= 361 && !document.querySelector(".street-stage canvas") && document.querySelector(".street-stage img").naturalWidth > 0 && document.querySelector(".street-emergency").getAttribute("href") === "tel:112"`)) throw new Error("the static mobile fallback failed");
+  const still = await evaluate(`(async () => {
+    const scene = document.querySelector(".scene"), name = (getComputedStyle(scene, "::before").backgroundImage + getComputedStyle(scene).backgroundImage).match(/arrive-[a-z]+-tall[.]webp/)?.[0];
+    const call = document.querySelector("#hero-actions .street-emergency"), box = call.getBoundingClientRect();
+    return { wide: document.documentElement.scrollWidth, canvas: !!scene.querySelector("canvas"), picture: name && (await createImageBitmap(await (await fetch("/img/harbour/" + name)).blob())).width, call: call.getAttribute("href"), seen: box.top > 0 && box.bottom < innerHeight };
+  })()`);
+  if (still.wide > 361 || still.canvas || !still.picture || still.call !== "tel:112" || !still.seen) throw new Error(`the still picture on a phone failed: ${JSON.stringify(still)}`);
   await evaluate(`document.querySelector(".lang-switch").click(); document.querySelector('[data-street-step="arrive"]').click(); true`);
   if (!await evaluate(`document.documentElement.lang === "kn" && /[ಀ-೿]/.test(document.querySelector("#street-status").textContent) && /ಮಾತಾಡಿ/.test(document.querySelector("#try-guide").textContent) && document.documentElement.scrollWidth <= 361`)) throw new Error("Kannada mobile walk practice failed");
   await evaluate(`document.querySelector(".lang-switch").click(); true`);
   await page("Emulation.clearDeviceMetricsOverride", {});
   await page("Emulation.setEmulatedMedia", { features: [] });
   await go("/", `document.querySelectorAll("#research-table tr").length === 9`);
-  step("static scene, emergency link and Kannada controls work on a 360 px reduced-motion screen");
+  step("the still picture, the emergency link and the Kannada controls work on a 360 px reduced-motion screen");
 
   if (args["voice-startup"]) {
     await cdp.send("Browser.grantPermissions", { origin:base, permissions:["audioCapture"] });

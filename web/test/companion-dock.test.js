@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -151,8 +151,10 @@ test("shouldAnnounce throttles aria-live updates to at most once every 5s", () =
   assert.equal(shouldAnnounce("Companion is asleep.", 1000, "Companion is asleep.", 1000 + ANNOUNCE_COOLDOWN_MS), false, "avoids immediate duplicate repeat");
 });
 
-test("liquid glass, ambient, cursor and companion dock adhere to strict CSP (no inline style attributes or style tags)", () => {
-  for (const file of ["src/ui/glass.js", "src/ui/ambient.js", "src/ui/cursor.js", "src/ui/companion-dock.js", "src/pages/notfound.js"]) {
+test("no script writes a style attribute or a style tag: the content security policy would refuse it", () => {
+  const files = ["ui", "pages", "guide", "companion", "environment", "three"].flatMap((folder) => readdirSync(join(web, "src", folder)).filter((name) => name.endsWith(".js")).map((name) => `src/${folder}/${name}`));
+  assert.ok(files.length > 60);
+  for (const file of files) {
     const code = read(file).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
     assert.doesNotMatch(code, /setAttribute\(\s*["']style["']/, `${file}: never uses setAttribute("style")`);
     assert.doesNotMatch(code, /<style\b/i, `${file}: never injects inline style element`);
