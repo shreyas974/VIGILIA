@@ -12,6 +12,7 @@ import { sunTimes } from "../src/environment/sun.js";
 import { ASSETS } from "../src/three/assets.js";
 import { GRAPH } from "../src/three/graph.js";
 import { GATES, COMMAND, PLACES, STATIONS, VIEWS, closeUps } from "../src/three/places.js";
+import { PETS } from "../src/three/pet-assets.js";
 import { SETTINGS, createGovernor, firstLevel, isSoftware } from "../src/three/quality.js";
 import { STREET } from "../src/three/street-assets.js";
 import { arrange } from "../src/ui/spots.js";
@@ -128,7 +129,8 @@ test("each level asks for no less than the one below it", () => {
 
 test("the build's lists are current: scene modules, models and the parts of three.js", () => {
   for (const name of SCENES) assert.deepEqual(GRAPH[name], [...graph(web, `/src/three/${name}.js`)].sort(), `${name}: run npm run build`);
-  const listed = [...Object.values(ASSETS), STREET.mesh, STREET.way, ...Object.values(STREET.pictures).flat()].map(({ url }) => url);
+  const pets = Object.values(PETS).flatMap(({ model, pictures }) => [model, ...Object.values(pictures).flat()]);
+  const listed = [...Object.values(ASSETS), STREET.mesh, STREET.way, ...Object.values(STREET.pictures).flat(), ...pets].map(({ url }) => url);
   for (const url of listed) assert.ok(existsSync(join(web, url)), `${url}: run npm run assets`);
   assert.deepEqual(readdirSync(join(web, "3d")).filter((name) => !listed.includes(`/3d/${name}`)), [], "an old file was left behind");
   const wanted = new Set();
@@ -141,5 +143,9 @@ test("the build's lists are current: scene modules, models and the parts of thre
 test("the 3D files stay small", () => {
   const size = (path) => statSync(join(web, path)).size / 1024;
   for (const [name, { url }] of Object.entries(ASSETS)) assert.ok(size(url) < (name === "harbour" ? 320 : 200), `${name} ${Math.round(size(url))} KB`);
+  for (const [name, { model, pictures }] of Object.entries(PETS)) {
+    assert.ok(size(model.url) < 340, `${name} ${Math.round(size(model.url))} KB`);
+    for (const [picture, [large, small]] of Object.entries(pictures)) assert.ok(size(large.url) < 460 && size(small.url) < 150, `${name} ${picture}`);
+  }
   for (const name of readdirSync(join(web, "img/harbour"))) assert.ok(size(`img/harbour/${name}`) < 160, name);
 });

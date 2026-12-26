@@ -194,7 +194,7 @@ def main():
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    materials = {n: scene.surface_material(n, 0.6) for n in SURFACES}
+    materials = {n: scene.surface_material(n) for n in SURFACES}
     for (
         m
     ) in materials.values():  # the light is kept without the small bumps; the page adds them itself

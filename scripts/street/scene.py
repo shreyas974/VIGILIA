@@ -88,7 +88,7 @@ class Nodes:
         ).outputs[0]
 
 
-def surface_material(name: str, wet: float = 1.0) -> bpy.types.Material:
+def surface_material(name: str, wet: float = 0.0) -> bpy.types.Material:
     t = Nodes(name)
     b = t.bsdf
     uv = t.add("ShaderNodeUVMap", uv_map="uv").outputs[0]
@@ -341,7 +341,7 @@ def setup(width=1280, height=720, samples=96):
     return s
 
 
-def make(kind="night", wet=1.0):
+def make(kind="night", wet=0.0):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials = {n: surface_material(n, wet) for n in SURFACES}
     parts, places = street.build()

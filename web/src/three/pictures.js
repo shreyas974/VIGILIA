@@ -22,9 +22,9 @@ async function bitmap(file, onBytes) {
   return createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
 }
 
-/** One picture as a texture. `large` picks the finer file · repeat: it tiles · colour: it is a colour, not numbers */
+/** One picture as a texture, by its name in the street or as a pair of files. `large` picks the finer file · repeat: it tiles · colour: it is a colour, not numbers */
 export async function loadPicture(name, { large = false, repeat = false, colour = false, mips = true, sharp = 1 } = {}, onBytes) {
-  const texture = new Texture(await bitmap(STREET.pictures[name][large ? 0 : 1], onBytes));
+  const texture = new Texture(await bitmap((Array.isArray(name) ? name : STREET.pictures[name])[large ? 0 : 1], onBytes));
   texture.flipY = false;
   texture.colorSpace = colour ? SRGBColorSpace : NoColorSpace;
   if (repeat) texture.wrapS = texture.wrapT = RepeatWrapping;

@@ -1,11 +1,11 @@
 // What the site uses from three.js. build.mjs turns this into vendor/three/three.js: one minified file
 // without the unused parts, plus the plain JavaScript decoder for the compressed models.
 export {
-  AdditiveBlending, AnimationMixer, BackSide, Box3, BufferAttribute, BufferGeometry, Color, CustomBlending, DataTexture,
+  AdditiveBlending, AnimationMixer, BackSide, Box3, BufferAttribute, BufferGeometry, Color, CustomBlending, DataTexture, DepthTexture,
   DirectionalLight, DoubleSide, DynamicDrawUsage, Euler, FogExp2, Group, HalfFloatType, HemisphereLight,
   InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, LinearFilter, LinearMipmapLinearFilter,
   LoopOnce, LoopRepeat, Matrix3, Matrix4, Mesh, MeshBasicMaterial, NeutralToneMapping, OneFactor,
-  OneMinusSrcColorFactor, OrthographicCamera, CubeCamera, WebGLCubeRenderTarget, PlaneGeometry, NoBlending, FrontSide,
+  OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, NearestFilter, RGBAFormat, SkinnedMesh, UnsignedIntType, OrthographicCamera, CubeCamera, WebGLCubeRenderTarget, PlaneGeometry, NoBlending, FrontSide,
   SRGBColorSpace, NoColorSpace, Texture,
   PCFShadowMap, PerspectiveCamera, Plane, Quaternion, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry,
   UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,

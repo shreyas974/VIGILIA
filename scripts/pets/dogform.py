@@ -11,14 +11,16 @@ import math
 
 import numpy as np
 
-MM = 0.001
-HEAD = np.array([0.0, -0.362, 0.634])  # the middle of the skull
-HEAD_PITCH = math.radians(9)  # the nose a little lower than the skull
+SIZE = 1.27  # a young dog: the head is large for the body
+MM = 0.001 * SIZE
+HEAD = np.array([0.0, -0.338, 0.606])  # the middle of the skull
+HEAD_PITCH = math.radians(7)  # the nose a little lower than the skull
+SHORT, SHORT_FROM = 0.74, -57.0  # the muzzle is drawn at full length and then pushed in
 GAPE = math.radians(15)
 JAW_AT = np.array([0.0, 4.0, -26.0])  # the hinge, in the head's own millimetres
-EYE_AT = np.array([27.0, -42.5, 12.0])
-EYE_R = 12.4
-EYE_WAY = np.array([0.40, -0.905, 0.10]) / np.linalg.norm([0.40, -0.905, 0.10])
+EYE_AT = np.array([27.0, -40.5, 9.5])
+EYE_R = 15.0
+EYE_WAY = np.array([0.33, -0.94, 0.07]) / np.linalg.norm([0.33, -0.94, 0.07])
 
 
 # ------------------------------------------------------------------------------- shapes
@@ -61,15 +63,19 @@ def curve(y, knots):
     return vs[i] + (vs[i + 1] - vs[i]) * t
 
 
-def loft(p, wide, low, high, n=2.4):
-    """A rounded section whose width, floor and roof change along y (between the first and last knot)."""
+def loft(p, wide, low, high, n=2.4, soft=0.0, lean=0.0):
+    """A rounded section whose width, floor and roof change along y (between the first and last knot).
+
+    ``soft`` rounds the two ends, ``lean`` tilts the front end back below the middle.
+    """
     y = p[1]
     y0, y1 = wide[0][0], wide[-1][0]
     w, lo, hi = curve(y, wide), curve(y, low), curve(y, high)
     zc, h = (lo + hi) / 2, np.maximum((hi - lo) / 2, 0.5)
     k = (np.abs(p[0] / w) ** n + np.abs((p[2] - zc) / h) ** n) ** (1 / n)
     d = (k - 1) * np.minimum(w, h)
-    return np.maximum(d, np.maximum(y0 - y, y - y1))
+    ends = np.maximum(y0 - y - lean * (p[2] - zc), y - y1)
+    return -melt(-d, -ends, soft) if soft else np.maximum(d, ends)
 
 
 def melt(a, b, k):
@@ -94,11 +100,14 @@ def spin(p, at, angle):
 def to_head(p):
     """World metres to the head's own millimetres."""
     q = [(p[i] - HEAD[i]) / MM for i in range(3)]
-    return spin(q, (0, 0, 0), -HEAD_PITCH)
+    q = spin(q, (0, 0, 0), -HEAD_PITCH)
+    q[1] = np.where(q[1] < SHORT_FROM, SHORT_FROM + (q[1] - SHORT_FROM) / SHORT, q[1])
+    return q
 
 
 def from_head(p):
-    p = np.asarray(p, float)
+    p = np.array(p, float)
+    p[..., 1] = np.where(p[..., 1] < SHORT_FROM, SHORT_FROM + (p[..., 1] - SHORT_FROM) * SHORT, p[..., 1])
     q = spin([p[..., 0], p[..., 1], p[..., 2]], (0, 0, 0), HEAD_PITCH)
     return np.stack(q, -1) * MM + HEAD
 
@@ -117,11 +126,9 @@ def lids(q, close=0.0, brow=0.0):
     f, out, up = eye_axes()
     r = [q[i] - EYE_AT[i] for i in range(3)]
     u, v, w = (sum(r[i] * a[i] for i in range(3)) for a in (out, up, f))
-    top, low = (
-        7.6 * (1 - close) - 4.4 * close,
-        5.8 * (1 - close) + 4.8 * close,
-    )  # half heights above and below
-    a = 11.8
+    # half heights above and below
+    top, low = 11.0 * (1 - close) - 5.4 * close, 9.0 * (1 - close) + 5.8 * close
+    a = 13.4
     centre = -0.2
     big = lambda b: (a * a + b * b) / (2 * max(abs(b), 0.4))
     if top > 0:
@@ -183,53 +190,21 @@ def ear(q, turn=0.0, back=0.0):
     return outer, inner
 
 
-UPPER = [
-    (-143, 12.5),
-    (-138, 17.0),
-    (-126, 20.5),
-    (-104, 22.5),
-    (-80, 26.0),
-    (-56, 31.5),
-    (-32, 38.0),
-    (-10, 42.0),
-]
-UPPER_LOW = [
-    (-143, -22),
-    (-137, -28),
-    (-124, -32.0),
-    (-100, -34.5),
-    (-66, -38),
-    (-34, -41),
-    (-10, -40),
-]
-UPPER_HIGH = [
-    (-143, 2.0),
-    (-136, 5.0),
-    (-116, 7.0),
-    (-92, 9.5),
-    (-72, 12.5),
-    (-56, 18.5),
-    (-38, 27.5),
-    (-10, 38.0),
-]
-LOWER = [(-128, 6.5), (-121, 10.5), (-102, 13.5), (-72, 17.5), (-42, 24.0), (-12, 32.0), (14, 35.0)]
-LOWER_LOW = [
-    (-128, -40),
-    (-120, -45.0),
-    (-101, -48.5),
-    (-71, -52),
-    (-41, -56.5),
-    (-12, -60),
-    (14, -58),
-]
-LOWER_HIGH = [
-    (-128, -27.0),
-    (-120, -27.5),
-    (-101, -30.0),
-    (-71, -33.0),
-    (-41, -36),
-    (-12, -34),
-    (14, -30),
+# fmt: off
+UPPER = [(-146, 12.0), (-138, 16.5), (-126, 19.5), (-104, 21.5), (-80, 25.5), (-56, 31.5), (-32, 38.0), (-10, 42.0)]
+UPPER_LOW = [(-146, -27), (-137, -30), (-124, -31.5), (-100, -32.5), (-66, -31.0), (-40, -27), (-10, -26)]
+UPPER_HIGH = [(-146, -1.0), (-136, 2.0), (-116, 4.0), (-92, 6.0), (-72, 9.5), (-56, 17.0), (-38, 28.5), (-10, 40.0)]
+LOWER = [(-138, 6.0), (-127, 10.0), (-104, 13.0), (-74, 17.5), (-42, 24.0), (-12, 32.0), (14, 35.0)]
+LOWER_LOW = [(-138, -37), (-126, -42.5), (-104, -47.5), (-72, -51.5), (-41, -56.5), (-12, -60), (14, -58)]
+LOWER_HIGH = [(-138, -22.0), (-126, -23.0), (-104, -25.5), (-72, -27.0), (-41, -22.5), (-12, -22), (14, -22)]
+LIPS = np.array([(-150, -31), (-128, -32), (-100, -33), (-66, -30), (-40, -24)], float)  # where they meet, seen from the side
+# fmt: on
+
+
+FLEWS = [
+    ((6.6, -135.5, -25.0), (12.5, -126, -25.5), 7.2, 7.8),
+    ((12.5, -126, -25.5), (19.5, -88, -26.5), 7.8, 8.2),
+    ((19.5, -88, -26.5), (30.5, -46, -17.5), 8.2, 9.0),
 ]
 
 
@@ -237,13 +212,13 @@ def jaw(q, gape=GAPE):
     """The lower jaw with its lip, opened by ``gape``."""
     o = spin(q, JAW_AT, gape)
     m = [np.abs(o[0]), o[1], o[2]]
-    d = loft(m, LOWER, LOWER_LOW, LOWER_HIGH, 2.5)
-    d = melt(d, ball(m, (0, -119, -39.5), (11.5, 9.0, 7.0)), 5)
+    d = loft(m, LOWER, LOWER_LOW, LOWER_HIGH, 2.3, 9, 0.25)
+    d = melt(d, ball(m, (0, -126, -36.5), (9.5, 8.5, 7.0)), 7)
     trough = loft(
         m,
-        [(-120, 4.0), (-110, 6.5), (-80, 9.5), (-45, 15.0), (0, 20.0)],
-        [(-120, -36), (-80, -41), (0, -45)],
-        [(-120, 5), (0, 5)],
+        [(-130, 4.0), (-120, 6.5), (-84, 9.5), (-45, 15.0), (0, 20.0)],
+        [(-130, -32), (-84, -39), (0, -45)],
+        [(-130, 5), (0, 5)],
         3.0,
     )
     return cut(d, trough, 2.0), o
@@ -252,16 +227,16 @@ def jaw(q, gape=GAPE):
 def tongue(q, gape=GAPE, out=0.0):
     o = spin(q, JAW_AT, gape)
     wide = [
-        (-112 - 23 * out, 3.5),
-        (-107 - 21 * out, 6.6 + 1.6 * out),
-        (-92, 8.6 + 1.0 * out),
-        (-60, 11.5),
+        (-124 - 23 * out, 4.0),
+        (-117 - 21 * out, 8.2 + 1.6 * out),
+        (-98, 10.4 + 1.0 * out),
+        (-62, 12.5),
         (-20, 14.5),
     ]
     high = [
-        (-112 - 23 * out, -34 - 11 * out),
-        (-104 - 10 * out, -31.5 - 4 * out),
-        (-80, -31.0),
+        (-124 - 23 * out, -29 - 11 * out),
+        (-114 - 10 * out, -26.5 - 4 * out),
+        (-86, -28.0),
         (-50, -31),
         (-20, -32),
     ]
@@ -270,52 +245,54 @@ def tongue(q, gape=GAPE, out=0.0):
     return loft([o[0], o[1], o[2] + groove], wide, low, high, 2.2)
 
 
-def skull(q, close=0.0, brow=0.0, smile=0.0, ears=(0.0, 0.0), gape=GAPE):
-    """The head without the neck. ``brow`` lifts the inner brows, ``smile`` draws the corners back."""
+def skull(q, close=0.0, brow=0.0, smile=0.0, ears=(0.0, 0.0), gape=GAPE, solid=False):
+    """The head without the neck. ``brow`` lifts the inner brows, ``smile`` draws the corners back.
+
+    ``solid`` leaves the mouth filled: how deep a point is in it tells the inside from the outside.
+    """
     m = [np.abs(q[0]), q[1], q[2]]
-    d = ball(m, (0, 12, 3), (48, 60, 43))
-    d = melt(d, ball(m, (0, -26, 14), (39, 34, 27)), 18)  # forehead
-    d = melt(d, ball(m, (31, -14, -8), (20, 40, 19)), 14)  # cheek bone
+    d = ball(m, (0, 10, 5), (51, 58, 47))
+    d = melt(d, ball(m, (0, -24, 17), (42, 34, 31)), 18)  # forehead
+    d = melt(d, ball(m, (32, -14, -9), (21, 40, 20)), 14)  # cheek bone
     d = melt(d, ball(m, (31, 18, -20), (20, 33, 30)), 16)  # the muscle that bites
-    top = loft(m, UPPER, UPPER_LOW, UPPER_HIGH, 2.45)
+    top = loft(m, UPPER, UPPER_LOW, UPPER_HIGH, 2.4, 9, 0.30)
     d = melt(d, top, 13)
-    d = melt(d, rod(m, (14.0, -128, -24.0), (20.5, -88, -28.5), 7.0, 8.0), 9)  # the hanging lip
-    d = melt(d, rod(m, (20.5, -88, -28.5), (28.5, -48, -31.0), 8.0, 9.0), 9)
+    d = melt(d, rod(m, *FLEWS[0]), 6)  # the hanging lips: two soft lobes under the nose
+    d = melt(d, rod(m, *FLEWS[1]), 9)
+    d = melt(d, rod(m, *FLEWS[2]), 12)
     d = melt(
         d,
-        rod(m, (11, -47 + 1.5 * brow, 23.0 + 4.0 * brow), (35, -31, 24.0), 5.5 + 0.8 * brow, 6.0),
+        rod(m, (12, -47 + 1.5 * brow, 25.0 + 4.0 * brow), (36, -31, 25.0), 5.0 + 0.8 * brow, 5.5),
         14,
     )  # brow
     d = melt(
         d, rod(m, (17, -58, 6.0), (22, -88, -6), 5.0, 4.0), 12
     )  # below the eye, towards the nose
-    d = cut(d, rod(m, (0, -58, 27), (0, -20, 47), 2.0), 10)  # the furrow of the forehead
+    d = cut(d, rod(m, (0, -60, 27), (0, -34, 53), 1.0), 9)  # the furrow of the forehead
     # inside of the mouth
     roof = loft(
         m,
         [(-126, 6.0), (-116, 11.0), (-90, 13.5), (-60, 17.5), (-38, 21.0), (-15, 21.0)],
         [(-126, -75), (-15, -75)],
-        [(-126, -22), (-110, -20), (-60, -22), (-15, -27)],
+        [(-126, -25), (-110, -23), (-60, -23), (-38, -22), (-15, -23)],
         3.0,
     )
-    d = cut(d, roof, 2.0)
+    if not solid:
+        d = cut(d, roof, 2.0)
     low, _ = jaw(q, gape)
     corner = np.clip((q[1] + 48 + 3 * smile) / 16, 0, 1)
     d = melt(d, low, 1.2 + 9.0 * corner)
     # the cheeks close the mouth behind its corner
-    d = melt(
-        d,
-        rod(m, (28.0 + 1.2 * smile, -36 + 7 * smile, -39 + 5 * smile), (30, -4, -36), 6.0, 11.0),
-        8,
-    )
+    back = np.array([1.5, 7.0, 5.0]) * smile
+    d = melt(d, rod(m, np.array([29.0, -38, -24]) + back, (32, -6, -26), 6.0, 13.0), 13)
     # nose
-    pad = ball(m, (0, -143.0, -3.0), (13.6, 9.6, 9.8))
-    pad = melt(pad, ball(m, (8.4, -143.0, -6.5), (6.6, 7.6, 6.6)), 3)
+    pad = ball(m, (0, -143.0, -6), (14.6, 12.0, 10.6))
+    pad = melt(pad, ball(m, (9.0, -143.0, -9.5), (7.2, 9.4, 7.0)), 3)
     d = melt(d, pad, 2.0)
-    d = cut(d, ball(m, (6.6, -152.5, -5.0), (2.9, 5.6, 3.0)), 1.2)
-    d = cut(d, rod(m, (8.0, -150.5, -6.6), (14.0, -144.5, -8.2), 0.9, 1.2), 1.0)
-    d = cut(d, rod(m, (0, -153, -6), (0, -145, -14), 0.7), 1.2)
-    d = cut(d, rod(m, (0, -146, -14), (0, -140, -31), 0.7), 1.3)
+    d = cut(d, ball(m, (6.9, -154.5, -8.1), (3.0, 7.0, 3.1)), 1.2)
+    d = cut(d, rod(m, (8.4, -152.0, -9.7), (15.2, -145.0, -11.5), 0.9, 1.3), 1.0)
+    d = cut(d, rod(m, (0, -155.5, -8.5), (0, -146, -17.5), 0.7), 1.2)
+    d = cut(d, rod(m, (0, -146, -17.5), (0, -140, -34.5), 0.7), 1.3)
     # eyes
     shell, hole, _ = lids(m, close, brow)
     d = cut(d, length(*[m[i] - EYE_AT[i] for i in range(3)]) - (EYE_R + 0.5), 0.8)
@@ -323,7 +300,7 @@ def skull(q, close=0.0, brow=0.0, smile=0.0, ears=(0.0, 0.0), gape=GAPE):
         d, np.maximum(shell, -(length(*[m[i] - EYE_AT[i] for i in range(3)]) - (EYE_R + 0.35))), 3.2
     )
     d = cut(d, np.maximum(hole, length(*[m[i] - EYE_AT[i] for i in range(3)]) - (EYE_R + 6)), 0.9)
-    d = cut(d, rod(m, (16.2, -54.5, 8.6), (13.0, -59.0, 5.4), 1.1, 0.6), 1.5)  # the inner corner
+    d = cut(d, rod(m, (15.6, -55.0, 6.0), (12.2, -59.0, 2.6), 1.2, 0.6), 1.5)  # the inner corner
     # ears
     outer, inner = ear(m, *ears)
     d = melt(d, outer, 9)
@@ -361,14 +338,14 @@ TAIL = [
 NAPE = [
     (0, -0.140, 0.455, 0.052),
     (0, -0.215, 0.525, 0.045),
-    (0, -0.272, 0.585, 0.041),
-    (0, -0.312, 0.628, 0.038),
+    (0, -0.266, 0.566, 0.044),
+    (0, -0.305, 0.598, 0.042),
 ]
 THROAT = [
     (0, -0.225, 0.410, 0.060),
     (0, -0.278, 0.486, 0.044),
-    (0, -0.312, 0.548, 0.037),
-    (0, -0.336, 0.592, 0.034),
+    (0, -0.302, 0.526, 0.041),
+    (0, -0.326, 0.560, 0.038),
 ]
 COLLAR_AT, COLLAR_WAY = np.array([0, -0.268, 0.535]), np.array([0, -0.62, 0.785])
 
@@ -397,17 +374,37 @@ def spline(points, n=28):
 def paw(p, at, front=True):
     """Four toes with their pads and claws."""
     x, y, z = at
-    d = ball(p, (x, y + 0.027, 0.025), (0.0220, 0.028, 0.021))
+    d = ball(p, (x, y + 0.027, 0.027), (0.0250, 0.030, 0.0235))
     for i, (dx, reach) in enumerate(
-        ((-0.0165, 0.010), (-0.0060, 0.0005), (0.0060, 0.0), (0.0165, 0.010))
+        ((-0.0190, 0.011), (-0.0069, 0.0005), (0.0069, 0.0), (0.0190, 0.011))
     ):
-        a = (x + dx * 0.80, y + 0.024 + reach * 0.5, 0.030)
-        m = (x + dx * 1.02, y + 0.004 + reach, 0.0235)
-        e = (x + dx * 1.12, y - 0.0135 + reach, 0.0115)
-        toe = melt(rod(p, a, m, 0.0092, 0.0096), rod(p, m, e, 0.0096, 0.0086), 0.005)
+        a = (x + dx * 0.80, y + 0.024 + reach * 0.5, 0.033)
+        m = (x + dx * 1.02, y + 0.003 + reach, 0.0265)
+        e = (x + dx * 1.12, y - 0.0165 + reach, 0.0130)
+        toe = melt(rod(p, a, m, 0.0106, 0.0112), rod(p, m, e, 0.0112, 0.0100), 0.005)
         d = melt(d, toe, 0.0035) if i else melt(d, toe, 0.006)
     d = melt(d, ball(p, (x, y + 0.022, 0.0095), (0.0145, 0.0135, 0.0095)), 0.003)
     return np.maximum(d, -p[2] - 0.0002)
+
+
+LEGS, LEGS_FROM = 0.80, 0.30  # a young dog stands lower: the legs are drawn long and then pushed in
+DROP = LEGS_FROM * (1 - LEGS)
+WAIST, WAIST_TO, BACK = -0.10, 0.10, 0.66  # and its back is shorter: this stretch of it is pushed together
+GONE = (WAIST_TO - WAIST) * (1 - BACK)
+
+
+def to_model(p):
+    z, y = p[2] + DROP, p[1]
+    y = np.where(y > WAIST, np.where(y < WAIST_TO - GONE, WAIST + (y - WAIST) / BACK, y + GONE), y)
+    return [p[0], y, np.where(z < LEGS_FROM, LEGS_FROM - (LEGS_FROM - z) / LEGS, z)]
+
+
+def from_model(p):
+    p = np.array(p, float)
+    y, z = p[..., 1].copy(), p[..., 2]
+    p[..., 1] = np.where(y > WAIST, np.where(y < WAIST_TO, WAIST + (y - WAIST) * BACK, y - GONE), y)
+    p[..., 2] = np.where(z < LEGS_FROM, LEGS_FROM - (LEGS_FROM - z) * LEGS, z) - DROP
+    return p
 
 
 def body(p):
@@ -435,7 +432,7 @@ def body(p):
     leg = melt(
         leg, rod(m, (0.058, -0.157, 0.112), (0.058, -0.160, 0.105), 0.0052), 0.006
     )  # the small pad behind
-    d = melt(d, leg, 0.018)
+    d = melt(d, leg - 0.0042, 0.018)
     # hind leg
     h = LEG_H
     d = melt(d, ball(m, (0.055, 0.190, 0.388), (0.040, 0.078, 0.084)), 0.036)
@@ -449,13 +446,14 @@ def body(p):
     shank = melt(shank, ball(m, (0.060, 0.284, 0.162), (0.0145, 0.0165, 0.0165)), 0.012)
     shank = melt(shank, rod(m, (0.060, 0.278, 0.150), h[3], 0.0138, 0.0146), 0.012)
     shank = melt(shank, paw(m, h[4]), 0.010)
-    d = melt(d, shank, 0.024)
-    d = melt(d, chain(p, spline(TAIL), 0.010), 0.022)
+    d = melt(d, shank - 0.0040, 0.024)
+    d = melt(d, chain(p, spline(TAIL), 0.010) - 0.002, 0.022)
     return d
 
 
 def dog(p, **face):
     """The whole animal in metres."""
+    p = to_model(p)
     d = body(p)
     q = to_head(p)
     near = length(*q) < 230
@@ -467,4 +465,9 @@ def dog(p, **face):
 
 
 def tongue_field(p, **k):
-    return tongue(to_head(p), **k) * MM
+    return tongue(to_head(to_model(p)), **k) * MM
+
+
+def head_at(p):
+    """A point of the head (its own millimetres) in the world."""
+    return from_model(from_head(p))

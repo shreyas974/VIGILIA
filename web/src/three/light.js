@@ -38,8 +38,6 @@ export function createLight() {
     uLamp: { value: STREET.lamps.map(([x, y, z]) => new Vector3(x, z, -y)) },
     uOn: { value: [1, 1, 1, 1, 1] },
     uHouse: { value: 1 },
-    uWet: { value: 1 }, // 0 dry … 1 after rain
-    uPools: { value: 0.545 }, // where the water stands: lower is more
     uRain: { value: 0 },
     uCloud: { value: 0.3 },
     uHaze: { value: 0.002 },
@@ -74,10 +72,6 @@ export function createLight() {
     u.uHouse.value = one(7);
     u.uExposure.value = one(8) * (1 + 0.35 * grey * (altitude > 0 ? 1 : 0));
     u.uRain.value = Math.min(1, rain / 5);
-    // without a reading the street is a picture: wet at night, almost dry by day
-    const after = weather ? Math.min(1, rain * 1.5 + (weather.code >= 51 ? 0.5 : 0)) : 0.2 + 0.75 * dark;
-    u.uWet.value = 0.08 + 0.9 * after;
-    u.uPools.value = 0.7 - 0.152 * Math.sqrt(after);
     u.uCloud.value = cloud;
     const seen = weather?.visibility ?? 12;
     u.uHaze.value = Math.min(0.02, 0.0011 + 0.0085 / Math.max(0.6, seen) + 0.0018 * Math.min(1, rain / 4));
@@ -112,7 +106,7 @@ export const LIGHT_GLSL = /* glsl */ `
 #define HAZE_LAMPS 5
 #endif
 uniform vec3 uSky[4], uSkyHigh, uSkyLow, uSunTint, uSunWay, uLampTint, uLamp[5];
-uniform float uOn[5], uHouse, uWet, uPools, uRain, uCloud, uHaze, uExposure, uTime;
+uniform float uOn[5], uHouse, uRain, uCloud, uHaze, uExposure, uTime;
 vec3 skyAt(vec3 d) {
   float h = max(d.y, 0.0);
   vec3 c = mix(uSky[0], uSky[1], smoothstep(0.0, 0.1, h));

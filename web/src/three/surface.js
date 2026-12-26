@@ -6,12 +6,13 @@
  */
 import { DoubleSide, FrontSide, ShaderMaterial } from "/vendor/three/three.js";
 import { LIGHT_GLSL, FILM_GLSL, OUTPUT_GLSL } from "./light.js";
+import { BLOBS, GROUND_SHADE_GLSL } from "./shade.js";
 import { STREET } from "./street-assets.js";
 
 const S = STREET.scale;
-/** How rough a surface without a picture is, how much rain it soaks up, how strong its bumps are. */
+/** How rough a surface without a picture is and how strong the bumps of its picture are. */
 const KIND = {
-  asphalt: { ground: 1, wet: 1.0, bump: 1.25 }, pavers: { ground: 1, wet: 0.8, bump: 1.0 }, granite: { ground: 1, wet: 0.8, bump: 0.8 }, concrete: { ground: 1, wet: 0.55, bump: 0.8 }, soil: { ground: 1, wet: 0.7, bump: 1.0 },
+  asphalt: { ground: 1, bump: 1.25 }, pavers: { ground: 1, bump: 1.0 }, granite: { ground: 1, bump: 0.8 }, concrete: { ground: 1, bump: 0.8 }, soil: { ground: 1, bump: 1.0 },
   plaster: { bump: 0.8 }, bark: { bump: 1.2 }, shutter: { bump: 1.0, gloss: 1 }, steel_green: { bump: 0.7, gloss: 1 }, steel_black: { bump: 0.7, gloss: 1 }, steel_grey: { bump: 0.7, gloss: 1 }, teak: { bump: 0.9, gloss: 1 }, cloth: { bump: 0.6 },
   wire: { plain: 1, rough: 0.6, wire: 1 }, paint: { plain: 1, gloss: 1, rough: 0.3 }, glass: { plain: 1, gloss: 1, rough: 0.07 }, sign: { picture: 1, gloss: 1, rough: 0.35 },
 };
@@ -103,13 +104,11 @@ ${FILM_GLSL}
 #ifndef PLAIN
 ${AROUND_GLSL}
 #endif
-#ifdef MIRROR
-uniform sampler2D uMirror;
-uniform mat4 uMirrorWay;
-uniform float uMirrorOn;
-#endif
 #ifdef WIRE
 varying float vThin;
+#endif
+#ifdef PET
+${GROUND_SHADE_GLSL}
 #endif
 
 // How much more or less a small bump gets of a light than the flat face does.
@@ -130,21 +129,6 @@ float shine(vec3 n, vec3 flat0, vec3 eye, vec3 to, float a, float lit) {
   return power * open * nl * f * a2 / (d * d) * 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k));
 }
 #endif
-#ifdef GROUND
-float drop(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-// Rings where the rain falls into standing water.
-vec2 rings(vec2 p) {
-  vec2 sum = vec2(0.0);
-  for (int i = 0; i < 2; i++) {
-    vec2 q = p * (3.1 + float(i) * 1.7) + float(i) * 7.3, cell = floor(q), at = fract(q) - 0.5;
-    float seed = drop(cell + float(i) * 31.0), t = fract(uTime * (0.9 + 0.5 * seed) + seed * 7.0);
-    vec2 off = at - 0.55 * (vec2(drop(cell + 3.1), drop(cell + 5.7)) - 0.5);
-    float r = length(off), wave = sin((r - t * 0.42) * 62.0) * smoothstep(0.06, 0.0, abs(r - t * 0.42)) * (1.0 - t);
-    sum += off / max(r, 0.01) * wave;
-  }
-  return sum;
-}
-#endif
 
 void main() {
   vec3 flat0 = normalize(gl_FrontFacing ? vN : -vN), n = flat0;
@@ -159,6 +143,20 @@ void main() {
   a *= a * vec4(${S.sky.toFixed(3)}, ${S.lamps0.toFixed(3)}, ${S.lamps1.toFixed(3)}, ${S.sun.toFixed(3)});
   vec3 house = b.rgb * b.rgb * ${S.house.toFixed(3)} * uHouse;
   float dirt = b.a;
+#ifdef PET
+  // the pet stands near: its shadow, the dark under its body and the light on its collar
+  vec3 glow = vec3(0.0);
+  if (distance(vAt, uShadeNear.xyz) < uShadeNear.w) {
+    a.yz *= mix(vec2(0.10), vec2(1.0), vec2(petShadow(0, vAt, 0.07), petShadow(1, vAt, 0.07)));
+    a.w *= mix(0.06, 1.0, petShadow(2, vAt, 0.012));
+    float over = petOver(vAt, flat0);
+    a.x *= over;
+    house *= over;
+    vec3 to = uGlowAt - vAt;
+    float d2 = dot(to, to);
+    glow = uGlowTint * (max(dot(flat0, to), 0.0) * inversesqrt(d2) * 0.0009 / d2);
+  }
+#endif
   vec3 colour = vTint.rgb * vTint.rgb * (vTint.a * vTint.a * 64.0);
   float rough = ROUGH;
 #ifdef PICTURED
@@ -177,22 +175,11 @@ void main() {
   n = normalize(tx * (m.x * unit) + ty * (m.y * unit) + flat0);
 #endif
 
-  float pool = 0.0, wall = 1.0;
+  float wall = 1.0;
 #ifdef GROUND
   float level = smoothstep(0.80, 0.97, flat0.y);
   wall = 1.0 - level;
-#ifdef WALL
-  pool = smoothstep(uPools, uPools + 0.03, dirt * 0.45 + 0.30) * level;
-#endif
-  float damp = level * GROUND * uWet;
-  colour *= mix(vec3(1.0), vec3(0.42, 0.42, 0.44), damp);
-  rough = mix(rough * (1.0 - 0.58 * damp), 0.02, pool);
-  colour *= 1.0 - 0.45 * pool;
-#ifndef PLAIN
-  vec3 water = flat0;
-  if (uRain > 0.01 && far < 16.0) water.xz += rings(vAt.xz) * 0.16 * uRain * (1.0 - far / 16.0);
-  n = normalize(mix(n, water, max(pool, damp * 0.25)));
-#endif
+  colour *= 1.0 - 0.3 * uRain * level; // darker while it rains, never standing water
 #endif
 #ifdef WALL
   colour = mix(colour, colour * vec3(0.30, 0.27, 0.22), dirt * wall);
@@ -211,6 +198,9 @@ void main() {
   vec3 light = sky * up + house * mix(1.0, up, 0.6);
   light += uLampTint * (lit.x * bend(n, flat0, normalize(to0)) + lit.y * bend(n, flat0, normalize(to1)));
   light += uSunTint * a.w * bend(n, flat0, uSunWay);
+#ifdef PET
+  light += glow;
+#endif
   vec3 c = colour * light;
 #ifdef GLOSS
   float nv = max(dot(n, eye), 0.0), sharp = max(rough * rough, 0.0025) + 0.012;
@@ -221,23 +211,6 @@ void main() {
   vec3 way = reflect(-eye, n);
   float lampShine = shine(n, flat0, eye, to0, sharp, a.y) * vOn.x + shine(n, flat0, eye, to1, sharp, a.z) * vOn.y;
   vec3 seen = around(vAt, normalize(vec3(way.x, abs(way.y) * 0.98 + 0.02, way.z)), rough) * min(1.0, a.x * 2.0 + 0.25);
-#ifdef MIRROR
-  vec4 q = uMirrorWay * vec4(vAt.x, 0.05, vAt.z, 1.0);
-  vec2 place = q.xy / q.w + (n.xz - flat0.xz) * vec2(0.05, 0.10) * min(1.0, 6.0 / far);
-  // a wet road draws lights out into long streaks: six samples along the way to the eye, shifted from pixel to pixel
-  float blur = clamp((rough - 0.02) * 6.5, 0.0, 4.5), tall = (0.003 + 0.075 * rough) * smoothstep(0.02, 0.1, rough);
-  float shift = grainAt(gl_FragCoord.xy);
-  vec3 image = vec3(0.0);
-  float all = 0.0;
-  for (int i = 0; i < 6; i++) {
-    float s = (float(i) - 2.5 + shift) / 3.0, w = exp(-1.6 * s * s);
-    image += min(textureLod(uMirror, place + vec2(0.0, s * tall), blur).rgb, vec3(14.0)) * w;
-    all += w;
-  }
-  image /= all;
-  seen = mix(seen, image, uMirrorOn * level);
-  lampShine *= mix(1.0, smoothstep(0.02, 0.2, rough), uMirrorOn * level);
-#endif
   c += seen * edge + uLampTint * lampShine;
   float sunShine = pow(max(dot(way, uSunWay), 0.0), 2.0 / (sharp * sharp + 0.0005) * 0.5 + 1.0) * (1.0 - rough);
   c += uSunTint * a.w * sunShine * edge * 6.0;
@@ -299,16 +272,16 @@ void main() {
   // light that comes through the leaf is greener and brighter against the light
   vec3 c = colour * light * 0.72 + colour * vec3(1.35, 1.5, 0.45) * light * 0.4;
   float edge = 0.04 + 0.5 * pow(1.0 - abs(dot(n, eye)), 4.0);
-  c += light * edge * 0.10 * (0.4 + uWet * 0.6);
+  c += light * edge * 0.10 * (0.4 + uRain * 0.6);
   gl_FragColor = vec4(through(c, vAt), leaf.a);
   ${OUTPUT_GLSL}
 }`;
 
 /**
  * Makes materials that share the uniforms of the light.
- * @param settings of the graphics level: { direct, mirror, haze } · slots the shared pictures { uLightA, … }
+ * @param settings of the graphics level: { direct, haze } · slots the shared pictures { uLightA, … }
  */
-export function createSurfaces(light, slots, { direct = true, mirror = false, haze = 5 } = {}) {
+export function createSurfaces(light, slots, { direct = true, haze = 5 } = {}) {
   const made = [];
   const base = { ...(direct ? { DIRECT: 1 } : {}), HAZE_LAMPS: haze };
   function make(fragment, defines, own, options = {}) {
@@ -330,12 +303,12 @@ export function createSurfaces(light, slots, { direct = true, mirror = false, ha
     if (kind === "wall") defines.WALL = 1;
     if (!k.plain) defines.PICTURED = 1;
     if (k.bump) defines.BUMP = k.bump.toFixed(2);
-    if (k.ground) defines.GROUND = k.wet.toFixed(2);
+    if (k.ground) defines.GROUND = 1;
     if (k.wire) defines.WIRE = 1;
-    const gloss = k.gloss || k.ground ? { GLOSS: 1 } : {};
+    const gloss = k.gloss || k.ground ? { GLOSS: 1 } : {}, pet = k.ground && kind === "wall" ? { PET: 1, BLOBS } : {};
     // two sides: a few thin things (curtain rails, awnings) are seen from behind
     return {
-      full: make(FRAGMENT, { ...base, ...defines, ...gloss, ...(mirror && k.ground && kind === "wall" ? { MIRROR: 1 } : {}) }, uniforms, { side: kind === "wall" ? FrontSide : DoubleSide, transparent: Boolean(k.wire), depthWrite: !k.wire }),
+      full: make(FRAGMENT, { ...base, ...defines, ...gloss, ...pet }, uniforms, { side: kind === "wall" ? FrontSide : DoubleSide, transparent: Boolean(k.wire), depthWrite: !k.wire }),
       plain: make(FRAGMENT, { ...defines, PLAIN: 1 }, uniforms, { side: DoubleSide }),
     };
   }

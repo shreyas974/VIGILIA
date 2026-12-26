@@ -1,14 +1,15 @@
 /**
- * The street in the browser: the mesh from Blender with its calculated light, the wet road that mirrors
- * it, the leaves, the metro, the sky and the rain. Pages never touch it directly: world.js does.
+ * The street in the browser: the mesh from Blender with its calculated light, the leaves, the metro, the
+ * sky and the rain. Pages never touch it directly: world.js does.
  */
 import {
-  BackSide, BufferAttribute, BufferGeometry, CubeCamera, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, PerspectiveCamera, Plane, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4, WebGLCubeRenderTarget, WebGLRenderTarget, Matrix4,
+  BackSide, BufferAttribute, BufferGeometry, CubeCamera, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLCubeRenderTarget, WebGLRenderTarget,
 } from "/vendor/three/three.js";
 import { FILM_GLSL, LIGHT_GLSL, OUTPUT_GLSL } from "./light.js";
 import { createPass } from "./finish.js";
 import { fetchFile, readModel } from "./loader.js";
 import { loadPicture, weigh } from "./pictures.js";
+import { groundShade } from "./shade.js";
 import { STREET } from "./street-assets.js";
 import { createSurfaces } from "./surface.js";
 
@@ -16,7 +17,19 @@ const LIGHT = ["light-sky", "light-lamps0", "light-lamps1", "light-sun", "light-
 const TILED = ["asphalt", "granite", "pavers", "plaster", "concrete", "bark", "shutter", "steel_green", "steel_black", "steel_grey", "teak", "cloth", "soil"];
 /** Seen close and at a flat angle: these get the sharper filter. */
 const FLOOR = new Set(["asphalt", "granite", "pavers", "concrete"]);
-const PLANE = 0.05; // the height the wet road mirrors at
+
+/** The shape of the road and the footpath, as in scripts/street/street.py: higher in the middle, one hump. */
+const ROAD = 3.2, KERB = 3.35, STEP = 0.16, KNOTS = [0, 1.2, 2.2, 2.9, 3.2], HUMP = { at: 25.5, half: 0.9 };
+const crown = (x) => 0.075 * (1 - (x / ROAD) ** 1.8);
+/** How high the ground is at a place of the scene (the road, the kerb and the footpath; not the ramps). */
+export function groundAt(x, z) {
+  const a = Math.abs(x);
+  if (a >= ROAD) return STEP;
+  const i = KNOTS.findIndex((k) => a <= k) || 1, t = (a - KNOTS[i - 1]) / (KNOTS[i] - KNOTS[i - 1]);
+  const from = Math.abs(-z - HUMP.at) / HUMP.half, hump = from < 1 ? 0.085 * Math.cos((from * Math.PI) / 2) ** 1.2 : 0;
+  return crown(KNOTS[i - 1]) + (crown(KNOTS[i]) - crown(KNOTS[i - 1])) * t + hump;
+}
+export const FOOTPATH = Object.freeze({ kerb: KERB, height: STEP });
 
 /** Everything the first picture needs, with one progress value from 0 to 1. */
 export async function fetchStreet(onProgress) {
@@ -71,9 +84,9 @@ export async function createStreet(scene, files, { light, renderer, settings, di
   const gltf = await readModel(files.mesh);
   const slots = {
     uLightA: { value: null }, uLightB: { value: null }, uAround: { value: null }, uAroundAt: { value: new Vector3(0, 2.4, -33) }, uAroundOn: { value: 0 },
-    uMirror: { value: null }, uMirrorWay: { value: new Matrix4() }, uMirrorOn: { value: 0 }, uPixel: { value: 0.001 },
+    uPixel: { value: 0.001 }, ...groundShade(),
   };
-  const surfaces = createSurfaces(light, slots, { direct, mirror: settings.mirror > 0, haze: settings.haze });
+  const surfaces = createSurfaces(light, slots, { direct, haze: settings.haze });
   const pictures = files.pictures, colours = {}, details = {}, pieces = [];
   const sharp = Math.min(settings.sharp, renderer.capabilities.getMaxAnisotropy());
   packLight(renderer, pictures, slots);
@@ -96,8 +109,8 @@ export async function createStreet(scene, files, { light, renderer, settings, di
     node.material.dispose();
     node.material = full;
     node.frustumCulled = false; // each piece runs along the whole street
-    node.renderOrder = kind === "leaf" ? 6 : surface === "wire" ? 7 : ["asphalt", "pavers"].includes(surface) ? 4 : 2;
-    pieces.push({ mesh: node, full, plain, ground: ["asphalt", "pavers", "soil"].includes(surface), small: kind === "small" });
+    node.renderOrder = kind === "leaf" ? 6 : surface === "wire" ? 7 : ["asphalt", "pavers"].includes(surface) ? 4 : 2; // the road last: most of it is hidden
+    pieces.push({ mesh: node, full, plain });
   });
   scene.add(gltf.scene);
   const trainX = train.position.x;
@@ -107,31 +120,24 @@ export async function createStreet(scene, files, { light, renderer, settings, di
   const rain = createRain(light, settings.rain, direct);
   scene.add(rain);
 
-  // ---- seen in the wet road and in glass
+  // ---- seen in glass, paint and eyes
   const around = new WebGLCubeRenderTarget(settings.around, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
   const six = new CubeCamera(0.3, 500, around);
   six.position.copy(slots.uAroundAt.value);
   six.updateMatrixWorld(true);
-  const mirror = settings.mirror ? new WebGLRenderTarget(settings.mirror, settings.mirror, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter }) : null;
-  const size2 = new Vector2(), eye = new PerspectiveCamera(), v1 = new Vector3(), v2 = new Vector3(), plane = new Plane(), clip = new Vector4(), q = new Vector4();
+  const size = new Vector2();
   let stale = true;
 
-  /** Draws with the simple materials, without what cannot be seen that way. */
-  function plainly(hideGround, draw) {
-    for (const p of pieces) {
-      p.mesh.material = p.plain;
-      if (hideGround && p.ground) p.mesh.visible = false;
-    }
+  /** The surroundings as seen from the middle of the street, drawn with the simple materials. */
+  function lookAround() {
+    for (const p of pieces) p.mesh.material = p.plain;
     sky.plain(true);
     const raining = rain.visible;
     rain.visible = false;
-    draw();
+    six.update(renderer, scene);
     rain.visible = raining;
     sky.plain(false);
-    for (const p of pieces) {
-      p.mesh.material = p.full;
-      p.mesh.visible = true;
-    }
+    for (const p of pieces) p.mesh.material = p.full;
   }
 
   // ---- how bright it is along the way
@@ -154,59 +160,28 @@ export async function createStreet(scene, files, { light, renderer, settings, di
       train.position.x = still ? trainX : trainX + (((t * 17 + 190) % 900) - 190);
       rain.visible = light.uniforms.uRain.value > 0.01;
     },
-    /** Pictures of the surroundings for the reflections; `others` are not in them. */
-    reflect(camera, others = []) {
-      slots.uPixel.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / renderer.getDrawingBufferSize(size2).y;
-      if (stale) {
-        stale = false;
-        slots.uAroundOn.value = 0;
-        plainly(false, () => six.update(renderer, scene));
-        slots.uAround.value = around.texture;
-        slots.uAroundOn.value = 1;
-      }
-      if (!mirror || light.uniforms.uWet.value < 0.05) {
-        slots.uMirrorOn.value = 0;
-        return;
-      }
-      eye.copy(camera, false);
-      v1.setFromMatrixPosition(camera.matrixWorld);
-      camera.getWorldDirection(v2);
-      eye.position.set(v1.x, 2 * PLANE - v1.y, v1.z);
-      eye.up.set(0, 1, 0);
-      eye.lookAt(v1.x + v2.x, 2 * PLANE - v1.y - v2.y, v1.z + v2.z);
-      eye.projectionMatrix.copy(camera.projectionMatrix);
-      eye.projectionMatrix.elements[9] *= -1; // upside down, so a shifted view shifts the other way
-      eye.updateMatrixWorld();
-      slots.uMirrorWay.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(eye.projectionMatrix).multiply(eye.matrixWorldInverse);
-      // nothing under the road (Lengyel, oblique near plane)
-      plane.setFromNormalAndCoplanarPoint(v2.set(0, 1, 0), v1.set(0, PLANE + 0.03, 0)).applyMatrix4(eye.matrixWorldInverse);
-      clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
-      const m = eye.projectionMatrix.elements;
-      q.set((Math.sign(clip.x) + m[8]) / m[0], (Math.sign(clip.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14]);
-      clip.multiplyScalar(2 / clip.dot(q));
-      m[2] = clip.x;
-      m[6] = clip.y;
-      m[10] = clip.z + 1;
-      m[14] = clip.w;
-      eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
+    /** Before each picture. `others` (the companion, the signs) are not in the reflections. */
+    prepare(camera, others = []) {
+      slots.uPixel.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / renderer.getDrawingBufferSize(size).y;
+      if (!stale) return;
+      stale = false;
+      slots.uAroundOn.value = 0;
       for (const o of others) o.visible = false;
-      plainly(true, () => {
-        renderer.setRenderTarget(mirror);
-        renderer.clear();
-        renderer.render(scene, eye);
-        renderer.setRenderTarget(null);
-      });
+      lookAround();
       for (const o of others) o.visible = true;
-      slots.uMirror.value = mirror.texture;
-      slots.uMirrorOn.value = 1;
+      slots.uAround.value = around.texture;
+      slots.uAroundOn.value = 1;
     },
-    /** Light at a place on the way from its six sides (+x −x +y −y +z −z), as 6 × rgb, written to `out`. */
-    lightAt(at, out) {
+    /**
+     * The light at a place on the way: from its six sides (+x −x +y −y +z −z), and apart from that the
+     * nearest lamp of each row and the sun, each with its direction and its strength there.
+     */
+    lightAt(at, sides, ways, tints) {
       const u = light.uniforms, place = [(at.x - way.x[0]) / way.x[1], (-at.z - way.y[0]) / way.y[1], (at.y - way.z[0]) / way.z[1]];
       const n = [way.x[2], way.y[2], way.z[2]], i0 = place.map((p, k) => Math.max(0, Math.min(n[k] - 2, Math.floor(p)))), f = place.map((p, k) => Math.max(0, Math.min(1, p - i0[k])));
       const on = [0, 1].map((odd) => nearLamps(-at.z, odd, u.uOn.value));
       // sides in Blender's order: +x −x +y −y +z −z → scene: +x −x −z +z +y −y
-      const turn = [0, 1, 4, 5, 3, 2];
+      const turn = [0, 1, 4, 5, 3, 2], values = [];
       for (let side = 0; side < SIDES; side += 1) {
         const v = [0, 0, 0, 0, 0, 0, 0];
         for (let c = 0; c < 8; c += 1) {
@@ -214,10 +189,27 @@ export async function createStreet(scene, files, { light, renderer, settings, di
           const k = (((i0[2] + cz) * n[1] + i0[1] + cy) * n[0] + i0[0] + cx) * SIDES + turn[side];
           for (let j = 0; j < VALUES; j += 1) v[j] += w * (table[k * VALUES + j] / 255) ** 2 * scale[j];
         }
-        const sky2 = side === 2 ? u.uSkyHigh.value : u.uSkyLow.value, lamps = v[1] * on[0] + v[2] * on[1], h = u.uHouse.value, s = u.uSunTint.value, l = u.uLampTint.value;
-        out[side].set(sky2.x * v[0] + l.x * lamps + v[4] * h + s.x * v[3], sky2.y * v[0] + l.y * lamps + v[5] * h + s.y * v[3], sky2.z * v[0] + l.z * lamps + v[6] * h + s.z * v[3]);
+        values.push(v);
       }
-      return out;
+      // the lamps and the sun themselves; what is stored says how much of each is hidden by leaves and walls
+      const own = [0, 0, 0], s = u.uSunTint.value, l = u.uLampTint.value;
+      for (let row = 0; row < 2; row += 1) {
+        const first = row ? 18.5 : 5, k = Math.max(0, Math.min(row ? 1 : 2, Math.round((-at.z - first) / 27))), lamp = u.uLamp.value[k * 2 + row];
+        const way = ways[row].copy(lamp).sub(at), d2 = way.lengthSq();
+        way.normalize();
+        const power = (101 * Math.max(way.y, 0)) / d2, open = Math.min(1, values[2][1 + row] / Math.max(power * way.y, 1e-4));
+        own[row] = power * open;
+        tints[row].copy(l).multiplyScalar(own[row] * u.uOn.value[k * 2 + row]);
+      }
+      ways[2].copy(u.uSunWay.value);
+      own[2] = Math.min(1, values[2][3] / Math.max(ways[2].y, 1e-3));
+      tints[2].copy(s).multiplyScalar(own[2]);
+      const h = u.uHouse.value;
+      for (let side = 0; side < SIDES; side += 1) {
+        const v = values[side], sky2 = side === 2 ? u.uSkyHigh.value : u.uSkyLow.value, turned = (way) => Math.max(0, (side % 2 ? -1 : 1) * way.getComponent(side >> 1));
+        const lamps = Math.max(0, v[1] - own[0] * turned(ways[0])) * on[0] + Math.max(0, v[2] - own[1] * turned(ways[1])) * on[1], sun2 = Math.max(0, v[3] - own[2] * turned(ways[2]));
+        sides[side].set(sky2.x * v[0] + l.x * lamps + v[4] * h + s.x * sun2, sky2.y * v[0] + l.y * lamps + v[5] * h + s.y * sun2, sky2.z * v[0] + l.z * lamps + v[6] * h + s.z * sun2);
+      }
     },
     /** The fine pictures, one after the other so that nothing stutters. */
     async sharpen() {
@@ -249,7 +241,6 @@ export async function createStreet(scene, files, { light, renderer, settings, di
       for (const slot of [...Object.values(colours), ...Object.values(details)]) slot.value.dispose();
       for (const slot of [slots.uLightA, slots.uLightB]) slot.target?.dispose();
       around.dispose();
-      mirror?.dispose();
       for (const p of pieces) p.mesh.geometry.dispose();
     },
   };
