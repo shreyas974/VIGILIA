@@ -55,6 +55,14 @@ test("everything that can go wrong with an account, an invitation or a help requ
   assert.deepEqual(missing, []);
 });
 
+test("the test copy says that its accounts are not the real ones, in both languages", () => {
+  const code = readFileSync(join(web, "src/pages/auth.js"), "utf8");
+  for (const text of ["This is the test copy on this computer, and it has no account with that email. Create one below, or use your real account:", "Log in to the real VIGILIA"]) {
+    assert.ok(code.includes(`"${text}"`), text);
+    assert.match(KN[text] ?? "", KANNADA, text);
+  }
+});
+
 test("the main pages' text has Kannada", () => {
   const pages = ["index", "login", "signup", "setup", "app", "session", "nearby", "contacts", "activity", "settings", "help"];
   const strings = new Set();

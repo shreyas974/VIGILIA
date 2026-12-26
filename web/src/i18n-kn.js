@@ -773,6 +773,8 @@ export const KN = {
   "Sign in first.": "ಮೊದಲು ಲಾಗ್ ಇನ್ ಮಾಡಿ.",
   "That email and password do not match. Try again or reset your password.": "ಆ ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ.",
   "No account uses that email. Create one below.": "ಆ ಇಮೇಲ್‌ಗೆ ಖಾತೆ ಇಲ್ಲ. ಕೆಳಗೆ ಒಂದನ್ನು ತೆರೆಯಿರಿ.",
+  "This is the test copy on this computer, and it has no account with that email. Create one below, or use your real account:": "ಇದು ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವ ಪರೀಕ್ಷಾ ಪ್ರತಿ, ಇಲ್ಲಿ ಆ ಇಮೇಲ್‌ಗೆ ಖಾತೆ ಇಲ್ಲ. ಕೆಳಗೆ ಒಂದನ್ನು ತೆರೆಯಿರಿ, ಅಥವಾ ನಿಮ್ಮ ನಿಜವಾದ ಖಾತೆಯನ್ನು ಬಳಸಿ:",
+  "Log in to the real VIGILIA": "ನಿಜವಾದ VIGILIA ಗೆ ಲಾಗ್ ಇನ್ ಮಾಡಿ",
   "An account already uses that email. Sign in instead.": "ಆ ಇಮೇಲ್‌ಗೆ ಈಗಾಗಲೇ ಖಾತೆ ಇದೆ. ಲಾಗ್ ಇನ್ ಮಾಡಿ.",
   "That does not look like an email address.": "ಅದು ಇಮೇಲ್ ವಿಳಾಸದಂತೆ ಕಾಣುತ್ತಿಲ್ಲ.",
   "Too many attempts. Wait a minute and try again.": "ತುಂಬಾ ಸಲ ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ. ಒಂದು ನಿಮಿಷ ಕಾಯ್ದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",

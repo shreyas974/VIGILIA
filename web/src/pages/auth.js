@@ -22,9 +22,18 @@ const withNext = (path, more = {}) => {
 
 const gate = mountGate(document.body.dataset.page);
 
+/** The test copy keeps its own accounts and starts empty each time: say so, and where the real one is. */
+function testCopyNotice() {
+  const link = document.createElement("a");
+  link.href = `http://localhost:${location.port}/login`; // the same pages with the real project, see firebase-config.js
+  link.textContent = "Log in to the real VIGILIA";
+  return ["This is the test copy on this computer, and it has no account with that email. Create one below, or use your real account:", " ", link];
+}
+
 function fail(error) {
   const box = $("#error");
-  box.textContent = typeof error === "string" ? error : authMessage(error);
+  if (LOCAL && error?.code === "auth/user-not-found") box.replaceChildren(...testCopyNotice());
+  else box.textContent = typeof error === "string" ? error : authMessage(error);
   box.hidden = false;
   gate.mood("error", 2600);
 }
