@@ -15,7 +15,9 @@ Belief (ADR-0001): log-odds = base + place term + sum of each expert's leaky evi
   threshold.
 
 L1 is proposed when the upper end of the interval reaches the L1 threshold (ask when a concern is
-plausible); L2 and L3 when the lower end reaches theirs (alert only when it is likely).
+plausible); L2 and L3 when the lower end reaches theirs (alert only when it is likely). Where the
+early forecast runs beside the engine (ADR-0004), the forecast takes the place of the upper end: it
+can propose L1 and nothing else.
 """
 
 from __future__ import annotations
@@ -144,7 +146,8 @@ def step(state: State, update: Update, config: Config) -> tuple[State, Decision]
     now = belief(state, update, config)
     limits = thresholds(config)
     low = limits.level(now.log_odds - now.half_width)
-    ask = 1 if now.log_odds + now.half_width >= limits.l1 else 0
+    plausible = now.log_odds + now.half_width >= limits.l1
+    ask = int(plausible if update.forecast_ask is None else update.forecast_ask)
     verdict = decide(
         Facts(
             proposal=max(low, ask),

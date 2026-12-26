@@ -17,7 +17,9 @@
  * - Persistence: a CUSUM of the summed evidence; contact alerts need it at or over its threshold.
  *
  * L1 is proposed when the upper end of the interval reaches the L1 threshold (ask when a concern is
- * plausible); L2 and L3 when the lower end reaches theirs (alert only when it is likely).
+ * plausible); L2 and L3 when the lower end reaches theirs (alert only when it is likely). Where the
+ * early forecast runs beside the engine (ADR-0004), the forecast takes the place of the upper end:
+ * it can propose L1 and nothing else.
  */
 
 import { decide } from "./guard.js";
@@ -131,7 +133,8 @@ export function step(state, update, config) {
   state = applyReply(state, update, config);
   const now = belief(state, update, config);
   const low = levelOf(config.thresholds, now.logOdds - now.halfWidth);
-  const ask = now.logOdds + now.halfWidth >= config.thresholds.l1 ? 1 : 0;
+  const plausible = now.logOdds + now.halfWidth >= config.thresholds.l1;
+  const ask = Number(update.forecastAsk ?? plausible);
   const verdict = decide({
     proposal: Math.max(low, ask),
     manualSos: update.manualSos ?? false,

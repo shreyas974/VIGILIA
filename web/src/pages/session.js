@@ -1,9 +1,12 @@
-// A live session: the microphone and GPS in real time (../session/live.js) through VIGILIA's real
-// engine. Answer its check-ins, see why it asked, take the next step yourself, and finish with a
-// summary saved to your account if you chose so. Help you ask for yourself reaches your accepted
+// A live session: the microphone, movement and GPS in real time (../session/live.js) through
+// VIGILIA's real forecast and engine. See the five signals and the next ten minutes, answer its
+// check-ins, see why it asked, take the next step yourself, and finish with a summary saved to your
+// account if you chose so. Help you ask for yourself reaches your accepted
 // contacts in their VIGILIA app; alerts from the evidence alone are only recorded.
 
 import { configFromJson } from "../types.js";
+import { forecastFromJson } from "../forecast/model.js";
+import { MotionSensor } from "../forecast/movement.js";
 import { UPDATE_S } from "../session/controller.js";
 import { LIVE_MAX_S, LiveSession } from "../session/live.js";
 import { microphoneErrorMessage } from "../session/sensors.js";
@@ -23,13 +26,15 @@ import { recipients } from "../guard.js";
 import { showIn, statusStack } from "../ui/connection-banner.js";
 import { mountHelpStrip } from "../ui/help-strip.js";
 import { appShell, esc, icon, toast } from "../ui/shell.js";
-import { bandChart, evidenceChart } from "../ui/charts.js";
+import { engineChart } from "../ui/charts.js";
+import { aheadChart, causes, drawSignals, signalRows, stepList, timesWords } from "../ui/signals.js";
+import { readings } from "../companion/readings.js";
 import { play, stagger } from "../ui/motion.js";
 import { L, follow, personIcon, streetMap } from "../ui/map.js";
 import { setAssistantContext } from "../ui/assistant.js";
 
 const { user } = await appShell("sessions");
-setAssistantContext("The session page, before a session starts: the person starts a live session (their microphone, and GPS on a usual route they saved).");
+setAssistantContext("The session page, before a session starts: the person starts a live session (their microphone, movement and location, and a usual route if they saved one).");
 const $ = (s) => document.querySelector(s);
 const fill = (root = document) => {
   for (const el of root.querySelectorAll("[data-icon]")) if (!el.firstChild) el.innerHTML = icon(el.dataset.icon);
@@ -85,7 +90,7 @@ const WHY = {
 };
 const EVENT_TEXT = {
   start: ["Session started", "Listening on this device.", "play", ""],
-  check: ["Check-in recorded", "The sound model's evidence triggered a check.", "chat", "lime"],
+  check: ["Check-in recorded", "VIGILIA asked if you are okay.", "chat", "lime"],
   reply_ok: ["User response", "I'm okay.", "check", ""],
   reply_help: ["User response", "Asked for help options.", "lifebuoy", "coral"],
   sos: ["Help requested", "You asked for help now.", "lifebuoy", "coral"],
@@ -99,9 +104,9 @@ const EVENT_TEXT = {
 
 let config;
 let routeModel = null;
+let forecastModel = null;
 let session = null;
 let timer = null;
-let tab = "sound";
 let startedAt = null; // wall-clock start, for the timeline times
 let helpDelivery = null; // this session's help requests and record-only alerts
 let hiddenAt = null;
@@ -173,6 +178,8 @@ async function prepare() {
     if (!response?.ok) throw new Error("Could not load the session model. Check your connection and try again.");
     config = configFromJson((await response.json()).config);
   }
+  // Without the forecast a walk still has the engine, which asks by itself.
+  forecastModel ??= await fetch("/models/forecast_v2.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then((json) => json && forecastFromJson(json)).catch(() => null);
   if (routeModel === null) {
     routeModel = await fetch("/models/route_web.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : false)).catch(() => false);
   }
@@ -183,6 +190,8 @@ $("#start").onclick = async () => {
   button.disabled = true;
   $("#choose-error").hidden = true;
   try {
+    // An iPhone lets a page ask for motion only straight after the tap, so this comes first.
+    const motion = $("#live-consent").checked ? MotionSensor.ask() : null;
     if (!$("#live-consent").checked) throw new Error("Please tick the box to confirm you understand how live sessions work.");
     await prepare();
     accepted = null;
@@ -190,7 +199,7 @@ $("#start").onclick = async () => {
     if (!accepted) toast("Your contacts could not be loaded. VIGILIA will look again when you ask for help.");
     const corridor = corridorStore.list().find((c) => c.id === $("#corridor").value) ?? null;
     button.lastChild.textContent = "Starting… allow the microphone";
-    session = new LiveSession({ config, routeModel: routeModel || null, corridor, contacts: accepted ?? [], onFix: () => {} });
+    session = new LiveSession({ config, routeModel: routeModel || null, corridor, contacts: accepted ?? [], forecastModel, motion, onFix: () => {} });
     try {
       await session.start();
     } catch (error) {
@@ -257,7 +266,6 @@ function stopTimer() {
   timer = null;
   $("#route-live .live-dot").classList.remove("on");
   $("[data-view='active']").classList.remove("is-listening");
-  $("#chart svg")?.classList.add("paused");
 }
 
 function tick() {
@@ -269,6 +277,12 @@ function tick() {
   const decision = session.step();
   render(decision);
   for (const action of decision.actions) act(action, decision);
+}
+
+/** New words for a place that is read out when it changes; the same words are left alone. */
+function put(place, words) {
+  const el = $(place);
+  if (el.dataset.words !== words) el.dataset.words = el.textContent = words;
 }
 
 function render(decision) {
@@ -283,10 +297,11 @@ function render(decision) {
   $("#level-tag").textContent = `L${level}`;
   $("#level-tag").className = `tag${level >= 2 ? ` l${level}` : ""}`;
   if (level !== lastLevel) play($("#level-tag"), "changed"); // state: the level changed
+  if (level !== lastLevel || !$("#steps").firstChild) $("#steps").innerHTML = stepList(level);
   lastLevel = level;
-  $("#level-name").textContent = LEVEL_NAMES[level];
-  $("#level-why").textContent = WHY[decision.reason] ?? "";
-  $(".level-now").classList.toggle("alert", level >= 2);
+  put("#level-name", LEVEL_NAMES[level]);
+  put("#level-why", WHY[decision.reason] ?? "");
+  $(".step-card").classList.toggle("alert", level >= 2);
   $("[data-view='active']").classList.toggle("is-alert", level >= 2);
   // The listening bars rise with the sound model's evidence (0 = ordinary background).
   const evidence = decision.update?.experts?.sound;
@@ -313,7 +328,7 @@ function render(decision) {
   }
   locationSharing.update(fix);
   drawSharing();
-  drawChart();
+  drawAhead(decision);
   appendTimeline($("#log"), session.events);
   const checks = session.events.filter((e) => e.kind === "check").length;
   // The assistant never learns the person's position, so not the nearest places either.
@@ -398,29 +413,28 @@ function formatDistance(d) {
   return d === null || !Number.isFinite(d) ? "—" : `${Math.round(d)} m`;
 }
 
-function drawChart() {
-  const decisions = session.controller.decisions;
-  if (tab === "movement") {
-    $("#chart").innerHTML = '<p class="muted pad-s">Movement is unavailable (there is no fall model yet). It adds no evidence, and its absence widens the uncertainty band.</p>';
-    $("#chart-note").textContent = "No movement evidence";
-    return;
-  }
-  if (tab === "route" && !session.route) {
-    $("#chart").innerHTML = '<p class="muted pad-s">No usual route was chosen, so route evidence is off. Remember a walk at the end of a session to use it next time.</p>';
-    return;
-  }
-  $("#chart-note").textContent = tab === "sound" ? "Live microphone: sound model v1 (tested)" : "Route model on your walk";
-  $("#chart").innerHTML = evidenceChart(decisions, tab, config, $("#chart").clientWidth);
-  $("#chart svg")?.classList.toggle("paused", !timer);
-}
+/** The five signals of one decision, with what this walk has switched on. */
+const rowsOf = (decision) => signalRows(decision.ahead, {
+  location: Boolean(session.location),
+  route: Boolean(session.route),
+  routeM: session.route?.tracker.lastDistance() ?? null,
+  rain: (readings.now.live?.sky?.code ?? 0) >= 51,
+  micOff: !decision.update.experts.sound?.available,
+});
 
-for (const button of document.querySelectorAll("[data-tab]")) {
-  button.onclick = () => {
-    tab = button.dataset.tab;
-    for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-selected", String(b === button));
-    if (session) drawChart();
-  };
+/** The five signals, the next ten minutes and, when it is open, the engine's own estimate. */
+function drawAhead(decision) {
+  drawSignals($("#signals"), rowsOf(decision), icon);
+  $("#ahead-card").hidden = !forecastModel;
+  if (forecastModel) {
+    $("#ahead-now").textContent = decision.ahead ? timesWords(decision.ahead.scores[1]) : "Needs the microphone";
+    $("#chart").innerHTML = aheadChart(session.controller.decisions, forecastModel.horizonsS, $("#chart").clientWidth);
+  }
+  if ($("#engine-more").open) $("#engine-chart").innerHTML = engineChart(session.controller.decisions, config, $("#engine-chart").clientWidth);
 }
+$("#engine-more").ontoggle = () => {
+  if (session?.controller?.decisions.length) drawAhead(session.controller.decisions.at(-1));
+};
 
 $("#stop").onclick = () => finish();
 $("#help-now").onclick = () => {
@@ -441,6 +455,7 @@ function act(action, decision) {
       $("#check-waiting").hidden = false; // never in place of the help the person asked for
       return;
     }
+    $("#check-cause").innerHTML = causes(decision).map((sign) => `<li>${sign}</li>`).join("");
     view("check");
     $("#ok").focus();
   } else if (action.kind === "alert_contacts") {
@@ -556,28 +571,17 @@ $("#help").onclick = () => {
 function showWhy(back) {
   const d = session.lastCheck();
   if (!d) return;
-  const contribution = Object.fromEntries(d.contributions);
-  const reading = d.update.experts;
-  const card = (ic, title, text) => `<div class="expert-card">${icon(ic)}<div><b>${title}</b><span class="small muted">${text}</span></div></div>`;
   $("#why-tag").textContent = `L${d.level}`;
   $("#why-sub").textContent = `Decision details for the L${d.level} check-in at ${clockText(d.timeS)}.`;
-  $("#why-experts").innerHTML = [
-    reading.sound.available
-      ? card("mic", "Sound", reading.sound.llr > 0 ? `Brief event (evidence ${reading.sound.llr.toFixed(1)}).` : "Ordinary background.")
-      : card("mic", "Sound", "Off: zero contribution."),
-    reading.route.available
-      ? card("route", "Route", contribution.route > 0.5 ? "Moving away from the route." : "No persistent departure.")
-      : card("route", "Route", "Off: zero contribution."),
-    card("walk", "Movement", "Unavailable: zero contribution."),
-  ].join("");
-  const event = session.soundEvents.find((e) => d.timeS >= e.startS && d.timeS <= e.endS + UPDATE_S);
+  drawSignals($("#why-signals"), rowsOf(d), icon);
   const reply = session.events.find((e) => e.time_s >= d.timeS && e.kind.startsWith("reply"));
-  $("#why-line").innerHTML = `<li><b>T0</b>${event ? `${esc(event.label)} ${clockText(event.startS)}` : "Evidence rising"}</li>
-    <li class="on"><b>T1</b>Check-in (L${d.level}) ${clockText(d.timeS)}</li>
-    <li><b>T2</b>${reply ? (reply.kind === "reply_ok" ? "You: I'm okay" : "You: help options") : "Context review"}</li>`;
+  $("#why-line").innerHTML = `<li><b>VIGILIA noticed</b><span>${causes(d)[0] ?? "Evidence rising"}</span></li>
+    <li class="on"><b>VIGILIA asked</b><span>Check-in (L${d.level}) ${clockText(d.timeS)}</span></li>
+    <li><b>You answered</b><span>${reply ? (reply.kind === "reply_ok" ? "I'm okay" : "I need help") : "Not yet"}</span></li>`;
   $("#why-back").onclick = () => view(back);
   view("why"); // first, so the chart below knows how much room it has
-  $("#why-band").innerHTML = bandChart(session.controller.decisions, d.timeS, $("#why-band").clientWidth, clockText(d.timeS));
+  $("#why-ahead").closest("section").hidden = !d.ahead;
+  if (d.ahead) $("#why-ahead").innerHTML = aheadChart(session.controller.decisions.filter((e) => e.timeS <= d.timeS), forecastModel.horizonsS, $("#why-ahead").clientWidth);
 }
 $("#why-link").onclick = () => showWhy("check");
 $("#ended-why").onclick = () => showWhy("ended");

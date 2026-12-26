@@ -145,8 +145,9 @@ microphone and a set position, save, Activity, Nearby help) on the emulators.
   when the person asked for help; their location only when they approve. Everything else is
   recorded with `delivered: false`.
 - Only VIGILIA's own pages may use the microphone and location (Permissions-Policy in
-  `firebase.json`): the microphone in a live session, location in a live session and on the
-  Overview and Nearby maps once the person allows it. The camera and motion sensors stay off. The
+  `firebase.json` and `web/vercel.json`): the microphone and the motion sensor in a live session,
+  location in a live session and on the Overview and Nearby maps once the person allows it. The
+  camera stays off. The
   Content-Security-Policy allows no third-party scripts, styles or fonts. HTML, JS and CSS are
   revalidated on every load (`Cache-Control: no-cache`), so a deploy never mixes old and new
   modules.

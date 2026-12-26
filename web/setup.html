@@ -20,15 +20,18 @@
 <link rel="modulepreload" href="/src/companion/facts.js">
 <link rel="modulepreload" href="/src/companion/mood.js">
 <link rel="modulepreload" href="/src/companion/readings.js">
+<link rel="modulepreload" href="/src/companion/visemes.js">
 <link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/environment/sun.js">
 <link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/guide/clip-loudness.js">
 <link rel="modulepreload" href="/src/guide/controller.js">
 <link rel="modulepreload" href="/src/guide/icons.js">
 <link rel="modulepreload" href="/src/guide/intents.js">
 <link rel="modulepreload" href="/src/guide/panel.js">
+<link rel="modulepreload" href="/src/guide/questions.js">
 <link rel="modulepreload" href="/src/guide/speech.js">
 <link rel="modulepreload" href="/src/guide/spoken-clips.js">
 <link rel="modulepreload" href="/src/guide/strings.js">
@@ -95,6 +98,7 @@
     <div data-panel="2" class="stack" hidden>
      <ul class="rows promises">
       <li><span class="person"><span class="avatar" data-icon="mic"></span><span><b>Microphone</b><span class="small muted">Your browser asks when you start a session. Sound is analysed on your device and never recorded or sent.</span></span></span><span class="status neutral" id="setup-mic-state">Will ask</span></li>
+      <li><span class="person"><span class="avatar" data-icon="walk"></span><span><b>Motion sensor (optional)</b><span class="small muted">Tells standing, walking and running apart during a session. Nothing is recorded or sent.</span></span></span></li>
       <li><span class="person"><span class="avatar lime-av" data-icon="pin"></span><span><b>Location (optional)</b><span class="small muted">Follows your walk on a map. It reaches your contacts only if you approve sharing it after asking for help.</span></span></span><span class="status neutral" id="setup-geo-state">Will ask</span></li>
       <li><span class="person"><span class="avatar coral" data-icon="bell"></span><span><b>Your trusted circle</b><span class="small muted">Help you ask for reaches only contacts who accepted your invitation, inside the VIGILIA app.</span></span></span></li>
      </ul>
@@ -103,7 +107,7 @@
     </div>
     <div data-panel="3" class="stack" hidden>
      <h2>You're ready</h2>
-     <p>Start a live session when you are ready: VIGILIA's sound model listens through your microphone and, if you saved a usual route, follows your walk. VIGILIA's real decision engine decides when to check on you. Nothing leaves your device except the session record you choose to save and help you ask for.</p>
+     <p>Start a live session when you are ready. VIGILIA listens, notices how you move and, if you saved a usual route, follows your walk. Its forecast and decision engine decide when to check on you. Nothing leaves your device except the session record you choose to save and help you ask for.</p>
      <a class="btn primary lg" href="/session" id="start"><span data-icon="play"></span>Start live session</a>
      <a class="link-arrow" href="/app">Go to overview</a>
     </div>

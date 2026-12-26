@@ -76,7 +76,8 @@ for (const name of MODELS) {
   else missing.push(name);
 }
 copyFileSync(join(repo, "docs", "models", "engine_v1.json"), join(models, "engine_v1.json")); // tuned engine settings
-console.log(`vendored Firebase ${version}; models copied: ${MODELS.length - missing.length}/${MODELS.length} (+ engine settings)`);
+copyFileSync(join(repo, "docs", "models", "forecast_v2_browser.json"), join(models, "forecast_v2.json")); // early forecast
+console.log(`vendored Firebase ${version}; models copied: ${MODELS.length - missing.length}/${MODELS.length} (+ engine and forecast settings)`);
 if (missing.length) console.log(`missing (the app runs without them, with those features off): ${missing.join(", ")}`);
 
 // Module preloads: each page lists every module its script imports, so the browser fetches them all in

@@ -23,9 +23,10 @@ export class SessionController {
   /**
    * `experts` maps the engine's expert names to objects with `update(timeS)` returning
    * { available, llr }; `place(timeS)` returns the place relative risk; `contacts()` returns
-   * [{ id, accepted }].
+   * [{ id, accepted }]. `forecast` is the early forecast (../forecast/session.js), if there is one:
+   * it sees the same readings and says whether to ask now.
    */
-  constructor({ config, experts, place = () => 1, contacts = () => [], onDecision = () => {} }) {
+  constructor({ config, experts, place = () => 1, contacts = () => [], onDecision = () => {}, forecast = null }) {
     const unknown = Object.keys(experts).filter((name) => !config.experts.includes(name));
     if (unknown.length) throw new Error(`unknown experts: ${unknown.join(", ")}`);
     this.config = config;
@@ -33,6 +34,7 @@ export class SessionController {
     this.place = place;
     this.contacts = contacts;
     this.onDecision = onDecision;
+    this.forecast = forecast;
     this.state = initialState();
     this.decisions = [];
     this.stepMs = []; // time spent in the engine per update (the sound worker is measured apart)
@@ -60,9 +62,12 @@ export class SessionController {
     const experts = this.readings(timeS);
     const anyAvailable = Object.values(experts).some((r) => r.available);
     if (anyAvailable && gap <= LATE_S) this.monitoredS += gap;
+    if (this.pending.reply === "ok") this.forecast?.reset(); // the person explained the signs
+    const ahead = this.forecast?.update(timeS, experts) ?? null;
     const update = {
       timeS,
       experts,
+      forecastAsk: ahead ? ahead.ask : null,
       placeRelativeRisk: this.place(timeS),
       reply: this.pending.reply,
       humanConfirmation: this.pending.humanConfirmation,
@@ -72,7 +77,8 @@ export class SessionController {
     };
     this.pending = { reply: null, manualSos: false, humanConfirmation: false };
     const started = globalThis.performance?.now() ?? Date.now();
-    const [state, decision] = step(this.state, update, this.config);
+    const [state, engine] = step(this.state, update, this.config);
+    const decision = ahead ? Object.freeze({ ...engine, ahead }) : engine;
     this.stepMs.push((globalThis.performance?.now() ?? Date.now()) - started);
     this.state = state;
     this.lastTimeS = timeS;

@@ -207,3 +207,51 @@ test("microphone error messages cover permission denied, missing mic, busy and u
     assert.ok(msg in KN, `missing Kannada translation: ${msg}`);
   }
 });
+
+test("session: the early forecast can ask, starts afresh after an answer, and never goes further", () => {
+  const seen = [];
+  let resets = 0;
+  const forecast = {
+    update: (timeS, experts) => { seen.push([timeS, experts.sound.llr]); return { ask: timeS >= 20 && timeS < 40 }; },
+    reset: () => { resets += 1; },
+  };
+  const s = new SessionController({
+    config: { ...config, experts: ["sound"] }, forecast,
+    experts: { sound: scripted([{ fromS: 0, available: true, llr: -1 }]) },
+    contacts: () => [{ id: "c1", accepted: true }],
+  });
+  for (let t = 5; t < 20; t += 5) assert.equal(s.update(t).level, 0);
+  const asked = s.update(20);
+  assert.equal(asked.level, 1);
+  assert.deepEqual(asked.actions.map((a) => a.kind), ["send_check"]);
+  assert.equal(asked.ahead.ask, true, "the page can show why");
+  for (let t = 25; t < 60; t += 5) assert.ok(s.update(t).level <= 1, "silence stays at L1");
+  assert.equal(resets, 0);
+  s.reply(60, "ok");
+  assert.equal(resets, 1);
+  assert.deepEqual(seen[0], [5, -1], "the forecast hears what the engine hears");
+  assert.ok(!s.decisions.some((d) => d.actions.some((a) => a.kind === "alert_contacts")));
+});
+
+test("a live session tells the engine only about the experts it has, so a quiet walk is not asked about", async () => {
+  // The defect of 26 Dec 2026: with the microphone alone, the two experts a walk never had widened the
+  // engine's interval past the asking limit, and VIGILIA asked six times an hour with nothing wrong.
+  const { LiveSession } = await import("../src/session/live.js");
+  const { SoundSensor, LocationSensor } = await import("../src/session/sensors.js");
+  const kept = [SoundSensor.prototype.start, SoundSensor.prototype.update, LocationSensor.prototype.start];
+  SoundSensor.prototype.start = async () => {};
+  SoundSensor.prototype.update = () => ({ available: true, llr: -1 });
+  LocationSensor.prototype.start = async () => { throw new Error("off"); };
+  try {
+    const live = new LiveSession({ config });
+    await live.start();
+    assert.deepEqual(live.controller.config.experts, ["sound"]);
+    assert.ok(config.experts.length > 1, "the tested settings know more experts");
+    for (let t = 5; t <= 3600; t += 5) {
+      const decision = live.controller.update(t);
+      assert.equal(decision.level, 0, `at ${t} s`);
+    }
+  } finally {
+    [SoundSensor.prototype.start, SoundSensor.prototype.update, LocationSensor.prototype.start] = kept;
+  }
+});

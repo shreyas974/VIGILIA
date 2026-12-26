@@ -23,17 +23,24 @@
 <link rel="modulepreload" href="/src/companion/facts.js">
 <link rel="modulepreload" href="/src/companion/mood.js">
 <link rel="modulepreload" href="/src/companion/readings.js">
+<link rel="modulepreload" href="/src/companion/visemes.js">
 <link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/engine.js">
 <link rel="modulepreload" href="/src/environment/sun.js">
 <link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
+<link rel="modulepreload" href="/src/forecast/model.js">
+<link rel="modulepreload" href="/src/forecast/movement.js">
+<link rel="modulepreload" href="/src/forecast/pace.js">
+<link rel="modulepreload" href="/src/forecast/session.js">
 <link rel="modulepreload" href="/src/guard.js">
+<link rel="modulepreload" href="/src/guide/clip-loudness.js">
 <link rel="modulepreload" href="/src/guide/controller.js">
 <link rel="modulepreload" href="/src/guide/icons.js">
 <link rel="modulepreload" href="/src/guide/intents.js">
 <link rel="modulepreload" href="/src/guide/panel.js">
+<link rel="modulepreload" href="/src/guide/questions.js">
 <link rel="modulepreload" href="/src/guide/speech.js">
 <link rel="modulepreload" href="/src/guide/spoken-clips.js">
 <link rel="modulepreload" href="/src/guide/strings.js">
@@ -73,6 +80,7 @@
 <link rel="modulepreload" href="/src/ui/place.js">
 <link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
+<link rel="modulepreload" href="/src/ui/signals.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
 <link rel="modulepreload" href="/src/ui/workspace.js">
@@ -93,7 +101,7 @@
   <div class="walk-setup-grid">
    <div class="stack walk-setup-controls">
   <div class="stack live-panel" id="live-panel">
-   <p>VIGILIA's sound model listens through your microphone, on this device, and your location follows your walk. Nothing is recorded or sent. If you ask for help, your accepted contacts see it in their VIGILIA app, and your location only if you approve.</p>
+   <p>VIGILIA reads five signals on this device: sound, movement, your pace and stops, your usual route, and the light outside. Nothing is recorded or sent. If you ask for help, your accepted contacts see it in their VIGILIA app, and your location only if you approve.</p>
    <label class="field">Usual route (optional)<span class="input"><select id="corridor"><option value="">None: route evidence off</option></select></span></label>
    <label class="check"><input type="checkbox" id="live-consent">I understand: VIGILIA is a student research prototype, its live mode has not been through an ethics review, and it is not an emergency service. In danger, I call 112.</label>
   </div>
@@ -140,50 +148,57 @@
     <button type="button" class="danger help-cta-btn" id="help-now"><span data-icon="lifebuoy"></span>I need help</button>
    </div>
 
-   <div id="live-voice-home"><section id="live-voice" class="live-voice" aria-label="Walk voice controls" translate="no" hidden></section></div>
-   <section class="walk-companion walk-live" id="walk-companion-live" translate="no"></section>
-
-   <div class="segments" role="tablist" aria-label="Evidence">
-    <button type="button" role="tab" aria-selected="true" data-tab="sound"><span data-icon="wave"></span>Sound</button>
-    <button type="button" role="tab" aria-selected="false" data-tab="route"><span data-icon="pin"></span>Route</button>
-    <button type="button" role="tab" aria-selected="false" data-tab="movement"><span data-icon="walk"></span>Movement</button>
-   </div>
-   <div class="split">
-    <section class="glass strong pad-s" aria-labelledby="chart-title">
-     <div class="spread"><h2 class="h3" id="chart-title">Evidence timeline</h2><span class="chip blue tiny"><span data-icon="info"></span><span id="chart-note">Live microphone: sound model v1 (tested)</span></span></div>
-     <div id="chart"></div>
-    </section>
+   <div class="split walk-split">
     <div class="stack">
+     <section class="glass strong pad-s" aria-labelledby="signals-title">
+      <h2 class="h3" id="signals-title">What VIGILIA notices</h2>
+      <ul class="signals" id="signals"></ul>
+     </section>
+     <section class="glass strong pad-s" aria-labelledby="ahead-title" id="ahead-card">
+      <div class="spread"><h2 class="h3" id="ahead-title">The next ten minutes</h2><b class="ahead-now" id="ahead-now"></b></div>
+      <div id="chart"></div>
+      <p class="tiny muted">How likely something critical looks, compared with a quiet walk. A research forecast: it can only make VIGILIA ask you sooner, never alert anyone.</p>
+     </section>
+    </div>
+    <div class="stack">
+     <section class="glass strong pad-s step-card" aria-labelledby="steps-title">
+      <h2 class="h3" id="steps-title">What VIGILIA does</h2>
+      <div class="level-now" aria-live="polite">
+       <span class="tag" id="level-tag">L0</span><b id="level-name">Monitoring</b>
+       <p class="small" id="level-why">Evidence has not persisted.</p>
+      </div>
+      <ol class="steps-now" id="steps"></ol>
+     </section>
      <section class="glass strong pad-s" aria-labelledby="mini-route">
       <div class="spread"><h2 class="h3" id="mini-route">Route</h2><span class="chip tiny" id="route-live"><span class="live-dot" aria-hidden="true"></span>Your walk</span></div>
       <div class="map-card live-map small" id="route-map" role="region" aria-label="Street map of your walk"></div>
       <p class="tiny muted" id="route-progress"></p>
       <p class="gps-notice" id="gps-notice" hidden></p>
      </section>
-     <section class="level-now glass tint-lime pad-s" aria-live="polite">
-      <span class="tag" id="level-tag">L0</span><b id="level-name">Monitoring</b>
-      <p class="small" id="level-why">Evidence has not persisted.</p>
-     </section>
     </div>
    </div>
+   <div id="live-voice-home"><section id="live-voice" class="live-voice" aria-label="Walk voice controls" translate="no" hidden></section></div>
+   <section class="walk-companion walk-live" id="walk-companion-live" translate="no"></section>
    <p class="note"><span data-icon="info"></span>No audio is recorded.</p>
+   <details class="engine-more" id="engine-more"><summary>How sure the safety engine is</summary><div id="engine-chart"></div><p class="tiny muted">The engine's estimate from sound and route, with its band. Stronger steps than a question are decided here.</p></details>
   </div>
   <section class="glass pad" aria-labelledby="log-title"><h2 id="log-title">What VIGILIA did</h2><ol class="timeline" id="log"></ol></section>
  </section>
 
  <!-- 3. Discreet check-in -->
  <section class="glass pad" data-view="check" aria-labelledby="check-title" hidden>
-  <div class="page-head"><div><h1>Discreet check-in</h1><p class="sub">A lightweight check to confirm your context.</p></div></div>
-  <div class="prompt glass tint-lime" role="alertdialog" aria-labelledby="check-title" aria-describedby="check-text">
+  <div class="page-head"><div><h1>Discreet check-in</h1><p class="sub">One quiet question, only on this screen.</p></div></div>
+  <div class="prompt glass tint-lime" role="alertdialog" aria-labelledby="check-title" aria-describedby="check-text check-cause">
    <span class="bubble" data-icon="chat"></span>
    <h2 id="check-title">Would you like to check in?</h2>
-   <p class="muted" id="check-text">VIGILIA's sound model heard something around you.</p>
+   <p class="muted" id="check-text">VIGILIA noticed something and wants to be sure.</p>
+   <ul class="check-cause" id="check-cause"></ul>
    <div class="actions">
     <button type="button" class="primary lg" id="ok"><span data-icon="check"></span>I'm okay</button>
     <button type="button" class="lg" id="help"><span data-icon="lifebuoy"></span>Ask trusted contacts for help</button>
     <button type="button" class="ghost" id="why-link">Why this check-in?</button>
    </div>
-   <p class="note"><span data-icon="info"></span>Silence alone cannot escalate above L1.</p>
+   <p class="note"><span data-icon="info"></span>If you don't answer, nobody is contacted.</p>
   </div>
   <div id="live-voice-check"></div>
  </section>
@@ -191,12 +206,12 @@
  <!-- 4. Why this check-in -->
  <section class="glass pad stack" data-view="why" aria-labelledby="why-title" hidden>
   <div class="spread"><div><h1 id="why-title">Why this check-in?</h1><p class="sub" id="why-sub">Decision details for this check-in.</p></div><span class="tag" id="why-tag">L1</span></div>
-  <div class="grid-3" id="why-experts"></div>
+  <ul class="signals glass strong pad-s" id="why-signals"></ul>
   <div class="split">
-   <section class="glass strong pad-s reason-card"><h2 class="h3">Reason timeline</h2><ol class="reason-line" id="why-line"></ol></section>
-   <section class="glass strong pad-s"><h2 class="h3">Uncertainty</h2><div id="why-band"></div><p class="tiny muted">The shaded band is the engine's range for the concern estimate; missing sensors widen it.</p></section>
+   <section class="glass strong pad-s reason-card"><h2 class="h3">What happened</h2><ol class="reason-line" id="why-line"></ol></section>
+   <section class="glass strong pad-s"><h2 class="h3">The forecast at that moment</h2><div id="why-ahead"></div><p class="tiny muted">The shaded band is how unsure the forecast is. A signal that is off widens it.</p></section>
   </div>
-  <p class="note"><span data-icon="info"></span>Silence alone cannot escalate beyond L1.</p>
+  <p class="note"><span data-icon="info"></span>If you don't answer, nobody is contacted.</p>
   <button type="button" id="why-back"><span data-icon="back"></span>Back</button>
  </section>
 

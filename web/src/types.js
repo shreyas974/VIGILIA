@@ -10,7 +10,8 @@
  *
  * - Update: { timeS, experts: { [name]: { available, llr } }, placeRelativeRisk = 1,
  *   reply = null ("ok" | "help"), humanConfirmation = false, manualSos = false,
- *   sessionEnd = null ("user" | "unexpected"), contacts = [{ id, accepted }] }
+ *   sessionEnd = null ("user" | "unexpected"), contacts = [{ id, accepted }],
+ *   forecastAsk = null (whether the early forecast asks for a check; null: no forecast) }
  * - Action: { kind, recipients, detail }
  * - Decision: { timeS, level, reason, logOdds, p, pLow, pHigh, silenceLlr, contributions,
  *   actions, update }, where contributions is a list of [name, value] pairs.

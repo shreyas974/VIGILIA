@@ -1,0 +1,1086 @@
+{
+  "version": 2,
+  "status": "exploratory: developed after the test splits were opened; training and validation data only; staged walks, not real incidents",
+  "made_at": "2026-12-26T09:05:26+00:00",
+  "signals": [
+    "sound",
+    "movement",
+    "location",
+    "route"
+  ],
+  "horizons_s": [
+    60,
+    300,
+    600
+  ],
+  "memory_s": [
+    15.0,
+    60.0,
+    240.0
+  ],
+  "inputs": [
+    [
+      "sound",
+      "sound"
+    ],
+    [
+      "hurry",
+      "movement"
+    ],
+    [
+      "stop",
+      "location"
+    ],
+    [
+      "vehicle",
+      "location"
+    ],
+    [
+      "route",
+      "route"
+    ]
+  ],
+  "weights": [
+    [
+      0.0,
+      14.992426239409976,
+      10.900511246245973,
+      1.8435008319034125,
+      3.507919313639801,
+      0.6803025345176126,
+      0.49649104926044657,
+      2.236623707332806,
+      0.0,
+      0.9990761660949921,
+      0.0,
+      0.0,
+      2.768469561990059,
+      5.265776579679655,
+      3.1200797788240004
+    ],
+    [
+      0.0,
+      10.578880285730678,
+      8.654950594921026,
+      3.1667794348503366,
+      2.3536466084431997,
+      0.10528262154347076,
+      0.9555282757005066,
+      0.6322751771514711,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.105536053235011,
+      3.7275409688052843,
+      0.9329073026766345
+    ],
+    [
+      0.0,
+      8.103616571326754,
+      5.55577159970578,
+      2.6887769826490415,
+      1.758402891329027,
+      0.0,
+      0.7009838868619278,
+      0.1136452074749505,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.1840752270562704,
+      0.6029291786716868,
+      0.0
+    ]
+  ],
+  "hidden_spread": {
+    "sound": [
+      5.301594608416863,
+      2.2808306447283546,
+      1.2559207239846162
+    ],
+    "movement": [
+      1.8046632069252213,
+      1.2512497175213615,
+      0.7521389432983987
+    ],
+    "location": [
+      0.5637340090619412,
+      0.24932877650491803,
+      0.10933027510117455
+    ],
+    "route": [
+      0.3419839376112702,
+      0.1809791371139165,
+      0.05035538296625332
+    ]
+  },
+  "dark_ratio": 1.106,
+  "thresholds": {
+    "sound": 1.9531,
+    "sound+movement": 2.375,
+    "sound+location": 2.0312,
+    "sound+movement+location": 2.375,
+    "sound+location+route": 2.3594,
+    "sound+movement+location+route": 2.4688
+  },
+  "budget_questions_per_hour": 0.67,
+  "assumptions": {
+    "chance_of_each_kind_of_sign_when_fitting": 0.5,
+    "kinds_of_sign": [
+      "body",
+      "path",
+      "voice"
+    ],
+    "body_signs": [
+      [
+        "hurry",
+        0.5
+      ],
+      [
+        "halt",
+        0.35
+      ],
+      [
+        "vehicle",
+        0.15
+      ]
+    ],
+    "lead_time": {
+      "median_s": 75.0,
+      "log_spread": 0.7,
+      "range_s": [
+        15.0,
+        480.0
+      ]
+    },
+    "replies": "the engine's assumed reply model"
+  },
+  "movement_model": {
+    "mean": [
+      -2.1613319871015113,
+      -2.3587180128056078,
+      0.7687937471280479,
+      0.4738137330178555,
+      0.4381337772170585,
+      0.5962392221610693,
+      0.6715032255978555,
+      0.7660929830948732,
+      1.4711801239753433,
+      1.6908857927302152,
+      0.03919280865896186,
+      0.06420656760227453,
+      0.0988550355219417,
+      0.2211742448451151,
+      0.22964387483675952,
+      0.2272286597455109,
+      0.18953448774837925
+    ],
+    "scale": [
+      1.6582250114596653,
+      1.5660483198775421,
+      0.8502090955996312,
+      0.4192918671376584,
+      0.37328396849562107,
+      0.5065862134370852,
+      0.28610712354944884,
+      0.22556647309251582,
+      0.548821683150963,
+      0.7994637579362852,
+      0.06913551197716808,
+      0.10941753311049579,
+      0.101982594688254,
+      0.21282410432399376,
+      0.1991839121106052,
+      0.12107321192927983,
+      0.1479395007889772
+    ],
+    "coef": [
+      [
+        -0.9917189132167186,
+        -1.7764036539575028,
+        0.42818453757589353,
+        0.4365964193971468,
+        -1.165411671399241,
+        -0.2118990467655933,
+        0.4494501747589303,
+        1.96062232069828,
+        -0.6372794234806786,
+        0.23672836085428703,
+        0.25812678388011695,
+        -0.32946274282909205,
+        -0.26898721140815857,
+        -0.29201556776779847,
+        -0.5226641750288635,
+        -0.20425965275018004,
+        -0.09693366658478725
+      ],
+      [
+        1.4343848176308842,
+        1.186003716908785,
+        0.08782007703062028,
+        -0.667209397851615,
+        0.5297257081688039,
+        -0.016962807138513683,
+        -0.8485084875823954,
+        -0.8187213378403103,
+        0.0626189976779736,
+        -0.27525381401144905,
+        -0.49733032400280863,
+        -0.6979674255670637,
+        0.8016165062317306,
+        2.4214060721963073,
+        0.14143698501072646,
+        0.19885069751439688,
+        0.5181017687245855
+      ],
+      [
+        -0.44266590441417314,
+        0.5903999370487201,
+        -0.5160046146065148,
+        0.23061297845446674,
+        0.6356859632304375,
+        0.22886185390410196,
+        0.39905831282344806,
+        -1.1419009828579612,
+        0.5746604258027014,
+        0.038525453157160085,
+        0.23920354012269543,
+        1.027430168396139,
+        -0.5326292948235615,
+        -2.1293905044285144,
+        0.38122719001814676,
+        0.005408955235767149,
+        -0.4211681021397966
+      ]
+    ],
+    "intercept": [
+      -0.22821119416487456,
+      0.7950091896476903,
+      -0.5667979954827909
+    ],
+    "check": {
+      "people": {
+        "fit": 31,
+        "check": 20
+      },
+      "windows_checked": 3470,
+      "confusion_rows_truth": [
+        [
+          1402,
+          13,
+          1
+        ],
+        [
+          3,
+          1372,
+          5
+        ],
+        [
+          0,
+          14,
+          660
+        ]
+      ],
+      "recall": {
+        "still": 0.9901129943502824,
+        "walking": 0.9942028985507246,
+        "running": 0.9792284866468842
+      },
+      "macro_f1": 0.9888179788649003,
+      "called_running_in_13_other_activities": 0.01040398450470393
+    }
+  },
+  "everyday_rates_extrasensory": {
+    "walking_hours": 344.1166666666667,
+    "people": 60.0,
+    "runs_per_hour": 0.13377216264996286,
+    "rides_per_hour": 0.3894028188114496
+  },
+  "surroundings": {
+    "source": "San Francisco police calls, 2015-2023 (training years)",
+    "hours_compared": 32870,
+    "all_calls": {
+      "calls": 254167.0,
+      "dark": {
+        "ratio": 0.9998047606928936,
+        "low": 0.9865952345268114,
+        "high": 1.0130477100717648
+      },
+      "rain": {
+        "ratio": 0.9536816311910739,
+        "low": 0.9360682560312146,
+        "high": 0.9763376855089354
+      }
+    },
+    "street_robbery": {
+      "calls": 11046.0,
+      "dark": {
+        "ratio": 1.1063995895274978,
+        "low": 1.0365881300092785,
+        "high": 1.1849932198265183
+      },
+      "rain": {
+        "ratio": 0.8215169590722169,
+        "low": 0.740576067413157,
+        "high": 0.9017727390831447
+      }
+    }
+  },
+  "separation_auroc_last_5_min": {
+    "sound": 0.5737954557291667,
+    "sound+movement+location+route": 0.6343118064236111
+  },
+  "results": {
+    "engine v1, sound only": {
+      "signals": "sound",
+      "threshold": null,
+      "questions_per_hour_fit": 0.6633333333333333,
+      "questions_per_hour_check": 0.132,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.6,
+          "not_asked": 0.4,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.07,
+          "asked_before_95": [
+            0.0508,
+            0.0958
+          ],
+          "asked_within_60_s_after": 0.542,
+          "not_asked": 0.388,
+          "median_lead_s": 65.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.148,
+          "asked_before_95": [
+            0.1196,
+            0.1818
+          ],
+          "asked_within_60_s_after": 0.464,
+          "not_asked": 0.388,
+          "median_lead_s": 75.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.212,
+          "asked_before_95": [
+            0.1784,
+            0.25
+          ],
+          "asked_within_60_s_after": 0.47,
+          "not_asked": 0.318,
+          "median_lead_s": 85.0
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.312,
+          "asked_before_95": [
+            0.273,
+            0.3539
+          ],
+          "asked_within_60_s_after": 0.39,
+          "not_asked": 0.298,
+          "median_lead_s": 70.0
+        }
+      }
+    },
+    "engine v1, sound and route": {
+      "signals": "sound+location+route",
+      "threshold": null,
+      "questions_per_hour_fit": 0.7866666666666666,
+      "questions_per_hour_check": 0.448,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.586,
+          "not_asked": 0.414,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.094,
+          "asked_before_95": [
+            0.0714,
+            0.1228
+          ],
+          "asked_within_60_s_after": 0.528,
+          "not_asked": 0.378,
+          "median_lead_s": 65.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.196,
+          "asked_before_95": [
+            0.1636,
+            0.2331
+          ],
+          "asked_within_60_s_after": 0.436,
+          "not_asked": 0.368,
+          "median_lead_s": 60.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.288,
+          "asked_before_95": [
+            0.25,
+            0.3292
+          ],
+          "asked_within_60_s_after": 0.42,
+          "not_asked": 0.292,
+          "median_lead_s": 70.0
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.41,
+          "asked_before_95": [
+            0.3677,
+            0.4536
+          ],
+          "asked_within_60_s_after": 0.312,
+          "not_asked": 0.278,
+          "median_lead_s": 65.0
+        }
+      }
+    },
+    "forecast, sound": {
+      "signals": "sound",
+      "threshold": 1.9531,
+      "questions_per_hour_fit": 0.67,
+      "questions_per_hour_check": 0.344,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.61,
+          "not_asked": 0.39,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.078,
+          "asked_before_95": [
+            0.0576,
+            0.1049
+          ],
+          "asked_within_60_s_after": 0.546,
+          "not_asked": 0.376,
+          "median_lead_s": 65.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.166,
+          "asked_before_95": [
+            0.136,
+            0.2011
+          ],
+          "asked_within_60_s_after": 0.484,
+          "not_asked": 0.35,
+          "median_lead_s": 75.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.24,
+          "asked_before_95": [
+            0.2046,
+            0.2793
+          ],
+          "asked_within_60_s_after": 0.474,
+          "not_asked": 0.286,
+          "median_lead_s": 75.0
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.356,
+          "asked_before_95": [
+            0.3153,
+            0.3989
+          ],
+          "asked_within_60_s_after": 0.376,
+          "not_asked": 0.268,
+          "median_lead_s": 70.0
+        }
+      }
+    },
+    "forecast, sound+movement": {
+      "signals": "sound+movement",
+      "threshold": 2.375,
+      "questions_per_hour_fit": 0.67,
+      "questions_per_hour_check": 0.304,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.582,
+          "not_asked": 0.418,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.158,
+          "asked_before_95": [
+            0.1287,
+            0.1926
+          ],
+          "asked_within_60_s_after": 0.49,
+          "not_asked": 0.352,
+          "median_lead_s": 70.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.382,
+          "asked_before_95": [
+            0.3405,
+            0.4253
+          ],
+          "asked_within_60_s_after": 0.332,
+          "not_asked": 0.286,
+          "median_lead_s": 75.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.51,
+          "asked_before_95": [
+            0.4663,
+            0.5536
+          ],
+          "asked_within_60_s_after": 0.304,
+          "not_asked": 0.186,
+          "median_lead_s": 70.0
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.66,
+          "asked_before_95": [
+            0.6174,
+            0.7002
+          ],
+          "asked_within_60_s_after": 0.17,
+          "not_asked": 0.17,
+          "median_lead_s": 65.0
+        }
+      }
+    },
+    "forecast, sound+location": {
+      "signals": "sound+location",
+      "threshold": 2.0312,
+      "questions_per_hour_fit": 0.67,
+      "questions_per_hour_check": 0.328,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.594,
+          "not_asked": 0.406,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.082,
+          "asked_before_95": [
+            0.061,
+            0.1094
+          ],
+          "asked_within_60_s_after": 0.536,
+          "not_asked": 0.382,
+          "median_lead_s": 65.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.18,
+          "asked_before_95": [
+            0.1488,
+            0.2161
+          ],
+          "asked_within_60_s_after": 0.47,
+          "not_asked": 0.35,
+          "median_lead_s": 75.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.24,
+          "asked_before_95": [
+            0.2046,
+            0.2793
+          ],
+          "asked_within_60_s_after": 0.466,
+          "not_asked": 0.294,
+          "median_lead_s": 77.5
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.378,
+          "asked_before_95": [
+            0.3366,
+            0.4213
+          ],
+          "asked_within_60_s_after": 0.36,
+          "not_asked": 0.262,
+          "median_lead_s": 65.0
+        }
+      }
+    },
+    "forecast, sound+movement+location": {
+      "signals": "sound+movement+location",
+      "threshold": 2.375,
+      "questions_per_hour_fit": 0.67,
+      "questions_per_hour_check": 0.316,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.586,
+          "not_asked": 0.414,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.158,
+          "asked_before_95": [
+            0.1287,
+            0.1926
+          ],
+          "asked_within_60_s_after": 0.484,
+          "not_asked": 0.358,
+          "median_lead_s": 65.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.394,
+          "asked_before_95": [
+            0.3521,
+            0.4375
+          ],
+          "asked_within_60_s_after": 0.33,
+          "not_asked": 0.276,
+          "median_lead_s": 75.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.52,
+          "asked_before_95": [
+            0.4762,
+            0.5635
+          ],
+          "asked_within_60_s_after": 0.294,
+          "not_asked": 0.186,
+          "median_lead_s": 70.0
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.676,
+          "asked_before_95": [
+            0.6338,
+            0.7155
+          ],
+          "asked_within_60_s_after": 0.166,
+          "not_asked": 0.158,
+          "median_lead_s": 65.0
+        }
+      }
+    },
+    "forecast, sound+location+route": {
+      "signals": "sound+location+route",
+      "threshold": 2.3594,
+      "questions_per_hour_fit": 0.63,
+      "questions_per_hour_check": 0.232,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.596,
+          "not_asked": 0.404,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.084,
+          "asked_before_95": [
+            0.0627,
+            0.1116
+          ],
+          "asked_within_60_s_after": 0.532,
+          "not_asked": 0.384,
+          "median_lead_s": 65.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.194,
+          "asked_before_95": [
+            0.1617,
+            0.2309
+          ],
+          "asked_within_60_s_after": 0.46,
+          "not_asked": 0.346,
+          "median_lead_s": 65.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.272,
+          "asked_before_95": [
+            0.2348,
+            0.3126
+          ],
+          "asked_within_60_s_after": 0.436,
+          "not_asked": 0.292,
+          "median_lead_s": 67.5
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.4,
+          "asked_before_95": [
+            0.358,
+            0.4435
+          ],
+          "asked_within_60_s_after": 0.36,
+          "not_asked": 0.24,
+          "median_lead_s": 65.0
+        }
+      }
+    },
+    "forecast, sound+movement+location+route": {
+      "signals": "sound+movement+location+route",
+      "threshold": 2.4688,
+      "questions_per_hour_fit": 0.6466666666666666,
+      "questions_per_hour_check": 0.322,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.588,
+          "not_asked": 0.412,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.162,
+          "asked_before_95": [
+            0.1323,
+            0.1969
+          ],
+          "asked_within_60_s_after": 0.484,
+          "not_asked": 0.354,
+          "median_lead_s": 65.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.412,
+          "asked_before_95": [
+            0.3697,
+            0.4557
+          ],
+          "asked_within_60_s_after": 0.32,
+          "not_asked": 0.268,
+          "median_lead_s": 70.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.532,
+          "asked_before_95": [
+            0.4882,
+            0.5753
+          ],
+          "asked_within_60_s_after": 0.286,
+          "not_asked": 0.182,
+          "median_lead_s": 70.0
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.698,
+          "asked_before_95": [
+            0.6564,
+            0.7366
+          ],
+          "asked_within_60_s_after": 0.162,
+          "not_asked": 0.14,
+          "median_lead_s": 65.0
+        }
+      }
+    },
+    "forecast, all signals, 15 s memory only": {
+      "signals": "sound+movement+location+route",
+      "threshold": 3.6875,
+      "questions_per_hour_fit": 0.65,
+      "questions_per_hour_check": 0.268,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.582,
+          "not_asked": 0.418,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.152,
+          "asked_before_95": [
+            0.1232,
+            0.1861
+          ],
+          "asked_within_60_s_after": 0.494,
+          "not_asked": 0.354,
+          "median_lead_s": 65.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.38,
+          "asked_before_95": [
+            0.3385,
+            0.4233
+          ],
+          "asked_within_60_s_after": 0.332,
+          "not_asked": 0.288,
+          "median_lead_s": 70.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.506,
+          "asked_before_95": [
+            0.4623,
+            0.5496
+          ],
+          "asked_within_60_s_after": 0.292,
+          "not_asked": 0.202,
+          "median_lead_s": 70.0
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.66,
+          "asked_before_95": [
+            0.6174,
+            0.7002
+          ],
+          "asked_within_60_s_after": 0.178,
+          "not_asked": 0.162,
+          "median_lead_s": 65.0
+        }
+      }
+    },
+    "halves swapped: engine v1, sound only": {
+      "signals": "sound",
+      "threshold": null,
+      "questions_per_hour_fit": 0.08666666666666667,
+      "questions_per_hour_check": 0.682,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.488,
+          "not_asked": 0.512,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.084,
+          "asked_before_95": [
+            0.0627,
+            0.1116
+          ],
+          "asked_within_60_s_after": 0.47,
+          "not_asked": 0.446,
+          "median_lead_s": 85.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.162,
+          "asked_before_95": [
+            0.1323,
+            0.1969
+          ],
+          "asked_within_60_s_after": 0.44,
+          "not_asked": 0.398,
+          "median_lead_s": 75.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.284,
+          "asked_before_95": [
+            0.2462,
+            0.3251
+          ],
+          "asked_within_60_s_after": 0.38,
+          "not_asked": 0.336,
+          "median_lead_s": 75.0
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.336,
+          "asked_before_95": [
+            0.296,
+            0.3785
+          ],
+          "asked_within_60_s_after": 0.348,
+          "not_asked": 0.316,
+          "median_lead_s": 75.0
+        }
+      }
+    },
+    "halves swapped: forecast, all signals": {
+      "signals": "sound+movement+location+route",
+      "threshold": 1.6875,
+      "questions_per_hour_fit": 0.6566666666666666,
+      "questions_per_hour_check": 0.978,
+      "staged": {
+        "0.0": {
+          "walks": 500,
+          "asked_before": 0.0,
+          "asked_before_95": [
+            0.0,
+            0.0076
+          ],
+          "asked_within_60_s_after": 0.53,
+          "not_asked": 0.47,
+          "median_lead_s": null
+        },
+        "0.25": {
+          "walks": 500,
+          "asked_before": 0.216,
+          "asked_before_95": [
+            0.1822,
+            0.2542
+          ],
+          "asked_within_60_s_after": 0.436,
+          "not_asked": 0.348,
+          "median_lead_s": 80.0
+        },
+        "0.5": {
+          "walks": 500,
+          "asked_before": 0.386,
+          "asked_before_95": [
+            0.3444,
+            0.4294
+          ],
+          "asked_within_60_s_after": 0.34,
+          "not_asked": 0.274,
+          "median_lead_s": 75.0
+        },
+        "0.75": {
+          "walks": 500,
+          "asked_before": 0.592,
+          "asked_before_95": [
+            0.5484,
+            0.6342
+          ],
+          "asked_within_60_s_after": 0.18,
+          "not_asked": 0.228,
+          "median_lead_s": 80.0
+        },
+        "1.0": {
+          "walks": 500,
+          "asked_before": 0.706,
+          "asked_before_95": [
+            0.6646,
+            0.7442
+          ],
+          "asked_within_60_s_after": 0.12,
+          "not_asked": 0.174,
+          "median_lead_s": 80.0
+        }
+      }
+    }
+  },
+  "one_sign_only": {
+    "halt": {
+      "walks": 134,
+      "asked_before": 0.0373,
+      "asked_before_95": [
+        0.016,
+        0.0844
+      ],
+      "asked_within_60_s_after": 0.597,
+      "not_asked": 0.3657,
+      "median_lead_s": 60.0
+    },
+    "hurry": {
+      "walks": 180,
+      "asked_before": 0.9667,
+      "asked_before_95": [
+        0.9292,
+        0.9846
+      ],
+      "asked_within_60_s_after": 0.0056,
+      "not_asked": 0.0278,
+      "median_lead_s": 67.5
+    },
+    "path": {
+      "walks": 390,
+      "asked_before": 0.0154,
+      "asked_before_95": [
+        0.0071,
+        0.0332
+      ],
+      "asked_within_60_s_after": 0.5821,
+      "not_asked": 0.4026,
+      "median_lead_s": 100.0
+    },
+    "vehicle": {
+      "walks": 52,
+      "asked_before": 0.0,
+      "asked_before_95": [
+        0.0,
+        0.0688
+      ],
+      "asked_within_60_s_after": 0.6538,
+      "not_asked": 0.3462,
+      "median_lead_s": null
+    },
+    "voice": {
+      "walks": 351,
+      "asked_before": 0.3533,
+      "asked_before_95": [
+        0.3051,
+        0.4046
+      ],
+      "asked_within_60_s_after": 0.3989,
+      "not_asked": 0.2479,
+      "median_lead_s": 70.0
+    }
+  }
+}

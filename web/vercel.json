@@ -12,7 +12,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(self), geolocation=(self), accelerometer=(), gyroscope=()"
+          "value": "camera=(), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self)"
         },
         {
           "key": "X-Content-Type-Options",

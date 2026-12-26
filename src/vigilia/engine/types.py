@@ -68,6 +68,9 @@ class Update:
     manual_sos: bool = False
     session_end: SessionEnd | None = None
     contacts: tuple[Contact, ...] = ()
+    # Whether the early forecast (ADR-0004) asks for a discreet check now. None: there is no
+    # forecast, and the upper end of the engine's own interval decides, as in v1.
+    forecast_ask: bool | None = None
 
 
 @dataclass(frozen=True)
