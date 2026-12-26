@@ -13,7 +13,8 @@
  *   recorded only (`delivered: false`). The one exception is `COUNTDOWN`: a cancellable countdown
  *   ran out, for somebody who switched `autoHelp` on in their profile beforehand (the rules look
  *   there themselves). `shareLocation` adds the position after the person approves; `dismissAlert`
- *   lets a contact mark a request as seen, which the sender is shown (`seenBy`).
+ *   lets a contact mark a request as seen, which the sender is shown (`seenBy`);
+ *   `withdrawAlert` lets the sender take a request back out of their contacts' apps.
  * - `saveSession` stores a session's decision records (time, level, reason, estimate) and timeline
  *   (time, kind), checked here and again by the rules; no audio, positions or free text.
  * - `saveProfile` writes the profile (name, language, the "how it works" agreement).

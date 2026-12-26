@@ -44,6 +44,12 @@ test("Call 112 is on every page that a person can stand on, and never needs a sc
   assert.match(read("session.html"), /href="tel:112"/);
 });
 
+test("no click handler can return false by accident, which would cancel the click (it once did for Call 112)", () => {
+  for (const folder of ["src/ui", "src/pages", "src/session", "src/assistant"]) for (const name of readdirSync(join(web, folder))) {
+    if (name.endsWith(".js")) assert.doesNotMatch(read(`${folder}/${name}`), /\.on(click|submit|change|input|keydown) = (async )?\([^)]*\) => [^{\n]*(===|!==|&&|\|\|)/, `${folder}/${name}`);
+  }
+});
+
 test("no page has inline styles or scripts, and none calls itself a demo", () => {
   for (const name of pages) {
     const html = read(name).replace(/<!--[\s\S]*?-->/g, "");

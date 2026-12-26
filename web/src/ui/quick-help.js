@@ -131,7 +131,10 @@ export function mountQuickHelp(uid) {
     }
   }
   $("[data-close]").onclick = () => sheet.close();
-  sheet.onclick = (event) => event.target === sheet && sheet.close();
+  // Not `onclick = …`: such a handler that returns false cancels the click, also one on Call 112.
+  sheet.addEventListener("click", (event) => {
+    if (event.target === sheet) sheet.close();
+  });
   return {
     open() {
       if (sheet.open) return;

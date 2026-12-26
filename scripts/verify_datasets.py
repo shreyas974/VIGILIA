@@ -1,4 +1,4 @@
-"""Check every locked raw data file: present, right size, right SHA-256, and a readable archive index.
+"""Check every locked raw data file: present, right size and SHA-256, and a readable archive index.
 
 Writes ``docs/data/verification.json``. It reads the data and changes none of it.
 """
@@ -62,7 +62,10 @@ def main() -> None:
             print(name, report[name]["verified"], "of", len(files), bad or "", flush=True)
     out = ROOT / "docs" / "data" / "verification.json"
     now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
-    out.write_text(json.dumps({"checked_at": now, "datasets": report}, indent=2) + "\n", encoding="utf-8")
+    out.write_text(
+        json.dumps({"checked_at": now, "datasets": report}, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":

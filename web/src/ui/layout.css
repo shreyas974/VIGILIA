@@ -327,6 +327,7 @@ main.content { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto
 
 /* Settings and help */
 .profile-id { gap: 16px; }
+.profile-id > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .big-avatar { width: 64px; height: 64px; font-size: 1.8rem; }
 .profile-id b { font-size: 1.25rem; font-weight: 500; display: block; }
 .narrow { max-width: 460px; }

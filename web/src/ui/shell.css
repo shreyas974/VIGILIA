@@ -22,7 +22,7 @@ body.app > .status-stack { grid-area: main; }
 .top-brand { display: none; }
 .top-state { margin: 0; color: var(--ink-2); flex: 1; }
 .top-right { margin-left: auto; }
-.top-help { min-height: 40px; padding: 0 16px; font-size: var(--text-sm); }
+.top-help { white-space: nowrap; min-height: 40px; padding: 0 16px; font-size: var(--text-sm); }
 .tabs { display: none; }
 
 /* Page head and panels */
@@ -38,7 +38,7 @@ body.app > .status-stack { grid-area: main; }
 hr { width: 100%; height: 1px; margin: 4px 0; border: 0; background: var(--hairline); }
 
 /* Help sheet */
-.sheet { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px 24px 24px; border: 1px solid var(--hairline); border-radius: var(--radius-l); background: var(--surface-card); color: var(--ink); box-shadow: var(--shadow-lg); }
+.sheet { margin-block: min(12dvh, 96px) auto; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px 24px 24px; border: 1px solid var(--hairline); border-radius: var(--radius-l); background: var(--surface-card); color: var(--ink); box-shadow: var(--shadow-lg); }
 .sheet[open] { display: grid; gap: 12px; align-content: start; }
 .sheet::backdrop { background: rgb(3 7 13 / 0.68); }
 .sheet p, .sheet h3 { margin: 0; }
@@ -104,7 +104,9 @@ hr { width: 100%; height: 1px; margin: 4px 0; border: 0; background: var(--hairl
   .tab-more { position: absolute; right: 8px; bottom: calc(100% + 8px); width: 220px; display: grid; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface-card); box-shadow: var(--shadow-lg); }
   .tab-more a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--ink); text-decoration: none; }
   .tab-more a[aria-current="page"] { background: var(--surface-raised); }
+  .ask-open:has(~ #top-help:not([hidden])) { display: none; } /* no room beside the help button; the menu below leads to the assistant */
   .ask-open { width: 44px; min-height: 44px; padding: 0; }
   .ask-open span { display: none; }
   .drawer { inset: auto 0 0; width: auto; max-height: min(88dvh, 720px); border-radius: var(--radius-l) var(--radius-l) 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 }
+@media (max-width: 420px) { .top-brand span { display: none; } .top-brand .mark { display: block; } }

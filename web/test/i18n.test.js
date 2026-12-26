@@ -35,6 +35,7 @@ test("text with numbers is translated by pattern", () => {
   assert.equal(sample("Location shared 5 min ago (3 updates), accurate to about 10 m."), "ಸ್ಥಳ ಹಂಚಿಕೊಂಡಿದ್ದು 5 ನಿಮಿಷದ ಹಿಂದೆ (3 ನವೀಕರಣಗಳು), ನಿಖರತೆ ಸುಮಾರು 10 m.");
   assert.match(sample("Call +91-80-25591325"), /\+91-80-25591325$/);
   assert.equal(sample("· Dec 25"), sample("· 25 Dec"));
+  for (const reason of ["You have been running for 85 s.", "You have been standing still for 4 min.", "You have been moving as fast as a vehicle for 85 s.", "You are 560 m from your route, for 80 s.", "You have been away from your route for 2 min."]) assert.doesNotMatch(sample(reason), /[A-Za-z]{3}/, reason);
 });
 
 test("a line made of several parts is translated part by part", () => {

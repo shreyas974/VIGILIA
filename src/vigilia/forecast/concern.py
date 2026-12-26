@@ -1,8 +1,8 @@
 """How often each sign of the concern rules appears in real, ordinary recordings.
 
-The rules (``docs/models/browser/concern_rules_v1.json``) are engineering choices. No recording holds sound,
-movement and positions of the same real incident, so the combination cannot be scored. What can be
-measured is how often each sign turns up by itself where nothing is known to be wrong:
+The rules (``docs/models/browser/concern_rules_v1.json``) are engineering choices. No recording
+holds sound, movement and positions of the same real incident, so the combination cannot be scored.
+What can be measured is how often each sign turns up by itself where nothing is known to be wrong:
 
 - stops and vehicle speeds: walks of GeoLife validation and test people;
 - leaving the usual route: their later trips that have a corridor;
@@ -45,8 +45,14 @@ def measure(root: Path, repo: Path) -> dict[str, Any]:
     people = [*split["validation"], *split["test"]]
     corridor = {trip: c for trip, _, c in scored_trips(prepared, people)}
     fixes = prepared.fixes.join(prepared.trips.select("trip", "user"), on="trip")
-    walk = {"hours": 0.0, "stop": 0, "stop_strong": 0, "vehicle": 0, "people": set()}
-    route = {"hours": 0.0, "route": 0, "route_strong": 0, "people": set()}
+    walk: dict[str, Any] = {
+        "hours": 0.0,
+        "stop": 0,
+        "stop_strong": 0,
+        "vehicle": 0,
+        "people": set(),
+    }
+    route: dict[str, Any] = {"hours": 0.0, "route": 0, "route_strong": 0, "people": set()}
     for (trip, user), g in fixes.filter(pl.col("user").is_in(people)).group_by("trip", "user"):
         t, x, y = (g[c].to_numpy().astype(np.float64) for c in ("t", "x", "y"))
         if np.median(np.diff(t)) > MAX_FIX_S or np.max(np.diff(t)) > 60:
@@ -75,7 +81,7 @@ def measure(root: Path, repo: Path) -> dict[str, Any]:
     point = sound["operating_point"]
     return {
         "version": 1,
-        "about": "signs per hour in ordinary real recordings; the rules as a whole cannot be scored",
+        "about": "signs per hour in ordinary recordings; the rules as a whole cannot be scored",
         "walks": {k: len(v) if isinstance(v, set) else v for k, v in walk.items()},
         "walks_per_hour": {k: walk[k] / walk["hours"] for k in ("stop", "stop_strong", "vehicle")},
         "usual_routes": {k: len(v) if isinstance(v, set) else v for k, v in route.items()},

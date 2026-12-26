@@ -22,10 +22,11 @@
 .saved a:hover { text-decoration: underline; }
 
 .ready, .people, .recent { list-style: none; margin: 0; padding: 0; }
-.ready li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; min-height: 44px; font-size: var(--text-sm); }
+.ready li { display: grid; grid-template-columns: 18px auto minmax(0, 1fr); gap: 4px 12px; align-items: center; min-height: 44px; font-size: var(--text-sm); }
 .ready li + li, .people li + li, .recent li + li { border-top: 1px solid var(--hairline); }
 .ready .icon { color: var(--ink-2); }
-.ready .status { white-space: normal; text-align: right; }
+.ready b { white-space: nowrap; }
+.ready .status { white-space: normal; text-align: right; justify-self: end; }
 .ready a { grid-column: 3; justify-self: end; padding-bottom: 8px; }
 .people li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 52px; }
 .people .avatar { width: 36px; height: 36px; }

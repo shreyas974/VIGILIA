@@ -1,12 +1,12 @@
-"""Bengaluru's streets and paths as a small file the app plans walking routes on, plus transport stops.
+"""Bengaluru's streets and paths as a small file for walking routes, plus transport stops.
 
 Everything comes from the locked OpenStreetMap extract (`osm_india_southern`, ODbL). The app finds
 routes on the device, so neither the start nor the destination is sent to a routing service.
 
     python -m vigilia.data.walkways
 
-writes ``processed/web_models/bengaluru_walk.bin.gz`` and ``bengaluru_transport.json`` and prints how
-much there is. File layout (little endian): ``VWG1``, a u32 length and that many bytes of JSON, zeros up
+writes ``processed/web_models/bengaluru_walk.bin.gz`` and ``bengaluru_transport.json`` and prints
+how much there is. File layout (little endian): ``VWG1``, a u32 length, that many bytes of JSON, zeros up
 to a multiple of four, then the arrays named there in order.
 
 * Only ways people may walk on: no motorways, nothing tagged ``foot=no`` or private.
@@ -28,7 +28,8 @@ from vigilia.data.paths import data_root, dataset_dir
 BOX = (12.80, 77.44, 13.16, 77.80)  # south, west, north, east: the city and its edges
 STEP = 1 / 180_000  # degrees: 0.6 m, so that 65,535 steps cover the box
 WALKABLE = {
-    "primary": 0, "primary_link": 0, "secondary": 0, "secondary_link": 0, "trunk": 0, "trunk_link": 0,
+    "primary": 0, "primary_link": 0, "secondary": 0, "secondary_link": 0,
+    "trunk": 0, "trunk_link": 0,
     "tertiary": 1, "tertiary_link": 1, "unclassified": 1, "residential": 2, "living_street": 2,
     "road": 2, "service": 3, "track": 3, "footway": 4, "pedestrian": 4, "path": 4, "steps": 4,
     "cycleway": 4,
@@ -68,7 +69,11 @@ def simplify(points: np.ndarray, tolerance: float = SIMPLIFY) -> np.ndarray:
         base = points[b] - points[a]
         away = points[a + 1 : b] - points[a]
         length = np.hypot(*base)
-        off = np.abs(base[0] * away[:, 1] - base[1] * away[:, 0]) / length if length else np.hypot(*away.T)
+        off = (
+            np.abs(base[0] * away[:, 1] - base[1] * away[:, 0]) / length
+            if length
+            else np.hypot(*away.T)
+        )
         worst = int(np.argmax(off))
         if off[worst] > tolerance:
             middle = a + 1 + worst
@@ -77,7 +82,9 @@ def simplify(points: np.ndarray, tolerance: float = SIMPLIFY) -> np.ndarray:
     return points[keep]
 
 
-def read(pbf: Path) -> tuple[list[tuple[int, int, list[int], np.ndarray]], list[dict[str, Any]], dict[str, int]]:
+def read(
+    pbf: Path,
+) -> tuple[list[tuple[int, int, list[int], np.ndarray]], list[dict[str, Any]], dict[str, int]]:
     """The walkable ways in the box, the transport stops, and counts of what mappers recorded."""
     import osmium
     from osmium.filter import KeyFilter
@@ -118,14 +125,18 @@ def stops(pbf: Path, counts: dict[str, int]) -> tuple[list[dict[str, Any]], dict
     lamps = 0
     wanted = KeyFilter("highway", "railway", "public_transport")
     for node in osmium.FileProcessor(str(pbf), osmium.osm.NODE).with_filter(wanted):
-        if not isinstance(node, osmium.osm.Node) or not inside(node.location.lat, node.location.lon):
+        if not isinstance(node, osmium.osm.Node) or not inside(
+            node.location.lat, node.location.lon
+        ):
             continue
         tags = node.tags
         if tags.get("highway") == "street_lamp":
             lamps += 1
             continue
         if tags.get("railway") == "station":
-            metro = tags.get("station") == "subway" or "Metro" in (tags.get("network", "") + tags.get("operator", ""))
+            metro = tags.get("station") == "subway" or "Metro" in (
+                (tags.get("network") or "") + (tags.get("operator") or "")
+            )
             kind = "metro" if metro else "train"
         elif tags.get("highway") == "bus_stop":
             kind = "bus"
@@ -133,7 +144,12 @@ def stops(pbf: Path, counts: dict[str, int]) -> tuple[list[dict[str, Any]], dict
             continue
         name = tags.get("name:en") or tags.get("name")
         if name:
-            row = {"k": kind, "n": name[:60], "lat": round(node.location.lat, 5), "lon": round(node.location.lon, 5)}
+            row: dict[str, Any] = {
+                "k": kind,
+                "n": name[:60],
+                "lat": round(node.location.lat, 5),
+                "lon": round(node.location.lon, 5),
+            }
             if tags.get("name:kn"):
                 row["kn"] = tags["name:kn"][:60]
             out.append(row)
@@ -167,7 +183,14 @@ def graph(ways: list[tuple[int, int, list[int], np.ndarray]]) -> dict[str, np.nd
                 if refs[j] not in number:
                     number[refs[j]] = len(number)
                     where.append(steps[j])
-            pieces.append((number[refs[start]], number[refs[i]], kind | lit << 3, simplify(steps[start : i + 1])))
+            pieces.append(
+                (
+                    number[refs[start]],
+                    number[refs[i]],
+                    kind | lit << 3,
+                    simplify(steps[start : i + 1]),
+                )
+            )
             start = i
     pieces = largest(len(number), pieces)
     used = np.unique([p[:2] for p in pieces])
@@ -190,7 +213,9 @@ def largest(count: int, pieces: list[Any]) -> list[Any]:
     from scipy.sparse.csgraph import connected_components
 
     a, b = np.array([p[0] for p in pieces]), np.array([p[1] for p in pieces])
-    _, part = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(count, count)), directed=False)
+    _, part = connected_components(
+        coo_matrix((np.ones(len(a)), (a, b)), shape=(count, count)), directed=False
+    )
     big = np.bincount(part) >= SMALLEST_PART
     return [p for p in pieces if big[part[p[0]]]]
 
@@ -198,7 +223,8 @@ def largest(count: int, pieces: list[Any]) -> list[Any]:
 def pack(arrays: dict[str, np.ndarray], about: dict[str, Any]) -> bytes:
     """The file for the app."""
     head = json.dumps(
-        about | {"arrays": [[name, a.dtype.str.lstrip("<|"), len(a)] for name, a in arrays.items()]},
+        about
+        | {"arrays": [[name, a.dtype.str.lstrip("<|"), len(a)] for name, a in arrays.items()]},
         separators=(",", ":"),
     ).encode()
     body = b"VWG1" + np.uint32(len(head)).tobytes() + head
@@ -209,7 +235,9 @@ def pack(arrays: dict[str, np.ndarray], about: dict[str, Any]) -> bytes:
 
 def main(argv: list[str] | None = None) -> int:
     """Command line."""
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.parse_args(argv)
     root = data_root()
     pbf = dataset_dir("raw", "osm_india_southern", root=root) / "southern-zone-latest.osm.pbf"
@@ -230,7 +258,8 @@ def main(argv: list[str] | None = None) -> int:
     kinds = {k: sum(p["k"] == k for p in places) for k in ("bus", "metro", "train")}
     print(json.dumps({
         "ways": len(ways), "crossings": len(arrays["node"]) // 2, "pieces": len(arrays["from"]),
-        "bends": len(arrays["bend"]) // 2, "MB": round(len(raw) / 1e6, 2), "gzip_MB": round(len(packed) / 1e6, 2),
+        "bends": len(arrays["bend"]) // 2, "MB": round(len(raw) / 1e6, 2),
+        "gzip_MB": round(len(packed) / 1e6, 2),
         **counts, **kinds,
     }, indent=1))  # fmt: skip
     return 0

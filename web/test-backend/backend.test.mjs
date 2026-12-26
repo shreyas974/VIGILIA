@@ -425,6 +425,14 @@ test("one contact who has seen it, or whose link is broken, never cuts off the o
   assert.deepEqual(await owner.call("stopSharingLocation", { alertId: sos.alertId }), { cleared: 1 });
   assert.equal((await inbox(two, sos.alertId)).get("location"), null);
 
+  assert.deepEqual((await getDoc(doc(owner.db, "alerts", sos.alertId))).get("seenBy"), [one.uid()], "the sender is shown who has seen it");
+
+  // The sender takes it back: it leaves Two's app. Nobody else can do that, or say that somebody saw it.
+  await rejects(two.call("withdrawAlert", { alertId: sos.alertId }), "not-found|permission-denied");
+  await rejects(updateDoc(doc(two.db, "alerts", sos.alertId), { seenBy: [one.uid(), "somebody"] }), "permission-denied");
+  await owner.call("withdrawAlert", { alertId: sos.alertId });
+  assert.equal((await inbox(two, sos.alertId)).exists(), false);
+
   // One's side of the link is gone (a half-finished removal): Two still gets the next request.
   const gone = await fetch(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${one.uid()}/guarding/${owner.uid()}`, { method: "DELETE", headers: { Authorization: "Bearer owner" } });
   assert.equal(gone.status, 200);

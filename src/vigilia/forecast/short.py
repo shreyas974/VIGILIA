@@ -4,11 +4,11 @@ What happens in the next 10, 30 and 60 seconds, learned only from positions peop
 
 - ``stop``: somebody moving on foot comes to a standstill;
 - ``stay``: somebody standing still is still standing at the end of the window, without a break;
-- ``leave``: somebody on their usual route leaves it (as in protocol v1: over 100 m away for a minute).
+- ``leave``: somebody on their usual route leaves it (protocol v1: over 100 m away for a minute).
 
 And from what ExtraSensory volunteers reported each minute:
 
-- ``change``: the activity (lying, sitting, standing, walking, running) is another one a minute later.
+- ``change``: the activity (lying, sitting, standing, walking, running) differs a minute later.
 
 None of these is danger, and none is a label of it: no public recording marks the start of a real
 incident. Nothing here is simulated. GeoLife was recorded mostly in Beijing, not in Bengaluru.
@@ -78,7 +78,8 @@ def pace_features(t: Array, x: Array, y: Array, now: int) -> list[float] | None:
     if at - t[0] < 60:
         return None
     v15, v30, v60 = (
-        float(_pace(t[past], x[past], y[past], np.array([at]), lag)[0]) for lag in (15.0, 30.0, 60.0)
+        float(_pace(t[past], x[past], y[past], np.array([at]), lag)[0])
+        for lag in (15.0, 30.0, 60.0)
     )
     v120 = float(_pace(t[past], x[past], y[past], np.array([at]), min(120.0, at - t[0]))[0])
     back = np.arange(at, max(t[0] + LAG_S, at - SEEN_S) - 1e-9, -5.0)
@@ -97,7 +98,7 @@ def pace_features(t: Array, x: Array, y: Array, now: int) -> list[float] | None:
 
 
 def route_features(t: Array, x: Array, y: Array, d: Array, now: int) -> list[float] | None:
-    """The numbers of ``ROUTE_FEATURES`` at fix ``now``: ``d`` is the distance to the usual route."""
+    """The numbers of ``ROUTE_FEATURES`` at fix ``now``; ``d`` is the distance to the route."""
     pace = pace_features(t, x, y, now)
     if pace is None or d[now] > CORRIDOR_M:
         return None
@@ -116,7 +117,11 @@ def route_features(t: Array, x: Array, y: Array, d: Array, now: int) -> list[flo
 
 def _stretches(t: Array, max_gap: float) -> list[npt.NDArray[np.int64]]:
     """Runs of positions with no long silence between them."""
-    return [p for p in np.split(np.arange(t.size), np.flatnonzero(np.diff(t) > max_gap) + 1) if p.size > 6]
+    return [
+        p
+        for p in np.split(np.arange(t.size), np.flatnonzero(np.diff(t) > max_gap) + 1)
+        if p.size > 6
+    ]
 
 
 def pace_rows(trip: str, user: str, t: Array, x: Array, y: Array) -> list[dict[str, Any]]:
@@ -130,7 +135,12 @@ def pace_rows(trip: str, user: str, t: Array, x: Array, y: Array) -> list[dict[s
                 continue
             due = tt[now] + EVERY_S
             still = f[5] > 0
-            row: dict[str, Any] = {"trip": trip, "user": user, "task": "stay" if still else "stop", "x": f}
+            row: dict[str, Any] = {
+                "trip": trip,
+                "user": user,
+                "task": "stay" if still else "stop",
+                "x": f,
+            }
             for h in HORIZONS_S:
                 if tt[now] + h > tt[-1]:
                     row[f"y{h}"] = None
@@ -141,7 +151,9 @@ def pace_rows(trip: str, user: str, t: Array, x: Array, y: Array) -> list[dict[s
     return rows
 
 
-def route_rows(trip: str, user: str, t: Array, x: Array, y: Array, d: Array) -> list[dict[str, Any]]:
+def route_rows(
+    trip: str, user: str, t: Array, x: Array, y: Array, d: Array
+) -> list[dict[str, Any]]:
     """Every moment on the usual route with its features and whether it was left."""
     rows = []
     starts = np.asarray(cor.departures(t.astype(np.int64), d, CORRIDOR_M), dtype=np.float64)
@@ -178,12 +190,17 @@ def build_rows(prepared: Prepared, people: list[str]) -> pl.DataFrame:
         if (c := corridor_of.get(str(trip))) is not None:
             d = cor.corridor_distance(prepared.graph, x, y, c)
             rows += route_rows(str(trip), str(user), t, x, y, d)
-    schema = {"trip": pl.String, "user": pl.String, "task": pl.String, "x": pl.List(pl.Float64)}
+    schema: dict[str, Any] = {
+        "trip": pl.String,
+        "user": pl.String,
+        "task": pl.String,
+        "x": pl.List(pl.Float64),
+    }
     return pl.DataFrame(rows, schema=schema | {f"y{h}": pl.Int8 for h in HORIZONS_S})
 
 
 def _even(users: npt.NDArray[Any]) -> Array:
-    """Weights that stop one keen volunteer from deciding the model: each counts by a square root."""
+    """Weights so that one keen volunteer cannot decide the model: each counts as a square root."""
     _, inverse, count = np.unique(users, return_inverse=True, return_counts=True)
     w = 1 / np.sqrt(count[inverse])
     return np.asarray(w / w.mean(), dtype=np.float64)
@@ -204,7 +221,7 @@ def _trees(x: Array, y: Array, w: Array) -> lgb.Booster:
 
 
 def _compact(node: dict[str, Any]) -> Any:
-    """A LightGBM tree as nested lists: [feature, threshold, at or below, above], or a leaf value."""
+    """A LightGBM tree as nested lists: [feature, threshold, at or below, above] or a leaf."""
     if "leaf_value" in node:
         return node["leaf_value"]
     below, above = _compact(node["left_child"]), _compact(node["right_child"])
@@ -233,13 +250,21 @@ def chance(settings: dict[str, Any], x: Array) -> float:
 
 def _parts(rows: pl.DataFrame, task: str, h: int) -> tuple[Array, Array, npt.NDArray[Any]]:
     r = rows.filter((pl.col("task") == task) & pl.col(f"y{h}").is_not_null())
-    return np.array(r["x"].to_list()), r[f"y{h}"].to_numpy().astype(np.float64), r["user"].to_numpy()
+    return (
+        np.array(r["x"].to_list()),
+        r[f"y{h}"].to_numpy().astype(np.float64),
+        r["user"].to_numpy(),
+    )
 
 
 def _compare(x: Array, y: Array, users: npt.NDArray[Any]) -> dict[str, float]:
     """Average precision of lines and trees on training people they were not fitted on."""
     people = np.unique(users)
-    fold_of = dict(zip(np.random.default_rng(SEED).permutation(people), np.arange(people.size) % 5, strict=True))
+    fold_of = dict(
+        zip(
+            np.random.default_rng(SEED).permutation(people), np.arange(people.size) % 5, strict=True
+        )
+    )
     fold = np.array([fold_of[u] for u in users])
     held: dict[str, Array] = {"line": np.empty(y.size), "trees": np.empty(y.size)}
     for k in range(5):
@@ -327,7 +352,10 @@ def develop(root: Path, repo: Path) -> dict[str, Any]:
         rows = pl.read_parquet(cache)
     else:
         prepared = prepare(root)
-        parts = [build_rows(prepared, split[k]).with_columns(pl.lit(k).alias("part")) for k in split_names]
+        parts = [
+            build_rows(prepared, split[k]).with_columns(pl.lit(k).alias("part"))
+            for k in split_names
+        ]
         rows = pl.concat(parts)
         rows.write_parquet(cache)
     part = {k: rows.filter(pl.col("part") == k) for k in split_names}
@@ -339,7 +367,9 @@ def develop(root: Path, repo: Path) -> dict[str, Any]:
         for h in HORIZONS_S:
             x, y, users = _parts(part["train"], task, h)
             compared = _compare(x, y, users)
-            use_trees = compared["trees"] - compared["line"] > MIN_GAIN  # decided on training people
+            use_trees = (
+                compared["trees"] - compared["line"] > MIN_GAIN
+            )  # decided on training people
             xv, yv, _ = _parts(part["validation"], task, h)
             xt, yt, ut = _parts(part["test"], task, h)
             if use_trees:
@@ -386,7 +416,7 @@ split_names = ("train", "validation", "test")
 
 
 def _write_cases(repo: Path, settings: dict[str, Any]) -> None:
-    """Made-up paths that only check that the browser computes the same numbers (no result uses them)."""
+    """Made-up paths that check that the browser computes the same (no result uses them)."""
     rng = np.random.default_rng(SEED)
     cases = []
     for k in range(12):
@@ -424,7 +454,8 @@ def main(argv: list[str] | None = None) -> int:
                 f"{task:7s}{h:>3s}s n={r['moments']:7d} base={r['base_rate']:.3f} "
                 f"AP={ap['estimate']:.3f} [{ap['low']:.3f},{ap['high']:.3f}] "
                 f"simple={r['average_precision_simple_rule']:.3f} AUC={r['roc_auc']:.3f} "
-                f"{r.get('model', '')[:4]} skill={r['brier_skill']['estimate']:.3f} low={r['brier_skill']['low']:.3f} "
+                f"{r.get('model', '')[:4]} skill={r['brier_skill']['estimate']:.3f} "
+                f"low={r['brier_skill']['low']:.3f} "
                 f"ECE={r['calibration_error']:.3f} cv={cv}"
             )
     return 0

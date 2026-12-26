@@ -19,7 +19,7 @@ const WIDTHS = args.widths ? args.widths.split(",").map(Number) : [360, 768, 102
 const LANGS = args.langs ? args.langs.split(",") : ["en", "kn"];
 const PUBLIC = ["/", "/login", "/signup", "/reset", "/404"];
 const ONLY = args.pages ? args.pages.split(",") : null;
-const SIGNED_IN = ["/app", "/conversation", "/session", "/contacts", "/activity", "/nearby", "/settings", "/research", "/help"];
+const SIGNED_IN = ["/app", "/session", "/insights", "/assistant", "/contacts", "/activity", "/nearby", "/settings", "/research", "/help"];
 
 const profile = mkdtempSync(join(tmpdir(), "vigilia-overlap-"));
 const chrome = spawn(args.chrome ?? defaultChrome(),["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });

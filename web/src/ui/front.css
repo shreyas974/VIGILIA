@@ -39,7 +39,8 @@ html[lang="kn"] .chapter :is(h1, h2) { letter-spacing: 0; line-height: 1.3; }
 .chapter-facts dt { color: #c3cedb; }
 .chapter-facts dd { margin: 0; color: #f5f7fa; }
 
-.front-rest { position: relative; z-index: 2; background: var(--bg); padding: 96px max(24px, calc(50vw - 640px)) 40px; display: grid; gap: 96px; }
+.front-rest { position: relative; z-index: 2; background: var(--bg); padding: 96px max(24px, calc(50vw - 640px)) 40px; display: grid; gap: 96px; grid-template-columns: minmax(0, 1fr); }
+.front-rest > * { min-width: 0; }
 .front-rest section { scroll-margin-top: 96px; }
 .front-rest h2 { margin: 0 0 24px; font-size: clamp(1.75rem, 2.6vw, 2.25rem); font-weight: 500; letter-spacing: -0.02em; }
 .front-rest .sub { max-width: 64ch; margin: -8px 0 24px; }
