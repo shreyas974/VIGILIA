@@ -11,9 +11,9 @@ import { PETS } from "./pet-assets.js";
 import { loadPicture } from "./pictures.js";
 import { createLit } from "./shade.js";
 
-/** How each animal looks: colours of the eye (outer, inner), pupil in degrees, slit 0–1, longest hair in metres. */
+/** How each animal looks: colours of the eye (outer, inner), pupil in degrees by day and by night, slit 0–1, longest hair in metres. */
 export const LOOKS = Object.freeze({
-  dog: { iris: [[0.032, 0.014, 0.007], [0.115, 0.050, 0.018]], pupil: 26, slit: 0, long: 0.02, grain: 15, pace: 1.25 },
+  dog: { iris: [[0.022, 0.010, 0.005], [0.078, 0.035, 0.014]], pupil: [27, 43], slit: 0, long: 0.02, grain: 15, pace: 1.25, coats: ["fawn", "black", "cream"] },
 });
 
 /** clip: the movement · then: what follows a movement that plays once · look: how much it looks at you · the rest is the face, 0 to 1 */
@@ -51,7 +51,7 @@ const angle = (x) => Math.atan2(Math.sin(x), Math.cos(x));
  * @param ground (x, z) → height of the ground, so that the paws stand on it
  */
 export async function createPet(kind, { street, light, ground = () => 0, shells = 12, direct = false, haze = 5, large = false, shadow = 768, coat = null, collar = null }) {
-  const files = PETS[kind], names = Object.keys(files.pictures).filter((n) => n !== "detail"), own = coat && names.includes(coat) ? coat : names[0];
+  const files = PETS[kind], names = LOOKS[kind].coats, own = names.includes(coat) ? coat : names[0];
   const [gltf, colour, detail] = await Promise.all([
     fetchFile(files.model).then(readModel),
     loadPicture(files.pictures[own], { large, colour: true, sharp: 4 }),
@@ -298,6 +298,9 @@ export async function createPet(kind, { street, light, ground = () => 0, shells 
     now.lamp += (light1 - now.lamp) * soften(dt, 6);
     const flicker = 0.96 + 0.04 * Math.sin(clock * 3.1);
     pelt.lamp.value = now.lamp * flicker;
+    // wide in the dark, wider still when somebody strokes it
+    const dark = Math.min(1, Math.max(0, (6 - light.altitude) / 12)), fond = state === "petted" ? 3 : 0;
+    pelt.pupil.value += (look.pupil[0] + (look.pupil[1] - look.pupil[0]) * dark + fond - pelt.pupil.value) * soften(dt, 2.5);
     if (lamp) lamp.localToWorld(lamp.getVertexPosition(0, flameAt));
     slots.uGlowAt.value.copy(flameAt);
     slots.uGlowTint.value.set(3.2, 1.75, 0.62).multiplyScalar(0.42 * now.lamp * flicker);

@@ -6,8 +6,8 @@ export const STREET = Object.freeze({
   lamps: [[1.83,5,7.58],[1.83,18.5,7.58],[1.83,32,7.58],[1.83,45.5,7.58],[1.83,59,7.58]],
   sun: [-0.52,-0.46,0.6],
   pictures: {
-    "asphalt-color": [{"url":"/3d/asphalt-color.32bd01b7.webp","bytes":190948},{"url":"/3d/asphalt-color-half.cf7d10c8.webp","bytes":61544}],
-    "asphalt-detail": [{"url":"/3d/asphalt-detail.1f08b876.webp","bytes":398428},{"url":"/3d/asphalt-detail-half.8ae13d4b.webp","bytes":89774}],
+    "asphalt-color": [{"url":"/3d/asphalt-color.f47816f4.webp","bytes":162916},{"url":"/3d/asphalt-color-half.6fa69676.webp","bytes":50792}],
+    "asphalt-detail": [{"url":"/3d/asphalt-detail.81e6506e.webp","bytes":399176},{"url":"/3d/asphalt-detail-half.b7a6d667.webp","bytes":88414}],
     "bark-color": [{"url":"/3d/bark-color.2c6d626e.webp","bytes":24950},{"url":"/3d/bark-color-half.01584cdb.webp","bytes":10312}],
     "bark-detail": [{"url":"/3d/bark-detail.d597b790.webp","bytes":112454},{"url":"/3d/bark-detail-half.705e421e.webp","bytes":27604}],
     "cloth-color": [{"url":"/3d/cloth-color.ad83b444.webp","bytes":8240},{"url":"/3d/cloth-color-half.8f607455.webp","bytes":2214}],

@@ -16,13 +16,13 @@ export const LAMP_AT = Object.freeze(STREET.lamps.map((l) => l[1]));
 // By the height of the sun: the sky at the horizon, just above it, in the middle and overhead; the sun;
 // how bright the street lamps and the windows are; how long the camera lets light in.
 const HOURS = [
-  [-18, [0.105, 0.08, 0.078], [0.07, 0.07, 0.1], [0.028, 0.046, 0.095], [0.01, 0.02, 0.052], [0, 0, 0], 1, 1, 1.5],
-  [-8, [0.15, 0.1, 0.092], [0.1, 0.088, 0.12], [0.042, 0.064, 0.128], [0.014, 0.028, 0.072], [0, 0, 0], 1, 1, 1.42],
-  [-3.5, [0.42, 0.26, 0.2], [0.3, 0.24, 0.27], [0.1, 0.15, 0.28], [0.035, 0.07, 0.17], [0, 0, 0], 1, 0.95, 1.12],
+  [-18, [0.105, 0.08, 0.078], [0.07, 0.07, 0.1], [0.028, 0.046, 0.095], [0.01, 0.02, 0.052], [0, 0, 0], 1, 1, 1.32],
+  [-8, [0.15, 0.1, 0.092], [0.1, 0.088, 0.12], [0.042, 0.064, 0.128], [0.014, 0.028, 0.072], [0, 0, 0], 1, 1, 1.28],
+  [-3.5, [0.42, 0.26, 0.2], [0.3, 0.24, 0.27], [0.1, 0.15, 0.28], [0.035, 0.07, 0.17], [0, 0, 0], 1, 0.95, 1.08],
   [0.5, [0.95, 0.55, 0.32], [0.62, 0.47, 0.42], [0.28, 0.34, 0.46], [0.1, 0.18, 0.34], [1.5, 0.68, 0.26], 0.6, 0.7, 0.86],
   [7, [1.0, 0.8, 0.58], [0.74, 0.69, 0.66], [0.42, 0.52, 0.68], [0.18, 0.3, 0.54], [3.1, 2.1, 1.15], 0, 0.3, 0.62],
-  [24, [0.88, 0.88, 0.88], [0.7, 0.78, 0.88], [0.46, 0.6, 0.82], [0.24, 0.38, 0.68], [4.1, 3.5, 2.75], 0, 0.16, 0.5],
-  [60, [0.85, 0.88, 0.92], [0.66, 0.77, 0.9], [0.42, 0.58, 0.84], [0.2, 0.34, 0.66], [4.5, 4.1, 3.5], 0, 0.14, 0.46],
+  [24, [0.88, 0.88, 0.88], [0.7, 0.78, 0.88], [0.46, 0.6, 0.82], [0.24, 0.38, 0.68], [4.1, 3.5, 2.75], 0, 0.16, 0.54],
+  [60, [0.85, 0.88, 0.92], [0.66, 0.77, 0.9], [0.42, 0.58, 0.84], [0.2, 0.34, 0.66], [4.5, 4.1, 3.5], 0, 0.14, 0.51],
 ];
 const LAMP_COLOUR = [1.1, 0.836, 0.528];
 
@@ -65,7 +65,10 @@ export function createLight() {
     const [s0, s1, s2, s3] = u.uSky.value;
     u.uSkyHigh.value.set(0, 0, 0).addScaledVector(s1, 0.24).addScaledVector(s2, 0.44).addScaledVector(s3, 0.32);
     u.uSkyLow.value.set(0, 0, 0).addScaledVector(s0, 0.36).addScaledVector(s1, 0.34).addScaledVector(s2, 0.25).addScaledVector(s3, 0.05);
-    const dark = Math.max(0, Math.min(1, (-altitude - 3) / 6)); // at night the houses across the road give more light than the sky
+    // by day sunlit walls and ground light the shade as well, at night the lit houses across the road do
+    const day = 1 + 0.4 * Math.max(0, Math.min(1, altitude / 12)) * (1 - 0.7 * grey), dark = Math.max(0, Math.min(1, (-altitude - 3) / 6));
+    u.uSkyHigh.value.multiplyScalar(day);
+    u.uSkyLow.value.multiplyScalar(day);
     u.uSkyLow.value.lerp(new Vector3(0.062, 0.052, 0.046), dark * 0.6);
     mix(5, u.uSunTint.value).multiplyScalar(1 - 0.93 * grey);
     power = one(6) > 0 ? one(6) : rain > 2 && altitude < 12 ? 0.6 : 0;

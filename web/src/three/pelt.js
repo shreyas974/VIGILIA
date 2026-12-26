@@ -317,7 +317,7 @@ function strandPicture() {
 /**
  * The materials of one pet.
  * @param light the light of the street · slots its shared pictures · lit the light at the pet (shade.js)
- * @param look { iris: [outer, inner], pupil degrees, slit 0–1, long metres, grain } · shells how many layers of hair
+ * @param look { iris: [outer, inner], pupil degrees [by day, by night], slit 0–1, long metres, grain } · shells how many layers of hair
  */
 export function createPelt({ light, slots, lit, look, shells = 12, direct = false, haze = 5 }) {
   const made = [];
@@ -333,7 +333,7 @@ export function createPelt({ light, slots, lit, look, shells = 12, direct = fals
   const part = (tint, rough, metal, glint, defines) => make(PART, { USE_COLOUR: 1, ...defines }, { uTint: { value: new Vector3(...tint) }, uRough: { value: rough }, uMetal: { value: metal }, uGlint: { value: glint } }, { side: DoubleSide });
   const materials = {
     Coat: make(SKIN, { USE_COLOUR: 1, FURRY: 1, ...(shells ? { COVERED: 1 } : {}) }, { uCoat: coat, uDetail: detail, uStrand: { value: strandPicture() } }),
-    Eye: make(EYE, {}, { uIris: { value: look.iris.map((c) => new Vector3(...c)) }, uPupil: { value: look.pupil ?? 15 }, uSlit: { value: look.slit ?? 0 } }),
+    Eye: make(EYE, {}, { uIris: { value: look.iris.map((c) => new Vector3(...c)) }, uPupil: { value: look.pupil[1] }, uSlit: { value: look.slit ?? 0 } }),
     Bits: part([1, 1, 1], 0.32, 0, 0.9, { MOUTH: 1 }),
     Collar: make(PART, { WOVEN: 1 }, { uTint: collar, uRough: { value: 0.7 }, uMetal: { value: 0 }, uGlint: { value: 0.35 } }, { side: DoubleSide }),
     Brass: make(PART, {}, { uTint: { value: new Vector3(0.83, 0.6, 0.27) }, uRough: { value: 0.28 }, uMetal: { value: 1 }, uGlint: { value: 1 } }),

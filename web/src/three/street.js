@@ -286,7 +286,7 @@ float soft(vec2 p) {
 }
 void main() {
   vec3 d = normalize(vWay);
-  vec3 c = skyAt(d);
+  vec3 c = skyAt(d) * mix(0.08, 1.0, smoothstep(-0.03, -0.005, d.y)); // seen through a joint between two stones: earth, not sky
 #ifndef PLAIN
   if (d.y > 0.01) {
     vec2 p = d.xz / (d.y + 0.12) * 1.5 + uWind * uTime * 0.006 * (0.4 + uBreeze);

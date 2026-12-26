@@ -36,6 +36,9 @@ function write(name, ending, bytes) {
   return { url: `/3d/${file}`, bytes: bytes.length };
 }
 
+/** The bones that are moved and not only turned. */
+const MOVING = new Set(["hips", "tongue"]);
+
 /** The mixer keeps a bone at rest when a clip has no channel for it, so channels at rest can go. */
 function dropStillChannels(root) {
   for (const animation of root.listAnimations()) {
@@ -44,7 +47,7 @@ function dropStillChannels(root) {
       const values = channel.getSampler().getOutput().getArray();
       const rest = path === "rotation" ? node.getRotation() : path === "scale" ? node.getScale() : node.getTranslation();
       const still = values.every((v, i) => Math.abs(v - rest[i % rest.length]) < 6e-4);
-      if (path !== "scale" && path !== "weights" && !still && (path === "rotation" || node.getName() === "hips")) continue;
+      if (path !== "scale" && path !== "weights" && !still && (path === "rotation" || MOVING.has(node.getName()))) continue;
       channel.getSampler().dispose();
       channel.dispose();
     }

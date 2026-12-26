@@ -164,7 +164,7 @@ def save(name, color, height_m, size_m, rough, ao=None, metal=0.0, strength=1.0)
 
 
 def asphalt():
-    """Two metres of old bitumen road: worn stones of 4 to 12 mm in dark binder, with fine cracks."""
+    """Two metres of old, dry bitumen road: worn stones of 4 to 12 mm in grey binder, pale dust, fine cracks."""
     r = rng_of("asphalt")
     f1, f2, who, count = cells(r, 42_000)
     f1b, _, whob, countb = cells(r, 160_000)
@@ -177,19 +177,19 @@ def asphalt():
     height = np.minimum(stone * 2.6e-3, 1.7e-3) + grit * 0.45e-3 + noise(r, 9) * 0.5e-3
     tone = r.normal(0, 1, count)[who]
     warm = r.random(count)[who]
-    rock = np.exp(np.log(0.105) + 0.34 * tone)[..., None] * mix(
+    rock = np.exp(np.log(0.168) + 0.30 * tone)[..., None] * mix(
         np.array([0.98, 1.0, 1.03]), np.array([1.12, 1.0, 0.84]), warm
     )
-    binder = 0.030 * np.exp(0.25 * noise(r, 60, octaves=3))[..., None] * np.array([1.0, 0.99, 0.97])
+    binder = 0.066 * np.exp(0.25 * noise(r, 60, octaves=3))[..., None] * np.array([1.0, 0.99, 0.97])
     shown = smooth(stone, 0.18, 0.55) * (0.45 + 0.55 * wear)
     color = mix(binder, rock, shown)
-    dust = smooth(cloud(r, 1.2), -0.5, 3.0) * (1 - shown) * 0.35
-    color = mix(color, np.array([0.115, 0.10, 0.082]), dust)
+    dust = (0.14 + 0.62 * smooth(cloud(r, 1.2), -0.5, 3.0)) * (1 - 0.6 * shown)
+    color = mix(color, np.array([0.205, 0.180, 0.150]), dust)
     line = np.abs(noise(r, 3.2, octaves=4, gain=0.55))
     crack = (1 - smooth(line, 0.006, 0.022)) * smooth(noise(r, 1.6), 0.55, 1.25)
     height -= crack * 3e-3
-    color = mix(color, np.array([0.012, 0.012, 0.012]), crack * 0.85)
-    rough = np.clip(0.93 - 0.22 * shown * wear + 0.03 * noise(r, 90), 0.55, 1)
+    color = mix(color, np.array([0.022, 0.021, 0.020]), crack * 0.85)
+    rough = np.clip(0.97 - 0.14 * shown * wear + 0.03 * noise(r, 90), 0.55, 1)
     save("asphalt", color, height, 2.0, rough, occlusion(height, 9, 1.6e-3) * (1 - 0.5 * crack))
 
 
