@@ -5,8 +5,8 @@ export const ASSETS = Object.freeze({
     "bytes": 280162
   },
   "dashboard": {
-    "url": "/3d/dashboard.e1d4486d.glb.gz",
-    "bytes": 45762
+    "url": "/3d/dashboard.d2b4fc4e.glb.gz",
+    "bytes": 59437
   },
   "mark": {
     "url": "/3d/mark.9aac44e3.glb.gz",
@@ -17,8 +17,8 @@ export const ASSETS = Object.freeze({
     "bytes": 24570
   },
   "otter": {
-    "url": "/3d/otter.f0cb0d69.glb.gz",
-    "bytes": 148941
+    "url": "/3d/otter.4a8bf809.glb.gz",
+    "bytes": 149005
   },
   "dog": {
     "url": "/3d/dog.c44fd635.glb.gz",

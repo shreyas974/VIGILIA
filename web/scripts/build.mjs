@@ -7,10 +7,12 @@
 //   vigilia.data.bengaluru). Neither folder is committed;
 // - each page's modulepreload list, and the version of the offline page in sw.js.
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { dirname, join, posix } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { SCENES, graph, later } from "./graph.mjs";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(web, "..");
@@ -34,16 +36,23 @@ for (const name of MODULES) {
 }
 writeFileSync(join(vendor, "VERSION"), `${version}\n`);
 
-// three.js for the 3D glass V (npm "three"; only the browser build and one lighting add-on).
-const threeSrc = join(web, "node_modules", "three");
-if (existsSync(threeSrc)) {
-  const threeOut = join(web, "vendor", "three");
-  mkdirSync(threeOut, { recursive: true });
-  for (const name of ["three.core.js", "three.module.js"]) copyFileSync(join(threeSrc, "build", name), join(threeOut, name));
-  const room = readFileSync(join(threeSrc, "examples", "jsm", "environments", "RoomEnvironment.js"), "utf8").replace(/from ['"]three['"]/g, "from './three.module.js'");
-  writeFileSync(join(threeOut, "RoomEnvironment.js"), room);
-  writeFileSync(join(threeOut, "VERSION"), `${JSON.parse(readFileSync(join(threeSrc, "package.json"), "utf8")).version}\n`);
-} else console.log("three.js is not installed (npm install in web/): the V stays a flat illustration");
+// three.js for the harbour and the companion: only the parts in scripts/three-entry.js, in one small file.
+const threeOut = join(web, "vendor", "three");
+rmSync(threeOut, { recursive: true, force: true }); // written only by this script
+mkdirSync(threeOut, { recursive: true });
+const three = await build({
+  entryPoints: [join(web, "scripts", "three-entry.js")],
+  outfile: join(threeOut, "three.js"),
+  bundle: true,
+  minify: true,
+  format: "esm",
+  target: ["chrome110", "safari16.4", "firefox115"],
+  legalComments: "linked",
+  metafile: true,
+});
+const threeVersion = JSON.parse(readFileSync(join(web, "node_modules", "three", "package.json"), "utf8")).version;
+writeFileSync(join(threeOut, "VERSION"), `${threeVersion}\n`);
+console.log(`three.js ${threeVersion}: ${Math.round(Object.values(three.metafile.outputs).find((o) => o.entryPoint).bytes / 1024)} KB`);
 
 // Leaflet for the street maps (npm "leaflet"; the ES module build and its stylesheet). The map
 // images themselves come from OpenStreetMap's tile servers.
@@ -70,36 +79,17 @@ copyFileSync(join(repo, "docs", "models", "engine_v1.json"), join(models, "engin
 console.log(`vendored Firebase ${version}; models copied: ${MODELS.length - missing.length}/${MODELS.length} (+ engine settings)`);
 if (missing.length) console.log(`missing (the app runs without them, with those features off): ${missing.join(", ")}`);
 
-// Module preloads: each page lists every module its script imports (and the 3D V it loads at once,
-// where it has one), so the browser fetches them all in one round instead of discovering them one
-// import at a time. Written into each page between the modulepreload markers.
-const STATIC_IMPORT = /(?:^|[\s;}])(?:import|export)\b[^;"'`]*?\bfrom\s*["']([^"']+)["']|(?:^|[\s;])import\s*["']([^"']+)["']/g;
-const DYNAMIC_IMPORT = /\bimport\(\s*["']([^"']+)["']\s*\)/g;
-const EAGER = new Set(["/src/three/vglass.js", "/src/firebase.js"]); // dynamic imports worth fetching early
-const resolveUrl = (from, spec) => (spec.startsWith("/") ? spec : posix.normalize(posix.join(posix.dirname(from), spec)));
-function graph(entry, seen = new Set()) {
-  if (seen.has(entry)) return seen;
-  const file = join(web, entry);
-  if (!existsSync(file)) return seen;
-  seen.add(entry);
-  const code = readFileSync(file, "utf8");
-  for (const m of code.matchAll(STATIC_IMPORT)) {
-    const spec = m[1] ?? m[2];
-    if (spec.startsWith(".") || spec.startsWith("/")) graph(resolveUrl(entry, spec), seen);
-  }
-  return seen;
-}
+// Module preloads: each page lists every module its script imports, so the browser fetches them all in
+// one round. Written into each page between the modulepreload markers.
+const EAGER = new Set(["/src/firebase.js"]); // dynamic imports worth fetching early
 let preloaded = 0;
 for (const page of readdirSync(web).filter((name) => name.endsWith(".html"))) {
   const path = join(web, page);
   const html = readFileSync(path, "utf8");
   const entry = html.match(/<script type="module" src="([^"]+)"><\/script>/)?.[1];
   if (!entry) continue;
-  const modules = graph(entry);
-  for (const m of readFileSync(join(web, entry), "utf8").matchAll(DYNAMIC_IMPORT)) {
-    const target = resolveUrl(entry, m[1]);
-    if (EAGER.has(target)) graph(target, modules);
-  }
+  const modules = graph(web, entry);
+  for (const target of later(web, entry)) if (EAGER.has(target)) graph(web, target, modules);
   modules.delete(entry);
   const block = `<!-- modulepreload: written by web/scripts/build.mjs -->\n${[...modules].sort().map((m) => `<link rel="modulepreload" href="${m}">`).join("\n")}\n<!-- /modulepreload -->`;
   const marked = /<!-- modulepreload: written by web\/scripts\/build\.mjs -->[\s\S]*?<!-- \/modulepreload -->/;
@@ -108,6 +98,10 @@ for (const page of readdirSync(web).filter((name) => name.endsWith(".html"))) {
   preloaded += modules.size;
 }
 console.log(`module preloads: ${preloaded} across the pages`);
+
+// The same for the 3D scenes. Those start after the page is drawn, so ui/scene.js reads this list then.
+const scenes = Object.fromEntries(SCENES.map((name) => [name, [...graph(web, `/src/three/${name}.js`)].sort()]));
+writeFileSync(join(web, "src", "three", "graph.js"), `// Written by scripts/build.mjs: the modules each 3D scene needs, so they load side by side.\nexport const GRAPH = Object.freeze(${JSON.stringify(scenes, null, 2)});\n`);
 
 // The offline page: a new version whenever one of its files changes, so devices fetch it again.
 const offline = createHash("sha256");

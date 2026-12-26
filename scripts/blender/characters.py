@@ -294,14 +294,12 @@ def sculpture(kind: str, jaw: float = 0.0, smile: float = 0.0) -> Shape:
         if kind == "owl":
             s.parts[-2].bone, s.parts[-1].bone = "earL", "earR"
     else:
-        s.ball(
-            (0, -0.015, 1.1),
-            (0.315 if kind != "cat" else 0.325, 0.275, 0.258),
-            coat,
-            bone="head",
-            melt=0.05,
+        # an otter's head is wide and flat on top, with small ears low at the sides
+        top, half, high = {"otter": (1.078, 0.338, 0.226), "cat": (1.1, 0.325, 0.258)}.get(
+            kind, (1.1, 0.315, 0.258)
         )
-        puff = {"otter": 0.15, "rabbit": 0.15, "cat": 0.14, "dog": 0.13}[kind]
+        s.ball((0, -0.015, top), (half, 0.275, high), coat, bone="head", melt=0.05)
+        puff = {"otter": 0.168, "rabbit": 0.15, "cat": 0.14, "dog": 0.13}[kind]
         s.mirrored(
             "ball", (0.165, -0.12, 1.015 + lift), (puff, 0.135, 0.12), coat, bone="head", melt=0.06
         )
@@ -317,7 +315,7 @@ def sculpture(kind: str, jaw: float = 0.0, smile: float = 0.0) -> Shape:
             (0, reach + 0.035, 0.935 - down), (0.092, 0.085, 0.052), coat, bone="head", melt=0.035
         )
         if kind == "otter":
-            s.mirrored("ball", (0.24, 0.0, 1.27), (0.068, 0.04, 0.065), back, melt=0.02, edge=0.01)
+            s.mirrored("ball", (0.29, 0.02, 1.2), (0.05, 0.036, 0.048), back, melt=0.018, edge=0.01)
         elif kind == "dog":
             s.mirrored(
                 "limb",
@@ -362,7 +360,10 @@ def sculpture(kind: str, jaw: float = 0.0, smile: float = 0.0) -> Shape:
         paint_only=True,
         edge=0.004,
     )
-    if kind in ("otter", "rabbit"):
+    if kind == "otter":  # pale cheeks that run into a pale throat
+        s.ball((0, -0.62, 0.955), (0.335, 0.6, 0.152), cream, paint_only=True, edge=0.004)
+        s.ball((0, -0.6, 0.8), (0.2, 0.56, 0.2), cream, paint_only=True, edge=0.004)
+    if kind == "rabbit":
         s.ball((0, -0.62, 0.978), (0.255, 0.56, 0.128), cream, paint_only=True, edge=0.004)
     if kind in ("dog", "cat"):
         s.ball((0, -0.62, 0.975), (0.185, 0.56, 0.135), cream, paint_only=True, edge=0.004)
@@ -585,7 +586,7 @@ def face_bits(kind: str, shape: Shape, m: dict) -> dict:
         add(f"brow{side}", brow)
     if kind not in ("parrot", "owl"):
         size = {
-            "otter": (0.052, 0.03, 0.034),
+            "otter": (0.064, 0.032, 0.036),
             "dog": (0.05, 0.034, 0.036),
             "cat": (0.028, 0.02, 0.019),
             "rabbit": (0.027, 0.02, 0.018),

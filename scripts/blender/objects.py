@@ -389,6 +389,83 @@ def vane(m):
     return [join("Vane", [mast]), join("Vane_Metal", [collar]), a, c]
 
 
+def signal(m):
+    """Is now a good time to walk: three lamps on a mast. Each has its own shape as well as its colour."""
+
+    def plate(name, w, h, z, depth, y, mat, r=0.09):
+        ring = []
+        for cx, cz, start in (
+            (w / 2 - r, h / 2 - r, 0),
+            (r - w / 2, h / 2 - r, 90),
+            (r - w / 2, r - h / 2, 180),
+            (w / 2 - r, r - h / 2, 270),
+        ):
+            for step in range(5):
+                a = math.radians(start + step * 22.5)
+                ring.append((cx + r * math.cos(a), cz + r * math.sin(a)))
+        o = outline(name, ring[::-1], depth, mat, 0.012)
+        o.location = (0, y, z)
+        return o
+
+    def regular(sides, radius, turn=0.0):
+        return [
+            (
+                radius * math.sin(turn + k * 2 * math.pi / sides),
+                radius * math.cos(turn + k * 2 * math.pi / sides),
+            )
+            for k in range(sides)
+        ]
+
+    mast = tube("Mast", [(0, 0.1, -0.15), (0, 0.1, 3.3)], [0.085, 0.07], 10, m["wood"])
+    paint(mast, vary("teak", 0.3, 4, 3))
+    back = plate("Back", 0.66, 2.02, 2.32, 0.06, 0.03, m["paint"])
+    front = plate("Front", 0.56, 1.92, 2.32, 0.05, -0.02, m["paint"])
+    paint(back, vary("evergreen", 0.18, 2, 3))
+    paint(front, vary("limewash", 0.12, 3, 3))
+    parts, metal = [mast, back, front], []
+    for side in (-1, 1):
+        roof = box(
+            "Roof",
+            (0.5, 0.36, 0.045),
+            (side * 0.2, -0.02, 3.42),
+            m["paint"],
+            bevel=0.014,
+            rotation=(0, side * math.radians(30), 0),
+        )
+        paint(roof, vary("tile", 0.25, side, 4))
+        stay = tube("Stay", [(0, 0.1, 1.25), (side * 0.52, 0.34, -0.1)], 0.022, 6, m["wood"])
+        paint(stay, "teak_dark")
+        parts += [roof, stay]
+    for k in range(6):
+        a = k * math.pi / 3
+        stone = box(
+            "Stone",
+            (0.26, 0.22, 0.16),
+            (math.cos(a) * 0.2, 0.1 + math.sin(a) * 0.2, 0.04),
+            m["matte"],
+            bevel=0.05,
+            rotation=(0, 0, a),
+        )
+        paint(stone, vary("#b9ab92", 0.35, k))
+        parts.append(stone)
+    lamps = []
+    for name, z, shape in (
+        ("Signal_Wait", 2.92, regular(8, 0.19, math.pi / 8)),  # an octagon, as on a stop sign
+        ("Signal_Care", 2.29, regular(3, 0.21)),  # a triangle, as on a warning sign
+        ("Signal_Fine", 1.72, regular(20, 0.17)),  # a circle
+    ):
+        bezel = outline("Bezel", [(x * 1.22, y * 1.22) for x, y in shape], 0.05, m["metal"], 0.01)
+        bezel.location = (0, -0.055, z)
+        paint(bezel, "brass")
+        metal.append(bezel)
+        lamp = outline(name, shape, 0.1, m["glow"], 0.03, 3)
+        lamp.location = (0, -0.1, z)
+        paint(lamp, (1, 1, 1))
+        lamps.append(join(name, [lamp]))
+    bake_shade(parts, strength=0.7, distance=0.6)
+    return [join("Signal", parts), join("Signal_Metal", metal), *lamps]
+
+
 def weather(m):
     """Weather, in the same soft shapes: sun, moon, cloud, drop, bolt and mist."""
     out = []
@@ -550,6 +627,7 @@ def build_dashboard():
         "Compass": compass(m),
         "Lantern": lantern(m),
         "Vane": vane(m),
+        "Signal": signal(m),
         "Weather": weather(m),
     }
 
