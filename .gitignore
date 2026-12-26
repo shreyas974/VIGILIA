@@ -69,4 +69,6 @@ output/
 
 # Full-size exports and test renders of the 3D models (the served ones are web/3d/*.glb.gz)
 assets/exports/
+# pictures the street's scripts make again (about 150 MB); the small ones the site uses are in web/3d
+assets/textures/
 *.blend1

@@ -16,9 +16,9 @@ async function unpack(buffer) {
   return new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 
-async function download(name, onBytes) {
-  const response = await fetch(ASSETS[name].url);
-  if (!response.ok) throw new Error(`${name}: ${response.status}`);
+async function download(file, onBytes) {
+  const response = await fetch(file.url);
+  if (!response.ok) throw new Error(`${file.url}: ${response.status}`);
   if (!onBytes || !response.body) return unpack(await response.arrayBuffer());
   const parts = [];
   const reader = response.body.getReader();
@@ -29,23 +29,27 @@ async function download(name, onBytes) {
   return unpack(await new Blob(parts).arrayBuffer());
 }
 
-function fetchModel(name, onBytes) {
-  if (files.has(name)) onBytes?.(ASSETS[name].bytes);
+/** The unpacked bytes of one file { url, bytes }; every file is fetched once. */
+export function fetchFile(file, onBytes) {
+  if (files.has(file.url)) onBytes?.(file.bytes);
   else {
-    const file = download(name, onBytes);
-    file.catch(() => files.delete(name)); // a failed download may be tried again
-    files.set(name, file);
+    const loading = download(file, onBytes);
+    loading.catch(() => files.delete(file.url)); // a failed download may be tried again
+    files.set(file.url, loading);
   }
-  return files.get(name);
+  return files.get(file.url);
 }
 
+/** A fresh glTF from unpacked bytes. */
+export const readModel = (bytes) => loader.parseAsync(bytes, "");
+
 /** A fresh glTF of one model from the list in assets.js. */
-export const loadModel = async (name) => loader.parseAsync(await fetchModel(name), "");
+export const loadModel = async (name) => readModel(await fetchFile(ASSETS[name]));
 
 /** Fetches several models side by side, with one progress value from 0 to 1. */
 export function fetchModels(names, onProgress) {
   const total = names.reduce((sum, name) => sum + ASSETS[name].bytes, 0);
   let have = 0;
   const bytes = (count) => onProgress?.(Math.min(1, (have += count) / total));
-  return Promise.all(names.map((name) => fetchModel(name, bytes)));
+  return Promise.all(names.map((name) => fetchFile(ASSETS[name], bytes)));
 }

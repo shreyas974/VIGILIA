@@ -5,7 +5,8 @@ export {
   DirectionalLight, DoubleSide, DynamicDrawUsage, Euler, FogExp2, Group, HalfFloatType, HemisphereLight,
   InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, LinearFilter, LinearMipmapLinearFilter,
   LoopOnce, LoopRepeat, Matrix3, Matrix4, Mesh, MeshBasicMaterial, NeutralToneMapping, OneFactor,
-  OneMinusSrcColorFactor, OrthographicCamera,
+  OneMinusSrcColorFactor, OrthographicCamera, CubeCamera, WebGLCubeRenderTarget, PlaneGeometry, NoBlending, FrontSide,
+  SRGBColorSpace, NoColorSpace, Texture,
   PCFShadowMap, PerspectiveCamera, Plane, Quaternion, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry,
   UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from "three";

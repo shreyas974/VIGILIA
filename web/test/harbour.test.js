@@ -13,6 +13,7 @@ import { ASSETS } from "../src/three/assets.js";
 import { GRAPH } from "../src/three/graph.js";
 import { GATES, COMMAND, PLACES, STATIONS, VIEWS, closeUps } from "../src/three/places.js";
 import { SETTINGS, createGovernor, firstLevel, isSoftware } from "../src/three/quality.js";
+import { STREET } from "../src/three/street-assets.js";
 import { arrange } from "../src/ui/spots.js";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -127,8 +128,9 @@ test("each level asks for no less than the one below it", () => {
 
 test("the build's lists are current: scene modules, models and the parts of three.js", () => {
   for (const name of SCENES) assert.deepEqual(GRAPH[name], [...graph(web, `/src/three/${name}.js`)].sort(), `${name}: run npm run build`);
-  for (const [name, { url }] of Object.entries(ASSETS)) assert.ok(existsSync(join(web, url)), `${name}: run npm run assets`);
-  assert.equal(readdirSync(join(web, "3d")).length, Object.keys(ASSETS).length, "an old model was left behind");
+  const listed = [...Object.values(ASSETS), STREET.mesh, STREET.way, ...Object.values(STREET.pictures).flat()].map(({ url }) => url);
+  for (const url of listed) assert.ok(existsSync(join(web, url)), `${url}: run npm run assets`);
+  assert.deepEqual(readdirSync(join(web, "3d")).filter((name) => !listed.includes(`/3d/${name}`)), [], "an old file was left behind");
   const wanted = new Set();
   for (const file of readdirSync(join(web, "src/three"))) for (const [, names] of read(`src/three/${file}`).matchAll(/import \{([^}]*)\} from "\/vendor\/three\/three\.js"/g)) for (const n of names.split(",")) if (n.trim()) wanted.add(n.trim().split(/\s+as\s+/)[0]);
   const entry = read("scripts/three-entry.js"), given = new Set([...entry.matchAll(/export \{([^}]*)\}/g)].flatMap(([, names]) => names.split(",").map((n) => n.trim().split(/\s+as\s+/).pop()).filter(Boolean)));
