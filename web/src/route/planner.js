@@ -65,12 +65,13 @@ function shape(map, e, fn) {
   fn(la, lo, node[2 * to[e]], node[2 * to[e] + 1]);
 }
 
-/** The closest place on any way: { e, share, metres, at: [lat, lon] in steps }, or null. */
-function closest(map, [lat, lon]) {
+/** The closest place on any way that `keep(e)` allows: { e, metres, at: [lat, lon] in steps, along }, or null. */
+function closest(map, [lat, lon], keep = null) {
   const y = (lat - map.south) / map.step, x = (lon - map.west) / map.step;
   const reachY = FAR_FROM_A_WAY_M / map.my, reachX = FAR_FROM_A_WAY_M / map.mx;
   let best = null, least = FAR_FROM_A_WAY_M;
   for (let e = 0; e < map.from.length; e += 1) {
+    if (keep && !keep(e)) continue;
     const a = 2 * map.from[e], b = 2 * map.to[e], { node } = map;
     const slack = map.length[e];
     if (Math.min(Math.abs(node[a] - y), Math.abs(node[b] - y)) > reachY + slack / map.my) continue;
@@ -89,6 +90,19 @@ function closest(map, [lat, lon]) {
     });
   }
   return best;
+}
+
+const LIT = ["unknown", "yes", "no"];
+const ON_IT_M = 15;
+/**
+ * What the map says about lighting where somebody stands: { lit: "yes" | "no" | "unknown", toLitM }, with
+ * the metres to the nearest way mapped as lit (null: none within 400 m), or null when they are on no way.
+ */
+export function lightingAt(map, lat, lon) {
+  const here = closest(map, [lat, lon]);
+  if (!here || here.metres > ON_IT_M) return null;
+  const lit = LIT[map.kind[here.e] >> 3];
+  return { lit, toLitM: lit === "no" ? closest(map, [lat, lon], (e) => map.kind[e] >> 3 === 1)?.metres ?? null : null };
 }
 
 /** A small binary heap of numbers with a priority. */
@@ -201,7 +215,7 @@ function route(map, a, b, came, last) {
     const metres = Math.abs(from - to), name = map.classes[map.kind[e] & 7];
     lengthM += metres;
     kinds[name] = (kinds[name] ?? 0) + metres;
-    lit[["unknown", "yes", "no"][map.kind[e] >> 3]] += metres;
+    lit[LIT[map.kind[e] >> 3]] += metres;
     for (const [y, x] of part(map, e, from, to)) {
       const p = [map.south + y * map.step, map.west + x * map.step], before = points.at(-1);
       if (!before || before[0] !== p[0] || before[1] !== p[1]) points.push(p);

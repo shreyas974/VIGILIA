@@ -11,7 +11,7 @@ import { recogniser } from "../src/assistant/requests.js";
 const list = JSON.parse(readFileSync(new URL("../src/assistant/requests.json", import.meta.url), "utf8"));
 const recognise = recogniser(list);
 const EMPTY = { journey: null, contacts: { accepted: 1, pending: 0 }, micState: null, locationState: null, online: true };
-const WALK = { timeS: 300, concern: { state: "routine", signs: [], sensors: { sound: true, location: false }, reliability: "limited" }, asked: false, step: 0, sensors: { sound: true, location: true, motion: false }, lastCheck: null, sharing: false };
+const WALK = { timeS: 300, concern: { state: "routine", signs: [], sensors: { sound: true, location: false }, reliability: "limited", trend: { is: "steady", why: null }, confidence: { level: "medium", why: [{ what: "missing", sensor: "location" }] } }, asked: false, requested: false, sensors: { sound: true, location: true, motion: false }, lastCheck: null, sharing: false };
 
 test("the example sentences are recognised as in the voice service", () => {
   assert.ok(list.examples.length > 20);
@@ -38,7 +38,7 @@ test("an answer never says that something was done, and nothing is sent without 
 
 test("without a journey it says so, and with one it names the level and the sensors that are missing", () => {
   assert.match(answerTo("status", EMPTY).text, /No journey/);
-  assert.match(answerTo("status", { ...EMPTY, journey: WALK }).text, /Routine.*Limited/);
+  assert.match(answerTo("status", { ...EMPTY, journey: WALK }).text, /Routine.*Confidence: medium. There is no position/);
   assert.match(answerTo("location", { ...EMPTY, journey: WALK }).text, /no steady position/);
   assert.match(factsFor(EMPTY), /not on a journey/);
 });

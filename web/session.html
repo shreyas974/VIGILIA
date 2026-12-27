@@ -18,6 +18,7 @@
 <script src="/src/ui/transitions.js"></script>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/area-search.js">
+<link rel="modulepreload" href="/src/assistant/client.js">
 <link rel="modulepreload" href="/src/assistant/state.js">
 <link rel="modulepreload" href="/src/backend.js">
 <link rel="modulepreload" href="/src/connection.js">
@@ -27,7 +28,7 @@
 <link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
-<link rel="modulepreload" href="/src/forecast/concern.js">
+<link rel="modulepreload" href="/src/forecast/concern-v2.js">
 <link rel="modulepreload" href="/src/forecast/movement.js">
 <link rel="modulepreload" href="/src/forecast/pace.js">
 <link rel="modulepreload" href="/src/forecast/short.js">
@@ -37,12 +38,14 @@
 <link rel="modulepreload" href="/src/log.js">
 <link rel="modulepreload" href="/src/nearby.js">
 <link rel="modulepreload" href="/src/route/planner.js">
+<link rel="modulepreload" href="/src/session/check-answers.js">
 <link rel="modulepreload" href="/src/session/check-in-plan.js">
 <link rel="modulepreload" href="/src/session/collect.js">
 <link rel="modulepreload" href="/src/session/controller.js">
+<link rel="modulepreload" href="/src/session/decision.js">
 <link rel="modulepreload" href="/src/session/help-request.js">
 <link rel="modulepreload" href="/src/session/help-status.js">
-<link rel="modulepreload" href="/src/session/intervention.js">
+<link rel="modulepreload" href="/src/session/hints.js">
 <link rel="modulepreload" href="/src/session/journey-map.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/live.js">
@@ -51,6 +54,7 @@
 <link rel="modulepreload" href="/src/session/route.js">
 <link rel="modulepreload" href="/src/session/sensors.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
+<link rel="modulepreload" href="/src/session/spoken-check.js">
 <link rel="modulepreload" href="/src/session/walk-companion.js">
 <link rel="modulepreload" href="/src/types.js">
 <link rel="modulepreload" href="/src/ui/ambient.js">
@@ -97,6 +101,7 @@
    <label class="field" id="corridor-field">Or follow a saved route<span class="input"><select id="corridor"><option value="">No saved route</option></select></span></label>
    <section class="walk-companion" id="walk-companion-options" translate="no"></section>
    <label class="check"><input type="checkbox" id="listen-on" checked><span><b>Listen for unusual sounds</b><br><span class="small muted">Sound is judged on this device. No audio is recorded or sent.</span></span></label>
+   <label class="check" id="speak-row" hidden><input type="checkbox" id="speak-on"><span><b>Speak check-ins and listen for my answer</b><br><span class="small muted">Only on this computer. Untick it for discreet check-ins: text and vibration only.</span></span></label>
    <label class="check"><input type="checkbox" id="save" checked>Save this journey's record to my account (times, levels and reasons only).</label>
    <label class="check"><input type="checkbox" id="live-consent">I understand: VIGILIA is a student research prototype, its live mode has not been through an ethics review, and it is not an emergency service. In danger, I call 112.</label>
    <p class="error" id="choose-error" role="alert" hidden></p>
@@ -122,6 +127,8 @@
   <div class="session-banner info" id="cap-banner" role="status" hidden><p id="cap-banner-text">This journey will end automatically at 3 hours.</p></div>
   <div class="session-banner info" id="sharing-banner" role="status" hidden><p id="sharing-text">Sharing your live location with accepted contacts during this journey.</p><button type="button" class="sm" id="stop-sharing">Stop sharing</button></div>
 
+  <div class="hint" id="hint" role="status" hidden><p id="hint-text"></p><span class="hint-actions"><button type="button" class="sm" id="hint-map" hidden>Show on the map</button><button type="button" class="sm" id="hint-close">Dismiss</button></span></div>
+
   <div class="journey-grid">
    <section class="journey-map" aria-label="Map">
     <div class="live-map" id="route-map" role="region" aria-label="Street map of your walk"></div>
@@ -143,12 +150,18 @@
      <h2 class="side-title" id="concern-title">Concern level</h2>
      <div aria-live="polite"><p class="concern-level" id="level-name">Insufficient information</p>
      <ul class="concern-why" id="level-why"><li>Waiting for the first readings.</li></ul></div>
-     <p class="small muted" id="reliability"></p>
-     <button type="button" class="link" id="concern-more">Why this level?</button>
+     <dl class="concern-facts">
+      <div><dt>Trend</dt><dd><b id="trend">Unknown</b><span id="trend-why"></span></dd></div>
+      <div><dt>Confidence</dt><dd><b id="confidence">Low</b><span id="confidence-why"></span></dd></div>
+     </dl>
+     <button type="button" class="link" id="concern-more">Why did VIGILIA ask?</button>
     </section>
+    <section aria-labelledby="decision-title"><h2 class="side-title" id="decision-title">What VIGILIA does</h2><ol class="steps-now" id="steps"></ol>
+     <ul class="help-states" id="help-states" hidden></ul>
+     <dl class="explain" id="explain"></dl></section>
+    <section aria-labelledby="recent-title"><h2 class="side-title" id="recent-title">Last ten minutes</h2><ol class="recent" id="recent"></ol></section>
     <section aria-labelledby="next-minute"><h2 class="side-title" id="next-minute">The next minute</h2><div id="next-events"></div><p class="tiny muted">Forecasts of movement, learned from recorded journeys. They are not forecasts of danger.</p></section>
-    <section aria-labelledby="sensors-title"><h2 class="side-title" id="sensors-title">Sensors</h2><ul class="sensors" id="sensors"></ul></section>
-    <section aria-labelledby="steps-title"><h2 class="side-title" id="steps-title">What VIGILIA does</h2><ol class="steps-now" id="steps"></ol></section>
+    <section aria-labelledby="sensors-title"><h2 class="side-title" id="sensors-title">Sensors</h2><ul class="sensors" id="sensors"></ul><p class="tiny muted">Falls are not detected: there are no licensed recordings to build that from.</p></section>
    </div>
   </div>
   <section class="walk-companion walk-live" id="walk-companion-live" translate="no"></section>
@@ -162,14 +175,23 @@
    <p class="side-title">Check-in</p>
    <h1 id="check-title">Are you okay?</h1>
    <ul class="check-cause" id="check-cause"></ul>
+   <p class="check-offer" id="check-offer" role="status" hidden>You have not answered, and the signs are still there. Do you want help? Nothing has been sent.</p>
+   <div class="check-voice" id="check-voice" role="status" hidden><p id="check-voice-text"></p><button type="button" class="sm" id="check-hush">Stop the voice</button></div>
    <div class="countdown" id="countdown" role="status" hidden><p><b id="countdown-text"></b><br><span class="small">You switched automatic help requests on in Settings. Nobody is called.</span></p><button type="button" id="countdown-cancel">Cancel countdown</button></div>
    <div class="check-actions">
     <button type="button" class="primary lg" id="ok"><span data-icon="check"></span>I'm okay</button>
     <button type="button" class="danger lg" id="help"><span data-icon="lifebuoy"></span>I need help</button>
    </div>
+   <a class="btn" href="tel:112" id="check-call"><span data-icon="phone"></span>Call 112</a>
+   <fieldset class="check-because"><legend>I'm okay, because I am</legend>
+    <button type="button" data-because="bus">Catching a bus</button>
+    <button type="button" data-because="exercise">Exercising</button>
+    <button type="button" data-because="other-way">Going another way</button>
+    <button type="button" data-because="waiting">Waiting for someone</button>
+   </fieldset>
+   <button type="button" class="wide" id="followed">Someone is following me</button>
    <div class="check-more">
     <button type="button" id="help-share"><span data-icon="pin"></span>Ask for help and share my location</button>
-    <a class="btn" href="tel:112" id="check-call"><span data-icon="phone"></span>Call 112</a>
     <button type="button" class="ghost" id="why-link">Why this check-in?</button>
     <button type="button" class="ghost" id="who-link" aria-expanded="false" aria-controls="who">View trusted contacts</button>
    </div>
@@ -182,6 +204,7 @@
  <section class="stack page-narrow" data-view="why" aria-labelledby="why-title" hidden>
   <header class="page-head"><h1 id="why-title">Why this check-in?</h1><p class="sub" id="why-sub">Decision details for this check-in.</p></header>
   <ul class="concern-why lg" id="why-signals"></ul>
+  <dl class="explain" id="why-explain"></dl>
   <ul class="sensors" id="why-sensors"></ul>
   <ol class="reason-line" id="why-line"></ol>
   <p class="small muted">Sound and movement are read by models trained on real recordings. Stops, speed and distance are measured. How the signs are combined is a written rule, not something learned from real emergencies.</p>
@@ -190,13 +213,17 @@
 
  <!-- 5. Next step -->
  <section class="stack page-narrow" data-view="next" aria-labelledby="next-title" hidden>
-  <header class="page-head"><h1 id="next-title">The next step is yours</h1><p class="sub">What is known about your help request is shown above. Nothing else happens without you.</p></header>
+  <header class="page-head"><h1 id="next-title">The next step is yours</h1><p class="sub" id="next-sub">What is known about your help request is shown above. Nothing else happens without you.</p></header>
   <p class="note" id="check-waiting" role="status" hidden><span data-icon="chat"></span><span>A check-in is waiting. It opens when you go back to the journey.</span></p>
+  <section class="panel next-card" id="offer-card" hidden>
+   <div><h2>Ask your contacts for help?</h2><p class="small muted">Accepted contacts get a request in their VIGILIA app. It is not a call or an SMS. Nothing has been sent yet.</p>
+    <div class="row-actions"><button type="button" class="primary" id="offer-send"><span data-icon="lifebuoy"></span>Ask my contacts for help</button></div></div>
+  </section>
   <section class="panel next-card" id="l3-card" hidden>
    <div><h2>Share your location?</h2><p class="small muted">Contacts who received your help request see where you are, in their VIGILIA app, during this journey.</p>
     <div class="row-actions"><button type="button" class="primary" id="share-yes"><span data-icon="check"></span>Share my location</button><button type="button" id="share-no"><span data-icon="x"></span>Decline</button></div></div>
   </section>
-  <section class="panel next-card">
+  <section class="panel next-card" id="call-card">
    <div><h2>Open dialler with 112?</h2><p class="small muted">Only you can start a call. VIGILIA needs your confirmation first.</p>
     <div class="row-actions"><button type="button" class="danger" id="dial-confirm"><span data-icon="phone"></span>Confirm opening dialler</button><button type="button" id="dial-cancel"><span data-icon="x"></span>Cancel</button></div>
     <p class="call-ready" id="call-ready" hidden>Confirmed. Opening your phone's dialler with 112. <a class="btn danger sm" href="tel:112" id="real-call">Real emergency? Call 112</a></p></div>

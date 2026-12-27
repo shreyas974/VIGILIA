@@ -58,3 +58,11 @@ what the assistant is doing: listening, thinking or speaking. It decides nothing
 microphone, and everything it shows is also written beside it. It sits in a corner of each page and can be dragged or
 made small. It is not on the journey and help pages; there is a plain "Ask VIGILIA" button instead. Code:
 `web/src/ui/pets.js`, `web/src/ui/pet-moods.js`, `web/src/ui/dock.js`.
+
+## The spoken check-in
+
+On the local copy, in English, the journey page can say its own question aloud, for example: "You left your route and started
+running. Are you okay?" The words come from the page's state, never from Qwen. The service only writes the answer down
+(message `checkin`), and the page matches it with fixed patterns, help first. An unclear answer is asked once more, then the
+buttons decide. A spoken call for help opens the options; sending needs a press. Discreet mode, chosen before a journey, is text and
+vibration only. An older running service speaks the question but does not listen: restart VIGILIA once.

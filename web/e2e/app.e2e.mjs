@@ -4,7 +4,7 @@
 //
 //   node web/e2e/app.e2e.mjs --out result.json [--base http://127.0.0.1:5050] [--only help,pages] [--browser edge]
 //
-// Parts: account, journey, research, help, pages, pet, voice (voice needs the local service, see voice/README.md).
+// Parts: account, journey, decision, research, help, pages, pet, voice, spoken (voice needs the local service, see voice/README.md).
 //
 // The positions and the microphone are test inputs of the browser. They check that the software does what
 // it should; they say nothing about how well VIGILIA notices danger.
@@ -16,7 +16,7 @@ import { defaultChrome } from "./chrome.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((p, v, i, a) => (v.startsWith("--") ? [...p, [v.slice(2), a[i + 1]?.startsWith("--") ? true : (a[i + 1] ?? true)]] : p), []));
 if (!args.out) {
-  console.error("usage: --out result.json [--base url] [--only account,journey,research,help,pages,voice,pet] [--browser edge]");
+  console.error("usage: --out result.json [--base url] [--only account,journey,decision,research,help,pages,voice,pet] [--browser edge]");
   process.exit(2);
 }
 const base = args.base ?? "http://127.0.0.1:5050";
@@ -72,6 +72,22 @@ async function logIn(who, { email, password }) {
   await page.fill("input[type=password]", password);
   await page.press("input[type=password]", "Enter");
   await page.waitForURL(/\/(app|setup)$/, { timeout: 20000 });
+}
+
+/** `owner` invites `friend` as a trusted contact, and the friend accepts. */
+async function invite(owner, friend) {
+  await owner.go("/contacts");
+  await owner.page.fill("#invite [name=name]", "Friend");
+  await owner.page.click("#invite button[type=submit]");
+  await owner.shown("#link");
+  const link = await owner.page.locator("#link").evaluate((e) => e.value ?? e.textContent);
+  await friend.page.goto(base + new URL(link).pathname + new URL(link).search + new URL(link).hash);
+  await friend.shown("#accept");
+  await friend.page.click("#accept");
+  await friend.says("main", /trusted contact/i);
+  await friend.page.waitForTimeout(1000);
+  await owner.go("/contacts");
+  await owner.says("#list", /Accepted/);
 }
 
 /** The requests a person received, read past the rules as the emulator's owner. */
@@ -203,6 +219,216 @@ const parts = {
     await context.close();
   },
 
+  /**
+   * The five levels on the page. The readings are made up and the clock is wound on, so that waits of
+   * minutes take seconds: this checks the page, not whether a walk really looks like that.
+   */
+  async decision(part) {
+    const account = await practiceAccount({ contacts: 2 }), shots = args.shots;
+    const walk = { body: "walking", speed: 1.3, metres: 10, sound: -3 };
+    /** A journey with made-up readings; `more` for the window. */
+    const start = async (more = {}, { countdown = false, as = account } = {}) => {
+      const who = await person(part, more), { page } = who;
+      await page.clock.install();
+      await page.route(/127\.0\.0\.1:5160/, (route) => route.abort()); // the website has no voice service
+      who.cut = true;
+      await logIn(who, as);
+      if (countdown) {
+        await who.go("/settings#safety");
+        await page.waitForFunction(() => !document.querySelector("#auto-help").disabled);
+        await page.check("#auto-help");
+        await page.waitForTimeout(500);
+      }
+      await who.go("/session");
+      check(await page.locator("#speak-row").isHidden(), "speaking is offered without a voice service");
+      await page.check("#live-consent");
+      await page.click("#start");
+      await who.shown("[data-view=active]");
+      await page.evaluate((first) => {
+        const { controller } = globalThis.vigiliaSession.session, f = controller.forecast;
+        globalThis.now = first;
+        const now = () => globalThis.now, share = (k) => (now().body === k ? 0.95 : 0.025);
+        controller.experts.sound = { update: () => ({ available: now().sound !== null, llr: now().sound ?? 0 }) };
+        f.motion = { update: () => ({ available: true, still: share("still"), walking: share("walking"), running: share("running") }) };
+        f.pace = { update: () => ({ available: true, speed: now().speed }) };
+        f.routeM = () => now().metres;
+      }, walk);
+      who.pass = (seconds) => page.clock.runFor(seconds * 1000);
+      who.set = (more) => page.evaluate((m) => Object.assign(globalThis.now, m), more);
+      who.level = () => page.evaluate(() => globalThis.vigiliaSession.steps.level);
+      who.shot = (name) => (shots ? page.screenshot({ path: `${shots}/${name}.png`, fullPage: true }) : null);
+      /** Off the route, then running, and with `cry` a sound like distress: signs of different causes. */
+      who.alarm = async (cry = true) => {
+        await who.set({ metres: 300 });
+        await who.pass(75);
+        await who.set({ body: "running", speed: 3 });
+        for (let i = 0; i < 20 && !(await page.locator("[data-view=check]").isVisible()); i++) {
+          if (cry && i === 3) await who.set({ sound: 5 });
+          if (i === 4) await who.set({ sound: -3 });
+          await who.pass(5);
+        }
+        await who.shown("[data-view=check]");
+      };
+      return who;
+    };
+    await Promise.all([
+      (async () => {
+        const who = await start({ width: 1440 }), { page } = who;
+        await who.pass(95);
+        check(/Steady/.test(await who.text("#trend")) && /High/.test(await who.text("#confidence")), "trend and confidence of a quiet walk");
+        check(/stays quiet/.test(await who.text("#explain")), "level 0 is not explained");
+        check(/Falls are not detected/.test(await who.text("main")), "falls are not mentioned");
+        await who.shot("decision-observe-1440");
+        await who.alarm(false);
+        const cause = await who.text("#check-cause");
+        check(/left your route and then ran/.test(cause) && /running for/.test(cause), `reasons: ${cause}`);
+        check(/^You left your route and started running/.test(await page.evaluate(async () => (await import("/src/ui/journey.js")).spokenQuestion(globalThis.vigiliaSession.session.lastCheck().ahead))), "the words to speak");
+        await who.shot("decision-check-1440");
+        await page.click('[data-because="bus"]');
+        await who.shown("[data-view=active]");
+        await who.pass(120);
+        check(!/running|route/i.test(await who.text("#level-why")), "a bus does not explain the run and the detour");
+        await who.set({ sound: 5 });
+        await who.pass(5);
+        check(/distress/.test(await who.text("#level-why")), "a new sign no longer counts after the answer");
+        part.ok("trend, confidence and reasons are on the page; 'catching a bus' quiets the run and the detour, not a cry");
+        await who.context.close();
+      })(),
+      (async () => {
+        const owner = await practiceAccount(), friend = await practiceAccount();
+        const [asking, helping] = await Promise.all([person(part), person(part)]);
+        await Promise.all([logIn(asking, owner), logIn(helping, friend)]);
+        await invite(asking, helping);
+        await Promise.all([asking.context.close(), helping.context.close()]);
+        const who = await start({ width: 360, height: 780 }, { as: owner }), { page } = who;
+        await who.pass(70);
+        await who.alarm();
+        await page.evaluate(() => scrollTo(0, 0));
+        const bar = (await page.locator(".tabs").boundingBox()).y;
+        for (const id of ["#ok", "#help", "#check-call"]) {
+          const box = await page.locator(id).boundingBox();
+          check(box.y + box.height <= bar, `${id} is not on a phone's first screen`);
+        }
+        await page.click("#followed");
+        await who.shown("#offer-card");
+        await who.shot("decision-following-360");
+        check((await who.level()) === 3, "following does not reach level 3");
+        await page.waitForTimeout(1500);
+        const before = await page.evaluate(() => globalThis.vigiliaSession.steps.requested);
+        check(before === false && (await inbox(friend.uid)).length === 0 && /Nothing has been sent/.test(await who.text("#next-sub")), "'someone is following me' sent something");
+        await page.click("#offer-send");
+        await who.says(".help-strip", /sent to 1 contact/i, 30000);
+        await who.pass(5);
+        check((await inbox(friend.uid)).length === 1 && (await who.level()) === 3, "one press is not one request");
+        const states = () => page.evaluate(() => [...document.querySelectorAll("#help-states .on")].map((e) => e.dataset.state).join());
+        check((await states()) === "sent", `states after sending: ${await states()}`);
+        await who.pass(130);
+        check((await who.level()) === 4, "a request nobody saw does not bring the 112 step forward");
+        const top = await page.evaluate(() => document.querySelector("#call-card").getBoundingClientRect().top - document.querySelector("#l3-card").getBoundingClientRect().top);
+        check(top < 0 || (await page.locator("#l3-card").isHidden()), "the 112 step is not first");
+        await who.shot("decision-unseen-360");
+        part.ok("'someone is following me' only opens the options; one press sends; unseen for two minutes brings 112 forward");
+        await who.context.close();
+      })(),
+    ]);
+    await Promise.all([
+      (async () => {
+        const who = await start({ width: 768, height: 1024 }), { page } = who;
+        await who.pass(70);
+        await who.alarm();
+        await who.pass(40);
+        await who.shown("#check-offer");
+        check((await who.level()) === 3 && !(await page.evaluate(() => globalThis.vigiliaSession.steps.requested)), "no answer: help is not offered, or something was sent");
+        await who.shot("decision-offer-768");
+        await page.click("#ok");
+        await who.shown("[data-view=active]");
+        await who.set(walk);
+        await who.pass(660);
+        await who.set({ sound: 5 });
+        await who.pass(10);
+        await who.set({ sound: -3 });
+        await who.pass(5);
+        await who.shown("[data-view=check]");
+        await who.pass(260);
+        await who.shown("[data-view=active]");
+        check((await who.level()) === 0, "a question without signs does not end");
+        part.ok("no answer with lasting signs: help is offered and nothing sent; without signs: asked once more, then observed");
+        await who.context.close();
+      })(),
+      (async () => {
+        const who = await start({ width: 1024 }, { countdown: true }), { page } = who;
+        await who.pass(70);
+        await who.alarm();
+        await who.pass(35);
+        await who.shown("#countdown");
+        await page.click("#countdown-cancel");
+        await who.pass(60);
+        check(!(await page.evaluate(() => globalThis.vigiliaSession.steps.requested)), "a cancelled countdown sent something");
+        part.ok("a cancelled countdown sends nothing");
+        await who.context.setOffline(true);
+        await page.click("#help");
+        await who.shown("[data-view=next]");
+        for (let i = 0; i < 12 && (await who.level()) !== 4; i++) {
+          await who.pass(5);
+          await page.waitForTimeout(500);
+        }
+        check((await who.level()) === 4, "a request that reached nobody does not bring the 112 step forward");
+        check(/112/.test(await who.text("#call-card")), "no way to 112");
+        await who.shot("decision-failed-1024");
+        await who.context.setOffline(false);
+        part.ok("offline, a request is shown as failed and the 112 step comes first");
+        await who.context.close();
+      })(),
+    ]);
+  },
+
+  /**
+   * The check-in spoken by the local service and answered by voice. The answer comes from --voicefile (a
+   * recording made by a computer voice, played as the microphone); --answer says what it should do:
+   * "okay", "help" or "unclear". --voice-port: a service of this version on another port.
+   */
+  async spoken(part) {
+    const port = args["voice-port"] ?? "5160", want = args.answer ?? "okay";
+    const ready = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null);
+    if (!ready?.checkIn || !args.voicefile) return part.ok("SKIPPED: needs a voice service that knows check-ins, and --voicefile");
+    const who = await person(part, { bypassCSP: true }), { page } = who;
+    await page.route(/assistant\/client\.js/, async (route) => {
+      const reply = await route.fetch();
+      await route.fulfill({ response: reply, body: (await reply.text()).replace(":5160", `:${port}`) });
+    });
+    await logIn(who, await practiceAccount({ contacts: 1 }));
+    await who.go("/session");
+    await who.shown("#speak-row");
+    check(await page.isChecked("#speak-on"), "speaking is not on by default on the local copy");
+    await page.check("#live-consent");
+    await page.click("#start");
+    await who.shown("[data-view=active]");
+    await page.evaluate(() => {
+      globalThis.spoke = [];
+      new MutationObserver(() => globalThis.spoke.push(document.querySelector("#check-voice-text").textContent)).observe(document.querySelector("#check-voice-text"), { childList: true });
+      const { controller } = globalThis.vigiliaSession.session, f = controller.forecast;
+      controller.experts.sound = { update: () => ({ available: true, llr: 5 }) };
+      f.motion = { update: () => ({ available: true, still: 0.02, walking: 0.03, running: 0.95 }) };
+    });
+    await who.shown("[data-view=check]", 40000);
+    const shown = (view) => who.shown(`[data-view=${view}]`, 45000);
+    if (want === "okay") await shown("active");
+    if (want === "help") {
+      await shown("next");
+      await who.shown("#offer-card");
+      check(!(await page.evaluate(() => globalThis.vigiliaSession.steps.requested)), "a spoken answer sent a request");
+    }
+    if (want === "unclear") {
+      await who.says("#check-voice-text", /did not understand/, 60000);
+      await who.shown("[data-view=check]");
+    }
+    const spoke = (await page.evaluate(() => globalThis.spoke)).filter(Boolean);
+    check(spoke[0] === "Asking aloud" && spoke.includes("Listening for your answer"), `what it did: ${spoke.join(", ")}`);
+    if (want === "unclear") check(spoke.filter((x) => x === "Asking aloud").length === 2, "it does not ask exactly once more");
+    part.ok(`asked aloud and heard an answer that is ${want}`, { spoke, voice: ready.voice });
+    await who.context.close();
+  },
+
   /** The volunteer recordings: off until agreed, kept only when asked, nothing private in the file, deletable. */
   async research(part) {
     const who = await person(part, { acceptDownloads: true }), { page, context } = who;
@@ -267,17 +493,7 @@ const parts = {
       document.querySelector('.sheet a[href="tel:112"]').click();
     }));
     check(pressed, "pressing Call 112 in the help sheet does nothing");
-    await owner.go("/contacts");
-    await owner.page.fill("#invite [name=name]", "Friend");
-    await owner.page.click("#invite button[type=submit]");
-    await owner.shown("#link");
-    const link = await owner.page.locator("#link").evaluate((e) => e.value ?? e.textContent);
-    await friend.page.goto(base + new URL(link).pathname + new URL(link).search + new URL(link).hash);
-    await friend.shown("#accept");
-    await friend.page.click("#accept");
-    await friend.says("main", /trusted contact/i);
-    await owner.go("/contacts");
-    await owner.says("#list", /Accepted/);
+    await invite(owner, friend);
     part.ok("without a contact nothing can be sent; an invitation is accepted by the invited person");
 
     owner.cut = true;

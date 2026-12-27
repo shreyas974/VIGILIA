@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "about": "Engineering choices, not learned weights and not measured results. The five signs are those of version 1; trend, sequences, confidence and answers are new: docs/models/concern_v2.md",
+  "step_s": 5,
+  "sound": { "llr": 1.5642301767569575, "remember_s": 60, "repeats": 2 },
+  "running": { "p": 0.8, "for_s": 15, "remember_s": 30 },
+  "stop": { "speed": 0.35, "after_moving_s": 30, "for_s": 180, "strong_s": 900 },
+  "sudden": { "still_p": 0.8, "within_s": 30, "for_s": 10 },
+  "vehicle": { "speed": 4.5, "for_s": 60 },
+  "route": { "metres": 100, "for_s": 60, "strong_s": 600 },
+  "together_s": 10,
+  "quiet_after_ok_s": 600,
+  "ask_again_s": 120,
+  "sequence": {
+    "remember_s": 600,
+    "within_s": 300,
+    "patterns": [
+      ["route", "running", "sudden"],
+      ["running", "sound", "sudden"],
+      ["sound", "running", "sudden"],
+      ["running", "sudden"],
+      ["route", "running"]
+    ]
+  },
+  "trend": { "recent_s": 30, "before_s": 120, "least_s": 60, "change": 0.4, "hold": 0.2, "persist_s": 10, "lasting_s": 600, "lost_s": 15 },
+  "confidence": {
+    "settle_s": 60, "disagree_s": 30, "walking_speed": 1.0,
+    "points": { "missing": 1, "rough": 1, "disagree": 2, "little-time": 2 }
+  },
+  "answers": {
+    "bus": { "running": 600, "sudden": 600, "stop": 900, "vehicle": 1800, "route": 1800 },
+    "exercise": { "running": 1800, "sudden": 1800 },
+    "other-way": { "route": 1800 },
+    "waiting": { "stop": 1800, "sudden": 1800 }
+  }
+}

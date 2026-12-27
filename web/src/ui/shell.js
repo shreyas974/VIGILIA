@@ -86,6 +86,9 @@ const links = (list, page) => list
   .map(([id, href, label, glyph]) => `<a href="${href}" data-nav="${id}"${id === page ? ' aria-current="page"' : ""}>${icon(glyph)}<span>${label}</span>${id === "contacts" ? BADGE : ""}</a>`)
   .join("");
 
+/** Where somebody may need help quickly there is no pet: a plain button opens the assistant. */
+const NO_PET = new Set(["journey", "help"]);
+
 /** Draw the frame. Returns the parts the rest needs. */
 function frame(page) {
   const skip = document.createElement("a");
@@ -95,12 +98,12 @@ function frame(page) {
   rail.innerHTML = `<a class="brand" href="/app" aria-label="VIGILIA home">${logoHtml()}</a>
     <p class="rail-label">Your workspace</p>
     <nav class="rail-nav" aria-label="Main">${links(NAV, page)}</nav>
-    <div class="rail-guide"><a class="rail-pet-art" href="/settings#companion" aria-label="Your companion" data-pet-art data-pet-class="rail-pet-svg"></a>
+    ${NO_PET.has(page) ? "" : `<div class="rail-guide"><a class="rail-pet-art" href="/settings#companion" aria-label="Your companion" data-pet-art data-pet-class="rail-pet-svg"></a>
       <b class="rail-pet-title"><span data-pet-name translate="no"></span><span>AI Companion</span></b>
       <p>Speak or type.</p>
       <button type="button" data-ask>${icon("mic")}<span>Talk or type</span></button>
       <details class="pet-picker"><summary>Choose your pet</summary><div class="pet-options" role="radiogroup" aria-label="Pet"></div><a class="pet-customise" href="/settings#companion">Name and collar</a></details>
-    </div>
+    </div>`}
     <p class="rail-note tiny">A student research prototype, not an emergency service.</p>`;
   const top = document.createElement("header");
   top.className = "top";
@@ -134,7 +137,7 @@ function frame(page) {
   document.body.dataset.page = page;
   document.body.prepend(skip, rail, top);
   document.body.append(tabs);
-  choosePetIn(rail);
+  if (!NO_PET.has(page)) choosePetIn(rail);
   mountAmbient();
   mountLiquidGlass();
   startCursorEffects();
@@ -165,8 +168,6 @@ function choosePetIn(rail) {
   for (const change of ["vigilia:pet", "vigilia:language"]) addEventListener(change, draw);
 }
 
-/** Where somebody may need help quickly there is no pet: a plain button opens the assistant. */
-const NO_PET = new Set(["journey", "help"]);
 let here = null; // the assistant in the page itself, if it has one
 /** A page with the assistant in it says so, and the pet and the menu lead there instead of opening a drawer. */
 export function assistantIsHere(panel) {
@@ -215,7 +216,8 @@ function mountDrawer(page, press) {
     open.setAttribute("aria-controls", drawer.id);
     document.body.append(drawer);
   }
-  document.querySelector("[data-ask]").onclick = ask;
+  const inMenu = document.querySelector("[data-ask]");
+  if (inMenu) inMenu.onclick = ask;
   drawer.querySelector("button").onclick = () => show(false);
   drawer.addEventListener("keydown", ({ key }) => key === "Escape" && show(false));
 }

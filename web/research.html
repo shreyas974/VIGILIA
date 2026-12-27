@@ -27,6 +27,7 @@
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/measures.js">
 <link rel="modulepreload" href="/src/nearby.js">
 <link rel="modulepreload" href="/src/research.js">
 <link rel="modulepreload" href="/src/session/help-request.js">
@@ -59,6 +60,20 @@
   <div class="page-head"><div><h1 id="title">Research results</h1><p class="sub">Reported benchmark outcomes. Indian-city transfer untested.</p></div></div>
   <div class="panel workspace-records"><div class="table-wrap"><table class="table cards" id="results"></table></div></div>
   <div class="row-actions"><span class="note"><span data-icon="info"></span>Sound false alarms: 1.09/hour; design value: 1.0.</span><span class="note">Indian-city transfer untested.</span></div>
+  <section class="panel stack" id="objectives" aria-labelledby="objectives-title">
+   <h2 id="objectives-title">What the two objectives are measured by</h2>
+   <p class="small">A value is shown only where it was measured for the objective itself. A measured part of it is named as a part. Nothing here is an estimate.</p>
+   <h3 id="o1-title"></h3>
+   <div class="table-wrap"><table class="table cards measures" id="o1"></table></div>
+   <h3 id="o2-title"></h3>
+   <div class="table-wrap"><table class="table cards measures" id="o2"></table></div>
+  </section>
+  <section class="panel stack" aria-labelledby="scripted-title">
+   <h2 id="scripted-title">Old and new rules on made-up journeys</h2>
+   <p class="small">These inputs are invented. They check that the software follows its rules. They are not research results and say nothing about real danger.</p>
+   <div class="table-wrap"><table class="table cards" id="scripted"></table></div>
+   <p class="small muted">In “Someone is following me” the new rules open the help options and send nothing until a press.</p>
+  </section>
   <section class="panel stack" aria-labelledby="v2-title">
    <h2 id="v2-title">Exploratory follow-ups (9 Dec 2026)</h2>
    <p class="small">After the tests above, each expert was retrained as a v2 and compared on development data only: people or clips its models never trained or tuned on, and never the test splits. These were designed knowing the test results, so they are not confirmatory and do not change the table above.</p>

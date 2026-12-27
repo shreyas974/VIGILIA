@@ -13,8 +13,8 @@ export function modelRows(m = MEASURED) {
     { name: "Sound", version: "YAMNet with a classifier, sound v1", says: "Whether a sound is like a scream, crying, breaking glass or similar", from: "FSD50K and TAU Urban 2020 recordings", measured: `Average precision ${m.sound.auprc}; ${m.sound.falseAlarmsPerHour} false alarms an hour`, state: "Tested on recordings", ok: true },
     { name: "Movement", version: "Logistic model, movement v1", says: "Standing, walking or running", from: "WISDM phone recordings", measured: `F1 ${m.movement.f1} on ${m.movement.people} unseen people`, state: "Tested on recordings", ok: true },
     { name: "Movement forecast", version: "Short forecast v1", says: "Whether you come to a standstill within 10, 30 or 60 s", from: "GeoLife GPS journeys, Beijing", measured: `Average precision ${m.stop.ap.join(", ")} where a guess gets ${m.stop.base.join(", ")}`, state: "Exploratory", ok: true },
-    { name: "Concern level", version: "Written rules v1", says: "How the signs are put together", from: "Nothing: engineering choices, not learned", measured: "Each sign was counted on ordinary recordings; the whole cannot be scored", state: "Not validated for danger", ok: false },
-    { name: "Decision engine", version: "Engine v1", says: "When to ask you, and when to stay quiet", from: "Tuned on simulated replays of recordings", measured: "No real check-ins have been studied", state: "Not validated for danger", ok: false },
+    { name: "Concern level", version: "Written rules v2", says: "How the signs, their order and their trend are put together", from: "Nothing: engineering choices, not learned", measured: "Each sign was counted on ordinary recordings; the whole cannot be scored", state: "Not validated for danger", ok: false },
+    { name: "Decision engine", version: "Engine v1 with five written levels", says: "When to give a hint, ask you or offer help, and when to stay quiet", from: "Engineering choices and simulated replays of recordings", measured: "No real check-ins have been studied", state: "Not validated for danger", ok: false },
   ];
 }
 

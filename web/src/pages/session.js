@@ -1,15 +1,17 @@
 // A live journey. Plan it (../session/plan.js), follow it on the real map, see how concerned VIGILIA is
 // and why, answer its question, ask for help, and look back at the end. The sensors and the decisions are
-// in ../session/live.js; what the levels mean is in ../ui/journey.js. Help goes out only when the person
-// asks for it, or after a countdown they switched on in Settings and did not cancel.
+// in ../session/live.js, the five levels in ../session/decision.js and the words in ../ui/journey.js. Help
+// goes out only when the person asks for it, or after a countdown they switched on and did not cancel.
 
 import { configFromJson } from "../types.js";
-import { rulesFromJson } from "../forecast/concern.js";
+import { rulesV2FromJson } from "../forecast/concern-v2.js";
 import { shortFromJson } from "../forecast/short.js";
 import { MotionSensor } from "../forecast/movement.js";
 import { UPDATE_S } from "../session/controller.js";
 import { LIVE_MAX_S, LiveSession } from "../session/live.js";
-import { Intervention } from "../session/intervention.js";
+import { Decision, replyTimes } from "../session/decision.js";
+import { Hints } from "../session/hints.js";
+import { SpokenCheck, speaks } from "../session/spoken-check.js";
 import { mountPlan } from "../session/plan.js";
 import { journeyMap } from "../session/journey-map.js";
 import { corridorStore } from "../session/route.js";
@@ -20,7 +22,8 @@ import { rememberLeft } from "../session/left-walk.js";
 import { mountWalkCompanion } from "../session/walk-companion.js";
 import { LocationSharing } from "../session/location-share.js";
 import { offerFeedback } from "../session/collect.js";
-import { formatDistance } from "../nearby.js";
+import { formatDistance, loadPlaces, nearest } from "../nearby.js";
+import { lightingAt, loadMap } from "../route/planner.js";
 import { connection } from "../connection.js";
 import { call, contacts as loadContacts, watchSeen } from "../firebase.js";
 import { t } from "../i18n.js";
@@ -29,7 +32,10 @@ import { readings } from "../environment/readings.js";
 import { showIn, statusStack } from "../ui/connection-banner.js";
 import { mountHelpStrip } from "../ui/help-strip.js";
 import { appShell, esc, icon, toast } from "../ui/shell.js";
-import { LEVELS, lastJourney, nextHtml, reasons, reliabilityText, sensorRows, sensorsHtml, stepsHtml, traceRow } from "../ui/journey.js";
+import {
+  LEVELS, confidenceText, contactStates, hintText, historyRows, lastJourney, lastedText, nextHtml, reasons, recentHtml, recentRows, sensorRows, sensorsHtml,
+  spokenQuestion, statesHtml, stepsHtml, traceRow, trendText, whyLevel,
+} from "../ui/journey.js";
 import { insightHtml as signalsHtml } from "../ui/insight.js";
 import { play } from "../ui/motion.js";
 import { provide } from "../assistant/state.js";
@@ -55,7 +61,10 @@ let people = null; // every contact, for the names
 let shown = "choose"; // the view on screen
 let models = null;
 let session = null;
-let steps = null; // this journey's Intervention
+let steps = null; // this journey's Decision
+const explained = new WeakMap(); // for a decision that asked: why that level, as it was then
+let hints = null;
+let hint = null; // the hint on the screen
 let timer = null;
 let startedAt = null;
 let trace = []; // what the insights draw: numbers and states, never a position
@@ -71,17 +80,6 @@ const sharedAlerts = new SharedAlerts();
 let hiddenAt = null;
 let heardOnce = false;
 
-const WHY = {
-  EXPECTED_COST: "From the signs so far.",
-  OK_REPLY: "You said you are okay.",
-  HELP_REPLY: "You asked for help.",
-  MANUAL_SOS: "You asked for help.",
-  HUMAN_CONFIRMED: "You confirmed an emergency.",
-  SILENCE_CAP: "Silence alone never alerts anyone.",
-  PERSISTENCE_GATE: "The signs have not lasted, so nothing is recorded.",
-  CHECK_PENDING: "Waiting for your reply.",
-  CHECK_COOLDOWN: "Checked recently, so not asking again yet.",
-};
 const EVENT_TEXT = {
   start: ["Journey started", "Monitoring on this device.", "play", ""],
   check: ["Check-in recorded", "VIGILIA asked if you are okay.", "chat", ""],
@@ -148,10 +146,10 @@ const settings = (name) => fetch(`/models/${name}`, { credentials: "same-origin"
 async function prepare() {
   if (models) return;
   const [engine, rules, movement, short, route] = await Promise.all(
-    ["engine_v1.json", "concern_rules_v1.json", "movement_v1.json", "short_forecast_v1.json", "route_web.json"].map(settings));
+    ["engine_v1.json", "concern_rules_v2.json", "movement_v1.json", "short_forecast_v1.json", "route_web.json"].map(settings));
   if (!engine || !rules) throw new Error("Could not load the journey model. Check your connection and try again.");
   models = {
-    config: configFromJson(engine.config), rules: rulesFromJson(rules),
+    config: configFromJson(engine.config), rules: rulesV2FromJson(rules),
     movementModel: movement?.model ?? null, shortModel: short && shortFromJson(short), routeModel: route,
   };
 }
@@ -193,7 +191,9 @@ $("#start").onclick = async () => {
 function begin(destination) {
   session.contacts = accepted ?? []; // they may have arrived while the sensors were starting
   if (session.notes.length) toast(session.notes.join(" "));
-  steps = new Intervention();
+  steps = new Decision({ usual: replyTimes.wait() });
+  hints = new Hints({ lighting: streetLighting, openPlace });
+  hint = null;
   allowCountdown();
   trace = [];
   deliveredAlerts = new Set();
@@ -219,7 +219,7 @@ function begin(destination) {
   startedAt = new Date();
   heardOnce = false;
   hiddenAt = null;
-  for (const id of ["mic-banner", "hidden-banner", "cap-banner", "gps-notice", "sharing-banner"]) $(`#${id}`).hidden = true;
+  for (const id of ["mic-banner", "hidden-banner", "cap-banner", "gps-notice", "sharing-banner", "hint"]) $(`#${id}`).hidden = true;
   $("#ended-sub").textContent = "What VIGILIA noticed and what you answered.";
   $("#journey-sub").textContent = destination ? `To ${destination.n}` : session.corridor ? session.corridor.name : session.mode === "ride" ? "By bus, metro or cab" : "Walking, no route chosen";
   view("active");
@@ -245,22 +245,28 @@ function tick() {
 
 function render(decision) {
   const concern = decision.ahead;
-  if (!trace.length || trace.at(-1).t !== Math.round(concern.timeS)) trace.push(traceRow(concern));
+  giveHint(concern);
   const step = steps.update(session.timeS, concern);
-  if (step.send) automaticHelp();
+  if (!trace.length || trace.at(-1).t !== Math.round(concern.timeS)) trace.push(traceRow(concern, step.level));
+  carryOut(step, concern);
   $("#clock-text").textContent = clockText(session.timeS);
   const remainingS = Math.max(0, LIVE_MAX_S - session.timeS);
   $("#cap-banner").hidden = remainingS > 900;
   if (remainingS <= 900) $("#cap-banner-text").textContent = `This journey will end automatically in ${Math.max(1, Math.ceil(remainingS / 60))} min (3-hour limit).`;
 
   // How concerned, and why
-  const level = steps.state === 4 ? "requested" : concern.state;
+  const level = steps.requested ? "requested" : concern.state;
   $("#concern").dataset.state = level;
   put("#level-name", LEVELS[level][0]);
   draw("#level-why", (level === "requested" ? [LEVELS.requested[1]] : reasons(concern)).map((r) => `<li>${esc(r)}</li>`).join(""));
-  put("#reliability", reliabilityText(concern));
+  const [trend, trendWhy] = trendText(concern.trend), sure = confidenceText(concern.confidence);
+  put("#trend", trend);
+  put("#trend-why", trendWhy);
+  put("#confidence", sure.name);
+  draw("#confidence-why", sure.why.map((w) => `<span>${esc(w)}</span>`).join(" "));
+  draw("#recent", recentHtml(recentRows(concern, session.events, session.timeS)));
   $("#concern-more").hidden = !session.lastCheck();
-  draw("#steps", stepsHtml(steps.state));
+  drawDecision(concern);
   drawCountdown(step.countdownS);
 
   // Sensors, the next minute and the numbers under the map
@@ -292,6 +298,69 @@ $("#insight-more").ontoggle = () => {
   if (trace.length) draw("#insight", insightHtml(trace));
 };
 
+/** The level, what is known about a request, and why this level and not the next one. */
+function drawDecision(concern) {
+  draw("#steps", stepsHtml(steps.level));
+  const states = contactStates(steps, seen?.count ?? 0);
+  $("#help-states").hidden = !states.length;
+  draw("#help-states", statesHtml(states));
+  draw("#explain", explainHtml(steps.explain(concern), concern));
+  $("[data-view=next]").dataset.level = String(steps.level);
+}
+function explainHtml(e, concern) {
+  const { why, next } = whyLevel(e), lasted = lastedText(e.lastedS), sure = confidenceText(e.confidence);
+  return [
+    ["Noticed", reasons(concern)], ["Lasted", [lasted ?? "Nothing to measure"]], ["Confidence", [sure.name, ...sure.why]],
+    ["This level", [why]], ["Not the next", [next]],
+  ].map(([name, parts]) => `<div><dt>${name}</dt><dd>${parts.map((p) => `<span>${esc(p)}</span>`).join(" ")}</dd></div>`).join("");
+}
+
+/** What a decision asks the page to do. Each comes once. */
+function carryOut(step, concern) {
+  if (step.send) automaticHelp();
+  if (step.repeat) putQuestion(concern);
+  if (step.lapsed) {
+    session.controller.leave(session.timeS);
+    spoken.stop();
+    $("#check-waiting").hidden = true;
+    if (shown === "check") {
+      view("active");
+      toast("You did not answer, and there is little to go on. VIGILIA goes on observing. Nothing was sent.");
+    }
+  }
+}
+
+// Level 1: a hint now and then (../session/hints.js). The street map is fetched only after dark.
+let streets = null, places = null;
+const streetLighting = (lat, lon) => streets && lightingAt(streets, lat, lon);
+const NEAR_M = 1500;
+function openPlace(lat, lon) {
+  const found = places && nearest(places, lat, lon, ["hospital", "police", "pharmacy", "clinic", "fuel"], 1)[0];
+  return found && found.distance <= NEAR_M ? { name: found.n ?? null, kind: found.k, metres: found.distance, lat: found.lat, lon: found.lon } : null;
+}
+function giveHint(concern) {
+  const fix = session.lastFix;
+  if (concern.dark && fix && !streets) loadMap().then((map) => (streets = map)).catch(() => {});
+  if (fix && !places) loadPlaces().then((data) => (places = { places: data.places.filter((p) => p.oh === "24/7") })).catch(() => {});
+  const before = hint;
+  hint = hints.update({ timeS: session.timeS, fix, dark: concern.dark, concern, busy: steps.askedAt !== null || steps.open || steps.requested || steps.confirmed });
+  steps.hinting = Boolean(hint);
+  if (hint === before) return;
+  $("#hint").hidden = !hint;
+  if (!hint) return;
+  $("#hint-text").textContent = hintText(hint);
+  $("#hint-map").hidden = hint.kind !== "place";
+}
+$("#hint-close").onclick = () => {
+  hints.dismiss();
+  if (running()) render(lastDecision());
+};
+$("#hint-map").onclick = () => {
+  if (!hint?.place) return;
+  map.point(hint.place);
+  $("#route-map").scrollIntoView({ block: "center" });
+};
+
 function timelineItems(events) {
   return events
     .map((e) => {
@@ -304,16 +373,22 @@ function timelineItems(events) {
 function drawCountdown(seconds) {
   $("#countdown").hidden = seconds === null;
   if (seconds !== null) $("#countdown-text").textContent = `Your contacts will be asked for help in ${seconds} s`;
-  $("#silence-note").textContent = steps.countdown
-    ? "If you don't answer and the signs stay, a countdown starts. You can cancel it the whole time."
-    : "If you don't answer, nobody is contacted.";
+  const { level, because, willOffer, waitS } = steps.explain(lastDecision()?.ahead);
+  $("#check-offer").hidden = !(level === 3 && because === "no-answer");
+  $("#silence-note").textContent = level === 3
+    ? (seconds === null ? "Nothing is sent until you press." : "Nothing is sent if you cancel the countdown.")
+    : willOffer
+      ? steps.countdown
+        ? `If you don't answer within ${waitS} s and the signs stay, a countdown starts. You can cancel it the whole time.`
+        : `If you don't answer within ${waitS} s, VIGILIA offers help here, and nobody is contacted.`
+      : "If you don't answer, VIGILIA asks once more and then goes on observing, and nobody is contacted.";
 }
 // The countdown moves every second, between the updates.
 setInterval(() => {
   if (running() && steps.endsAt !== null) {
     session.timeS = Math.max(session.timeS, session.clock());
     const step = steps.update(session.timeS, lastDecision().ahead);
-    if (step.send) automaticHelp();
+    carryOut(step, lastDecision().ahead);
     drawCountdown(step.countdownS);
   }
 }, 1000);
@@ -325,6 +400,7 @@ $("#countdown-cancel").onclick = () => {
 
 /** The countdown the person allowed ran out while the signs were still there. */
 function automaticHelp() {
+  spoken.stop();
   session.record("alert");
   sendHelp({ level: 2, reason: "COUNTDOWN", recipients: recipients(session.contacts) });
   view("next");
@@ -332,32 +408,80 @@ function automaticHelp() {
 
 function act(action, decision) {
   if (action.kind === "send_check") {
+    if (steps.requested || steps.open) return; // help is on the screen already
     steps.asked(session.timeS);
     if (shown === "next") {
       $("#check-waiting").hidden = false; // never in place of the help the person asked for
       return;
     }
-    $("#check-cause").innerHTML = reasons(decision.ahead).map((sign) => `<li>${esc(sign)}</li>`).join("");
     drawCountdown(null);
+    drawDecision(decision.ahead);
+    explained.set(decision, explainHtml(steps.explain(decision.ahead), decision.ahead));
+    putQuestion(decision.ahead);
     view("check");
     $("#ok").focus();
-    try {
-      navigator.vibrate?.([200, 100, 200]); // discreet: no sound
-    } catch {
-      /* not supported */
-    }
   } else if (action.kind === "alert_contacts") {
     // The engine raised this one on its own: recorded only, never delivered.
     helpDelivery.background(backgroundAlert(decision)).catch(() => {});
   }
 }
 
+/** Put the question, or put it a second time: on the screen, by vibration and, if chosen, aloud. */
+function putQuestion(concern) {
+  $("#check-cause").innerHTML = reasons(concern).map((sign) => `<li>${esc(sign)}</li>`).join("");
+  try {
+    navigator.vibrate?.([200, 100, 200]); // discreet: no sound
+  } catch {
+    /* not supported */
+  }
+  spoken.ask(spokenQuestion(concern));
+}
+
+// The spoken check-in, on the copy that has the local voice service (../session/spoken-check.js)
+const VOICE_TEXT = { speaking: "Asking aloud", listening: "Listening for your answer", unclear: "I did not understand. Please use the buttons.", off: "" };
+const spoken = new SpokenCheck({
+  onAnswer: (meant) => {
+    if (!running() || shown !== "check") return;
+    if (meant === "following" || meant === "help") openHelp();
+    else sayOkay(meant === "okay" ? null : meant);
+  },
+  onState: (state) => {
+    $("#check-voice").hidden = state === "off";
+    $("#check-voice-text").textContent = VOICE_TEXT[state];
+    $("#check-hush").hidden = state === "unclear";
+  },
+  quiet: () => session?.sound?.pauseForVoice() ?? null,
+});
+spoken.available().then((can) => {
+  $("#speak-row").hidden = !can;
+  $("#speak-on").checked = spoken.on = can && speaks.read();
+});
+$("#speak-on").onchange = ({ target }) => {
+  speaks.set(target.checked);
+  spoken.on = target.checked;
+};
+$("#check-hush").onclick = () => spoken.stop();
+
 // 3. Help
 $("#stop").onclick = () => finish();
 $("#help-now").onclick = () => askForHelp(session.sos());
 
+/** The help options, with nothing sent: "someone is following me", or a spoken call for help. */
+function openHelp() {
+  answered();
+  steps.options(session.timeS);
+  render(session.reply("help"));
+  session.controller.leave(session.timeS);
+  drawHelp();
+  view("next");
+  $("#offer-send").focus();
+}
+$("#followed").onclick = openHelp;
+$("#offer-send").onclick = () => askForHelp(session.sos());
+
 function askForHelp(decision) {
-  steps.help(session.timeS);
+  answered();
+  steps.request(session.timeS);
   actOnRequest(decision);
   view("next");
 }
@@ -434,8 +558,19 @@ function drawSharing() {
 const canShare = () =>
   helpStatus.reached && running() && Boolean(session.location) && !shareDeclined && !locationSharing.alertId && !locationSharing.pending && !locationSharing.unseen;
 
+const DELIVERY = { sending: "sending", slow: "sending", sent: "sent", partial: "sent", none: "failed", "no-contacts": "failed", failed: "failed", "failed-online": "failed" };
 /** Draw what is known about the newest help request, and offer what can be done about it now. */
 function drawHelp() {
+  if (steps?.requested && helpStatus.phase in DELIVERY) {
+    steps.delivery(helpStatus.reached && seen?.count ? "seen" : DELIVERY[helpStatus.phase], session.timeS);
+    if (running() && lastDecision()) {
+      steps.update(session.timeS, lastDecision().ahead);
+      drawDecision(lastDecision().ahead);
+    }
+  }
+  const asked = !steps || steps.requested || !running();
+  $("#offer-card").hidden = asked;
+  $("#next-sub").textContent = asked ? "What is known about your help request is shown above. Nothing else happens without you." : "Choose what you need. Nothing has been sent, and nothing happens without your press.";
   helpStrip.draw(helpStatus, { canShare: shown !== "next" && canShare(), seen: helpStatus.reached ? seen?.count ?? 0 : 0 });
   $("#l3-card").hidden = !canShare();
   $("#resolve-card").hidden = !(helpStatus.reached && deliveredAlerts.size);
@@ -497,12 +632,22 @@ connection.subscribe(async (state) => {
 if (connection.state === "offline") helpStatus.connection(false);
 
 // 4. Check-in
-$("#ok").onclick = () => {
+/** An answer came: stop speaking, and remember how long it took (on this device only). */
+function answered() {
+  spoken.stop();
+  session.timeS = Math.max(session.timeS, session.clock());
+  if (steps.firstAskedAt !== null) replyTimes.add(session.timeS - steps.firstAskedAt);
+}
+/** "I'm okay", perhaps with a reason, which quiets only the signs it explains. */
+function sayOkay(because = null) {
   companion.acknowledge();
+  answered();
   steps.okay(session.timeS);
-  render(session.reply("ok"));
+  render(session.reply("ok", because));
   view("active");
-};
+}
+$("#ok").onclick = () => sayOkay();
+for (const button of document.querySelectorAll("[data-because]")) button.onclick = () => sayOkay(button.dataset.because);
 $("#help").onclick = () => askForHelp(session.reply("help"));
 $("#help-share").onclick = () => {
   askForHelp(session.reply("help"));
@@ -524,9 +669,10 @@ function showWhy(back) {
   if (!d) return;
   $("#why-sub").textContent = `At ${clockText(d.timeS)} into the journey. Level: ${LEVELS[d.ahead.state][0]}.`;
   $("#why-signals").innerHTML = reasons(d.ahead).map((r) => `<li>${esc(r)}</li>`).join("");
+  $("#why-explain").innerHTML = explained.get(d) ?? "";
   $("#why-sensors").innerHTML = sensorsHtml(sensorRows(d.ahead, { sound: session.sound, motion: session.motion, location: session.location, route: session.corridor }), icon);
   const reply = session.events.find((e) => e.time_s >= d.timeS && e.kind.startsWith("reply"));
-  const because = { strong: "One sign was strong", together: "Two signs came together" }[d.ahead.because] ?? "Signs were there";
+  const because = { strong: "One sign was strong", together: "Two signs came together", sequence: "The signs came in a telling order" }[d.ahead.because] ?? "Signs were there";
   $("#why-line").innerHTML = `<li><b>VIGILIA noticed</b><span>${because}</span></li>
     <li class="on"><b>VIGILIA asked</b><span>${clockText(d.timeS)}</span></li>
     <li><b>You answered</b><span>${reply ? (reply.kind === "reply_ok" ? "I'm okay" : "I need help") : "Not yet"}</span></li>`;
@@ -587,10 +733,8 @@ $("#share-no").onclick = () => {
 };
 $("#dial-cancel").onclick = () => toast("Cancelled. Nothing was dialled.");
 $("#dial-confirm").onclick = () => {
-  steps.help(session.timeS);
-  const decision = session.confirm();
-  render(decision);
-  requestHelp(decision); // the dialler stays the person's own step below
+  steps.confirm(session.timeS);
+  render(session.confirm()); // it opens the dialler and sends nothing: asking contacts is a press of its own
   $("#call-ready").hidden = false;
   session.record("dialler_opened");
   location.href = "tel:112"; // the person confirmed: open the phone's dialler
@@ -598,10 +742,12 @@ $("#dial-confirm").onclick = () => {
 $("#real-call").onclick = () => session.record("dialler_opened");
 $("#resume").onclick = () => {
   if (!running()) return view(session ? "ended" : "choose");
-  const waiting = session.controller.state.checkSentAt !== null; // a check-in came meanwhile
-  if (waiting) {
-    $("#check-cause").innerHTML = reasons(session.lastCheck().ahead).map((sign) => `<li>${esc(sign)}</li>`).join("");
+  if (!steps.requested && (steps.open || steps.confirmed)) {
+    steps.close(session.timeS);
+    render(lastDecision());
   }
+  const waiting = session.controller.state.checkSentAt !== null; // a check-in came meanwhile
+  if (waiting) $("#check-cause").innerHTML = reasons(session.lastCheck().ahead).map((sign) => `<li>${esc(sign)}</li>`).join("");
   view(waiting ? "check" : "active");
   if (waiting) $("#ok").focus();
 };
@@ -612,6 +758,7 @@ async function finish({ autoEnded = false } = {}) {
   timer = null;
   if (!running()) return;
   companion.end();
+  spoken.stop();
   session.end(); // also releases the microphone, location and screen
   $("#sharing-banner").hidden = true;
   locationSharing.end().catch(showLeftBehind); // clears the shared alert's location; nothing is sent after
@@ -625,11 +772,10 @@ async function finish({ autoEnded = false } = {}) {
   $("#s-checks").textContent = String(checks);
   $("#s-delivered").textContent = String(deliveredAlerts.size);
   $("#ended-why").hidden = !session.lastCheck();
-  $("#decisions").innerHTML = `<thead><tr><th>Time</th><th>Concern</th><th>Decision</th></tr></thead><tbody>${session.controller.decisions
-    .filter((d, i, all) => !i || i === all.length - 1 || d.ahead.state !== all[i - 1].ahead.state || d.reason !== all[i - 1].reason)
-    .map((d) => `<tr><td class="num">${clockText(d.timeS)}</td><td>${LEVELS[d.ahead.state][0]}</td><td>${esc(WHY[d.reason] ?? d.reason)}</td></tr>`)
+  $("#decisions").innerHTML = `<thead><tr><th>Time</th><th>Level</th><th>Why</th></tr></thead><tbody>${historyRows(steps.history)
+    .map((h) => `<tr><td class="num">${clockText(h.timeS)}</td><td>${h.level}</td><td>${esc(h.why)}</td></tr>`)
     .join("")}</tbody>`;
-  lastJourney.save({ at: startedAt.toISOString(), mode: session.mode, minutes, checks, trace, steps: steps.history });
+  lastJourney.save({ at: startedAt.toISOString(), mode: session.mode, minutes, checks, trace, rules: 2, steps: steps.history });
   offerFeedback($("#feedback-home"), { session, trace, startedAt });
   view("ended");
   $("#save-retry").hidden = true;
@@ -727,6 +873,7 @@ addEventListener("pagehide", () => {
   if (running() && !left) rememberLeft(); // the next page says that the session is over
   left = true;
   companion.end();
+  spoken.stop();
   locationSharing?.end().catch(() => {});
   if (running()) session.stop();
 });
@@ -734,7 +881,7 @@ addEventListener("pagehide", () => {
 // What the assistant may say and press here (../assistant/state.js).
 provide({
   journey: () => (running() ? {
-    timeS: session.timeS, concern: lastDecision()?.ahead ?? null, asked: shown === "check", step: steps.state,
+    timeS: session.timeS, concern: lastDecision()?.ahead ?? null, asked: shown === "check", requested: steps.requested,
     sensors: { sound: Boolean(session.sound), location: Boolean(session.location), motion: Boolean(session.motion) },
     lastCheck: session.lastCheck()?.ahead ?? null, sharing: Boolean(locationSharing.alertId),
   } : null),

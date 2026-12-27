@@ -60,6 +60,13 @@ export function journeyMap(container, recenter) {
         if (corridor?.points.length > 1) map.fitBounds(L.latLngBounds(corridor.points), { padding: [24, 24], animate: false });
       });
     },
+    /** Show one place (a hint) next to the person. */
+    point({ lat, lon }) {
+      moved = true;
+      recenter.hidden = false;
+      L.circleMarker([lat, lon], { radius: 9, className: "map-help hint" }).addTo(help);
+      map.fitBounds(L.latLngBounds([[lat, lon], last ?? [lat, lon]]), { padding: [40, 40], maxZoom: 17, animate: false });
+    },
     /** A position: move the person, draw the way so far, and say what help is nearest. */
     show(fix, path) {
       const here = (last = [fix.lat, fix.lon]);

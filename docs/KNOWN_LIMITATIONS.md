@@ -5,7 +5,9 @@
 - **VIGILIA does not predict danger.** Nobody knows how often it would miss an emergency.
 - The rules that combine the signs are written by hand and could not be tested as a whole.
 - The models learned from people in China, the USA and Europe. None was tested on people in Bengaluru.
-- It does not recognise a fall.
+- It does not recognise a fall. "Stopped suddenly after running" is not a fall.
+- Waiting times, costs and the trend are engineering choices. Nobody has measured whether they are right.
+- Hints about lighting are rare, because the map knows it for few streets.
 - Loud but harmless sounds are taken for distress about once an hour in city sound.
 - On a planned route it only measures the distance. The forecast of leaving a route works on usual routes only.
 
@@ -22,7 +24,7 @@
 ## Assistant
 
 - Works only on a computer that runs the local service, not on the website.
-- Voice in English only. Real voices and noise were not tested.
+- Voice in English only, the spoken check-in too. It was tested with a computer voice. Real voices and noise were not tested.
 - Qwen3 4B can still be wrong. It never decides anything.
 
 ## Data

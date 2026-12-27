@@ -14,9 +14,9 @@ flowchart TB
   subgraph phone["The person's browser"]
     S["Microphone, motion, location"] --> M["Sound, movement, pace and route models"]
     M --> F["Short forecasts<br>10, 30, 60 s"]
-    M --> C["Concern rules<br>which signs, how long, how reliable"]
+    M --> C["Concern rules v2<br>signs, order, trend, confidence"]
     F --> P["Live journey page"]
-    C --> I["Five-step help<br>fixed rules, no model"]
+    C --> I["Five levels<br>fixed rules, no model"]
     I --> P
     SOS["I need help / Call 112"] --> I
     MAP["Bengaluru map, places, walking routes"] --> P
@@ -46,19 +46,21 @@ help and approves sharing.
 | Route and pace | `web/src/session/route.js`, `forecast/pace.js` | GeoLife |
 | Environment | `web/src/environment/`, `web/src/nearby.js`, `web/src/route/` | OpenStreetMap, Open-Meteo |
 | Short forecasts | `web/src/forecast/short.js` | GeoLife |
-| Concern | `web/src/forecast/concern.js`, `docs/models/browser/concern_rules_v1.json` | Written rules, not learned weights |
-| Intervention | `web/src/session/intervention.js` | Written rules |
+| Concern | `web/src/forecast/concern-v2.js`, `docs/models/browser/concern_rules_v2.json` | Written rules, not learned weights |
+| Decision | `web/src/session/decision.js`, `hints.js` | Written rules |
 
 ## Concern levels and help steps
 
-| Shown | When | What happens |
+The **concern** says what was noticed: Insufficient information, Routine, Monitor or Check-in recommended, with a trend and a
+confidence. The **level** says what VIGILIA does:
+
+| Level | When | What happens |
 | --- | --- | --- |
-| Insufficient information | No usable sensor | Says what is missing. Never read as "all is well" |
-| 0 Routine | No sign | Nothing |
-| 1 Monitor | One sign | Watches more closely |
-| 2 Check-in recommended | A strong sign, or two different signs together | Asks "Are you okay?" |
-| 3 Assistance recommended | No answer for 60 s **and** the signs are still there | Shows options. A 30 s countdown runs only if the person switched it on before, and it can be cancelled |
-| 4 Assistance requested | The person asks, or that countdown runs out | Sends to accepted contacts and shows the real delivery state |
+| 0 Observing | Nothing, or one sign alone | Nothing |
+| 1 Guidance | A street mapped as not lit, or one sign that lasts | One quiet hint, now and then |
+| 2 Check-in | A strong sign, or different signs together | Asks "Are you okay?" |
+| 3 Trusted contacts | No answer for 30 to 120 s **and** the signs are still there, or the person opens it | Offers help. Sends on a press, or after a 30 s countdown the person switched on before. Shows offered, sent, seen and failed |
+| 4 Emergency | A request reached nobody or stayed unseen for 2 minutes, or the person chooses it | Shows the 112 step first |
 
 Fixed rules, each with a test:
 
@@ -106,7 +108,7 @@ guard. A changed browser can do no more than the rules allow. Pages use `call(na
 | Address | Use |
 | --- | --- |
 | `GET /health` | Ready or not, the model, the voice, the reason when something is missing |
-| `WS /ws/voice` in | 16 kHz sound while the button is held; `text`, `say`, `facts`, `language`, `release`, `stop`, `played`, `forget` |
+| `WS /ws/voice` in | 16 kHz sound while the button is held; `text`, `say`, `facts`, `language`, `checkin`, `release`, `stop`, `played`, `forget` |
 | `WS /ws/voice` out | `state`, `heard`, `intent`, `answer`, `sound`, `done`, `error` |
 
 The suggested `/api/forecast` and `/api/sensors` addresses were not built on purpose: those steps run in the
@@ -114,6 +116,6 @@ browser, so nobody's sound or position has to be sent to a server.
 
 ## The 3D street
 
-Made in Blender 5.2 by the scripts in `scripts/street/` and drawn with three.js on the front page only. It is an
-illustration, not a live view of a real street, and the page says so. It loads after the text, has smaller
-pictures for phones, and becomes a still picture with reduced motion, without WebGL, or when switched off.
+A small street model made in code (`web/src/three/street-scene.js`), on the front page only. It is an illustration, and the page
+says so. Shade, light through the leaves and grain are painted once, so weak graphics keep up. A drawn picture stays with
+3D switched off or without WebGL.

@@ -4,7 +4,7 @@
  * never drawn as zero.
  */
 
-import { LEVELS } from "./journey.js";
+import { LEVELS, STEP_TEXT } from "./journey.js";
 
 const W = 720, LEFT = 64, RIGHT = 8;
 const STEP_S = 5;
@@ -68,6 +68,9 @@ export function insightHtml(trace, { soundLimit = null } = {}) {
     <figure><figcaption><b>Concern level</b><span>One block for every update</span></figcaption>
       <svg viewBox="0 0 ${W} 44" role="img" aria-label="Concern level over the journey">${strip(trace, lastS, 0, 24, (r) => r.state)}${axis(lastS, 44)}</svg>
       <p class="legend">${names.map((n) => `<span><i class="${n}"></i>${LEVELS[n][0]}</span>`).join("")}</p></figure>
+    ${trace.some((r) => Number.isInteger(r.level)) ? `<figure><figcaption><b>What VIGILIA did</b><span>The five levels, 0 to 4</span></figcaption>
+      <svg viewBox="0 0 ${W} 44" role="img" aria-label="Decision level over the journey">${strip(trace, lastS, 0, 24, (r) => `step-${r.level}`)}${axis(lastS, 44)}</svg>
+      <p class="legend">${STEP_TEXT.map(([name], i) => `<span><i class="step-${i}"></i>${name}</span>`).join("")}</p></figure>` : ""}
     ${lineChart(trace, lastS, { title: "Sound evidence", note: soundLimit === null ? "Score of the sound model" : "Above the dashed line it counts as a sign", value: (r) => (r.sound === null ? null : Math.max(0, r.sound)), unit: "", limit: soundLimit, floor: 2 })}
     ${lineChart(trace, lastS, { title: "Speed", note: "From your location", value: (r) => (r.speed === null ? null : r.speed * 3.6), unit: " km/h", floor: 8 })}
     ${lineChart(trace, lastS, { title: "Distance from route", note: "Only when a route was chosen", value: (r) => r.metres, unit: " m", floor: 60 })}

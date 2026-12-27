@@ -19,7 +19,7 @@ export async function practiceAccount({ contacts = 0, request = false } = {}) {
   if (!reply.ok) throw new Error("the practice copy is not running (firebase --project demo-vigilia emulators:start)");
   const { localId: uid } = await reply.json();
   await fetch(`${AUTH}/projects/demo-vigilia/accounts:update`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: uid, emailVerified: true, displayName }) });
-  await put(`users/${uid}`, { displayName, email, language: "en", demoAcknowledged: true, createdAt: new Date() });
+  await put(`users/${uid}`, { displayName, language: "en", demoAcknowledged: true, updatedAt: new Date() });
   for (let i = 0; i < contacts; i += 1) await put(`users/${uid}/contacts/c${i}`, { name: NAMES[i], email: `c${i}@example.test`, status: i < Math.max(1, contacts - 1) ? "accepted" : "invited", relation: "Friend", createdAt: new Date() });
   if (request) await put(`users/${uid}/inbox/a1`, { fromName: NAMES[0], fromUid: "someone", status: "open", kind: "help", createdAt: new Date() });
   return { email, password, uid };

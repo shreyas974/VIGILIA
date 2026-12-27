@@ -90,7 +90,7 @@ body:not([data-dock-corner]) .drawer { bottom: 20px; max-height: calc(100dvh - 1
   body.app { grid-template-columns: 88px minmax(0, 1fr); }
   .rail { padding-inline: 12px; align-items: center; }
   .rail .brand { padding-inline: 0; }
-  .rail .logo b, .rail-nav a span:not(.nav-badge), .rail-note, .rail-label, .rail-guide { display: none; }
+  .rail .logo b, .rail-nav a span:not(.nav-badge), .rail-note, .rail-label, .rail .rail-guide { display: none; }
   .rail-nav { margin-top: 20px; }
   [data-dock-corner$="left"] .drawer { left: 112px; }
   .rail-nav a { justify-content: center; width: 48px; min-height: 44px; padding: 0; }

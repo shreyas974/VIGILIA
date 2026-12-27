@@ -222,6 +222,7 @@ class Talk:
         self.history: deque[dict[str, str]] = deque(maxlen=6)  # in memory, gone with the page
         self.lock = asyncio.Lock()
         self.speaking = False
+        self.checkin = False  # the page asked "Are you okay?" and matches the answer itself
 
     async def emit(self, kind: str, **data: Any) -> None:
         """A message for the page."""
@@ -272,6 +273,10 @@ class Talk:
         if stamp != self.stamp:
             return
         if not text or text.lower() in NOISE:
+            await self.emit("state", state="ready")
+            return
+        if self.checkin:  # only written down: no model may take part in what the answer means
+            await self.emit("heard", text=text)
             await self.emit("state", state="ready")
             return
         await self.answer(text, stamp, started, round((time.monotonic() - started) * 1000))
@@ -365,6 +370,8 @@ class Talk:
             self.facts = re.sub(r"[^\w\s.,:;%()'/-]", " ", words)[:900]
         elif kind == "language" and message.get("language") in LANGUAGES:
             self.language = message["language"]
+        elif kind == "checkin" and isinstance(message.get("on"), bool):
+            self.checkin = message["on"]
         elif kind == "forget":
             self.history.clear()
         else:
@@ -436,6 +443,7 @@ async def health() -> dict[str, Any]:
         "speech": f"faster-whisper {WHISPER}",
         "voice": app.state.speaker.name,
         "sampleRate": RATE,
+        "checkIn": True,  # it can write down the answer to a check-in without judging it
         "loadMs": qwen.load_ms,
         "local": True,
     }

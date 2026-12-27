@@ -2,13 +2,13 @@
  * A live journey: sound, movement and position, read on this device and put together every UPDATE_S
  * seconds. The page calls `step()` and draws what comes back.
  *
- * - The concern (../forecast/concern.js) is the only thing that decides when to ask "Are you okay?". The
+ * - The concern (../forecast/concern-v2.js) is the only thing that decides when to ask "Are you okay?". The
  *   engine and its guard keep the rules about alerts; an alert of their own is recorded, never sent.
  * - No audio is recorded, kept or sent: the worker turns each 0.96 s of sound into one number, and only
  *   the highest of each update is used. Movement and positions stay in the page; a position reaches
  *   contacts only when the person approves sharing after asking for help.
  * - Every sensor is optional, but at least one must work. One that is missing is named, lowers the
- *   reliability, and is never read as "all is well".
+ *   confidence, and is never read as "all is well".
  * - `corridor` is a route the person usually takes or one planned for this journey. The route expert and
  *   the forecast of leaving it were learned on usual routes only, so for a planned route VIGILIA just
  *   measures the distance.
@@ -16,12 +16,13 @@
  */
 
 import { sunAt } from "../environment/sun.js";
-import { ConcernMonitor } from "../forecast/concern.js";
+import { ConcernMonitorV2 } from "../forecast/concern-v2.js";
 import { MotionSensor } from "../forecast/movement.js";
 import { PaceTracker } from "../forecast/pace.js";
 import { ShortForecast } from "../forecast/short.js";
 import { USABLE_M } from "../nearby.js";
 import { SessionController, UPDATE_S } from "./controller.js";
+import { worthAsking } from "./decision.js";
 import { RouteTracker, distanceToLine, routeLength } from "./route.js";
 import { LocationSensor, SoundSensor, microphoneErrorMessage } from "./sensors.js";
 
@@ -113,7 +114,7 @@ export class LiveSession {
     this.controller = new SessionController({
       config: { ...this.config, experts: this.config.experts.filter((name) => experts[name]) },
       experts,
-      forecast: new ConcernMonitor({
+      forecast: new ConcernMonitorV2({
         rules: this.rules,
         motion: this.motion,
         pace: this.location && pace,
@@ -121,7 +122,9 @@ export class LiveSession {
         dark: () => sunAt(new Date()).altitude < DARK_BELOW,
         short: this.location && short,
         mode: this.mode,
+        rough: () => Boolean(this.location) && Boolean(this.rough ?? this.lastFix),
       }),
+      worth: worthAsking,
       place: () => 1, // no Indian data supports a forecast by place
       contacts: () => this.contacts,
       onDecision: (d) => this.note(d),
@@ -158,10 +161,11 @@ export class LiveSession {
     return this.controller.update(this.timeS);
   }
 
-  reply(answer) {
+  /** `because`: why the person is okay (ANSWERS in concern-v2.js), or null. It stays on this device. */
+  reply(answer, because = null) {
     this.timeS = Math.max(this.timeS, this.clock());
     this.events.push({ time_s: this.timeS, kind: answer === "ok" ? "reply_ok" : "reply_help" });
-    return this.controller.reply(this.timeS, answer);
+    return this.controller.reply(this.timeS, answer, because);
   }
 
   sos() {

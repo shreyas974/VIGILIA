@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="/src/log.js">
 <link rel="modulepreload" href="/src/nearby.js">
 <link rel="modulepreload" href="/src/session/collect.js">
+<link rel="modulepreload" href="/src/session/decision.js">
 <link rel="modulepreload" href="/src/session/help-request.js">
 <link rel="modulepreload" href="/src/session/help-status.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
@@ -102,9 +103,12 @@
 
   <section class="panel stack" data-panel="safety" id="safety" aria-labelledby="safety-title" hidden>
    <div><h2 id="safety-title">Help requests</h2><p class="sub small">What may happen when you cannot answer.</p></div>
-   <label class="check"><input type="checkbox" id="auto-help" disabled><span><b>Send a help request after a countdown</b><br><span class="small muted">Off unless you switch it on. If VIGILIA asked “Are you okay?”, you did not answer for a minute and the signs are still there, a 30-second countdown starts on the screen. You can cancel it at any time. If it runs out, your accepted contacts get a request in their VIGILIA app.</span></span></label>
+   <label class="check"><input type="checkbox" id="auto-help" disabled><span><b>Send a help request after a countdown</b><br><span class="small muted">Off unless you switch it on. If VIGILIA asked “Are you okay?”, you did not answer in time and the signs are still there, a 30-second countdown starts on the screen. You can cancel it at any time. If it runs out, your accepted contacts get a request in their VIGILIA app.</span></span></label>
    <p class="small" id="auto-help-state" role="status"></p>
    <p class="small muted">It never calls 112 or anyone else. It needs the journey page open and a connection. Silence alone never starts it.</p>
+   <div><h3>How long VIGILIA waits for your answer</h3><p class="small muted">Between 30 s and 2 minutes. After five answers it uses how long you usually take. Your reply times stay in this browser.</p></div>
+   <p class="small" id="reply-times" role="status"></p>
+   <button type="button" id="reply-times-clear"><span data-icon="trash"></span>Delete my reply times</button>
   </section>
 
   <section class="panel stack" data-panel="privacy" aria-labelledby="privacy-title" hidden>

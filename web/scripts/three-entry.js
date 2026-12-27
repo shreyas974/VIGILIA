@@ -5,7 +5,7 @@ export {
   CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
   Float32BufferAttribute, FrontSide, Group, HemisphereLight, IcosahedronGeometry, LatheGeometry, Mesh,
   MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, OrthographicCamera,
-  PMREMGenerator, PerspectiveCamera, PointLight, Points, PointsMaterial, RingGeometry, SRGBColorSpace,
+  PMREMGenerator, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, RingGeometry, SRGBColorSpace,
   Scene, Shape, SphereGeometry, SplineCurve, Sprite, SpriteMaterial, TorusGeometry, Vector2, Vector3,
   WebGLRenderer,
 } from "three";

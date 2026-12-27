@@ -24,9 +24,10 @@ export class SessionController {
    * `experts` maps the engine's expert names to objects with `update(timeS)` returning
    * { available, llr }; `place(timeS)` returns the place relative risk; `contacts()` returns
    * [{ id, accepted }]. `forecast` is the early forecast (../forecast/session.js), if there is one:
-   * it sees the same readings and says whether to ask now.
+   * it sees the same readings and says whether to ask now. With `worth(ahead)` a question needs both: the
+   * engine alone, which one loud sound can move, then puts none.
    */
-  constructor({ config, experts, place = () => 1, contacts = () => [], onDecision = () => {}, forecast = null }) {
+  constructor({ config, experts, place = () => 1, contacts = () => [], onDecision = () => {}, forecast = null, worth = null }) {
     const unknown = Object.keys(experts).filter((name) => !config.experts.includes(name));
     if (unknown.length) throw new Error(`unknown experts: ${unknown.join(", ")}`);
     this.config = config;
@@ -35,13 +36,33 @@ export class SessionController {
     this.contacts = contacts;
     this.onDecision = onDecision;
     this.forecast = forecast;
+    this.worth = worth;
+    this.answeredAt = null; // the last answer, or the question that was left
+    this.calmSince = false; // whether nothing was worth asking at some time after that
     this.state = initialState();
     this.decisions = [];
     this.stepMs = []; // time spent in the engine per update (the sound worker is measured apart)
     this.lastTimeS = 0;
     this.monitoredS = 0;
     this.ended = false;
-    this.pending = { reply: null, manualSos: false, humanConfirmation: false };
+    this.pending = { reply: null, because: null, manualSos: false, humanConfirmation: false };
+  }
+
+  /**
+   * After an answer the engine asks nothing for ten minutes. New or different signs still count: when there
+   * was nothing to ask about in between, a question may come again after `ask_again_s` (concern rules v2).
+   */
+  reopen(timeS, ahead) {
+    const again = this.forecast?.rules?.ask_again_s;
+    if (this.answeredAt === null || !ahead || !again) return;
+    if (!ahead.ask) this.calmSince = true;
+    else if (this.calmSince && timeS - this.answeredAt >= again) this.state = { ...this.state, cooldownUntil: timeS };
+  }
+
+  /** Nobody answered, and there is no reason to go on asking: the question is closed, not answered. */
+  leave(timeS) {
+    this.state = { ...this.state, checkSentAt: null, cooldownUntil: timeS + this.config.checkCooldownS };
+    [this.answeredAt, this.calmSince] = [timeS, false];
   }
 
   /** Readings of every expert the engine knows; experts the page lacks are unavailable. */
@@ -62,12 +83,17 @@ export class SessionController {
     const experts = this.readings(timeS);
     const anyAvailable = Object.values(experts).some((r) => r.available);
     if (anyAvailable && gap <= LATE_S) this.monitoredS += gap;
-    if (this.pending.reply === "ok") this.forecast?.reset(); // the person explained the signs
+    if (this.pending.reply === "ok") {
+      this.forecast?.reset(this.pending.because); // the person explained the signs
+      [this.answeredAt, this.calmSince] = [timeS, false];
+    }
     const ahead = this.forecast?.update(timeS, experts) ?? null;
+    this.reopen(timeS, ahead);
+    const may = Boolean(ahead?.ask) && (this.worth?.(ahead) ?? true);
     const update = {
       timeS,
       experts,
-      forecastAsk: ahead ? ahead.ask : null,
+      forecastAsk: ahead ? may : null,
       placeRelativeRisk: this.place(timeS),
       reply: this.pending.reply,
       humanConfirmation: this.pending.humanConfirmation,
@@ -75,9 +101,13 @@ export class SessionController {
       sessionEnd,
       contacts: this.contacts(),
     };
-    this.pending = { reply: null, manualSos: false, humanConfirmation: false };
+    this.pending = { reply: null, because: null, manualSos: false, humanConfirmation: false };
     const started = globalThis.performance?.now() ?? Date.now();
-    const [state, engine] = step(this.state, update, this.config);
+    let [state, engine] = step(this.state, update, this.config);
+    if (this.worth && ahead && !may && engine.actions.some((a) => a.kind === "send_check")) {
+      state = { ...state, checkSentAt: this.state.checkSentAt, cooldownUntil: this.state.cooldownUntil };
+      engine = { ...engine, actions: engine.actions.filter((a) => a.kind !== "send_check") };
+    }
     const decision = ahead ? Object.freeze({ ...engine, ahead }) : engine;
     this.stepMs.push((globalThis.performance?.now() ?? Date.now()) - started);
     this.state = state;
@@ -88,10 +118,11 @@ export class SessionController {
     return decision;
   }
 
-  /** The person answered a discreet check ("ok" or "help"); applied at once. */
-  reply(timeS, answer) {
+  /** The person answered a check ("ok", perhaps with a reason, or "help"); applied at once. */
+  reply(timeS, answer, because = null) {
     if (answer !== "ok" && answer !== "help") throw new Error("a reply is ok or help");
     this.pending.reply = answer;
+    this.pending.because = because;
     return this.update(timeS);
   }
 

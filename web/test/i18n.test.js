@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { KN, KN_PATTERNS } from "../src/i18n-kn.js";
+import { MEASURES, measuresTable, scriptedTable } from "../src/measures.js";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const KANNADA = /[ಀ-೿]/;
@@ -81,4 +82,16 @@ test("the main pages' text has Kannada", () => {
   const missing = [...strings].filter((s) => !(s in KN) && !KN_PATTERNS.some(([p]) => p.test(s)));
   assert.ok(missing.length <= 0.03 * strings.size, `${missing.length} of ${strings.size} untranslated:\n${missing.join("\n")}`);
   assert.ok(readdirSync(web).includes("index.html"));
+});
+
+test("every sentence about the concern and the decision has Kannada", () => {
+  const known = (text) => text in KN || KN_PATTERNS.some(([p]) => p.test(text));
+  const spoken = /export function spokenQuestion[\s\S]*?\n}/; // the local voice speaks English
+  const code = readFileSync(join(web, "src/ui/journey.js"), "utf8").replace(spoken, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const missing = [...code.matchAll(/"([A-Z][^"\\\n]*[a-z][^"\n]*)"/g)].map((m) => m[1]).filter((text) => !known(text));
+  assert.deepEqual(missing, []);
+  const rendered = MEASURES.map((m) => m.title + measuresTable(m)).join("") + scriptedTable();
+  const told = [...`>${rendered}<`.matchAll(/>([^<>]+)</g)].map((m) => m[1].trim()).filter((x) => /[a-z]{3}/i.test(x));
+  assert.deepEqual(told.filter((x) => !known(x)), []);
+  for (const made of ["If you don't answer within 60 s and the signs stay, a countdown starts. You can cancel it the whole time.", "Help is offered only if you have not answered after 30 s and the signs are still there.", "The map marks this street as not lit. A street mapped as lit is 120 m away. The map can be out of date.", "Mapped as open 24 hours: a hospital, 300 m away.", "Seen by 2 contacts", "25 s ago", "4 min ago", "3 of 5 answers known. Until then VIGILIA starts from 60 s."]) assert.ok(known(made), made);
 });

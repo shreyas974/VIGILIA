@@ -4,16 +4,21 @@
  * when that is not known. An answer never does anything: what has an effect is a button for the person.
  *
  * state: {
- *   journey: null or { timeS, concern, asked, step, sensors: { sound, location, motion }, lastCheck, sharing },
+ *   journey: null or { timeS, concern, asked, requested, sensors: { sound, location, motion }, lastCheck, sharing },
  *   contacts: { accepted, pending } or null (not known), micState, locationState: "granted" | "denied" | "prompt" | null,
  *   online: boolean
  * }
  */
 
-import { LEVELS, reasons, reliabilityText } from "../ui/journey.js";
+import { LEVELS, confidenceText, reasons, trendText } from "../ui/journey.js";
 
 const people = (n) => `${n} contact${n === 1 ? "" : "s"}`;
 const minutes = (s) => `${Math.max(1, Math.round(s / 60))} min`;
+/** The trend and the confidence, as the page says them. */
+const sure = (concern) => {
+  const { name, why } = confidenceText(concern?.confidence);
+  return `Trend: ${trendText(concern?.trend)[0].toLowerCase()}. Confidence: ${name.toLowerCase()}. ${why.join(" ")}`;
+};
 const go = (label, href) => ({ label, href });
 const press = (label, name, kind = "") => ({ label, press: name, kind });
 const CALL = { label: "Call 112", href: "tel:112", kind: "danger" };
@@ -63,8 +68,8 @@ const answers = {
   },
   status({ journey, online }) {
     if (!journey) return { text: NO_JOURNEY, actions: [go("Start a journey", "/session")] };
-    const level = journey.step === 4 ? LEVELS.requested : LEVELS[journey.concern?.state ?? "insufficient"];
-    return { text: `The journey has been running for ${minutes(journey.timeS)}. Level: ${level[0]}. ${reliabilityText(journey.concern)}${online ? "" : " There is no connection, so a help request cannot be sent. Calling 112 still works."}` };
+    const level = journey.requested ? LEVELS.requested : LEVELS[journey.concern?.state ?? "insufficient"];
+    return { text: `The journey has been running for ${minutes(journey.timeS)}. Level: ${level[0]}. ${sure(journey.concern)}${online ? "" : " There is no connection, so a help request cannot be sent. Calling 112 still works."}` };
   },
   start({ journey }) {
     if (journey) return { text: "A journey is already being monitored." };

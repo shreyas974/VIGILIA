@@ -54,6 +54,9 @@ What will happen in the next 10, 30 or 60 seconds, from the positions so far.
 One of these alone only leads to "Monitor". No recording holds sound, movement and position of the same real event,
 so **the combination has not been tested**, and it is not known how often VIGILIA would miss an emergency.
 
+**Version 2** adds a trend, ordered patterns and a confidence: [card](models/concern_v2.md). It is written rules too, and has
+not been tested on real incidents either.
+
 ## Kept out of the app's decisions
 
 - `forecast_v2` (ADR-0004) was tested on journeys put together from separate recordings.

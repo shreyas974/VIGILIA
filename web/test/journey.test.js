@@ -5,20 +5,22 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
-import { ConcernMonitor, rulesFromJson } from "../src/forecast/concern.js";
+import { ConcernMonitorV2, rulesV2FromJson } from "../src/forecast/concern-v2.js";
 import { MEASURED, modelRows } from "../src/model-report.js";
 import { lightingText, oneOfEach, plan, readMap } from "../src/route/planner.js";
 import { record } from "../src/session/collect.js";
 import { insightHtml, linePath } from "../src/ui/insight.js";
-import { reasons, reliabilityText, sensorRows } from "../src/ui/journey.js";
+import { LEVELS, STEP_TEXT, confidenceText, contactStates, hintText, historyRows, lastJourney, reasons, sensorRows, spokenQuestion, trendText, whyLevel } from "../src/ui/journey.js";
+import { Decision } from "../src/session/decision.js";
 
 const json = (path) => JSON.parse(readFileSync(new URL(`../../docs/models/${path}`, import.meta.url), "utf8"));
-const rules = rulesFromJson(json("browser/concern_rules_v1.json"));
+const rules = rulesV2FromJson(json("browser/concern_rules_v2.json"));
 
 test("without any sensor the page says so, and never that all is well", () => {
-  const concern = new ConcernMonitor({ rules }).update(5, { sound: { available: false } });
+  const concern = new ConcernMonitorV2({ rules }).update(5, { sound: { available: false } });
   assert.match(reasons(concern)[0], /No sensor/);
-  assert.match(reliabilityText(concern), /Unknown/);
+  assert.equal(confidenceText(concern.confidence).name, "Low");
+  assert.equal(trendText(concern.trend)[0], "Unknown");
   for (const row of sensorRows(concern, {})) assert.equal(row.on, false, row.name);
 });
 
@@ -27,6 +29,61 @@ test("a gap in the readings is a gap in the line, not a zero", () => {
   assert.equal(linePath(rows, (r) => r.v, 20, 0, 100, 2).match(/M/g).length, 2);
   const trace = rows.map(({ t }) => ({ t, state: "routine", signs: [], sound: null, body: null, speed: null, metres: null, reliability: "none" }));
   assert.equal(insightHtml(trace).match(/Data unavailable/g).length, 3);
+});
+
+test("a journey saved before the five levels still opens", () => {
+  const old = { at: "2026-12-20T18:00:00Z", mode: "walk", minutes: 1, checks: 0, trace: [0, 5].map((t) => ({ t, state: "check", signs: ["route"], sound: null, body: null, speed: 1, metres: 300, reliability: "limited", next: null })), steps: [{ timeS: 0, state: 0, because: "start" }] };
+  const storage = { getItem: () => JSON.stringify(old) };
+  const html = insightHtml(lastJourney.read(storage).trace);
+  assert.match(html, /Concern level/);
+  assert.doesNotMatch(html, /What VIGILIA did|undefined|null/, "levels are shown that were never recorded");
+  assert.match(insightHtml(old.trace.map((r) => ({ ...r, level: 2 }))), /What VIGILIA did/);
+});
+
+/** A concern as the monitor gives it, with only what matters here changed. */
+const seen = (more) => ({ state: "check", ask: true, askForS: 20, causes: 2, because: "together", metres: 300, signs: [{ kind: "route", strength: 1, forS: 90 }, { kind: "running", strength: 1, forS: 20 }], trend: { is: "steady", why: null }, confidence: { level: "high", why: [] }, sequence: { pattern: ["route", "running"], steps: [{ kind: "route", atS: 10 }, { kind: "running", atS: 80 }] }, ...more });
+
+test("the words never claim a fall, a danger or a safe place, nor a chance in percent", () => {
+  const patterns = [["route", "running", "sudden"], ["running", "sound", "sudden"], ["sound", "running", "sudden"], ["running", "sudden"], ["route", "running"], null];
+  const words = [
+    ...patterns.flatMap((pattern) => reasons(seen({ sequence: { pattern, steps: [] }, signs: ["sound", "running", "sudden", "stop", "vehicle", "route"].map((kind) => ({ kind, strength: 1, forS: 60 })) }))),
+    ...Object.values(LEVELS).flat(), ...STEP_TEXT.flat(),
+    ...["yes", "no"].map((_, i) => hintText({ kind: "unlit", metres: i ? null : 120 })), hintText({ kind: "route" }), hintText({ kind: "place", place: { kind: "hospital", metres: 300 } }),
+  ].join(" ");
+  assert.doesNotMatch(words, /\bfall|\bfell|danger|\bsafe|%/i);
+});
+
+test("the spoken question is made from what was noticed, in its order", () => {
+  assert.equal(spokenQuestion(seen()), "You left your route and started running. Are you okay?");
+  assert.equal(spokenQuestion(seen({ signs: [{ kind: "sudden", strength: 1, forS: 15 }], sequence: { pattern: ["running", "sound", "sudden"], steps: [{ kind: "running", atS: 0 }, { kind: "sound", atS: 20 }, { kind: "sudden", atS: 40 }] } })), "You stopped suddenly after running. I heard a sound like distress. Are you okay?");
+  assert.equal(spokenQuestion(seen({ signs: [], sequence: { pattern: null, steps: [] } })), "Are you okay?");
+});
+
+test("every level says why it is that one and why not the next", () => {
+  const d = new Decision();
+  const say = (concern) => whyLevel(d.explain(concern));
+  const calm = seen({ ask: false, signs: [], state: "routine" });
+  d.update(5, calm);
+  assert.match(say(calm).why, /Nothing unusual/);
+  d.asked(10);
+  assert.match(say(seen()).why, /different causes/);
+  assert.match(say(seen()).next, /after \d+ s and the signs are still there/);
+  assert.match(say(calm).next, /Silence alone never/);
+  d.options(12);
+  assert.match(say(seen()).next, /until you press/);
+  d.confirm(20);
+  assert.match(say(seen()).next, /never calls 112 by itself/);
+  for (const row of historyRows(d.history)) assert.ok(row.why && row.level, JSON.stringify(row));
+});
+
+test("offered, sent, seen and failed are told apart", () => {
+  const on = (state, seenBy = 0) => contactStates(state, seenBy).filter((r) => r.on).map((r) => r.id);
+  assert.deepEqual(contactStates({ help: "offered", level: 2, open: false, requested: false }), []);
+  assert.deepEqual(on({ help: "offered", level: 3, open: true, requested: false }), ["offered"]);
+  assert.deepEqual(on({ help: "sending", level: 3, open: false, requested: true }), []);
+  assert.deepEqual(on({ help: "sent", level: 3, open: false, requested: true }), ["sent"]);
+  assert.deepEqual(on({ help: "seen", level: 3, open: false, requested: true }, 2), ["sent", "seen"]);
+  assert.deepEqual(on({ help: "failed", level: 4, open: false, requested: true }), ["failed"]);
 });
 
 test("the measured numbers on the pages are those in the model files", () => {

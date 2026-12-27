@@ -7,9 +7,9 @@ import { modelTable } from "../model-report.js";
 
 await appShell("insights");
 const $ = (s) => document.querySelector(s);
-const rules = await fetch("/models/concern_rules_v1.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const rules = await fetch("/models/concern_rules_v2.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-const SIGNS = { sound: "Distress-like sound", running: "Running", stop: "Standing still for long", vehicle: "Moving as fast as a vehicle", route: "Away from the route" };
+const SIGNS = { sound: "Distress-like sound", running: "Running", sudden: "Stopped suddenly after running", stop: "Standing still for long", vehicle: "Moving as fast as a vehicle", route: "Away from the route" };
 const FORECAST = { stop: "coming to a standstill", stay: "still standing", leave: "leaving the usual route" };
 const share = (rows, has) => `${Math.round((100 * rows.filter(has).length) / rows.length)}% of the time`;
 

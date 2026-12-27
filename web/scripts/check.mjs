@@ -12,7 +12,7 @@ const problems = missing({ node: process.version, java: output("java -version"),
 line(!problems.length, "Node.js, Java and the Firebase command line", problems.join(" "));
 
 console.log("\nModels and maps in the browser");
-for (const file of ["yamnet_web.bin", "movement_v1.json", "short_forecast_v1.json", "concern_rules_v1.json", "bengaluru_places.json", "bengaluru_walk.bin.gz", "bengaluru_transport.json"]) line(existsSync(join(web, "models", file)), file);
+for (const file of ["yamnet_web.bin", "movement_v1.json", "short_forecast_v1.json", "concern_rules_v2.json", "bengaluru_places.json", "bengaluru_walk.bin.gz", "bengaluru_transport.json"]) line(existsSync(join(web, "models", file)), file);
 
 console.log("\nVoice assistant (optional)");
 const python = join(repo, ".venv-voice", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");

@@ -7,6 +7,7 @@ import { onSubmit } from "../ui/forms.js";
 import { appShell, icon, initials, toast } from "../ui/shell.js";
 import { setTheme, theme } from "../ui/theme.js";
 import { consent, records } from "../session/collect.js";
+import { WAIT, replyTimes } from "../session/decision.js";
 import { graphicsOn, motionPaused, setGraphics, setMotionPaused } from "../ui/graphics.js";
 import { COLLARS, COLLAR_NAMES, NAME_MAX, PETS, PET_NAMES, companion, petSvg, saveCompanion } from "../ui/pets.js";
 import { allowWeather, weatherAllowed } from "../environment/weather.js";
@@ -161,6 +162,18 @@ onSubmit($("#delete-form"), async (event) => {
 
 
 // Automatic help requests: a choice made beforehand, kept in the profile, where the server looks too.
+function showReplyTimes() {
+  const known = replyTimes.read().length, wait = replyTimes.wait();
+  $("#reply-times").textContent = wait === null ? `${known} of ${WAIT.answersNeeded} answers known. Until then VIGILIA starts from ${WAIT.usual} s.` : `From your last ${known} answers: VIGILIA starts from ${wait} s.`;
+  $("#reply-times-clear").disabled = !known;
+}
+showReplyTimes();
+$("#reply-times-clear").onclick = () => {
+  replyTimes.clear();
+  showReplyTimes();
+  toast("Your reply times were deleted.");
+};
+
 const autoHelp = $("#auto-help");
 const sayAuto = (on) => ($("#auto-help-state").textContent = on ? "On. The countdown can run during a journey." : "Off. If you don't answer, nobody is contacted.");
 profileKnown.then(({ me }) => {

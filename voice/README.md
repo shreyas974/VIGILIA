@@ -14,6 +14,8 @@ Qwen3 4B in Ollama → the voice of the computer → playback. No sound or text 
 | `check.py` | Measures the real service. `--model` includes the language model |
 | `test_intents.py`, `test_speaker.py` | Tests of the rules and of starting the voice |
 
+For a spoken check-in (`checkin`) it only writes the answer down; Qwen is not asked.
+
 The assistant never sends a message, calls anyone or judges danger. It names a request; the page answers from
 its own state and shows a button that the person presses.
 

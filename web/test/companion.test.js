@@ -170,6 +170,7 @@ test("the pet is not where somebody may need help quickly, and never the only wa
   const shell = read("src/ui/shell.js"), panel = read("src/assistant/panel.js");
   assert.match(shell, /NO_PET = new Set\(\["journey", "help"\]\)/);
   assert.match(shell, /if \(NO_PET\.has\(page\)\) \{[\s\S]*?ask-open[\s\S]*?\} else if \(page !== "assistant"\) open = mountDock/);
+  assert.match(shell, /NO_PET\.has\(page\) \? "" : `<div class="rail-guide">/, "the menu shows the pet there");
   assert.match(shell, /id="top-help"/, "help is a button of its own");
   assert.doesNotMatch(read("src/ui/dock.js") + read("src/ui/pet-moods.js"), /tel:|112|requestHelp|getUserMedia/, "the pet calls nobody and opens no microphone");
   assert.match(panel, /vigilia:assistant-state/);

@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { rulesFromJson } from "../src/forecast/concern.js";
+import { rulesV2FromJson } from "../src/forecast/concern-v2.js";
 import { configFromJson, Level } from "../src/types.js";
 import { SessionController } from "../src/session/controller.js";
 import { RouteTracker, corridorStore, distanceToLine, features, routeLlr, simplify } from "../src/session/route.js";
@@ -238,7 +238,7 @@ test("a live session tells the engine only about the experts it has, so a quiet 
   // The defect of 26 Dec 2026: with the microphone alone, the two experts a walk never had widened the
   // engine's interval past the asking limit, and VIGILIA asked six times an hour with nothing wrong.
   const { LiveSession } = await import("../src/session/live.js");
-  const rules = rulesFromJson(JSON.parse(readFileSync(new URL("../../docs/models/browser/concern_rules_v1.json", import.meta.url), "utf8")));
+  const rules = rulesV2FromJson(JSON.parse(readFileSync(new URL("../../docs/models/browser/concern_rules_v2.json", import.meta.url), "utf8")));
   const { SoundSensor, LocationSensor } = await import("../src/session/sensors.js");
   const kept = [SoundSensor.prototype.start, SoundSensor.prototype.update, LocationSensor.prototype.start];
   SoundSensor.prototype.start = async () => {};
