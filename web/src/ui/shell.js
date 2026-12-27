@@ -130,6 +130,9 @@ function frame(page) {
   return top;
 }
 
+/** Where somebody may need help quickly, the drawer holds nothing but the assistant itself. */
+const NO_DOG = new Set(["journey", "help"]);
+
 /** The assistant in a drawer, on every page but its own. It opens nothing (no microphone) by itself. */
 function mountDrawer(page, press) {
   if (page === "assistant") return;
@@ -157,7 +160,7 @@ function mountDrawer(page, press) {
     }
     if (!panel) {
       const { mountAssistant } = await import("../assistant/panel.js");
-      panel = mountAssistant(drawer.lastElementChild, { read: assistantReads, press });
+      panel = mountAssistant(drawer.lastElementChild, { read: assistantReads, press, dog: !NO_DOG.has(page) });
     }
     await panel.check();
     panel.focus();

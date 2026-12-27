@@ -10,6 +10,7 @@ import { language } from "../i18n.js";
 import { icon } from "../ui/icons.js";
 import { answerTo, factsFor } from "./answers.js";
 import { VoiceClient, serviceStatus } from "./client.js";
+import { mountDog } from "./dog.js";
 import { loadRecogniser } from "./requests.js";
 import { situation } from "./state.js";
 
@@ -32,10 +33,11 @@ const permission = (name) => navigator.permissions?.query({ name }).then((p) => 
  * @param host the element to fill
  * @param read () => { contacts, online } from the readings
  * @param press what to do for a button on pages that do not offer it themselves: { help, start }
+ * @param dog whether the dog is shown; not where somebody may need help quickly
  */
-export function mountAssistant(host, { read, press: fallback }) {
+export function mountAssistant(host, { read, press: fallback, dog: withDog = false }) {
   host.classList.add("va");
-  host.innerHTML = `
+  host.innerHTML = `${withDog ? '<div class="va-dog" aria-hidden="true"></div>' : ""}
     <div class="va-status"><span class="va-dot" aria-hidden="true"></span><span class="va-where"></span></div>
     <p class="va-problem small" role="status" hidden></p>
     <ol class="va-log" aria-live="polite" aria-relevant="additions"></ol>
@@ -54,7 +56,7 @@ export function mountAssistant(host, { read, press: fallback }) {
     <p class="tiny muted">I cannot call anyone and I am not an emergency service. In danger, call 112.</p>`;
   const $ = (s) => host.querySelector(s);
   const log = $(".va-log"), talk = $(".va-talk"), hush = $(".va-stop"), wave = $(".va-wave");
-  const client = new VoiceClient();
+  const client = new VoiceClient(), dog = withDog ? mountDog($(".va-dog"), { level: () => client.level() }) : null;
   let status = null, holding = false, resume = null, reply = null, pressed = 0;
   const levels = new Float32Array(BARS);
 
@@ -114,6 +116,7 @@ export function mountAssistant(host, { read, press: fallback }) {
   function draw() {
     const now = client.state, busy = now === "listening" || now === "speaking" || now === "thinking" || holding;
     host.dataset.state = holding ? "listening" : now;
+    dog?.set(host.dataset.state);
     talk.querySelector("span").textContent = holding ? "Listening, release to send" : STATES[now];
     hush.hidden = now !== "speaking" && now !== "thinking";
     hold(busy);
@@ -244,15 +247,21 @@ export function mountAssistant(host, { read, press: fallback }) {
     host.dispatchEvent(new CustomEvent("va-status", { detail: status, bubbles: true }));
     draw();
     paint();
+    dog?.open();
     return status;
   }
 
-  document.addEventListener("visibilitychange", () => document.hidden && close());
-  addEventListener("pagehide", () => close());
-  function close() {
+  document.addEventListener("visibilitychange", () => document.hidden && quiet());
+  addEventListener("pagehide", close);
+  /** Ends the conversation; the dog waits, since a hidden page draws nothing. */
+  function quiet() {
     holding = false;
     client.close();
     hold(false);
+  }
+  function close() {
+    quiet();
+    dog?.close();
   }
   return { check, close, ask, focus: () => (talk.disabled ? $("#va-text") : talk).focus() };
 }

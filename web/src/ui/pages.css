@@ -36,6 +36,8 @@
 /* Assistant page */
 .assistant-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
 .assistant-panel .va { min-height: min(62dvh, 640px); }
+.assistant-panel .va-dog { height: clamp(180px, 30dvh, 340px); }
+@media (max-width: 760px) { .assistant-panel .va-dog { height: clamp(112px, 17dvh, 160px); } }
 .assistant-panel .va-voice { margin-top: auto; }
 .assistant-panel .va-log { max-height: 46dvh; }
 .assistant-panel .va-wave { height: 88px; }

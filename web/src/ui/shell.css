@@ -56,6 +56,9 @@ hr { width: 100%; height: 1px; margin: 4px 0; border: 0; background: var(--hairl
 .drawer { position: fixed; z-index: 30; right: 16px; bottom: 16px; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 96px); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 16px 20px 20px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface-card); box-shadow: var(--shadow-lg); }
 .va { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
 .va p { margin: 0; }
+.va-dog { position: relative; flex: none; height: clamp(104px, 17dvh, 180px); overflow: hidden; border-radius: var(--radius-m); background: #0a1420 url("/img/assistant/dog.webp") center / cover no-repeat; }
+.va-dog > .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
+.va-dog.is-live > .stage-canvas { opacity: 1; }
 .va-status { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--ink-2); }
 .va-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .va[data-service="on"] .va-dot { background: var(--ok); }

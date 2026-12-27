@@ -5,7 +5,7 @@ import { appShell, assistantPresses, assistantReads, esc } from "../ui/shell.js"
 
 await appShell("assistant");
 const $ = (s) => document.querySelector(s);
-const panel = mountAssistant($("#assistant"), { read: assistantReads, press: assistantPresses });
+const panel = mountAssistant($("#assistant"), { read: assistantReads, press: assistantPresses, dog: true });
 
 const VOICES = { windows: "Windows voice, on this computer", flite: "Flite, on this computer", none: "No voice found: answers are written only" };
 const MODEL = { null: "loaded", "ollama-off": "Ollama is not running", "model-missing": "not installed" };

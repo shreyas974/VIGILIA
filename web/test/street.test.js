@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { SCENES, graph } from "../scripts/graph.mjs";
 import { between } from "../src/three/follow.js";
 import { GRAPH } from "../src/three/graph.js";
+import { PETS } from "../src/three/pet-assets.js";
 import { CHAPTERS } from "../src/three/places.js";
 import { SETTINGS, createGovernor, firstLevel, isSoftware } from "../src/three/quality.js";
 import { STREET } from "../src/three/street-assets.js";
@@ -79,7 +80,7 @@ test("each level asks for no less than the one below it", () => {
 
 test("the build's lists are current: scene modules, models and the parts of three.js", () => {
   for (const name of SCENES) assert.deepEqual(GRAPH[name], [...graph(web, `/src/three/${name}.js`)].sort(), `${name}: run npm run build`);
-  const listed = [STREET.mesh, STREET.way, ...Object.values(STREET.pictures).flat()].map(({ url }) => url);
+  const listed = [STREET.mesh, STREET.way, ...Object.values(STREET.pictures).flat(), PETS.dog.model, ...Object.values(PETS.dog.pictures).flat()].map(({ url }) => url);
   for (const url of listed) assert.ok(existsSync(join(web, url)), `${url}: run npm run assets`);
   assert.deepEqual(readdirSync(join(web, "3d")).filter((name) => !listed.includes(`/3d/${name}`)), [], "an old file was left behind");
   const wanted = new Set();
@@ -87,6 +88,15 @@ test("the build's lists are current: scene modules, models and the parts of thre
   const entry = read("scripts/three-entry.js"), given = new Set([...entry.matchAll(/export \{([^}]*)\}/g)].flatMap(([, names]) => names.split(",").map((n) => n.trim().split(/\s+as\s+/).pop()).filter(Boolean)));
   assert.deepEqual([...wanted].filter((n) => !given.has(n)), [], "not in scripts/three-entry.js");
   assert.deepEqual([...given].filter((n) => !wanted.has(n)), [], "in scripts/three-entry.js but unused");
+});
+
+test("the dog is only in the assistant, and never where somebody may need help quickly", () => {
+  const shell = read("src/ui/shell.js");
+  assert.match(shell, /NO_DOG = new Set\(\["journey", "help"\]\)/);
+  assert.match(shell, /dog: !NO_DOG\.has\(page\)/);
+  for (const name of readdirSync(join(web, "src/pages"))) if (name !== "assistant.js") assert.doesNotMatch(read(`src/pages/${name}`), /three\/companion|assistant\/dog|dog: true/, name);
+  assert.match(read("src/assistant/panel.js"), /class="va-dog" aria-hidden="true"/, "decoration, not information");
+  assert.ok(statSync(join(web, "img/assistant/dog.webp")).size < 60 * 1024);
 });
 
 test("the 3D files stay small", () => {

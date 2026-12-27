@@ -50,3 +50,11 @@ Piper and Kokoro voices and larger Whisper models were looked at but not downloa
 
 The assistant page names what is missing (Ollama, the model, or the voice). Another model is used only if somebody sets
 `VIGILIA_VOICE_LLM`, and the page shows its name. Nothing is swapped silently.
+
+## The dog
+
+The assistant has a face: a dog made in Blender for this project, sitting on the model street. It shows only what the
+assistant is doing: it tilts its head while the microphone is on, looks up while an answer is worked out, and moves its
+mouth with the loudness of the voice. It decides nothing, and everything it shows is also written beside it, so it is
+hidden from screen readers. It is a still picture when 3D is switched off or the device saves data. It is not shown on
+the journey and help pages. Code: `web/src/assistant/dog.js`, `web/src/three/companion.js`, `web/src/three/pet.js`.

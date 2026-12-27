@@ -4,7 +4,7 @@
 //
 //   node web/e2e/app.e2e.mjs --out result.json [--base http://127.0.0.1:5050] [--only help,pages] [--browser edge]
 //
-// Parts: account, journey, research, help, pages, voice (voice needs the local service, see voice/README.md).
+// Parts: account, journey, research, help, pages, dog, voice (voice needs the local service, see voice/README.md).
 //
 // The positions and the microphone are test inputs of the browser. They check that the software does what
 // it should; they say nothing about how well VIGILIA notices danger.
@@ -16,7 +16,7 @@ import { defaultChrome } from "./chrome.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((p, v, i, a) => (v.startsWith("--") ? [...p, [v.slice(2), a[i + 1]?.startsWith("--") ? true : (a[i + 1] ?? true)]] : p), []));
 if (!args.out) {
-  console.error("usage: --out result.json [--base url] [--only account,journey,research,help,pages,voice] [--browser edge]");
+  console.error("usage: --out result.json [--base url] [--only account,journey,research,help,pages,voice,dog] [--browser edge]");
   process.exit(2);
 }
 const base = args.base ?? "http://127.0.0.1:5050";
@@ -342,7 +342,7 @@ const parts = {
             wide: document.documentElement.scrollWidth,
             headings: [...document.querySelectorAll("main h1")].filter(visible).length,
             help: visible(help) && box.right <= innerWidth && box.top >= 0 && box.height >= 40,
-            canvas: Boolean(document.querySelector("canvas:not(.leaflet-zoom-animated, .va-wave)")),
+            canvas: Boolean(document.querySelector("canvas:not(.leaflet-zoom-animated, .va-wave, .va-dog canvas)")),
             lang: document.documentElement.lang,
           };
         });
@@ -380,6 +380,65 @@ const parts = {
     check(!(await page.isChecked("#auto-help")), "the automatic request is on without a choice");
     part.ok("the automatic request is off unless the person switches it on");
     await who.context.close();
+  },
+
+  /** The dog in the assistant: it moves where it can, is a picture where it cannot, and stays off a journey. */
+  async dog(part) {
+    const account = await practiceAccount({ contacts: 1 }), shots = args.shots, live = ".va-dog.is-live canvas";
+    const picture = (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null);
+    await Promise.all([
+      (async () => {
+        const who = await person(part), { page } = who;
+        await logIn(who, account);
+        await who.go("/assistant");
+        await who.shown(live, 40000);
+        await page.waitForTimeout(2600);
+        await picture(page, "dog-page");
+        await page.fill("#va-text", "What can I do while waiting for a late bus?");
+        const shown = page.evaluate(() => new Promise((done) => {
+          const dog = document.querySelector(".va-dog"), seen = new Set();
+          new MutationObserver(() => seen.add(dog.dataset.shows)).observe(dog, { attributeFilter: ["data-shows"] });
+          setTimeout(() => done([...seen]), 9000);
+        }));
+        await page.press("#va-text", "Enter");
+        if (await fetch("http://127.0.0.1:5160/health").catch(() => null)) {
+          const seen = await shown;
+          check(seen.includes("thinking") && seen.includes("speaking"), `the dog showed only: ${seen}`);
+          part.ok("the dog thinks and speaks together with the local assistant");
+        }
+        await who.go("/app");
+        await page.click(".ask-open");
+        await who.shown(`.drawer ${live}`, 40000);
+        await page.waitForTimeout(800);
+        await picture(page, "dog-drawer");
+        await page.click('.drawer button[aria-label="Close"]');
+        check(!(await page.locator(".drawer canvas.stage-canvas").count()), "the closed drawer still draws the dog");
+        part.ok("the dog is in the drawer, and gone with it");
+        await who.go("/session");
+        await page.click(".ask-open");
+        await who.shown(".drawer .va-form");
+        check(!(await page.locator(".va-dog").count()), "a dog on the journey page");
+        part.ok("no dog on the page of a journey");
+        await who.context.close();
+      })(),
+      (async () => {
+        const who = await person(part, { width: 390, height: 844, reducedMotion: "reduce" }), { page } = who, asked = [];
+        page.on("request", (r) => /\/3d\/|vendor\/three/.test(r.url()) && asked.push(r.url()));
+        await who.context.addInitScript(() => {
+          localStorage.setItem("vigiliaGraphics", "off");
+          localStorage.setItem("vigiliaLang", "kn");
+        });
+        await logIn(who, account);
+        await who.go("/assistant");
+        await page.waitForTimeout(2500);
+        await picture(page, "dog-phone");
+        check(!(await page.locator(".va-dog canvas").count()) && !asked.some((url) => /\/3d\//.test(url)), `with 3D off: ${asked}`);
+        check(/assistant\/dog/.test(await page.locator(".va-dog").evaluate((e) => getComputedStyle(e).backgroundImage)), "no still picture");
+        check((await page.evaluate(() => document.documentElement.scrollWidth)) <= 391, "too wide for a phone");
+        part.ok("with 3D switched off it is a still picture");
+        await who.context.close();
+      })(),
+    ]);
   },
 
   /** The assistant in the page with the real local model: typed requests, buttons that wait for a press. */
