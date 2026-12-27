@@ -3,30 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070d16">
+<meta name="theme-color" content="#f7f4ee">
 <meta name="description" content="VIGILIA brings together movement, sound and route context to recognize unusual situations on a journey and help you decide what to do next.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>VIGILIA · Awareness for every journey</title>
+<title>VIGILIA · Your walk companion</title>
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
+<link rel="stylesheet" href="/src/ui/shell.css">
+<link rel="stylesheet" href="/src/ui/companion.css">
 <link rel="stylesheet" href="/src/ui/front.css">
 <script src="/src/ui/transitions.js"></script>
 <!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/assistant/answers.js">
+<link rel="modulepreload" href="/src/assistant/client.js">
+<link rel="modulepreload" href="/src/assistant/panel.js">
+<link rel="modulepreload" href="/src/assistant/requests.js">
+<link rel="modulepreload" href="/src/assistant/state.js">
 <link rel="modulepreload" href="/src/backend.js">
 <link rel="modulepreload" href="/src/connection.js">
-<link rel="modulepreload" href="/src/environment/sun.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
 <link rel="modulepreload" href="/src/model-report.js">
-<link rel="modulepreload" href="/src/three/graph.js">
-<link rel="modulepreload" href="/src/three/quality.js">
-<link rel="modulepreload" href="/src/three/street-assets.js">
-<link rel="modulepreload" href="/src/ui/scene.js">
+<link rel="modulepreload" href="/src/nearby.js">
+<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/ui/cursor.js">
+<link rel="modulepreload" href="/src/ui/dock.js">
+<link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/graphics.js">
+<link rel="modulepreload" href="/src/ui/icons.js">
+<link rel="modulepreload" href="/src/ui/journey.js">
+<link rel="modulepreload" href="/src/ui/pet-moods.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
+<link rel="modulepreload" href="/src/ui/theme.js">
+<link rel="modulepreload" href="/src/ui/toast.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-auth.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-firestore.js">
@@ -35,77 +49,89 @@
 </head>
 <body class="front">
 <a class="skip-link" href="#main">Skip to main content</a>
-<div class="scene" aria-hidden="true"></div>
-<header class="front-top">
- <a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a>
- <nav aria-label="Sections"><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#tests">Test results</a></nav>
- <div class="top-right"><span class="lang-slot"></span><a class="btn ghost" href="/login" id="nav-login">Log in</a><a class="btn" href="/signup" id="nav-start">Create account</a></div>
-</header>
-<main id="main">
- <section class="chapter hero" data-place="arrive" aria-labelledby="hero-title">
-  <div class="chapter-card">
-   <h1 id="hero-title">Awareness for every journey.</h1>
-   <p class="lede">VIGILIA brings together movement, sound and route context to recognize unusual situations and help you decide what to do next.</p>
-   <div class="row-actions"><a class="btn primary lg" href="/session" id="hero-start">Start monitoring</a><a class="btn lg" href="#how">Explore how it works</a></div>
-   <p class="small limit">A student research prototype, not an emergency service. In danger, <a href="tel:112">call 112</a>.</p>
-  </div>
- </section>
- <div id="how"></div>
- <section class="chapter" data-place="sound" aria-labelledby="sound-title">
-  <div class="chapter-card">
-   <h2 id="sound-title">It listens for a few kinds of sound</h2>
-   <p>During a journey, a sound model on your own device compares each second with sounds like a scream, crying or breaking glass. The sound itself is never kept or sent.</p>
-   <dl class="chapter-facts"><div><dt>Learned from</dt><dd>FSD50K and TAU Urban recordings</dd></div><div><dt>False alarms</dt><dd>About one an hour in ordinary city sound</dd></div><div><dt>Bengaluru</dt><dd>Not yet tested on its streets</dd></div></dl>
-  </div>
- </section>
- <section class="chapter right" data-place="movement" aria-labelledby="movement-title">
-  <div class="chapter-card">
-   <h2 id="movement-title">It knows how you are moving</h2>
-   <p>The phone's motion sensors show whether you stand, walk or run. A second model estimates whether you will come to a standstill within 10, 30 or 60 seconds.</p>
-   <dl class="chapter-facts"><div><dt>Learned from</dt><dd>WISDM phones and GeoLife journeys</dd></div><div><dt>Forecasts</dt><dd>Movement only, never a chance of danger</dd></div></dl>
-  </div>
- </section>
- <section class="chapter" data-place="route" aria-labelledby="route-title">
-  <div class="chapter-card">
-   <h2 id="route-title">It compares the way with your route</h2>
-   <p>Choose a destination, and VIGILIA plans a walk on real Bengaluru paths. It notices when you leave the route, stop for a long time, or move as fast as a vehicle.</p>
-   <dl class="chapter-facts"><div><dt>Map</dt><dd>OpenStreetMap, searched on your device</dd></div><div><dt>Streetlights</dt><dd>Shown only where the map records them</dd></div></dl>
-  </div>
- </section>
- <section class="chapter right" data-place="concern" aria-labelledby="concern-title">
-  <div class="chapter-card">
+<div class="public">
+ <header class="nav glass">
+  <a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a>
+  <nav class="links" aria-label="Sections"><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#tests">Test results</a></nav>
+  <div class="actions"><span class="theme-slot"></span><span class="lang-slot"></span><a class="btn login" href="/login" id="nav-login">Log in</a><a class="btn primary" href="/signup" id="nav-start">Get started</a></div>
+ </header>
+
+ <main id="main">
+  <section class="street-hero" aria-labelledby="hero-title">
+   <div class="street-copy">
+    <p class="street-overline">The walk companion</p>
+    <h1 id="hero-title"><span>A light on</span> <em>the way home</em></h1>
+    <p class="street-lede">VIGILIA brings together movement, sound and route context to recognize unusual situations and help you decide what to do next.</p>
+    <div class="row-actions"><a class="btn primary lg" href="/session" id="hero-start">Get ready to walk</a><a class="btn danger lg" href="tel:112">Call 112</a></div>
+    <p class="street-limit">A student research prototype, not an emergency service.</p>
+    <section class="voice-welcome" id="ask" aria-label="Assistant"><div id="assistant"></div></section>
+   </div>
+   <figure class="street-figure" aria-labelledby="street-label">
+    <figcaption class="street-caption"><b id="street-label">A practice walk</b><span>Illustration · Not a real route</span></figcaption>
+    <div class="street-stage" aria-hidden="true"><img src="/img/street-still.svg" alt="" width="660" height="465" fetchpriority="high"></div>
+    <div class="street-tray">
+     <p class="street-status" id="street-status" aria-live="polite">Ready when you are. Choose where you want to go.</p>
+     <div class="street-steps" role="group" aria-label="Practice walk stages">
+      <button type="button" data-street-step="depart" aria-pressed="true" aria-controls="street-status"><span aria-hidden="true">01</span><b>Start</b></button>
+      <button type="button" data-street-step="check" aria-pressed="false" aria-controls="street-status"><span aria-hidden="true">02</span><b>Check in</b></button>
+      <button type="button" data-street-step="arrive" aria-pressed="false" aria-controls="street-status"><span aria-hidden="true">03</span><b>Arrive</b></button>
+     </div>
+    </div>
+   </figure>
+  </section>
+
+  <section class="moment" aria-labelledby="ask-title">
+   <div>
+    <h2 id="ask-title">It asks you before anything else</h2>
+    <ul class="moment-list">
+     <li><b>It listens for a few kinds of sound</b><span>During a journey, a sound model on your own device compares each second with sounds like a scream, crying or breaking glass. The sound itself is never kept or sent.</span></li>
+     <li><b>It knows how you are moving</b><span>The phone's motion sensors show whether you stand, walk or run. A second model estimates whether you will come to a standstill within 10, 30 or 60 seconds.</span></li>
+     <li><b>It compares the way with your route</b><span>Choose a destination, and VIGILIA plans a walk on real Bengaluru paths. It notices when you leave the route, stop for a long time, or move as fast as a vehicle.</span></li>
+    </ul>
+   </div>
+   <figure class="app-frame" aria-label="The journey page when VIGILIA asks you something">
+    <div class="app-bar"><b>Journey</b><span class="num">04:12</span></div>
+    <div class="app-level"><b>Check-in recommended</b><span>The signs are strong enough for VIGILIA to ask you.</span></div>
+    <div class="app-prompt">
+     <p class="app-q">Are you okay?</p>
+     <div class="app-actions"><button type="button" class="primary" data-check="ok">I'm okay</button><button type="button" class="danger" data-check="help">I need help</button></div>
+    </div>
+   </figure>
+  </section>
+
+  <section class="ladder" id="how" aria-labelledby="concern-title">
    <h2 id="concern-title">One sign is watched. Two are a reason to ask</h2>
-   <p>A long wait at a bus stop is ordinary. VIGILIA puts the signs together with fixed rules and tells you the level and the reason, in words.</p>
-   <dl class="chapter-facts"><div><dt>Levels</dt><dd>Insufficient information, Routine, Monitor, Check-in recommended, Assistance requested</dd></div><div><dt>Missing sensor</dt><dd>Never counted as “all is well”</dd></div></dl>
-  </div>
- </section>
- <section class="chapter" data-place="ask" aria-labelledby="ask-title">
-  <div class="chapter-card">
-   <h2 id="ask-title">It asks you before anything else</h2>
-   <p>“Are you okay?” comes first. You can answer, call 112, share your location or ask your trusted contacts for help. Nobody hears from VIGILIA because of a sound alone.</p>
-   <dl class="chapter-facts"><div><dt>Emergency services</dt><dd>Never called for you</dd></div><div><dt>Contacts</dt><dd>Only people who accepted your invitation</dd></div><div><dt>Automatic request</dt><dd>Off, unless you allow it beforehand</dd></div></dl>
-  </div>
- </section>
- <section class="chapter right" data-place="voice" aria-labelledby="voice-title">
-  <div class="chapter-card">
-   <h2 id="voice-title">Ask it aloud</h2>
-   <p>“Is my microphone working?” “Why did you ask me?” The assistant recognises speech, thinks and speaks on your own computer, without a cloud service.</p>
-   <dl class="chapter-facts"><div><dt>Runs on</dt><dd>Qwen3 4B and Whisper, on the computer where VIGILIA is installed</dd></div><div><dt>On this website</dt><dd>Typed requests only</dd></div><div><dt>Limits</dt><dd>It cannot send or call. You press the button</dd></div></dl>
-  </div>
- </section>
-</main>
-<div class="front-rest">
- <section id="privacy" aria-labelledby="privacy-title"><h2 id="privacy-title">What stays with you</h2>
-  <div class="privacy-grid">
-   <div><h3>On your device</h3><ul class="plain-list"><li>The microphone sound, which is analysed and dropped</li><li>Your path, speed and movement during a journey</li><li>Your saved routes</li></ul></div>
-   <div><h3>In your account</h3><ul class="plain-list"><li>Your name, email and trusted contacts</li><li>When a journey took place and whether VIGILIA asked you something</li></ul></div>
-   <div><h3>Only when you press</h3><ul class="plain-list"><li>A help request to contacts who accepted</li><li>Your location, with that request</li></ul></div>
-  </div></section>
- <section id="tests" aria-labelledby="tests-title"><h2 id="tests-title">What the tests say</h2>
-  <p class="sub">Every model was tested on recordings of people it had not seen, all from outside India. Real emergencies were never recorded, so nobody can say how well VIGILIA notices danger.</p>
-  <div class="table-wrap"><table class="table cards" id="models"></table></div>
-  <p><a href="/research">All results and their limits</a></p></section>
- <section class="front-end" aria-labelledby="end-title"><h2 id="end-title">Take it along on your next journey</h2><div class="row-actions"><a class="btn primary lg" href="/signup" id="end-start">Create account</a><a class="btn danger lg" href="tel:112">Call 112</a></div></section>
+   <p class="sub">A long wait at a bus stop is ordinary. VIGILIA puts the signs together with fixed rules and tells you the level and the reason, in words.</p>
+   <ol class="ladder-steps">
+    <li><b>Insufficient information</b><span>No sensor is giving VIGILIA anything to go on.</span></li>
+    <li><b>Routine</b><span>Nothing unusual in what the sensors report.</span></li>
+    <li><b>Monitor</b><span>One sign is there. On its own it often means nothing.</span></li>
+    <li><b>Check-in recommended</b><span>The signs are strong enough for VIGILIA to ask you.</span></li>
+    <li><b>Assistance requested</b><span>You asked for help. Only you can do this, unless you allow it beforehand.</span></li>
+   </ol>
+   <dl class="ladder-facts"><div><dt>Emergency services</dt><dd>Never called for you</dd></div><div><dt>Contacts</dt><dd>Only people who accepted your invitation</dd></div><div><dt>Forecasts</dt><dd>Movement only, never a chance of danger</dd></div><div><dt>Missing sensor</dt><dd>Never counted as “all is well”</dd></div></dl>
+  </section>
+
+  <section class="data-split" id="privacy" aria-labelledby="privacy-title">
+   <h2 id="privacy-title">What stays with you</h2>
+   <div class="data-cols">
+    <div class="data-col"><h3>On your device</h3><ul class="plain-list"><li>The microphone sound, which is analysed and dropped</li><li>Your path, speed and movement during a journey</li><li>Your saved routes</li></ul></div>
+    <div class="data-col"><h3>In your account</h3><ul class="plain-list"><li>Your name, email and trusted contacts</li><li>When a journey took place and whether VIGILIA asked you something</li></ul></div>
+    <div class="data-col"><h3>Only when you press</h3><ul class="plain-list"><li>A help request to contacts who accepted</li><li>Your location, with that request</li></ul></div>
+   </div>
+  </section>
+
+  <section id="tests" aria-labelledby="tests-title">
+   <div class="panel tests">
+    <h2 id="tests-title">What the tests say</h2>
+    <p class="sub">Every model was tested on recordings of people it had not seen, all from outside India. Real emergencies were never recorded, so nobody can say how well VIGILIA notices danger.</p>
+    <div class="table-wrap"><table class="table cards" id="models"></table></div>
+    <p><a href="/research">All results and their limits</a></p>
+   </div>
+  </section>
+
+  <section class="close" aria-labelledby="end-title"><h2 id="end-title">Take it along on your next journey</h2><a class="btn primary lg" href="/signup" id="end-start">Create account</a></section>
+ </main>
  <footer class="footer"><span>VIGILIA, a student project at Sri Krishna Institute of Technology, Bengaluru</span><span><a href="/help">Questions</a> · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></span></footer>
 </div>
 </body>

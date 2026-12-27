@@ -7,6 +7,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { LEVELS } from "../src/ui/journey.js";
+
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(join(web, path), "utf8");
 const pages = readdirSync(web).filter((name) => name.endsWith(".html"));
@@ -28,7 +30,7 @@ function tokens(css, selector) {
 }
 
 test("text and actions keep AA contrast in both looks", () => {
-  const css = read("src/ui/design.css"), light = tokens(css, ":root {"), dark = { ...light, ...tokens(css, ':root[data-theme="dark"],') };
+  const css = read("src/ui/design.css"), light = tokens(css, ":root {"), dark = { ...light, ...tokens(css, ':root[data-theme="dark"] {') };
   for (const [name, t] of [["light", light], ["dark", dark]]) {
     assert.ok(contrast(t.ink, t.sky) >= 7, `${name}: text on the page`);
     assert.ok(contrast(t["ink-2"], t.sky) >= 4.5, `${name}: secondary text on the page`);
@@ -60,10 +62,15 @@ test("no page has inline styles or scripts, and none calls itself a demo", () =>
 
 test("the front page keeps its headline, its entry points and its limits", () => {
   const html = read("index.html");
-  assert.match(html, /<h1[^>]*>Awareness for every journey\.<\/h1>/);
+  assert.match(html, /<h1[^>]*><span>A light on<\/span> <em>the way home<\/em><\/h1>/);
   assert.match(html, /href="\/session" id="hero-start"/);
   assert.match(html, /not an emergency service/);
-  assert.equal(html.match(/class="chapter(?: right)?"/g).length, 6, "six chapters");
+  const hero = html.slice(html.indexOf('class="street-hero"'), html.indexOf('class="moment"'));
+  assert.match(hero, /href="tel:112"/, "112 stands beside the headline");
+  assert.match(html, /Illustration · Not a real route/, "the street is not taken for a real place");
+  const levels = [...html.slice(html.indexOf('class="ladder-steps"'), html.indexOf("</ol>")).matchAll(/<li><b>([^<]+)<\/b>/g)].map((m) => m[1]);
+  assert.deepEqual(levels, Object.values(LEVELS).map(([name]) => name), "the five levels, named as on a journey");
+  for (const text of ["Never called for you", "Only people who accepted your invitation", "Movement only, never a chance of danger"]) assert.ok(html.includes(text), text);
 });
 
 test("the assistant's own files never reach the network, except the client on this computer", () => {

@@ -1,8 +1,22 @@
 /* Home, assistant, insights, contacts, nearby, history, settings and the other quiet pages. */
 
-.home-head { margin-bottom: 24px; }
-.home-head h1 { margin: 0 0 4px; font-size: clamp(1.75rem, 3vw, 2.25rem); }
-.home-head p { margin: 0; }
+/* Overview: the companion's glass card, with an evening lantern in both looks */
+.walk-home { position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 24px; margin-bottom: 24px; padding: 24px; border-radius: 18px; background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow); }
+.walk-home-copy { display: flex; flex-direction: column; min-width: 0; }
+.walk-home-copy > p { margin: 0; max-width: 48ch; color: var(--ink-2); }
+.walk-home .walk-home-label { color: var(--muted); font-size: var(--text-xs); font-weight: 500; }
+.walk-home h1 { margin: 8px 0 4px; font-size: clamp(1.75rem, 3vw, 2.25rem); }
+.walk-home .sub { margin: 0 0 12px; font-size: var(--text-sm); }
+.walk-home .row-actions { margin-top: 20px; }
+.overview-3d-wrap { position: relative; flex: 1 1 240px; min-height: 240px; margin-top: 20px; border-radius: 14px; overflow: hidden; background: linear-gradient(#0c1d18, #16352b 50%, #4a4229 78%, #6a4c27); border: 1px solid rgb(232 184 109 / 0.28); }
+.overview-3d { position: absolute; inset: 0; display: grid; place-items: center; }
+.overview-3d canvas { width: 100%; height: 100%; display: block; }
+.overview-3d-fallback { height: 55%; }
+.overview-3d:not([data-rendered="true"]) canvas { position: absolute; opacity: 0; }
+.overview-3d[data-rendered="true"] .overview-3d-fallback { display: none; }
+.walk-home-ask { min-width: 0; padding: 20px; border-radius: 14px; background: var(--solid); border: 1px solid var(--hairline); }
+.walk-home-ask .va { min-height: 100%; }
+.walk-home-ask .va-voice { margin-top: auto; }
 .home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .home-grid .panel { height: 100%; }
 .wide-panel { grid-column: 1 / -1; }
@@ -10,7 +24,7 @@
 /* The start of a journey: the map is the picture, the panel on it is the one thing to do */
 .start-card { position: relative; grid-column: 1 / -1; overflow: hidden; border: 1px solid var(--hairline); border-radius: var(--radius-l); }
 .start-card .live-map { height: 440px; border-radius: 0; }
-.start-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--bg-deep) 0%, color-mix(in srgb, var(--bg-deep) 55%, transparent) 34%, transparent 60%); }
+.start-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--sky) 0%, color-mix(in srgb, var(--sky) 60%, transparent) 34%, transparent 60%); }
 .start-panel { position: absolute; z-index: 2; left: 32px; top: 50%; translate: 0 -50%; width: min(340px, calc(100% - 32px)); display: grid; gap: 12px; }
 .start-panel :is(p, h2) { margin: 0; }
 .start-panel h2 { font-size: 2rem; }
@@ -33,11 +47,11 @@
 .recent li { display: grid; grid-template-columns: 1.2fr 0.7fr 0.7fr 1.4fr; gap: 12px; align-items: center; min-height: 48px; font-size: var(--text-sm); }
 .recent li:only-child.muted { display: block; padding-top: 12px; }
 
-/* Assistant page */
-.assistant-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+/* AI Companion (the pet's own part is in companion.css) */
+.companion-grid { grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr); align-items: stretch; }
+.companion-stage { align-content: center; }
+.companion-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
 .assistant-panel .va { min-height: min(62dvh, 640px); }
-.assistant-panel .va-dog { height: clamp(180px, 30dvh, 340px); }
-@media (max-width: 760px) { .assistant-panel .va-dog { height: clamp(112px, 17dvh, 160px); } }
 .assistant-panel .va-voice { margin-top: auto; }
 .assistant-panel .va-log { max-height: 46dvh; }
 .assistant-panel .va-wave { height: 88px; }
@@ -70,7 +84,7 @@
 .preferences-layout { display: grid; grid-template-columns: 200px minmax(0, 640px); gap: 40px; align-items: start; }
 .preferences-layout .segments { width: auto; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: none; }
 .preferences-layout .segments button { justify-content: flex-start; min-height: 40px; text-align: left; }
-.segments button[aria-pressed="true"], .segments button[aria-selected="true"], .segments button[aria-pressed="true"]:hover, .segments button[aria-selected="true"]:hover { background: var(--ink); border-color: transparent; color: var(--bg-deep); }
+.segments button[aria-pressed="true"], .segments button[aria-selected="true"], .segments button[aria-pressed="true"]:hover, .segments button[aria-selected="true"]:hover { background: var(--ink); border-color: transparent; color: var(--sky); }
 .preferences-layout .segments button[aria-selected="true"] { background: var(--surface-raised); color: var(--ink); }
 .help-layout { grid-template-columns: minmax(0, 1.8fr) minmax(240px, 1fr); }
 .faq details { padding: 0; border: 0; border-radius: 0; background: none; border-top: 1px solid var(--hairline); }
@@ -79,13 +93,18 @@
 
 @media (max-width: 1240px) { .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1000px) {
-  .assistant-grid, .insight-grid, .nearby-grid, .contact-board, .help-layout, .preferences-layout { grid-template-columns: minmax(0, 1fr); }
+  .companion-grid, .companion-facts, .insight-grid, .nearby-grid, .contact-board, .help-layout, .preferences-layout { grid-template-columns: minmax(0, 1fr); }
   .preferences-layout { gap: 24px; }
   .preferences-layout .segments { flex-direction: row; }
   .nearby-grid .live-map { height: 44dvh; min-height: 280px; }
   .places { max-height: none; min-height: 0; }
 }
 @media (max-width: 760px) {
+  .walk-home { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
+  .walk-home-ask { padding: 16px; }
+  .overview-3d-wrap { flex-basis: 200px; min-height: 200px; }
+  .companion-pet-wrap { width: min(60%, 200px); }
+  .companion-stage { padding: 16px; gap: 8px; }
   .home-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .wide-panel { grid-column: auto; }
   .start-card { display: grid; }

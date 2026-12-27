@@ -9,28 +9,34 @@ import { SharedAlerts } from "../session/shared-alerts.js";
 import { takeLeft } from "../session/left-walk.js";
 import { readWhenReachable } from "../connection.js";
 import { mountConnectionBanner, showIn, statusStack } from "./connection-banner.js";
-import { chosenHere, mountLanguageSwitch, setLanguage, t } from "../i18n.js";
+import { chosenHere, mountLanguageSwitch, language, setLanguage, t } from "../i18n.js";
 import { readings } from "../environment/readings.js";
 import { situation } from "../assistant/state.js";
 import { icon, logoHtml } from "./icons.js";
 import { mountQuickHelp } from "./quick-help.js";
 import { mountThemeSwitch } from "./theme.js";
+import { PETS, PET_NAMES, choosePet, companion, petSvg } from "./pets.js";
+import { mountAmbient } from "./ambient.js";
+import { mountLiquidGlass } from "./glass.js";
+import { startCursorEffects } from "./cursor.js";
+import { mountDock } from "./dock.js";
 
 export { LOGO, esc, icon, logoHtml } from "./icons.js";
 
 /** The menu: [page, address, name, icon]. */
 const NAV = [
-  ["home", "/app", "Home", "home"],
+  ["assistant", "/assistant", "AI Companion", "pet"],
+  ["home", "/app", "Overview", "home"],
   ["journey", "/session", "Journey", "route"],
-  ["insights", "/insights", "Insights", "insights"],
-  ["assistant", "/assistant", "Assistant", "mic"],
   ["contacts", "/contacts", "Contacts", "contacts"],
+  ["insights", "/insights", "Insights", "insights"],
+  ["activity", "/activity", "Activity", "activity"],
   ["nearby", "/nearby", "Nearby help", "nearby"],
-  ["activity", "/activity", "History", "history"],
+  ["research", "/research", "Research", "flask"],
+  ["help", "/help", "Help", "help"],
   ["settings", "/settings", "Settings", "settings"],
 ];
-const LESSER = [["research", "/research", "Test results", "flask"], ["help", "/help", "Questions", "help"]];
-const TABS = ["home", "journey", "assistant", "contacts"];
+const TABS = ["home", "journey", "assistant", "contacts"]; // at the bottom of a phone, in this order
 
 export { toast } from "./toast.js";
 import { toast as say } from "./toast.js";
@@ -87,13 +93,19 @@ function frame(page) {
   const rail = document.createElement("aside");
   rail.className = "rail";
   rail.innerHTML = `<a class="brand" href="/app" aria-label="VIGILIA home">${logoHtml()}</a>
+    <p class="rail-label">Your workspace</p>
     <nav class="rail-nav" aria-label="Main">${links(NAV, page)}</nav>
-    <nav class="rail-nav rail-lesser" aria-label="More">${links(LESSER, page)}</nav>
+    <div class="rail-guide"><a class="rail-pet-art" href="/settings#companion" aria-label="Your companion" data-pet-art data-pet-class="rail-pet-svg"></a>
+      <b class="rail-pet-title"><span data-pet-name translate="no"></span><span>AI Companion</span></b>
+      <p>Speak or type.</p>
+      <button type="button" data-ask>${icon("mic")}<span>Talk or type</span></button>
+      <details class="pet-picker"><summary>Choose your pet</summary><div class="pet-options" role="radiogroup" aria-label="Pet"></div><a class="pet-customise" href="/settings#companion">Name and collar</a></details>
+    </div>
     <p class="rail-note tiny">A student research prototype, not an emergency service.</p>`;
   const top = document.createElement("header");
   top.className = "top";
   top.innerHTML = `<a class="brand top-brand" href="/app" aria-label="VIGILIA home">${logoHtml()}</a>
-    <p class="top-state small" id="top-state" role="status"></p>
+    <span class="top-page">${NAV.find(([id]) => id === page)?.[2] ?? ""}</span>
     <div class="top-right">
       <span class="lang-slot"></span><span class="theme-slot"></span>
       <a class="avatar-link" href="/settings" aria-label="Settings"><span class="avatar" id="shell-avatar"></span></a>
@@ -102,8 +114,8 @@ function frame(page) {
   const tabs = document.createElement("nav");
   tabs.className = "tabs";
   tabs.setAttribute("aria-label", "Main");
-  const rest = [...NAV.filter(([id]) => !TABS.includes(id)), ...LESSER];
-  tabs.innerHTML = `${links(NAV.filter(([id]) => TABS.includes(id)), page)}
+  const rest = NAV.filter(([id]) => !TABS.includes(id));
+  tabs.innerHTML = `${links(TABS.map((id) => NAV.find(([other]) => other === id)), page).replace("AI Companion", "Companion")}
     <button type="button" aria-expanded="false" aria-controls="tab-more"${rest.some(([id]) => id === page) ? ' aria-current="page"' : ""}>${icon("more")}<span>More</span></button>
     <div class="tab-more" id="tab-more" hidden>${links(rest, page)}</div>`;
   const more = tabs.querySelector("button"), menu = tabs.querySelector(".tab-more");
@@ -122,6 +134,10 @@ function frame(page) {
   document.body.dataset.page = page;
   document.body.prepend(skip, rail, top);
   document.body.append(tabs);
+  choosePetIn(rail);
+  mountAmbient();
+  mountLiquidGlass();
+  startCursorEffects();
   mountThemeSwitch(top);
   mountLanguageSwitch(top);
   addEventListener("vigilia:walk-state", ({ detail }) => {
@@ -130,26 +146,42 @@ function frame(page) {
   return top;
 }
 
-/** Where somebody may need help quickly, the drawer holds nothing but the assistant itself. */
-const NO_DOG = new Set(["journey", "help"]);
+/** The pet in the menu, and the short way to another one. */
+function choosePetIn(rail) {
+  const options = rail.querySelector(".pet-options");
+  const draw = () => {
+    const now = companion(), names = PET_NAMES[language()];
+    rail.querySelector(".rail-pet-art").innerHTML = petSvg(now.pet, { className: "rail-pet-svg" });
+    rail.querySelector("[data-pet-name]").textContent = now.name;
+    options.innerHTML = PETS.map((pet) => `<button type="button" role="radio" data-pet="${pet}" aria-checked="${pet === now.pet}" translate="no">${petSvg(pet, { className: "pet-option-svg" })}<span>${names[pet]}</span></button>`).join("");
+  };
+  draw();
+  options.addEventListener("click", ({ target }) => {
+    const pet = target.closest("[data-pet]")?.dataset.pet;
+    if (!pet) return;
+    choosePet(pet);
+    options.querySelector(`[data-pet="${pet}"]`).focus();
+  });
+  for (const change of ["vigilia:pet", "vigilia:language"]) addEventListener(change, draw);
+}
 
-/** The assistant in a drawer, on every page but its own. It opens nothing (no microphone) by itself. */
+/** Where somebody may need help quickly there is no pet: a plain button opens the assistant. */
+const NO_PET = new Set(["journey", "help"]);
+let here = null; // the assistant in the page itself, if it has one
+/** A page with the assistant in it says so, and the pet and the menu lead there instead of opening a drawer. */
+export function assistantIsHere(panel) {
+  here = panel;
+}
+
+/** The ways to the assistant: the pet in the corner, or a button in the top bar. It opens nothing (no microphone) by itself. */
 function mountDrawer(page, press) {
-  if (page === "assistant") return;
-  const open = document.createElement("button");
-  open.type = "button";
-  open.className = "ask-open";
-  open.setAttribute("aria-expanded", "false");
-  open.setAttribute("aria-label", "Ask VIGILIA");
-  open.innerHTML = `${icon("mic")}<span>Ask VIGILIA</span>`;
   const drawer = document.createElement("aside");
   drawer.className = "drawer";
+  drawer.id = "assistant-drawer";
   drawer.hidden = true;
   drawer.setAttribute("aria-label", "Assistant");
   drawer.innerHTML = `<header class="sheet-head"><h2>Assistant</h2><button type="button" class="icon-button ghost" aria-label="Close">${icon("x")}</button></header><div></div>`;
-  document.querySelector(".top-right").prepend(open);
-  document.body.append(drawer);
-  let panel = null;
+  let panel = null, open = null;
   const show = async (on) => {
     drawer.hidden = !on;
     open.setAttribute("aria-expanded", String(on));
@@ -160,12 +192,30 @@ function mountDrawer(page, press) {
     }
     if (!panel) {
       const { mountAssistant } = await import("../assistant/panel.js");
-      panel = mountAssistant(drawer.lastElementChild, { read: assistantReads, press, dog: !NO_DOG.has(page) });
+      panel = mountAssistant(drawer.lastElementChild, { read: assistantReads, press });
     }
     await panel.check();
     panel.focus();
   };
-  open.onclick = () => show(drawer.hidden).catch(() => say("The assistant could not be loaded. Check your connection."));
+  const ask = () => {
+    if (here) here.focus();
+    else show(drawer.hidden).catch(() => say("The assistant could not be loaded. Check your connection."));
+  };
+  if (NO_PET.has(page)) {
+    open = document.createElement("button");
+    open.type = "button";
+    open.className = "ask-open";
+    open.setAttribute("aria-label", "Ask VIGILIA");
+    open.innerHTML = `${icon("mic")}<span>Ask VIGILIA</span>`;
+    open.onclick = ask;
+    document.querySelector(".top-right").prepend(open);
+  } else if (page !== "assistant") open = mountDock({ onPress: ask });
+  if (open) {
+    open.setAttribute("aria-expanded", "false");
+    open.setAttribute("aria-controls", drawer.id);
+    document.body.append(drawer);
+  }
+  document.querySelector("[data-ask]").onclick = ask;
   drawer.querySelector("button").onclick = () => show(false);
   drawer.addEventListener("keydown", ({ key }) => key === "Escape" && show(false));
 }

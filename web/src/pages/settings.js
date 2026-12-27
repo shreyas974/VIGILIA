@@ -7,7 +7,8 @@ import { onSubmit } from "../ui/forms.js";
 import { appShell, icon, initials, toast } from "../ui/shell.js";
 import { setTheme, theme } from "../ui/theme.js";
 import { consent, records } from "../session/collect.js";
-import { graphicsChoice, motionPaused, setGraphics, setMotionPaused } from "../three/quality.js";
+import { graphicsOn, motionPaused, setGraphics, setMotionPaused } from "../ui/graphics.js";
+import { COLLARS, COLLAR_NAMES, NAME_MAX, PETS, PET_NAMES, companion, petSvg, saveCompanion } from "../ui/pets.js";
 import { allowWeather, weatherAllowed } from "../environment/weather.js";
 import { play } from "../ui/motion.js";
 
@@ -29,7 +30,7 @@ profileKnown.then((saved) => {
   $("#profile").querySelector('[type="submit"]').disabled = false;
 });
 
-const LINKED = ["safety", "research", "connection"]; // tabs with an address of their own
+const LINKED = ["companion", "safety", "research", "connection"]; // tabs with an address of their own
 for (const button of document.querySelectorAll("[data-tab]")) {
   button.onclick = () => {
     history.replaceState(null, "", LINKED.includes(button.dataset.tab) ? `#${button.dataset.tab}` : location.pathname);
@@ -49,13 +50,13 @@ $("#profile").theme.onchange = (event) => setTheme(event.target.value);
 addEventListener("vigilia:theme", () => {
   if ($("#profile")?.theme) $("#profile").theme.value = theme();
 });
-// How much 3D, and whether pictures move: for the street on the front page.
+// Whether pictures are in 3D, and whether pictures and lights move.
 function showGraphics() {
-  $("#profile").graphics.value = graphicsChoice();
+  $("#profile").graphics.checked = graphicsOn();
   $("#profile").still.checked = motionPaused();
 }
 showGraphics();
-$("#profile").graphics.onchange = (event) => setGraphics(event.target.value);
+$("#profile").graphics.onchange = (event) => setGraphics(event.target.checked);
 $("#profile").still.onchange = (event) => setMotionPaused(event.target.checked);
 addEventListener("vigilia:graphics", showGraphics);
 addEventListener("vigilia:motion", showGraphics);
@@ -209,4 +210,35 @@ $("#research-clear").onclick = async () => {
   showResearch();
 };
 showResearch();
+// Your companion: pet, name and collar, applied at once and kept on this device only.
+function drawCompanion() {
+  const lang = language(), now = companion();
+  $("#pet-cards").innerHTML = PETS.map((pet) => `<button type="button" role="radio" class="pet-card" data-pet="${pet}" aria-checked="${pet === now.pet}">${petSvg(pet, { className: "pet-card-svg", collar: now.collar })}<span translate="no">${PET_NAMES[lang][pet]}</span></button>`).join("");
+  $("#collar-swatches").innerHTML = Object.entries(COLLARS).map(([id, [band]]) => `<button type="button" role="radio" class="collar-swatch" data-collar="${id}" aria-checked="${id === now.collar}"><span class="swatch" data-band="${band}"></span><span translate="no">${COLLAR_NAMES[lang][id]}</span></button>`).join("");
+  for (const swatch of document.querySelectorAll("[data-band]")) swatch.style.background = swatch.dataset.band;
+  $("#companion-preview-name").textContent = now.name || t("Your companion");
+  if (document.activeElement !== $("#pet-name")) $("#pet-name").value = now.name;
+  for (const holder of document.querySelectorAll(".companion-preview-art")) holder.innerHTML = petSvg(now.pet, { scene: true, collar: now.collar });
+}
+$("#pet-name").maxLength = NAME_MAX;
+$("#pet-cards").addEventListener("click", (event) => {
+  const card = event.target.closest("[data-pet]");
+  if (card) saveCompanion({ pet: card.dataset.pet });
+});
+$("#collar-swatches").addEventListener("click", (event) => {
+  const swatch = event.target.closest("[data-collar]");
+  if (swatch) saveCompanion({ collar: swatch.dataset.collar });
+});
+$("#pet-name").addEventListener("input", (event) => saveCompanion({ name: event.target.value }));
+$("#pet-name").addEventListener("change", (event) => {
+  event.target.value = companion().name; // show the name as it was kept
+});
+$("#companion-reset").onclick = () => {
+  saveCompanion({ pet: "dog", name: "", collar: "green" });
+  toast("Your companion is the dog again.");
+};
+addEventListener("vigilia:pet", drawCompanion);
+addEventListener("vigilia:language", drawCompanion);
+drawCompanion();
+
 if (LINKED.includes(location.hash.slice(1))) document.querySelector(`[data-tab="${location.hash.slice(1)}"]`).click();

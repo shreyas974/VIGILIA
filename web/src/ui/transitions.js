@@ -73,16 +73,17 @@
   // or throttled page (background tab, power saving) shows everything instead of nothing.
   requestAnimationFrame(() => document.documentElement.classList.add("motion-ok"));
 
-  // The look chosen earlier (theme.js), midnight otherwise: before the first paint, so nothing flashes.
+  // The look chosen earlier (theme.js), or the system's: before the first paint, so nothing flashes.
   const root = document.documentElement;
-  let dark = true;
+  let look = null;
   try {
-    dark = localStorage.getItem("vigiliaTheme") !== "light";
+    look = localStorage.getItem("vigiliaTheme");
   } catch {
-    /* storage blocked: midnight */
+    /* storage blocked: the system's look */
   }
+  const dark = look === "dark" || (look !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   root.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#070d16" : "#eef2f6");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#161513" : "#f7f4ee");
 
   // Kannada chosen earlier: keep the page hidden until it is translated (i18n.js), at most 1.5 s.
   try {

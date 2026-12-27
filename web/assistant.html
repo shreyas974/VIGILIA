@@ -3,28 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070d16">
+<meta name="theme-color" content="#f7f4ee">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Assistant · VIGILIA</title>
+<title>AI Companion · VIGILIA</title>
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
 <link rel="stylesheet" href="/src/ui/layout.css">
 <link rel="stylesheet" href="/src/ui/shell.css">
+<link rel="stylesheet" href="/src/ui/companion.css">
 <link rel="stylesheet" href="/src/ui/pages.css">
 <script src="/src/ui/transitions.js"></script>
 <!-- modulepreload: written by web/scripts/build.mjs -->
 <link rel="modulepreload" href="/src/assistant/answers.js">
 <link rel="modulepreload" href="/src/assistant/client.js">
-<link rel="modulepreload" href="/src/assistant/dog.js">
 <link rel="modulepreload" href="/src/assistant/panel.js">
 <link rel="modulepreload" href="/src/assistant/requests.js">
 <link rel="modulepreload" href="/src/assistant/state.js">
 <link rel="modulepreload" href="/src/backend.js">
 <link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/environment/readings.js">
-<link rel="modulepreload" href="/src/environment/sun.js">
 <link rel="modulepreload" href="/src/environment/weather.js">
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
@@ -37,14 +36,18 @@
 <link rel="modulepreload" href="/src/session/help-status.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
-<link rel="modulepreload" href="/src/three/graph.js">
-<link rel="modulepreload" href="/src/three/quality.js">
 <link rel="modulepreload" href="/src/types.js">
+<link rel="modulepreload" href="/src/ui/ambient.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
+<link rel="modulepreload" href="/src/ui/cursor.js">
+<link rel="modulepreload" href="/src/ui/dock.js">
+<link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/graphics.js">
 <link rel="modulepreload" href="/src/ui/icons.js">
 <link rel="modulepreload" href="/src/ui/journey.js">
+<link rel="modulepreload" href="/src/ui/pet-moods.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
 <link rel="modulepreload" href="/src/ui/quick-help.js">
-<link rel="modulepreload" href="/src/ui/scene.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
@@ -56,16 +59,26 @@
 </head>
 <body class="app">
 <main class="content" id="main">
- <header class="page-head"><h1>Assistant</h1><p class="sub">Ask about your journey, your sensors or help nearby. Speech and answers are worked out on this computer.</p></header>
- <div class="assistant-grid">
+ <header class="page-head"><h1>AI Companion</h1><p class="sub">Ask about your journey, your sensors or help nearby. Speech and answers are worked out on this computer.</p></header>
+ <div class="companion-grid">
+  <section class="companion-stage" id="stage" data-state="idle" aria-labelledby="pet-heading">
+   <span class="companion-fx" aria-hidden="true"><span class="fx-hearts">♥ ♥</span><span class="fx-sparkles">✦ ✦</span><span class="fx-zzz">z z</span><span class="fx-dizzy">◎</span></span>
+   <div class="companion-pet-wrap"><div class="companion-pet-art" id="pet-art" aria-hidden="true"></div></div>
+   <div class="companion-identity">
+    <h2 id="pet-heading" class="companion-pet-name"><span id="pet-name" translate="no"></span><span class="companion-default-name">Your companion</span></h2>
+    <p class="companion-state-line" id="pet-state">Here with you</p>
+    <a class="btn sm companion-change" href="/settings#companion"><span data-icon="pet"></span>Change pet</a>
+   </div>
+   <span class="sr-only" aria-live="polite" id="pet-live"></span>
+  </section>
   <section class="panel assistant-panel" aria-label="Conversation"><div id="assistant"></div></section>
-  <aside class="stack">
-   <section class="panel" aria-labelledby="engine-title"><h2 class="side-title" id="engine-title">What runs here</h2><dl class="facts-list" id="engine"></dl><button type="button" class="sm" id="check-again">Check again</button></section>
-   <section class="panel" aria-labelledby="language-title"><h2 class="side-title" id="language-title">Languages</h2>
-    <dl class="facts-list"><div><dt>English</dt><dd>Speech and text</dd></div><div><dt>Kannada</dt><dd>Text only, not checked by a speaker</dd></div><div><dt>Hindi</dt><dd>Fixed requests in text only</dd></div></dl></section>
-   <section class="panel" aria-labelledby="limits-title"><h2 class="side-title" id="limits-title">What it cannot do</h2>
-    <ul class="plain-list small"><li>It does not call anyone or send anything. It shows a button, and you press it.</li><li>It does not judge whether you are safe. The concern level comes from the sensors and fixed rules.</li><li>It keeps no recording. The conversation is gone when you leave the page.</li></ul></section>
-  </aside>
+ </div>
+ <div class="companion-facts">
+  <section class="panel" aria-labelledby="engine-title"><h2 class="side-title" id="engine-title">What runs here</h2><dl class="facts-list" id="engine"></dl><button type="button" class="sm" id="check-again">Check again</button></section>
+  <section class="panel" aria-labelledby="language-title"><h2 class="side-title" id="language-title">Languages</h2>
+   <dl class="facts-list"><div><dt>English</dt><dd>Speech and text</dd></div><div><dt>Kannada</dt><dd>Text only, not checked by a speaker</dd></div><div><dt>Hindi</dt><dd>Fixed requests in text only</dd></div></dl></section>
+  <section class="panel" aria-labelledby="limits-title"><h2 class="side-title" id="limits-title">What it cannot do</h2>
+   <ul class="plain-list small"><li>It does not call anyone or send anything. It shows a button, and you press it.</li><li>It does not judge whether you are safe. The concern level comes from the sensors and fixed rules.</li><li>It keeps no recording. The conversation is gone when you leave the page.</li></ul></section>
  </div>
 </main>
 </body>

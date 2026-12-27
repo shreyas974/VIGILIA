@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 465">
+<defs>
+<linearGradient id="ground" x2=".4" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#71916d"/><stop offset="1" stop-color="#385a45"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffcc83" stop-opacity=".85"/><stop offset="1" stop-color="#ffc66e" stop-opacity="0"/></radialGradient>
+<g id="home"><path d="M0 26l43-24 59 23v69l-57 25L0 94Z" fill="#bc805e"/><path d="m0 26 45 20 57-21v69l-57 25V46L0 26Z" fill="#916244"/><path d="m-5 24 49-27 63 28-62 26Z" fill="#e1ad7b"/><path d="M9 46l19 8v18L9 64Zm52 6 26-11v18L61 70Z" fill="#ffd791"/><path d="m57 83 18-8v31l-18 8Z" fill="#563b31"/><path d="m-9 94 54 25 68-30v8l-68 30-54-24Z" fill="#d4b591"/></g>
+<g id="tree"><path d="m0 4 6 1v30H0z" fill="#704e36"/><path d="M-28 2-16-19 4-26 25-13 28 8 13 23-10 18Z" fill="#729779"/><path d="M-28 2-16-19 4-26 25-13 4 1Z" fill="#9db28a"/><path d="M4 1l21-14 3 21-15 15-9-1Z" fill="#476958"/></g>
+<g id="lamp"><path d="M0 0v-37" stroke="#314534" stroke-width="3"/><circle cy="-38" r="20" fill="url(#halo)"/><circle cy="-38" r="4" fill="#fff1b5"/></g></defs>
+<ellipse cx="330" cy="345" rx="245" ry="84" fill="#112b22" opacity=".65"/>
+<path d="M72 254 348 124q18-7 34 0l208 104q15 8 13 25v29q0 11-12 18L315 424q-21 9-40-1L72 319q-16-8-16-24v-22q0-11 16-19Z" fill="#253f34" stroke="#a4825c" stroke-width="3"/>
+<path d="M71 246 348 116q18-7 34 0l209 104q16 8 12 20-2 9-14 15L315 380q-21 9-40-1L72 275q-28-13-1-29Z" fill="url(#ground)" stroke="#b5966c" stroke-width="2"/>
+<path d="M104 272c42-26 75 2 112-7s49-49 82-58 64 3 110-16 62-36 103-11" transform="translate(21 31)" fill="none" stroke="#b2a18c" stroke-width="24" stroke-linecap="round"/>
+<path d="M104 272c42-26 75 2 112-7s49-49 82-58 64 3 110-16 62-36 103-11" transform="translate(21 31)" fill="none" stroke="#4e5950" stroke-width="19" stroke-linecap="round"/>
+<path d="M104 272c42-26 75 2 112-7s49-49 82-58 64 3 110-16 62-36 103-11" transform="translate(21 31)" fill="none" stroke="#ffdb95" stroke-width="3.5" stroke-dasharray="1 15" stroke-linecap="round"/>
+<use href="#tree" transform="translate(162 215) scale(.84)"/><use href="#tree" transform="translate(307 158) scale(.92)"/><use href="#tree" transform="translate(405 164) scale(.85)"/>
+<use href="#home" transform="translate(203 131) scale(.94)"/><use href="#home" transform="translate(338 125) scale(.7)"/><use href="#home" transform="translate(429 151) scale(.66)"/><use href="#home" transform="translate(433 247) scale(.73)"/>
+<use href="#tree" transform="translate(114 249) scale(.85)"/><use href="#tree" transform="translate(375 308) scale(.94)"/><use href="#tree" transform="translate(490 299) scale(.8)"/><use href="#tree" transform="translate(565 228) scale(.78)"/><use href="#tree" transform="translate(271 348) scale(.8)"/>
+<use href="#lamp" x="153" y="288"/><use href="#lamp" x="232" y="310"/><use href="#lamp" x="309" y="239"/><use href="#lamp" x="406" y="236"/><use href="#lamp" x="510" y="222"/>
+<ellipse cx="186" cy="297" rx="21" ry="10" fill="none" stroke="#ffe3aa"/><ellipse cx="186" cy="297" rx="34" ry="16" fill="none" stroke="#ffe3aa" opacity=".45"/><path d="M186 298v-14" stroke="#e7ad62" stroke-width="5"/><circle cx="186" cy="282" r="9" fill="#fff7cd"/>
+</svg>

@@ -1,5 +1,5 @@
 // Log in, create account, reset password and "check your inbox", chosen by <body data-page>.
-// The first three change into each other without loading again, so the street behind them keeps moving.
+// The first three change into each other without loading again, so the picture beside them keeps moving.
 
 import { setTitle } from "../i18n.js";
 import { LOCAL, account, auth, authMessage, firstUser, profile } from "../firebase.js";

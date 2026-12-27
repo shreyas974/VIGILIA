@@ -1,0 +1,45 @@
+// The small 3D pictures (the street, the lantern, the glass V): a drawn picture first, loaded late, never on the
+// pages of a journey, and nothing in the three.js bundle that is not used.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { graph } from "../scripts/graph.mjs";
+
+const web = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (path) => readFileSync(join(web, path), "utf8");
+const pages = readdirSync(web).filter((name) => name.endsWith(".html"));
+const entry = (page) => read(page).match(/<script type="module" src="([^"]+)">/)?.[1];
+
+test("every 3D picture has a drawn one on the page before it", () => {
+  assert.match(read("index.html"), /class="street-stage" aria-hidden="true"><img src="\/img\/street-still\.svg"/);
+  assert.match(read("app.html"), /id="overview-3d"><svg class="overview-3d-fallback"/);
+  for (const page of pages.filter((name) => read(name).includes('class="gate"'))) assert.match(read(page), /class="gate-art" aria-hidden="true"><img src="\/img\/v-glass\.svg"/, page);
+  for (const name of ["street-still", "v-glass"]) assert.ok(statSync(join(web, `img/${name}.svg`)).size < 60 * 1024, name);
+});
+
+test("no page waits for three.js: it comes later, and only where a picture is", () => {
+  for (const page of pages) {
+    if (entry(page)) assert.ok(![...graph(web, entry(page))].some((module) => /three/.test(module)), page);
+    assert.doesNotMatch(read(page), /modulepreload" href="[^"]*three/, page);
+  }
+  const users = readdirSync(join(web, "src"), { recursive: true }).map(String).filter((name) => name.endsWith(".js") && /import\(["'][^"']*three\//.test(read(`src/${name}`))).map((name) => name.replaceAll("\\", "/"));
+  assert.deepEqual(users.sort(), ["pages/home.js", "pages/landing.js", "ui/gate.js"], "not on the pages of a journey");
+  for (const name of users) assert.match(read(`src/${name}`), /wants3d\(\)/, `${name}: switched off means off`);
+});
+
+test("the pictures stand still when the system or the person asks for it", () => {
+  for (const name of [...readdirSync(join(web, "src/three")).map((file) => `src/three/${file}`), "src/ui/ambient.js", "src/ui/cursor.js", "src/ui/glass.js", "src/ui/pet-moods.js"]) {
+    assert.match(read(name), /stillness\(\)/, name);
+    assert.doesNotMatch(read(name), /matchMedia\("\(prefers-reduced-motion/, `${name} would miss the choice in Settings`);
+  }
+});
+
+test("the three.js bundle holds exactly what the pictures use", () => {
+  const names = (code, pattern) => [...code.matchAll(pattern)].flatMap(([, list]) => list.split(",").map((n) => n.trim()).filter(Boolean));
+  const wanted = new Set(readdirSync(join(web, "src/three")).flatMap((file) => names(read(`src/three/${file}`), /import \{([^}]*)\} from "\/vendor\/three\/three\.js"/g)));
+  assert.deepEqual(names(read("scripts/three-entry.js"), /export \{([^}]*)\}/g).sort(), [...wanted].sort());
+});

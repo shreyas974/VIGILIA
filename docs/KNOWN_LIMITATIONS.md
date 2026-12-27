@@ -15,7 +15,8 @@
 - Help requests reach contacts **inside VIGILIA**. There is no SMS, call or push message, and a contact with VIGILIA
   closed sees it later. In danger, call 112.
 - Nothing can be sent without internet. It says so, and never sends later by itself.
-- The 3D street is not smooth on weak built-in graphics (about 20 pictures a second). It can be switched off there.
+- On weak built-in graphics the glass is not blurred and moving pictures may stand still. This is chosen by itself; 3D
+  and movement can also be switched off in Settings.
 - Tested in Chrome and Edge on one computer. Not on real phones, Safari or Firefox.
 
 ## Assistant

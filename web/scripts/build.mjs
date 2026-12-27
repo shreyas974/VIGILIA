@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { SCENES, graph, later } from "./graph.mjs";
+import { graph, later } from "./graph.mjs";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(web, "..");
@@ -36,7 +36,7 @@ for (const name of MODULES) {
 }
 writeFileSync(join(vendor, "VERSION"), `${version}\n`);
 
-// three.js for the street and the companion: only the parts in scripts/three-entry.js, in one small file.
+// three.js for the street, the lantern and the glass V: only the parts in scripts/three-entry.js, in one small file.
 const threeOut = join(web, "vendor", "three");
 rmSync(threeOut, { recursive: true, force: true }); // written only by this script
 mkdirSync(threeOut, { recursive: true });
@@ -100,10 +100,6 @@ for (const page of readdirSync(web).filter((name) => name.endsWith(".html"))) {
   preloaded += modules.size;
 }
 console.log(`module preloads: ${preloaded} across the pages`);
-
-// The same for the 3D scenes. Those start after the page is drawn, so ui/scene.js reads this list then.
-const scenes = Object.fromEntries(SCENES.map((name) => [name, [...graph(web, `/src/three/${name}.js`)].sort()]));
-writeFileSync(join(web, "src", "three", "graph.js"), `// Written by scripts/build.mjs: the modules each 3D scene needs, so they load side by side.\nexport const GRAPH = Object.freeze(${JSON.stringify(scenes, null, 2)});\n`);
 
 // The offline page: a new version whenever one of its files changes, so devices fetch it again.
 const offline = createHash("sha256");

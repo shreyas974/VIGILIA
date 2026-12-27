@@ -1,13 +1,14 @@
-// Home: start a journey, see whether everything for one is ready, your contacts and recent journeys.
+// Overview: the companion and its lantern, whether everything for a journey is ready, your contacts and recent journeys.
 
 import { readWhenReachable } from "../connection.js";
 import { recentSessions } from "../firebase.js";
 import { readings } from "../environment/readings.js";
 import { weatherWords } from "../environment/weather.js";
 import { sunAt } from "../environment/sun.js";
-import { serviceStatus } from "../assistant/client.js";
+import { mountAssistant } from "../assistant/panel.js";
 import { corridorStore } from "../session/route.js";
-import { appShell, esc, icon, initials, onInbox } from "../ui/shell.js";
+import { appShell, assistantIsHere, assistantPresses, assistantReads, esc, icon, initials, onInbox } from "../ui/shell.js";
+import { wants3d } from "../ui/graphics.js";
 import { L, personIcon, streetMap } from "../ui/map.js";
 import { locate } from "../nearby.js";
 
@@ -20,7 +21,7 @@ else profileKnown.then((late) => needsSetup(late.me));
 const $ = (s) => document.querySelector(s);
 for (const el of document.querySelectorAll("main [data-icon]")) el.innerHTML = icon(el.dataset.icon);
 const first = name.includes("@") ? "" : name.trim().split(/\s+/)[0];
-if (first) $("#hello").innerHTML = `<span>Where to next,</span> <span translate="no">${esc(first)}</span>?`;
+if (first) $("#hello").innerHTML = `<span>Let’s walk together,</span> <span translate="no">${esc(first)}</span>`;
 
 // Someone you look out for asked for help: above everything else.
 onInbox((items) => {
@@ -64,7 +65,12 @@ permission("microphone").then((state) => readiness("microphone", "mic", "Microph
 readiness("motion", "walk", "Motion sensor", "DeviceMotionEvent" in globalThis
   ? navigator.maxTouchPoints > 0 ? ["neutral", "Checked when you start"] : ["neutral", "Usually missing on a computer"]
   : ["pending", "Sensor unavailable"]);
-serviceStatus().then((s) => readiness("assistant", "chat", "Voice assistant", s.ready ? ["ok", "Ready on this computer"] : s.voice ? ["pending", "Without the language model"] : ["neutral", s.problem === "hosted" ? "Typed requests only" : "Not running"]));
+// The assistant in the page itself: the pet in the corner and the menu lead to it.
+const ask = $("#assistant");
+ask.addEventListener("va-status", ({ detail: s }) => readiness("assistant", "chat", "Voice assistant", s.ready ? ["ok", "Ready on this computer"] : s.voice ? ["pending", "Without the language model"] : ["neutral", s.problem === "hosted" ? "Typed requests only" : "Not running"]));
+const panel = mountAssistant(ask, { read: assistantReads, press: assistantPresses });
+assistantIsHere(panel);
+panel.check();
 
 function draw({ live, allowed, contacts }) {
   const sky = live?.sky, dark = sunAt(Date.now()).altitude < -0.833;
@@ -92,4 +98,16 @@ readWhenReachable(() => recentSessions(user.uid, 4), () => {
         return `<li><b>${at.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })}</b><span class="num">${at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span><span class="num">${Math.max(1, Math.round((s.seconds ?? 0) / 60))} min</span><span class="muted">${HIGHEST[Math.min(4, s.highestLevel ?? 0)]}</span></li>`;
       }).join("")
     : '<li class="muted small">No journeys saved yet.</li>';
+});
+
+// The lantern is drawn in 3D once it is on screen, so it never holds up the page.
+const lantern = $("#overview-3d");
+wants3d().then((yes) => {
+  if (!yes) return;
+  const seen = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    seen.disconnect();
+    import("../three/lantern.js").then(({ mountLantern }) => mountLantern(lantern, { trigger: $("#walk-start") })).catch(() => {}); // the drawn one stays
+  });
+  seen.observe(lantern);
 });

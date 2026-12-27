@@ -22,6 +22,3 @@ export function graph(web, entry, seen = new Set()) {
 
 /** The modules `entry` loads later with import("…"). */
 export const later = (web, entry) => [...readFileSync(join(web, entry), "utf8").matchAll(DYNAMIC_IMPORT)].map((m) => resolveUrl(entry, m[1]));
-
-/** The 3D scenes pages open once they are drawn: file name in src/three without ".js". */
-export const SCENES = ["landing"];

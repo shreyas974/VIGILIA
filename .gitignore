@@ -67,8 +67,8 @@ docs/report/
 docs/poster/
 output/
 
-# Full-size exports and test renders of the 3D models (the served ones are web/3d/*.glb.gz)
+# Full-size exports and test renders of the 3D models (design kept under the tag before-glass-return)
 assets/exports/
-# pictures the street's scripts make again (about 150 MB); the small ones the site uses are in web/3d
+# pictures the street's scripts make again (about 150 MB)
 assets/textures/
 *.blend1

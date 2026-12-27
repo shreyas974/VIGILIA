@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070d16">
+<meta name="theme-color" content="#f7f4ee">
 <meta name="description" content="Log in to VIGILIA, personal safety for every journey, a student project at SKIT, Bengaluru.">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -21,8 +21,13 @@
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
+<link rel="modulepreload" href="/src/ui/ambient.js">
+<link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/forms.js">
 <link rel="modulepreload" href="/src/ui/gate.js">
+<link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/graphics.js">
+<link rel="modulepreload" href="/src/ui/icons.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
@@ -33,7 +38,7 @@
 </head>
 <body class="gate" data-page="login">
 <a class="skip-link" href="#main">Skip to main content</a>
-<div class="gate-picture" aria-hidden="true"></div>
+<div class="gate-picture"><p class="gate-words">Your context. Your control</p><div class="gate-art" aria-hidden="true"><img src="/img/v-glass.svg" alt="" width="680" height="640"></div></div>
 <header class="gate-top"><a class="wordmark" href="/"><svg class="mark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 3h9l8 18 8-18h9L24 31h-8z" fill="currentColor"/></svg>VIGILIA</a><span class="theme-slot"></span><span class="lang-slot"></span></header>
 <main class="gate-main" id="main">
  <section class="gate-card" aria-labelledby="title">

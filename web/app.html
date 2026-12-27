@@ -3,21 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070d16">
+<meta name="theme-color" content="#f7f4ee">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Home · VIGILIA</title>
+<title>Overview · VIGILIA</title>
 <link rel="stylesheet" href="/src/ui/design.css">
 <link rel="stylesheet" href="/src/ui/motion.css">
 <link rel="stylesheet" href="/src/ui/layout.css">
 <link rel="stylesheet" href="/src/ui/shell.css">
+<link rel="stylesheet" href="/src/ui/companion.css">
 <link rel="stylesheet" href="/src/ui/pages.css">
 <link rel="stylesheet" href="/src/ui/journey.css">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <script src="/src/ui/transitions.js"></script>
 <!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/assistant/answers.js">
 <link rel="modulepreload" href="/src/assistant/client.js">
+<link rel="modulepreload" href="/src/assistant/panel.js">
+<link rel="modulepreload" href="/src/assistant/requests.js">
 <link rel="modulepreload" href="/src/assistant/state.js">
 <link rel="modulepreload" href="/src/backend.js">
 <link rel="modulepreload" href="/src/connection.js">
@@ -37,9 +41,17 @@
 <link rel="modulepreload" href="/src/session/route.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
 <link rel="modulepreload" href="/src/types.js">
+<link rel="modulepreload" href="/src/ui/ambient.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
+<link rel="modulepreload" href="/src/ui/cursor.js">
+<link rel="modulepreload" href="/src/ui/dock.js">
+<link rel="modulepreload" href="/src/ui/glass.js">
+<link rel="modulepreload" href="/src/ui/graphics.js">
 <link rel="modulepreload" href="/src/ui/icons.js">
+<link rel="modulepreload" href="/src/ui/journey.js">
 <link rel="modulepreload" href="/src/ui/map.js">
+<link rel="modulepreload" href="/src/ui/pet-moods.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
 <link rel="modulepreload" href="/src/ui/quick-help.js">
 <link rel="modulepreload" href="/src/ui/shell.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
@@ -53,15 +65,25 @@
 </head>
 <body class="app">
 <main class="content home" id="main">
- <header class="home-head"><div><h1 id="hello">Where to next?</h1><p class="sub" id="now-line" role="status"></p></div></header>
+ <section class="walk-home" aria-labelledby="hello">
+  <div class="walk-home-copy">
+   <p class="walk-home-label">Walk companion</p>
+   <h1 id="hello">Let’s walk together</h1>
+   <p class="sub" id="now-line" role="status"></p>
+   <p>Plan the way, find nearby help, or ask me something. You choose what to share.</p>
+   <div class="row-actions"><a class="btn primary lg" href="/session" id="walk-start">Get ready to walk</a><a class="btn danger lg" href="tel:112">Call 112</a></div>
+   <div class="overview-3d-wrap" aria-hidden="true"><div class="overview-3d" id="overview-3d"><svg class="overview-3d-fallback" viewBox="0 0 84 108" fill="none" stroke="#e8b86d" stroke-width="2" stroke-linejoin="round"><circle cx="42" cy="10" r="6"/><path d="M34 20h16l20 16H14zM18 42h48v46H18zM12 94h60"/><path d="M42 52c6 8 8 12 8 17a8 8 0 0 1-16 0c0-5 2-9 8-17z" fill="#f0b862" stroke="none"/></svg></div></div>
+  </div>
+  <section class="walk-home-ask" aria-label="Assistant"><div id="assistant"></div></section>
+ </section>
  <div class="home-grid">
   <section class="start-card" aria-labelledby="start-title">
    <div class="live-map" id="home-map" role="region" aria-label="Map of Bengaluru"></div>
    <div class="start-panel">
     <p class="monitor-state"><span class="state-dot" aria-hidden="true"></span>Not monitoring</p>
-    <h2 id="start-title">Start a journey</h2>
-    <p class="small muted">VIGILIA uses your sensors only after you press Start on the next page.</p>
-    <a class="btn primary lg wide" href="/session"><span data-icon="route"></span>Plan a journey</a>
+    <h2 id="start-title">Around you</h2>
+    <p class="small muted">VIGILIA uses your sensors only after you press Start on the journey page.</p>
+    <a class="btn" href="/session"><span data-icon="route"></span>Plan a journey</a>
     <div id="saved-routes"></div>
    </div>
   </section>
