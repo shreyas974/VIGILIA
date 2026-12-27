@@ -1,7 +1,6 @@
 # Implementation status
 
-27 December 2026, branch `feature/immersive-3d`. The website https://vigilia-skit.vercel.app still shows the **older**
-version until this one is published.
+27 December 2026, branch `feature/immersive-3d`. This version is live at https://vigilia-skit.vercel.app.
 
 | Asked for | State | Where |
 | --- | --- | --- |
@@ -20,7 +19,7 @@ version until this one is published.
 | Start, stop and check files | Done | `START_VIGILIA.cmd`, `STOP_VIGILIA.cmd`, `CHECK_VIGILIA.cmd` |
 | Tests | Done on this computer | [TEST_RESULTS.md](TEST_RESULTS.md) |
 | Test on real phones and outdoors | **Not done** | |
-| Published | **Not done** | |
+| Published | Done, 27 December 2026 | https://vigilia-skit.vercel.app |
 
 **Tools.** The code was written with Claude Code; the realistic street that is no longer in use was made with Blender 5.2. Google Antigravity and
 Google AI Studio were not used for this version.
