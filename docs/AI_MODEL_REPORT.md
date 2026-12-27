@@ -63,6 +63,8 @@ so **the combination has not been tested**, and it is not known how often VIGILI
 
 ## Repeat it
 
+The raw recordings were deleted after training ([DATASET_AUDIT.md](DATASET_AUDIT.md)). Download them again first.
+
 ```powershell
 .venv\Scripts\python.exe -m vigilia.forecast.short --help
 ```

@@ -15,7 +15,8 @@ if (!args.out) {
   process.exit(2);
 }
 const base = args.base ?? "http://127.0.0.1:5050", WAIT = args.software ? 60000 : 25000;
-const GPU = args.software ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "win32" ? ["--use-angle=d3d11"] : [])];
+// `--strong 1`: the stronger graphics chip of a computer that has two.
+const GPU = args.software ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", "--ignore-gpu-blocklist", ...(args.strong ? ["--force_high_performance_gpu"] : []), ...(process.platform === "win32" ? ["--use-angle=d3d11"] : [])];
 if (args.shots) mkdirSync(args.shots, { recursive: true });
 const record = { at: new Date().toISOString(), software: Boolean(args.software), steps: [], problems: [] };
 const step = (name, detail = {}) => {

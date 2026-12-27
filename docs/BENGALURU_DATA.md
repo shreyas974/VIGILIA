@@ -2,7 +2,8 @@
 
 ## In the app
 
-All from OpenStreetMap (© OpenStreetMap contributors, ODbL), taken from the southern India extract.
+All from OpenStreetMap (© OpenStreetMap contributors, ODbL), taken from the southern India extract. The extract itself was
+deleted after the map was made; rebuilding the map needs a new download.
 
 | What | Amount |
 | --- | --- |

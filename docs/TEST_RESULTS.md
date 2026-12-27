@@ -11,7 +11,7 @@ VIGILIA notices danger.
 | Web app, units | 253 of 253 |
 | Backend against the Firestore emulator | 19 of 19 |
 | Database rules | 10 of 10 |
-| Python | 234 of 234, one of which runs the backend and browser tests |
+| Python | 250 of 250, one of which runs the backend and browser tests |
 | Voice rules and voice start | 7 of 7 |
 | Ruff, format, mypy (strict) | No findings |
 | Known faults in the app's packages (`npm audit`) | 0 |
@@ -37,7 +37,8 @@ VIGILIA notices danger.
 | Text on the screen | 0.5 s |
 | Street moving | 2.3 s |
 | Download | 4.0 MB in 38 files |
-| Time for one picture | 16.7 ms, 95% under 16.8 ms (RTX 5060 Ti) |
+| Time for one picture, RTX 5060 Ti | 16.7 ms (60 a second) |
+| Time for one picture, small AMD graphics built into the processor | 50 ms (20 a second), not smooth |
 | Switched off, without WebGL, reduced motion on a phone | Works; no 3D files when switched off |
 
 ## Lighthouse

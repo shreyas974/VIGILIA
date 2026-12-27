@@ -1,7 +1,13 @@
 # Dataset audit
 
-Checked on 26 December 2026 with `scripts/verify_datasets.py`. All **201 of 201** files have the recorded size and
-SHA-256, and every archive opens. Result: [data/verification.json](data/verification.json). Sources, owners and
+> **The raw recordings are no longer on this computer.** They were deleted at the project owner's request on
+> 26 December 2026, after the check below and after all training. Still here: YAMNet, the Bengaluru places, the
+> finished walking map and every trained model. The app needs nothing else. To train or measure again, or to rebuild the
+> map, download the files again from the sources in `configs/datasets.yaml`; `configs/data_locks/` holds the size and
+> SHA-256 of each file.
+
+Checked on 26 December 2026, before the deletion, with `scripts/verify_datasets.py`. All **201 of 201** files have the recorded size and
+SHA-256, and every archive opened. Result: [data/verification.json](data/verification.json). Sources, owners and
 licences: [data/licence_register.md](data/licence_register.md), made from `configs/datasets.yaml`.
 
 | Dataset | Files | Size | Used for | What it cannot show |
