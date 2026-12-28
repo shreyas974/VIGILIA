@@ -128,6 +128,7 @@ export const COMPANION = {
   "Leave the journey page": "ಪ್ರಯಾಣದ ಪುಟದಿಂದ ಹೊರಡಿ",
   "Leaving this page would end your journey, so I stay here.": "ಈ ಪುಟದಿಂದ ಹೊರಟರೆ ನಿಮ್ಮ ಪ್ರಯಾಣ ಮುಗಿಯುತ್ತದೆ, ಆದ್ದರಿಂದ ಇಲ್ಲೇ ಇರುತ್ತೇನೆ.",
   "Length": "ಉದ್ದ",
+  "Clear conversation": "ಸಂಭಾಷಣೆ ಅಳಿಸಿ",
   "Listen for “Hey Vigilia”": "“Hey Vigilia” ಗಾಗಿ ಕೇಳುತ್ತಿರಿ",
   "Location has not been allowed yet.": "ಸ್ಥಳಕ್ಕೆ ಇನ್ನೂ ಅನುಮತಿ ನೀಡಿಲ್ಲ.",
   "Location is blocked in this browser.": "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸ್ಥಳವನ್ನು ತಡೆಯಲಾಗಿದೆ.",

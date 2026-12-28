@@ -928,6 +928,14 @@ const parts = {
     await logIn(who, await practiceAccount({ contacts: 2 }));
     await who.go("/assistant");
     await who.says(".va-where", /Running on this computer/, 60000);
+    await page.fill("#va-text", "What can you do?");
+    await page.press("#va-text", "Enter");
+    await who.shown(".va-clear");
+    await page.click(".va-clear");
+    check((await page.locator(".va-log > *").count()) === 0, "the conversation was not cleared");
+    await page.reload();
+    await who.says(".va-where", /Running on this computer/, 60000);
+    check((await page.locator(".va-log > *").count()) === 0, "a cleared conversation came back");
     const ask = async (text, pattern) => {
       const before = await page.locator(".va-log > *").count();
       await page.fill("#va-text", text);

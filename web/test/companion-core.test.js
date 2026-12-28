@@ -265,14 +265,14 @@ test("the conversation lasts for the visit; what is said about help is not kept"
   const { c } = make();
   await c.ask("Will it rain?");
   await c.ask("He is hurting me, I need help");
-  const kept = sessionStorage.getItem("vigiliaTalk");
+  const kept = sessionStorage.getItem("vigiliaTalk2");
   assert.match(kept, /Will it rain/);
   assert.doesNotMatch(kept, /hurting/);
   assert.ok(new Conversation().now.lines.length >= 2);
   provide({ helping: () => true });
   await c.ask("remember this: my home is near Hebbal");
   assert.equal(c.remembered.list().length, 0);
-  assert.doesNotMatch(sessionStorage.getItem("vigiliaTalk"), /Hebbal/);
+  assert.doesNotMatch(sessionStorage.getItem("vigiliaTalk2"), /Hebbal/);
 });
 
 test("lasting things are kept only when asked for, and can be changed and deleted", async () => {
@@ -415,4 +415,15 @@ test("an interruption never leaves it stuck, and the model is told the real name
   await c.ask("second");
   assert.equal(words(), "Here I am.");
   assert.equal(sent.find((m) => m.type === "plan").person, "Asha");
+});
+
+test("messages saved by an older version are not shown again, and a conversation can be cleared", () => {
+  sessionStorage.setItem("vigiliaTalk", JSON.stringify({ lines: [{ who: "it", text: ["Google says that the credit is used up."] }] }));
+  const talk = new Conversation();
+  assert.deepEqual(talk.now.lines, []);
+  assert.equal(sessionStorage.getItem("vigiliaTalk"), null);
+  talk.add({ who: "me", text: ["Hello"] });
+  assert.equal(new Conversation().now.lines.length, 1);
+  talk.clear();
+  assert.deepEqual(new Conversation().now.lines, []);
 });

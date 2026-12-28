@@ -7,7 +7,7 @@
  * shows each one and can change or delete it.
  */
 
-const TALK = "vigiliaTalk", KEEP = "vigiliaRemembered";
+const TALK = "vigiliaTalk2", OLD = "vigiliaTalk", KEEP = "vigiliaRemembered";
 const LINES = 40, MOST = 20, LONG = 120;
 
 const box = (name) => {
@@ -35,6 +35,11 @@ const write = (storage, key, value) => {
 export class Conversation {
   constructor(storage = box("sessionStorage")) {
     this.storage = storage;
+    try {
+      storage?.removeItem(OLD); // it could hold messages of a part that no longer exists
+    } catch {
+      /* storage blocked */
+    }
     const kept = read(storage, TALK);
     /** lines: what the transcript shows · found: { kind, places, at } · pending: steps for the next page · said: { id: time } */
     this.now = { lines: [], found: null, options: null, pending: null, held: false, greeted: false, handsfree: false, told: {}, replies: 0, ...(kept && typeof kept === "object" ? kept : {}) };

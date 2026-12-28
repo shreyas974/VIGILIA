@@ -14,7 +14,7 @@ const BARS = 48;
 /** @param host the element to fill · @param companion ./core.js · @param ideas example requests to press */
 export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
   host.classList.add("va");
-  host.innerHTML = `<div class="va-status"><span class="va-dot" aria-hidden="true"></span><span class="va-where"></span></div>
+  host.innerHTML = `<div class="va-status"><span class="va-dot" aria-hidden="true"></span><span class="va-where"></span><button type="button" class="sm ghost va-clear" hidden>Clear conversation</button></div>
     <p class="va-problem small" role="status" hidden></p>
     <ol class="va-log" aria-live="polite" aria-relevant="additions"></ol>
     <p class="va-now small muted" role="status" hidden></p>
@@ -43,6 +43,7 @@ export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
     while (log.children.length > 40) log.firstChild.remove();
     log.scrollTop = log.scrollHeight;
     $(".va-ideas").hidden = true;
+    $(".va-clear").hidden = false;
   }
   for (const line of companion.talk.now.lines) put(line); // the conversation of this visit goes on
 
@@ -80,6 +81,17 @@ export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
     doing.hidden = true;
     put(detail);
   });
+  companion.addEventListener("cleared", () => {
+    log.replaceChildren();
+    doing.hidden = $(".va-clear").hidden = true;
+    $(".va-ideas").hidden = false;
+  });
+  $(".va-clear").onclick = () => {
+    companion.quiet();
+    companion.talk.clear();
+    companion.emit("cleared");
+    $("#va-text").focus();
+  };
   companion.addEventListener("working", ({ detail }) => {
     doing.textContent = detail.text;
     doing.hidden = false;
