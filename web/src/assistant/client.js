@@ -2,8 +2,7 @@
  * The page's side of the local voice service (voice/server.py), which runs only on this computer.
  *
  * - The microphone opens on the person's own press and closes with `rest()`; the sound goes to
- *   127.0.0.1 and nowhere else. Only in a live talk, which the person switches on, does the service pass it on to
- *   Google (voice/gemini.py).
+ *   127.0.0.1 and nowhere else.
  * - What the service recognised arrives as a request from a closed list. This module carries nothing
  *   out: the panel shows it, and anything with an effect waits for a press.
  * - `level()` is the real loudness of the microphone or of the voice that is speaking.
@@ -32,8 +31,6 @@ export class VoiceClient extends EventTarget {
     super();
     this.state = "off"; // off, ready, listening, thinking, speaking; hands-free also waiting, following
     this.open = false; // hands-free: the microphone stays on and the service waits for "Hey Vigilia"
-    this.live = false; // the line is a live talk with Gemini
-    this.hushed = false; // in a live talk: the rest of this answer is not played
     this.playing = new Set();
     this.playUntil = 0;
     this.finished = true;
@@ -54,8 +51,7 @@ export class VoiceClient extends EventTarget {
   connect(rate = 24000) {
     this.rate = rate;
     this.opening ??= new Promise((resolve, reject) => {
-      const socket = new WebSocket(`${SERVICE.replace("http", "ws")}/ws/${this.live ? "live" : "voice"}`);
-      this.current = socket;
+      const socket = new WebSocket(`${SERVICE.replace("http", "ws")}/ws/voice`);
       socket.binaryType = "arraybuffer";
       socket.onopen = () => {
         this.socket = socket;
@@ -63,18 +59,15 @@ export class VoiceClient extends EventTarget {
       };
       socket.onerror = () => reject(new Error("The voice service on this computer did not answer."));
       socket.onclose = () => {
-        if (this.current !== socket) return; // closed on purpose, and another line may be open by now
-        const lost = this.open, live = this.live;
-        this.live = false;
+        const lost = this.open;
         this.open = false;
         this.socket = this.opening = null;
         this.closeMicrophone();
         this.silence();
         this.to("off");
-        if (live) this.tell("live-over", { reason: "service" });
         if (lost) this.tell("lost"); // nobody closed it here: the service stopped while it was listening
       };
-      socket.onmessage = ({ data }) => this.current === socket && (typeof data === "string" ? this.hear(JSON.parse(data)) : this.play(data));
+      socket.onmessage = ({ data }) => (typeof data === "string" ? this.hear(JSON.parse(data)) : this.play(data));
     });
     this.opening.catch(() => (this.opening = null));
     return this.opening;
@@ -90,7 +83,6 @@ export class VoiceClient extends EventTarget {
       if (detail.state === "speaking" || !this.playing.size) this.to(detail.state);
     } else if (type === "done") {
       this.finished = true;
-      this.hushed = false;
       this.rested();
     } else {
       if (type === "answer") this.finished = false;
@@ -127,8 +119,6 @@ export class VoiceClient extends EventTarget {
 
   /** One sentence of speech, after the ones before it. */
   play(buffer) {
-    if (this.hushed) return;
-    if (this.live) this.finished = false;
     const { audio } = this, sound = new Int16Array(buffer);
     if (!sound.length) return;
     const piece = audio.createBuffer(1, sound.length, this.rate), channel = piece.getChannelData(0);
@@ -153,7 +143,7 @@ export class VoiceClient extends EventTarget {
   rested() {
     if (!this.finished || this.playing.size) return;
     this.send("played");
-    if (this.state !== "listening") this.to(this.live ? "following" : this.socket ? "ready" : "off");
+    if (this.state !== "listening") this.to(this.socket ? "ready" : "off");
   }
 
   silence() {
@@ -225,9 +215,8 @@ export class VoiceClient extends EventTarget {
   stop() {
     this.silence();
     this.finished = true;
-    this.hushed = this.live;
     this.send("stop");
-    if (this.socket) this.to(this.live ? "following" : "ready");
+    if (this.socket) this.to("ready");
   }
 
   /** Loudness now, 0 to 1: of the voice while it speaks, otherwise of the microphone. */
@@ -245,11 +234,7 @@ export class VoiceClient extends EventTarget {
     this.open = false; // on purpose: not "lost"
     this.closeMicrophone();
     this.silence();
-    this.current = null;
-    this.live = this.hushed = false;
     this.socket?.close();
-    this.socket = this.opening = null;
-    this.to("off");
     this.context?.close().catch(() => {});
     this.context = this.outMeter = null;
   }

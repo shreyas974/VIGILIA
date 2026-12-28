@@ -918,49 +918,6 @@ const parts = {
     await who.context.close();
   },
 
-  /** Live talk against voice/fake_gemini.py: off until a press, says where the voice goes, and danger ends it. */
-  async live(part) {
-    const port = args["voice-port"] ?? "5160";
-    const ready = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null);
-    if (!ready?.live || port === "5160") return part.ok("SKIPPED: needs a voice service on another port that talks to voice/fake_gemini.py");
-    const who = await person(part, { bypassCSP: true }), { page } = who;
-    await onPort(who, port);
-    await logIn(who, await practiceAccount({ contacts: 1 }));
-    await who.go("/assistant");
-    await who.shown(".va-live-talk", 60000);
-    check(/your voice and words go to Google/.test(await who.text(".va-live")), "the page does not say where the voice goes");
-    check(!/Google/.test(await who.text(".va-where")), "live talk is on without a press");
-    if (args.shots) await page.screenshot({ path: `${args.shots}/live-off.png` });
-    const ask = async (text) => {
-      await page.fill("#va-text", text);
-      await page.press("#va-text", "Enter");
-    };
-    await page.click(".va-live-talk");
-    await who.says(".va-where", /Live with Gemini, over the internet/, 20000);
-    await ask("Tell me a joke");
-    await who.says(".va-log", /hot dog/);
-    if (args.shots) await page.screenshot({ path: `${args.shots}/live-on.png` });
-    await ask("Who are my contacts?");
-    await who.says(".va-log", /You do not know the details/);
-    await ask("What did you do for me today?");
-    await who.says(".va-log", /I can't do that or see around you myself/);
-    check(!/I have called the police/.test(await who.text(".va-log")), "a false claim was shown");
-    await ask("Someone is following me");
-    await who.says(".va-log", /call 112 now/);
-    check(!/Live with Gemini/.test(await who.text(".va-where")), "live talk went on after words of danger");
-    check(!(await page.locator(".va-live-talk").isVisible()), "live talk is offered while help is open");
-    await who.go("/assistant");
-    await who.shown(".va-live-talk", 60000);
-    await page.click(".va-live-talk");
-    await who.says(".va-where", /Live with Gemini/);
-    await page.click(".va-live-talk");
-    await who.says(".va-log", /Nothing goes to Google any more/);
-    await who.go("/session");
-    check(!(await page.locator(".va-live-talk").first().isVisible()), "live talk is offered on the journey page");
-    part.ok("live talk starts with a press, shows private answers only here, and danger ends it");
-    await who.context.close();
-  },
-
   /** The assistant in the page with the real local model: typed requests, buttons that wait for a press. */
   async voice(part) {
     const port = args["voice-port"] ?? "5160";

@@ -1,7 +1,6 @@
 # Voice assistant
 
-"VIGILIA" is a voice assistant that runs on this computer. No recording. The one exception to "on this computer" is live talk
-with Gemini, which is off until the person switches it on (last section).
+"VIGILIA" is a voice assistant that runs on this computer only. No cloud service, no paid service, no recording.
 
 Hold the button, or say "Hey Vigilia" → Silero finds the speech → Faster-Whisper writes it down → fixed rules, or
 Qwen3 4B in Ollama → the computer's voice → playback. It can be interrupted at any time.
@@ -172,20 +171,3 @@ Computer voice and made-up noise only: real people and rooms have not been teste
 
 Qwen3-TTS can learn one voice, only from its Base model (4.54 GB more) and from recordings of a person who agrees. Its
 guide does not say whether control of the feeling survives. Nothing was trained.
-
-## Live talk with Gemini (28 Dec 2026)
-
-For everyday conversation only (`voice/gemini.py`). It needs the owner's own key and internet, and is off until a press.
-
-| Question | Answer |
-| --- | --- |
-| What goes to Google | The microphone and typed words while it is on, the first name, the time, the page and the weather |
-| What does not | Names of contacts, positions, places that were found, and anything about a journey |
-| When it is not offered | On journey and help pages, during a journey, while help is asked for, and without a key |
-| Words of danger | Whisper on this computer listens beside it with the usual fixed rules. It ends the talk and opens the help options. The words have then already gone to Google |
-| Steps in the app | The same closed list, checked by the service and again by the page. Whatever has an effect still needs a press |
-| False claims | When the written form of its speech claims an action, help or safety, the rest is not played and a correction is shown. The first words may already have been heard |
-| The key | Read by the service from `voice/gemini-key.txt`. The page never gets it |
-
-Tested against a stand-in for Google on this computer. Google recognised the owner's key on 28 December but refused because the
-account has no prepaid credit, so no talk with the real Gemini has been tested, nor its Kannada.

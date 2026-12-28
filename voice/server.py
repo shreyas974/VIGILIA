@@ -1,7 +1,7 @@
 """VIGILIA's voice assistant, entirely on this computer.
 
 Microphone -> Silero (is somebody speaking) -> Faster-Whisper (what was said) -> a fixed request, or
-Qwen3 4B in Ollama for conversation -> the local voice. Nothing of this leaves the computer, nothing is
+Qwen3 4B in Ollama for conversation -> the local voice. Nothing leaves the computer, nothing is
 stored, and there is no other model or service to fall back to: what is missing is reported.
 
 Hands-free, the start of each sentence is checked for "Hey Vigilia" (wake.py). A sentence that does not begin
@@ -27,7 +27,6 @@ from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any, NamedTuple
 
-import gemini
 import hearing
 import httpx
 import intents
@@ -41,7 +40,6 @@ from fastapi.responses import JSONResponse, Response
 from faster_whisper.tokenizer import Tokenizer
 from faster_whisper.utils import get_assets_path
 from speaker import RATE, Speaker
-from websockets.exceptions import WebSocketException
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("VIGILIA_VOICE_PORT", "5160"))
@@ -653,7 +651,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.recognising = asyncio.Semaphore(1)
     app.state.pool = ThreadPoolExecutor(1, thread_name_prefix="vigilia-stt")
     app.state.open = 0
-    app.state.live = False
     app.state.speaker = Speaker()
     await app.state.speaker.start()
     app.state.qwen = Qwen()
@@ -699,7 +696,6 @@ async def health() -> dict[str, Any]:
         "checkIn": True,  # it can write down the answer to a check-in without judging it
         "handsFree": True,  # it can wait for "Hey Vigilia", and propose tools from the list
         "loadMs": qwen.load_ms,
-        "live": bool(gemini.key()),  # whether live talk with Gemini could be switched on
         "local": True,
     }
 
@@ -734,137 +730,6 @@ async def wire(socket: WebSocket) -> None:
         for task in (talk.turn, talk.follow, talk.looking):
             if task:
                 task.cancel()
-        with suppress(RuntimeError, WebSocketDisconnect):
-            await socket.close()
-
-
-class SafetyEar:
-    """Listens beside a live talk, on this computer, for words of danger only. What it hears is not kept."""
-
-    def __init__(self) -> None:
-        self.gate = Gate(app.state.vad)
-        self.last_word = time.monotonic()
-
-    async def feed(self, chunk: np.ndarray) -> bool:
-        """Whether the sentence that ends now asks for help."""
-        _, sentence = self.gate.feed(chunk)
-        if self.gate.active:
-            self.last_word = time.monotonic()
-        if sentence is None:
-            return False
-        async with app.state.recognising:
-            words = await asyncio.get_running_loop().run_in_executor(
-                app.state.pool, lambda: hear(lambda model: write_down(model, sentence, "en", command=True))
-            )
-        return intents.recognise(wake.without_name(words.text)) == "help"
-
-
-@app.websocket("/ws/live")
-async def live_wire(socket: WebSocket) -> None:
-    """Live talk with Gemini (gemini.py). The first message must be {"type": "live", ...}, sent by a press."""
-    allowed = socket.headers.get("host") in HOSTS and socket.headers.get("origin") in ORIGINS
-    if not allowed or app.state.live or not gemini.key():
-        await socket.close(code=1008)
-        return
-    app.state.live = True
-    lock = asyncio.Lock()
-    tasks: list[asyncio.Task[None]] = []
-
-    async def emit(kind: str, **data: Any) -> None:
-        async with lock:
-            await socket.send_text(json.dumps({"type": kind, **data}))
-
-    async def play(sound: bytes) -> None:
-        async with lock:
-            await socket.send_bytes(sound)
-
-    talk, ear = gemini.Live(emit, play), SafetyEar()
-    pieces: asyncio.Queue[bytes] = asyncio.Queue(maxsize=400)
-    over = asyncio.Event()
-    reason = "ended"
-
-    def end(why: str) -> None:
-        nonlocal reason
-        if not over.is_set():
-            reason = why
-            over.set()
-
-    async def from_page() -> None:
-        while True:
-            packet = await socket.receive()
-            if packet.get("type") == "websocket.disconnect":
-                return end("closed")
-            if (samples := packet.get("bytes")) is not None:
-                if len(samples) != WINDOW * 2:
-                    return end("closed")
-                with suppress(asyncio.QueueFull):
-                    pieces.put_nowait(samples)
-                await talk.sound(samples)
-                continue
-            message = json.loads(packet.get("text") or "{}")
-            text = message.get("text") if isinstance(message.get("text"), str) else ""
-            if message.get("type") == "result":
-                await talk.result(str(message.get("id", ""))[:80], text)
-            elif message.get("type") == "text" and text.strip():
-                if intents.recognise(text) == "help":
-                    return end("help")
-                await talk.text(text)
-            elif message.get("type") == "end":
-                return end("ended")
-
-    async def listen_here() -> None:
-        while True:
-            samples = await pieces.get()
-            if await ear.feed(np.frombuffer(samples, dtype="<i2").astype(np.float32) / 32768.0):
-                return end("help")
-
-    async def watch() -> None:
-        started = time.monotonic()
-        while time.monotonic() - started < gemini.LONGEST_S:
-            await asyncio.sleep(1)
-            if talk.speaking:
-                ear.last_word = time.monotonic()
-            if time.monotonic() - ear.last_word > gemini.QUIET_S:
-                return end("quiet")
-        end("long")
-
-    async def from_gemini() -> None:
-        await talk.listen()
-        end("gemini-offline")
-
-    async def guarded(work: Coroutine[Any, Any, None]) -> None:
-        try:
-            await work
-        except (WebSocketException, OSError) as error:
-            end(gemini.why(error))
-        except (WebSocketDisconnect, RuntimeError, ValueError):
-            end("closed")
-
-    try:
-        await socket.accept()
-        first = json.loads(await asyncio.wait_for(socket.receive_text(), timeout=5))
-        if first.get("type") != "live":
-            return
-        try:
-            await talk.open(first.get("context"), str(first.get("person", "")))
-        except (WebSocketException, OSError, ValueError, TimeoutError, asyncio.TimeoutError) as error:
-            await emit("live-over", reason=gemini.why(error))
-            return
-        await emit("live-on")
-        ear.last_word = time.monotonic()
-        tasks += [asyncio.create_task(guarded(work())) for work in (from_page, listen_here, watch, from_gemini)]
-        await over.wait()
-        if reason == "help":
-            await emit("interrupt")
-        if reason != "closed":
-            await emit("live-over", reason=reason)
-    except (WebSocketDisconnect, TimeoutError, asyncio.TimeoutError, RuntimeError, ValueError, KeyError):
-        pass
-    finally:
-        for task in tasks:
-            task.cancel()
-        await talk.close()
-        app.state.live = False
         with suppress(RuntimeError, WebSocketDisconnect):
             await socket.close()
 

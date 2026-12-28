@@ -107,10 +107,6 @@ body:not([data-dock-corner]) .drawer { bottom: 20px; max-height: calc(100dvh - 1
 .va-card dt { font-size: var(--text-sm); color: var(--ink-2); }
 .va-card dd { margin: 0; overflow-wrap: anywhere; }
 .va-hands b { font-weight: 500; }
-.va-live { display: grid; gap: 4px; margin-top: 12px; }
-.va-live p { margin: 0; }
-.va-live-talk { min-height: 48px; }
-.va[data-live="true"] .va-live-talk { background: var(--ink); color: var(--sky); }
 .va-form { display: flex; gap: 8px; }
 .va-form .input { flex: 1; }
 .va-form button { width: 48px; min-height: 48px; padding: 0; }

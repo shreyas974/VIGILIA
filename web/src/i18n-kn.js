@@ -856,7 +856,7 @@ export const KN = {
   "Practice walk": "ಅಭ್ಯಾಸದ ನಡಿಗೆ",
   "VIGILIA walks with you, notices unusual signs and asks if you are okay.": "VIGILIA ನಿಮ್ಮ ಜೊತೆ ನಡೆಯುತ್ತದೆ, ಅಸಾಮಾನ್ಯ ಸೂಚನೆಗಳನ್ನು ಗಮನಿಸುತ್ತದೆ ಮತ್ತು ನೀವು ಚೆನ್ನಾಗಿದ್ದೀರಾ ಎಂದು ಕೇಳುತ್ತದೆ.",
   "A student research prototype, not an emergency service": "ವಿದ್ಯಾರ್ಥಿಗಳ ಸಂಶೋಧನಾ ಮಾದರಿ, ತುರ್ತು ಸೇವೆಯಲ್ಲ",
-  "Journey sounds stay on your device": "ಪ್ರಯಾಣದ ಶಬ್ದಗಳು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ",
+  "Sound stays on your device": "ಧ್ವನಿ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತದೆ",
   "Contacts get help requests only when you allow it": "ನೀವು ಅನುಮತಿಸಿದಾಗ ಮಾತ್ರ ಸಂಪರ್ಕಗಳಿಗೆ ಸಹಾಯದ ವಿನಂತಿ ಹೋಗುತ್ತದೆ",
   "It never calls 112 for you": "ಅದು ನಿಮ್ಮ ಪರವಾಗಿ 112 ಗೆ ಎಂದೂ ಕರೆ ಮಾಡುವುದಿಲ್ಲ",
   "Talk to VIGILIA": "VIGILIA ಜೊತೆ ಮಾತನಾಡಿ",
