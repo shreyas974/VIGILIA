@@ -107,7 +107,8 @@ test("what the companion says to a screen reader has Kannada", () => {
 test("the pet is not where somebody may need help quickly, and never the only way to anything", () => {
   const shell = read("src/ui/shell.js"), panel = read("src/assistant/panel.js");
   assert.match(shell, /NO_PET = new Set\(\["journey", "help"\]\)/);
-  assert.match(shell, /if \(NO_PET\.has\(page\)\) \{[\s\S]*?ask-open[\s\S]*?\} else if \(!HAS_STAGE\.has\(page\)\) open = mountDock/);
+  assert.match(shell, /if \(NO_PET\.has\(page\)\) \{[\s\S]*?ask-open[\s\S]*?\} else if \(!HAS_STAGE\.has\(page\) && !HAS_PEEK\.has\(page\)\) open = mountDock/);
+  assert.match(shell, /const HAS_PEEK = new Set\(\["setup", "invite"\]\)/, "there it looks over the card instead");
   assert.match(shell, /if \(!NO_PET\.has\(page\)\) petInMenu/, "the menu shows the pet there");
   assert.match(shell, /id="top-help"/, "help is a button of its own");
   assert.doesNotMatch(read("src/ui/dock.js") + read("src/ui/pet-moods.js") + read("src/ui/stage.js"), /tel:|112|requestHelp|getUserMedia/, "the pet calls nobody and opens no microphone");

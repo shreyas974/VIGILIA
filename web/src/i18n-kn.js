@@ -627,6 +627,8 @@ export const KN = {
   "Manage": "ನಿರ್ವಹಿಸಿ",
   "Hospitals, police stations and pharmacies in the Bengaluru districts, from OpenStreetMap.": "ಬೆಂಗಳೂರು ಜಿಲ್ಲೆಗಳ ಆಸ್ಪತ್ರೆಗಳು, ಪೊಲೀಸ್ ಠಾಣೆಗಳು ಮತ್ತು ಔಷಧಾಲಯಗಳು, OpenStreetMap ನಿಂದ.",
   "Recent journeys": "ಇತ್ತೀಚಿನ ಪ್ರಯಾಣಗಳು",
+  "Nothing of this kind yet.": "ಈ ಬಗೆಯದು ಇನ್ನೂ ಏನೂ ಇಲ್ಲ.",
+  "Need help now?": "ಈಗ ಸಹಾಯ ಬೇಕೇ?",
   "History": "ಇತಿಹಾಸ",
   "Saved routes": "ಉಳಿಸಿದ ಮಾರ್ಗಗಳು",
   "Asked when you start": "ಆರಂಭಿಸಿದಾಗ ಕೇಳುತ್ತದೆ",

@@ -6,7 +6,7 @@
  * an old copy of the app, and nothing about a person is stored here.
  */
 
-const VERSION = "593fc3edac82"; // written by scripts/build.mjs from the three files below
+const VERSION = "411e931c6632"; // written by scripts/build.mjs from the three files below
 const CACHE = `vigilia-offline-${VERSION}`;
 const PAGE = "/offline";
 const FILES = [PAGE, "/src/ui/offline.css", "/img/favicon.svg"];

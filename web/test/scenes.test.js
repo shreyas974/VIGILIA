@@ -25,8 +25,10 @@ test("every 3D picture has a drawn one on the page before it", () => {
   }
   assert.ok(first < 400 * 1024, `${first} bytes`);
   assert.match(read("src/ui/stage.js"), /still\.innerHTML = petPicture\([\s\S]*wants3d\(\)/, "the Overview and the companion's page show the picture before the figure");
-  for (const page of pages.filter((name) => read(name).includes('class="gate"'))) assert.match(read(page), /class="gate-art" aria-hidden="true"><img src="\/img\/v-glass\.svg"/, page);
-  assert.ok(statSync(join(web, "img/v-glass.svg")).size < 60 * 1024);
+  for (const page of pages.filter((name) => read(name).includes('class="gate"'))) {
+    assert.match(read(page), /class="peek" data-pet-art="(idle|resting)" aria-hidden="true"><span class="clay"[^>]*><img src="\/img\/companions\/dog-\1\.webp" width="520" height="520" alt="">/, page);
+    assert.doesNotMatch([...graph(web, entry(page))].join(), /three|stage/, `${page}: a picture, never 3D`);
+  }
 });
 
 test("no page waits for three.js: it comes later, and only where a picture is", () => {
@@ -35,7 +37,7 @@ test("no page waits for three.js: it comes later, and only where a picture is", 
     assert.doesNotMatch(read(page), /modulepreload" href="[^"]*three/, page);
   }
   const users = readdirSync(join(web, "src"), { recursive: true }).map(String).filter((name) => name.endsWith(".js") && /import\(["'][^"']*three\//.test(read(`src/${name}`))).map((name) => name.replaceAll("\\", "/"));
-  assert.deepEqual(users.sort(), ["pages/landing.js", "ui/gate.js", "ui/stage.js"], "not on the pages of a journey");
+  assert.deepEqual(users.sort(), ["pages/landing.js", "ui/stage.js"], "not on the pages of a journey");
   for (const page of pages) if ([...graph(web, entry(page) ?? "none")].includes("/src/ui/stage.js")) assert.ok(["app.html", "assistant.html"].includes(page), `${page}: live only on the front page, the Overview and the companion's page`);
   for (const name of users) assert.match(read(`src/${name}`), /wants3d\(\)/, `${name}: switched off means off`);
 });

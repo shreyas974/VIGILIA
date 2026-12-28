@@ -99,8 +99,14 @@ async function withChip() {
 
   step("time of a frame with the street", await frameTimes(page));
   await page.goto(`${base}/login`);
-  await page.waitForSelector(".gate-art.is-3d canvas", { timeout: WAIT });
-  step("the glass V stands beside the log-in form");
+  const files = asked.length;
+  await page.click("[name=password]");
+  await page.waitForSelector('.peek .clay[data-pose="resting"]', { timeout: WAIT });
+  await page.click("[name=email]");
+  await page.waitForSelector('.peek .clay[data-pose="idle"]', { timeout: WAIT });
+  await page.waitForTimeout(1000);
+  check(asked.length === files && !(await page.locator("canvas").count()), "the log-in page loads 3D");
+  step("the pet looks over the log-in form as a picture, and shuts its eyes for the password");
   await context.close();
 
   const off = await open({ graphics: "off" });
@@ -122,7 +128,7 @@ async function withChip() {
   check(await none.page.locator(".street-still").isVisible(), "no still picture without WebGL");
   await none.page.goto(`${base}/login`);
   await none.page.waitForTimeout(1500);
-  check(await none.page.locator(".gate-art img").isVisible() && await none.page.locator("[name=email]").isVisible(), "the log-in page needs WebGL");
+  check(await none.page.locator(".peek img").isVisible() && await none.page.locator("[name=email]").isVisible(), "the log-in page needs WebGL");
   await none.context.close();
   step("without WebGL the page stays a page");
 

@@ -2,9 +2,11 @@
 
 import { saveProfile } from "../firebase.js";
 import { appShell, icon } from "../ui/shell.js";
+import { mountPeek } from "../ui/gate.js";
 import { play } from "../ui/motion.js";
 
 const { user, me, name } = await appShell("setup", { profile: true });
+mountPeek();
 const $ = (s) => document.querySelector(s);
 for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(el.dataset.icon);
 

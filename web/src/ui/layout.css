@@ -139,9 +139,9 @@ main.content { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto
 .table td:first-child { border-radius: 10px 0 0 10px; font-weight: 500; }
 .table td:last-child { border-radius: 0 10px 10px 0; }
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
-@media (min-width: 601px) { .followups th, .followups td { padding-inline: 12px; } .followups td:nth-child(2) { white-space: nowrap; } }
+@media (min-width: 961px) { .followups th, .followups td { padding-inline: 12px; } .followups td:nth-child(2) { white-space: nowrap; } }
 .cell-label { display: none; }
-@media (max-width: 600px) {
+@media (max-width: 960px) {
   /* Tables with many columns: each row is a card, and each number carries its column's name */
   .table.cards { display: block; }
   .table.cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -150,6 +150,8 @@ main.content { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto
   .table.cards tbody td, .table.cards tbody td.num { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; white-space: normal; }
   .table.cards tbody td.num > :last-child { text-align: right; }
   .table.cards .cell-label { display: inline; font-family: var(--font); font-size: 0.8125rem; color: var(--ink-2); }
+}
+@media (max-width: 600px) {
   .table.activity { border-spacing: 0; }
   .table.activity thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .table.activity tbody { display: grid; gap: 8px; }

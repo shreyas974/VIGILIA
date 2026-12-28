@@ -295,7 +295,7 @@ const PLACES = { home: "ಮನೆ", Home: "ಮನೆ", house: "ಮನೆ", colle
 const HELLO = { morning: "ಶುಭೋದಯ", afternoon: "ಶುಭ ಮಧ್ಯಾಹ್ನ", evening: "ಶುಭ ಸಂಜೆ" };
 const kind = (k) => KINDS[k] ?? k;
 const place = (p) => PLACES[p] ?? p;
-const pages = { Overview: "ಅವಲೋಕನ", Journey: "ಪ್ರಯಾಣ", Contacts: "ಸಂಪರ್ಕಗಳು", Insights: "ಒಳನೋಟಗಳು", Activity: "ಚಟುವಟಿಕೆ", "Nearby help": "ಹತ್ತಿರದ ಸಹಾಯ", Research: "ಸಂಶೋಧನೆ", Help: "ಸಹಾಯ", Settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", "AI Companion": "AI ಸಂಗಾತಿ" };
+const pages = { Overview: "ಅವಲೋಕನ", Journey: "ಪ್ರಯಾಣ", Contacts: "ಸಂಪರ್ಕಗಳು", Insights: "ಒಳನೋಟಗಳು", History: "ಇತಿಹಾಸ", "Nearby help": "ಹತ್ತಿರದ ಸಹಾಯ", Research: "ಸಂಶೋಧನೆ", Help: "ಸಹಾಯ", Settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", "AI Companion": "AI ಸಂಗಾತಿ" };
 
 export const COMPANION_PATTERNS = [
   [/^The nearest (.+) on the map is (.+), ([\d.]+ k?m) away\.$/, (k, name, far) => `ನಕ್ಷೆಯಲ್ಲಿ ಹತ್ತಿರದ ${kind(k)}: ${name}, ${far} ದೂರದಲ್ಲಿದೆ.`],

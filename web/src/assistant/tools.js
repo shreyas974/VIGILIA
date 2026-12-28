@@ -17,7 +17,7 @@ import { answerTo } from "./answers.js";
 import { weatherNow } from "./awareness.js";
 import { isLabel } from "./memory.js";
 
-const PAGES = { overview: ["/app", "Overview"], journey: ["/session", "Journey"], contacts: ["/contacts", "Contacts"], insights: ["/insights", "Insights"], activity: ["/activity", "Activity"], nearby: ["/nearby", "Nearby help"], research: ["/research", "Research"], help: ["/help", "Help"], settings: ["/settings", "Settings"], companion: ["/assistant", "AI Companion"] };
+const PAGES = { overview: ["/app", "Overview"], journey: ["/session", "Journey"], contacts: ["/contacts", "Contacts"], insights: ["/insights", "Insights"], activity: ["/activity", "History"], nearby: ["/nearby", "Nearby help"], research: ["/research", "Research"], help: ["/help", "Help"], settings: ["/settings", "Settings"], companion: ["/assistant", "AI Companion"] };
 const ON_THE_WAY_M = 1000;
 const ANSWERS = { journey_status: "status", explain_check_in: "why", microphone: "microphone", location: "location", information: "information", abilities: "abilities", start_journey: "start", end_journey: "stop", share_location: "share", prepare_help: "help" };
 const RAIN = { thunder: "There is a thunderstorm.", thunderSoon: "Thunder is expected within three hours.", heavyRain: "It is raining hard.", rain: "It is raining a little.", rainSoon: "Rain is likely within three hours." };

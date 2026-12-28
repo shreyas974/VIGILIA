@@ -60,6 +60,9 @@ export function saveCompanion(change) {
   return next;
 }
 
+/** An empty page or list: the pet at rest, what is missing, and one next step (a link or a button). */
+export const nothingYet = (words, step = "") => `<div class="none-yet"><span data-pet-art="resting" aria-hidden="true">${petPicture(undefined, { pose: "resting" })}</span><p>${words}</p>${step}</div>`;
+
 export const choosePet = (kind) => saveCompanion({ pet: kind });
 
 /** What a picture can show; "face" is the head alone. */

@@ -5,6 +5,7 @@ import { rows as unpack } from "../backend.js";
 import { readWhenReachable } from "../connection.js";
 import { recentAlerts, recentSessions } from "../firebase.js";
 import { alertStatus, eventStatus } from "../session/activity-status.js";
+import { nothingYet } from "../ui/pets.js";
 import { appShell, esc, icon } from "../ui/shell.js";
 
 const { user } = await appShell("activity");
@@ -51,6 +52,12 @@ readWhenReachable(() => Promise.all([recentSessions(user.uid, 20), recentAlerts(
 
 function render() {
   if (!rows) return;
+  $("#records").hidden = !rows.length;
+  $("#empty").hidden = Boolean(rows.length);
+  if (!rows.length) {
+    $("#empty").innerHTML = nothingYet("Nothing here yet. Finish a journey and save it.", '<a class="btn primary lg" href="/session">Get ready to walk</a>');
+    return;
+  }
   const shown = rows.filter((r) => filter === "all" || r.group === filter);
   const head = "<thead><tr><th>Time</th><th>Activity</th><th>Level</th><th>Status</th></tr></thead>";
   const body = shown.length
@@ -61,7 +68,7 @@ function render() {
           return `<tr><td>${time}<span class="tiny muted"> · ${day}</span></td><td><span class="person">${icon(r.ic)}${esc(r.label)}</span></td><td><span class="tag${r.level >= 2 ? ` l${r.level}` : ""}">L${r.level}</span></td><td><span class="status ${r.status[1]}">${r.status[0]}</span></td></tr>`;
         })
         .join("")
-    : '<tr><td colspan="4" class="muted">Nothing here yet. Finish a journey and save it.</td></tr>';
+    : '<tr><td colspan="4" class="muted">Nothing of this kind yet.</td></tr>';
   $("#table").innerHTML = `${head}<tbody>${body}</tbody>`;
 }
 

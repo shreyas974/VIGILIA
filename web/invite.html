@@ -36,6 +36,7 @@
 <link rel="modulepreload" href="/src/types.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
 <link rel="modulepreload" href="/src/ui/dock.js">
+<link rel="modulepreload" href="/src/ui/gate.js">
 <link rel="modulepreload" href="/src/ui/icons.js">
 <link rel="modulepreload" href="/src/ui/pet-moods.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
@@ -51,17 +52,18 @@
 </head>
 <body class="app">
 <main class="content stack" id="main">
- <section class="stack" aria-labelledby="title">
-  <div class="page-head"><div><h1 id="title">Checking your invitation…</h1><p class="sub" id="sub" role="status"></p></div></div>
-  <div class="work-plain stack">
-   <div class="row-actions" id="choices" hidden>
-    <button type="button" class="primary lg" id="accept"><span data-icon="check"></span>Accept invitation</button>
-    <button type="button" class="lg" id="decline"><span data-icon="x"></span>Decline</button>
-   </div>
-   <a class="btn primary" href="/contacts" id="done" hidden>Go to your trusted circle</a>
-   <p class="note"><span data-icon="info"></span>As their contact, you see the help they ask for during a journey, in your VIGILIA app.</p>
+ <div class="peeking">
+ <span class="peek" data-pet-art="idle" aria-hidden="true"><span class="clay" data-pet="dog" data-pose="idle" data-collar="green"><img src="/img/companions/dog-idle.webp" width="520" height="520" alt=""><i></i></span></span>
+ <section class="panel stack" aria-labelledby="title">
+  <div class="page-head"><h1 id="title">Checking your invitation…</h1><p class="sub" id="sub" role="status"></p></div>
+  <div class="invite-choices" id="choices" hidden>
+   <button type="button" class="primary lg wide" id="accept"><span data-icon="check"></span>Accept invitation</button>
+   <button type="button" class="lg wide" id="decline"><span data-icon="x"></span>Decline</button>
   </div>
+  <a class="btn primary lg wide" href="/contacts" id="done" hidden>Go to your trusted circle</a>
+  <p class="small muted" id="means" hidden>As their contact, you see the help they ask for during a journey, in your VIGILIA app.</p>
  </section>
+ </div>
 </main>
 </body>
 </html>

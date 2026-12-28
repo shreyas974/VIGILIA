@@ -27,7 +27,7 @@ const NAV = [
   ["journey", "/session", "Journey", "route"],
   ["contacts", "/contacts", "Contacts", "contacts"],
   ["insights", "/insights", "Insights", "insights"],
-  ["activity", "/activity", "Activity", "activity"],
+  ["activity", "/activity", "History", "activity"],
   ["nearby", "/nearby", "Nearby help", "nearby"],
   ["research", "/research", "Research", "flask"],
   ["help", "/help", "Help", "help"],
@@ -87,6 +87,8 @@ const links = (list, page) => list
 const NO_PET = new Set(["journey", "help"]);
 /** Here the companion stands in the page itself, with the assistant beside it. */
 const HAS_STAGE = new Set(["home", "assistant"]);
+/** Here it looks over the card. */
+const HAS_PEEK = new Set(["setup", "invite"]);
 
 /** Draw the frame. Returns the parts the rest needs. */
 function frame(page) {
@@ -219,7 +221,7 @@ function mountDrawer(page, start) {
     open.innerHTML = `${icon("mic")}<span>Ask VIGILIA</span>`;
     open.onclick = ask;
     document.querySelector(".top-right").prepend(open);
-  } else if (!HAS_STAGE.has(page)) open = mountDock({ onPress: ask });
+  } else if (!HAS_STAGE.has(page) && !HAS_PEEK.has(page)) open = mountDock({ onPress: ask });
   if (open) {
     open.setAttribute("aria-expanded", "false");
     open.setAttribute("aria-controls", drawer.id);

@@ -1,5 +1,6 @@
 // Insights: the numbers of the last journey on this device, and the measured quality of every model.
 
+import { nothingYet } from "../ui/pets.js";
 import { appShell } from "../ui/shell.js";
 import { LEVELS, lastJourney, percent } from "../ui/journey.js";
 import { insightHtml } from "../ui/insight.js";
@@ -16,8 +17,10 @@ const share = (rows, has) => `${Math.round((100 * rows.filter(has).length) / row
 function draw() {
   const last = lastJourney.read();
   $("#last").hidden = $("#forget").hidden = !last;
+  $("#no-journey").hidden = Boolean(last);
+  $("#last-sub").hidden = !last;
   if (!last) {
-    $("#last-sub").textContent = "No journey has been recorded on this device yet. Finish one, and its signals appear here.";
+    $("#no-journey").innerHTML = nothingYet("No journey has been recorded on this device yet. Finish one, and its signals appear here.", '<a class="btn primary lg" href="/session">Get ready to walk</a>');
     return;
   }
   const { trace } = last;

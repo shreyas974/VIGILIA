@@ -7,6 +7,7 @@ import { call, watchContacts, watchGuarding, watchInbox } from "../firebase.js";
 import { t } from "../i18n.js";
 import { formatDistance, mapsLinkAttrs } from "../nearby.js";
 import { onSubmit } from "../ui/forms.js";
+import { nothingYet } from "../ui/pets.js";
 import { appShell, esc, icon, initials, toast } from "../ui/shell.js";
 
 const { user } = await appShell("contacts");
@@ -113,12 +114,14 @@ watchContacts(user.uid, (list, { known }) => {
     ? list
         .map((c, i) => {
           const status = c.status === "accepted"
-            ? `<span class="status ok">${icon("check")}Accepted</span>`
-            : `<span class="status pending">${icon("mail")}Invitation pending</span>`;
+            ? '<span class="status ok">Accepted</span>'
+            : '<span class="status pending">Invitation pending</span>';
           return `<li><span class="person"><span class="avatar${i % 2 ? " coral" : ""}">${esc(initials(c.name))}</span><b>${esc(c.name)}</b></span>${status}<button type="button" class="sm" data-remove="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">Remove</button></li>`;
         })
         .join("")
-    : '<li class="muted">No contacts yet. Add someone you trust.</li>';
+    : `<li class="empty">${nothingYet("No contacts yet. Add someone you trust.")}</li>`;
+  $("#add").hidden = false;
+  $("#add").classList.toggle("primary", !list.length);
   for (const button of document.querySelectorAll("[data-remove]")) {
     button.onclick = async () => {
       if (!confirm(t("Remove this person from your trusted circle?"))) return;

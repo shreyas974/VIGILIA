@@ -46,6 +46,17 @@ html[lang="kn"] .pet-word { letter-spacing: 0; line-height: 1.4; font-size: min(
 .pet-line p { margin: 0; color: var(--ink-2); }
 .pet-line a { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* A card with the pet looking over its top edge */
+.peeking { width: min(100%, 29rem); }
+.peek { position: relative; display: block; width: 208px; height: 112px; margin: 0 auto; overflow: hidden; pointer-events: none; }
+.peek + * { position: relative; }
+@media (max-width: 760px) { .peek { width: 160px; height: 86px; } }
+
+/* Nothing here yet: the pet at rest and one next step */
+.none-yet { display: grid; justify-items: center; align-content: center; gap: 16px; padding: 24px 16px 32px; text-align: center; }
+.none-yet .clay { width: 184px; margin: -8px 0; }
+.none-yet p { margin: 0; max-width: 40ch; color: var(--ink-2); }
+
 /* Five tiles */
 .pet-tiles { display: flex; justify-content: center; gap: 12px; }
 .pet-tile { display: grid; justify-items: center; gap: 4px; width: 76px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-xs); background: none; box-shadow: none; color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; }

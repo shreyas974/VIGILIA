@@ -1,19 +1,19 @@
 /* The page shown without a connection (offline.html). sw.js keeps it on the device with that page,
    so it stands alone: no other stylesheet and no web font. Colours as in design.css. */
-:root { color-scheme: light dark; --page: #f8f1e5; --card: #fdfbf7; --ink: #1f1b16; --quiet: #5e554a; --line: rgb(31 27 22 / 0.14); --mark: #265240; --danger: #a82820; }
+:root { color-scheme: light dark; --page: #f8f1e5; --card: #fffaf1; --ink: #1f1b16; --quiet: #5e554a; --line: rgb(31 27 22 / 0.14); --mark: #265240; --danger: #a82820; }
 @media (prefers-color-scheme: dark) {
   :root { --page: #161513; --card: #1c1a18; --ink: #efe9de; --quiet: #aaa398; --line: rgb(239 233 222 / 0.16); --mark: #e8b86d; --danger: #b8322a; }
 }
 * { box-sizing: border-box; }
 body { min-height: 100dvh; margin: 0; padding: 24px 16px; display: grid; place-items: center; background: var(--page); color: var(--ink); font: 400 1rem/1.6 "Segoe UI", "Nirmala UI", "Noto Sans Kannada", system-ui, sans-serif; }
-main { width: 100%; max-width: 440px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+main { width: 100%; max-width: 440px; padding: 32px 28px; border: 1px solid var(--line); border-radius: 28px; background: var(--card); }
 .brand { display: flex; align-items: center; gap: 8px; margin: 0 0 24px; font-weight: 600; }
 .brand svg { width: 24px; height: 20px; color: var(--mark); }
-h1 { margin: 0 0 8px; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
-h2 { margin: 24px 0 8px; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+h1 { margin: 0 0 12px; font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
+h2 { margin: 24px 0 8px; font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
 p { margin: 0; color: var(--quiet); }
 .brand { color: var(--ink); }
 .actions { display: grid; gap: 8px; margin-top: 24px; }
-.actions a { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: 6px; min-height: 52px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font-weight: 600; text-align: center; text-decoration: none; }
-.actions .call { border-color: var(--danger); background: var(--danger); color: #fff; }
+.actions a { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: 6px; min-height: 56px; padding: 8px 20px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; text-align: center; text-decoration: none; }
+.actions .call { border-color: var(--danger); background: var(--danger); min-height: 72px; padding: 8px 12px; font-size: 1.125rem; font-weight: 700; color: #fff; }
 .actions a:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }

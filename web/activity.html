@@ -53,9 +53,8 @@
 <body class="app">
 <main class="content" id="main">
  <section class="stack" aria-labelledby="title">
-  <div class="spread"><div><h1 id="title">History</h1><p class="sub">Check-ins, answers and help requests from the journeys you saved.</p></div></div>
-  <p class="small muted">Alerts the engine raises on its own are recorded, never delivered; help you ask for on a journey reaches your contacts.</p>
-  <div class="workspace-records">
+  <div class="page-head"><h1 id="title">History</h1><p class="sub">Check-ins, answers and help requests from the journeys you saved.</p></div>
+  <div class="panel workspace-records" id="records">
   <div class="segments" role="group" aria-label="Show">
    <button type="button" aria-pressed="true" data-filter="all">All</button>
    <button type="button" aria-pressed="false" data-filter="check">Check-ins</button>
@@ -64,6 +63,8 @@
   </div>
   <div class="table-wrap"><table class="table activity" id="table"><tbody aria-busy="true" aria-label="Loading activity"><tr><td colspan="4"><span class="skeleton-row"><span class="skeleton mid"></span><span class="skeleton short"></span></span></td></tr><tr><td colspan="4"><span class="skeleton-row"><span class="skeleton mid"></span><span class="skeleton short"></span></span></td></tr></tbody></table></div>
   </div>
+  <div class="panel" id="empty" hidden></div>
+  <p class="small muted">Alerts the engine raises on its own are recorded, never delivered; help you ask for on a journey reaches your contacts.</p>
  </section>
 </main>
 </body>
