@@ -184,6 +184,7 @@ export const COMPANION = {
   "The microphone is not used in this journey, so sounds are not noticed.": "ಈ ಪ್ರಯಾಣದಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್ ಬಳಸುತ್ತಿಲ್ಲ, ಆದ್ದರಿಂದ ಶಬ್ದಗಳನ್ನು ಗಮನಿಸುವುದಿಲ್ಲ.",
   "The microphone is on, but no sound is arriving at the moment.": "ಮೈಕ್ರೊಫೋನ್ ಆನ್ ಆಗಿದೆ, ಆದರೆ ಈಗ ಶಬ್ದ ಬರುತ್ತಿಲ್ಲ.",
   "The microphone or the voice service did not answer.": "ಮೈಕ್ರೊಫೋನ್ ಅಥವಾ ಧ್ವನಿ ಸೇವೆ ಉತ್ತರಿಸಲಿಲ್ಲ.",
+  "The microphone then stays on until you switch it off. Every sentence that does not begin with “Hey Vigilia” is dropped at once: not kept and not sent.": "ನೀವು ಆಫ್ ಮಾಡುವವರೆಗೆ ಮೈಕ್ರೊಫೋನ್ ಆನ್ ಇರುತ್ತದೆ. “Hey Vigilia” ಎಂದು ಆರಂಭವಾಗದ ಪ್ರತಿ ವಾಕ್ಯವನ್ನು ತಕ್ಷಣ ಬಿಡಲಾಗುತ್ತದೆ: ಉಳಿಸುವುದಿಲ್ಲ, ಕಳುಹಿಸುವುದಿಲ್ಲ.",
   "The microphone then stays on until you switch it off.": "ನೀವು ಆಫ್ ಮಾಡುವವರೆಗೆ ಮೈಕ್ರೊಫೋನ್ ಆನ್ ಇರುತ್ತದೆ.",
   "The other sensors go on.": "ಇತರ ಸಂವೇದಕಗಳು ಮುಂದುವರಿಯುತ್ತವೆ.",
   "The pages are now in English.": "ಪುಟಗಳು ಈಗ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿವೆ.",

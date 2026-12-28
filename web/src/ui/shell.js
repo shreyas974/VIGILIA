@@ -9,24 +9,21 @@ import { SharedAlerts } from "../session/shared-alerts.js";
 import { takeLeft } from "../session/left-walk.js";
 import { readWhenReachable } from "../connection.js";
 import { mountConnectionBanner, showIn, statusStack } from "./connection-banner.js";
-import { chosenHere, mountLanguageSwitch, language, setLanguage, t } from "../i18n.js";
+import { chosenHere, mountLanguageSwitch, setLanguage, t } from "../i18n.js";
 import { readings } from "../environment/readings.js";
 import { situation } from "../assistant/state.js";
 import { icon, logoHtml } from "./icons.js";
 import { mountQuickHelp } from "./quick-help.js";
 import { mountThemeSwitch } from "./theme.js";
-import { PETS, PET_NAMES, choosePet, companion, petSvg } from "./pets.js";
-import { mountAmbient } from "./ambient.js";
-import { mountLiquidGlass } from "./glass.js";
-import { startCursorEffects } from "./cursor.js";
+import { companion, petPicture } from "./pets.js";
 import { mountDock } from "./dock.js";
 
 export { LOGO, esc, icon, logoHtml } from "./icons.js";
 
 /** The menu: [page, address, name, icon]. */
 const NAV = [
-  ["assistant", "/assistant", "AI Companion", "pet"],
   ["home", "/app", "Overview", "home"],
+  ["assistant", "/assistant", "AI Companion", "pet"],
   ["journey", "/session", "Journey", "route"],
   ["contacts", "/contacts", "Contacts", "contacts"],
   ["insights", "/insights", "Insights", "insights"],
@@ -88,6 +85,8 @@ const links = (list, page) => list
 
 /** Where somebody may need help quickly there is no pet: a plain button opens the assistant. */
 const NO_PET = new Set(["journey", "help"]);
+/** Here the companion stands in the page itself, with the assistant beside it. */
+const HAS_STAGE = new Set(["home", "assistant"]);
 
 /** Draw the frame. Returns the parts the rest needs. */
 function frame(page) {
@@ -96,14 +95,7 @@ function frame(page) {
   const rail = document.createElement("aside");
   rail.className = "rail";
   rail.innerHTML = `<a class="brand" href="/app" aria-label="VIGILIA home">${logoHtml()}</a>
-    <p class="rail-label">Your workspace</p>
     <nav class="rail-nav" aria-label="Main">${links(NAV, page)}</nav>
-    ${NO_PET.has(page) ? "" : `<div class="rail-guide"><a class="rail-pet-art" href="/settings#companion" aria-label="Your companion" data-pet-art data-pet-class="rail-pet-svg"></a>
-      <b class="rail-pet-title"><span data-pet-name translate="no"></span><span>AI Companion</span></b>
-      <p>Speak or type.</p>
-      <button type="button" data-ask>${icon("mic")}<span>Talk or type</span></button>
-      <details class="pet-picker"><summary>Choose your pet</summary><div class="pet-options" role="radiogroup" aria-label="Pet"></div><a class="pet-customise" href="/settings#companion">Name and collar</a></details>
-    </div>`}
     <p class="rail-note tiny">A student research prototype, not an emergency service.</p>`;
   const top = document.createElement("header");
   top.className = "top";
@@ -137,10 +129,7 @@ function frame(page) {
   document.body.dataset.page = page;
   document.body.prepend(skip, rail, top);
   document.body.append(tabs);
-  if (!NO_PET.has(page)) choosePetIn(rail);
-  mountAmbient();
-  mountLiquidGlass();
-  startCursorEffects();
+  if (!NO_PET.has(page)) petInMenu(document.querySelectorAll('[data-nav="assistant"] .icon'));
   mountThemeSwitch(top);
   mountLanguageSwitch(top);
   addEventListener("vigilia:walk-state", ({ detail }) => {
@@ -149,23 +138,17 @@ function frame(page) {
   return top;
 }
 
-/** The pet in the menu, and the short way to another one. */
-function choosePetIn(rail) {
-  const options = rail.querySelector(".pet-options");
-  const draw = () => {
-    const now = companion(), names = PET_NAMES[language()];
-    rail.querySelector(".rail-pet-art").innerHTML = petSvg(now.pet, { className: "rail-pet-svg" });
-    rail.querySelector("[data-pet-name]").textContent = now.name;
-    options.innerHTML = PETS.map((pet) => `<button type="button" role="radio" data-pet="${pet}" aria-checked="${pet === now.pet}" translate="no">${petSvg(pet, { className: "pet-option-svg" })}<span>${names[pet]}</span></button>`).join("");
-  };
-  draw();
-  options.addEventListener("click", ({ target }) => {
-    const pet = target.closest("[data-pet]")?.dataset.pet;
-    if (!pet) return;
-    choosePet(pet);
-    options.querySelector(`[data-pet="${pet}"]`).focus();
-  });
-  for (const change of ["vigilia:pet", "vigilia:language"]) addEventListener(change, draw);
+/** The chosen pet's face stands for the companion in the menu. */
+function petInMenu(icons) {
+  for (const drawn of icons) {
+    const face = document.createElement("span");
+    face.className = "nav-pet";
+    face.setAttribute("aria-hidden", "true");
+    drawn.replaceWith(face);
+    const draw = () => (face.innerHTML = petPicture(companion().pet, { pose: "face" }));
+    draw();
+    addEventListener("vigilia:pet", draw);
+  }
 }
 
 let companionHere = null;
@@ -194,7 +177,7 @@ function startCompanion(page, uid, name) {
 let drawerOpen = null;
 
 let here = null; // the assistant in the page itself, if it has one
-/** A page with the assistant in it says so, and the pet and the menu lead there instead of opening a drawer. */
+/** A page with the assistant in it says so, and nothing opens a drawer over it. */
 export function assistantIsHere(panel) {
   here = panel;
 }
@@ -236,14 +219,12 @@ function mountDrawer(page, start) {
     open.innerHTML = `${icon("mic")}<span>Ask VIGILIA</span>`;
     open.onclick = ask;
     document.querySelector(".top-right").prepend(open);
-  } else if (page !== "assistant") open = mountDock({ onPress: ask });
+  } else if (!HAS_STAGE.has(page)) open = mountDock({ onPress: ask });
   if (open) {
     open.setAttribute("aria-expanded", "false");
     open.setAttribute("aria-controls", drawer.id);
     document.body.append(drawer);
   }
-  const inMenu = document.querySelector("[data-ask]");
-  if (inMenu) inMenu.onclick = ask;
   drawer.querySelector("button").onclick = () => show(false);
   drawer.addEventListener("keydown", ({ key }) => key === "Escape" && show(false));
 }

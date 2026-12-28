@@ -9,7 +9,7 @@ import { setTheme, theme } from "../ui/theme.js";
 import { consent, records } from "../session/collect.js";
 import { WAIT, replyTimes } from "../session/decision.js";
 import { graphicsOn, motionPaused, setGraphics, setMotionPaused } from "../ui/graphics.js";
-import { COLLARS, COLLAR_NAMES, NAME_MAX, PETS, PET_NAMES, companion, petSvg, saveCompanion } from "../ui/pets.js";
+import { COLLARS, COLLAR_NAMES, NAME_MAX, companion, mountPetTiles, petPicture, saveCompanion } from "../ui/pets.js";
 import { allowWeather, weatherAllowed } from "../environment/weather.js";
 import { play } from "../ui/motion.js";
 import { manner } from "../assistant/manner.js";
@@ -228,18 +228,14 @@ showResearch();
 // Your companion: pet, name and collar, applied at once and kept on this device only.
 function drawCompanion() {
   const lang = language(), now = companion();
-  $("#pet-cards").innerHTML = PETS.map((pet) => `<button type="button" role="radio" class="pet-card" data-pet="${pet}" aria-checked="${pet === now.pet}">${petSvg(pet, { className: "pet-card-svg", collar: now.collar })}<span translate="no">${PET_NAMES[lang][pet]}</span></button>`).join("");
-  $("#collar-swatches").innerHTML = Object.entries(COLLARS).map(([id, [band]]) => `<button type="button" role="radio" class="collar-swatch" data-collar="${id}" aria-checked="${id === now.collar}"><span class="swatch" data-band="${band}"></span><span translate="no">${COLLAR_NAMES[lang][id]}</span></button>`).join("");
+  $("#collar-swatches").innerHTML = Object.entries(COLLARS).map(([id, band]) => `<button type="button" role="radio" class="collar-swatch" data-collar="${id}" aria-checked="${id === now.collar}"><span class="swatch" data-band="${band}"></span><span translate="no">${COLLAR_NAMES[lang][id]}</span></button>`).join("");
   for (const swatch of document.querySelectorAll("[data-band]")) swatch.style.background = swatch.dataset.band;
   $("#companion-preview-name").textContent = now.name || t("Your companion");
   if (document.activeElement !== $("#pet-name")) $("#pet-name").value = now.name;
-  for (const holder of document.querySelectorAll(".companion-preview-art")) holder.innerHTML = petSvg(now.pet, { scene: true, collar: now.collar });
+  for (const holder of document.querySelectorAll(".companion-preview-art")) holder.innerHTML = petPicture(now.pet);
 }
 $("#pet-name").maxLength = NAME_MAX;
-$("#pet-cards").addEventListener("click", (event) => {
-  const card = event.target.closest("[data-pet]");
-  if (card) saveCompanion({ pet: card.dataset.pet });
-});
+mountPetTiles($("#pet-cards"), { language });
 $("#collar-swatches").addEventListener("click", (event) => {
   const swatch = event.target.closest("[data-collar]");
   if (swatch) saveCompanion({ collar: swatch.dataset.collar });

@@ -1135,6 +1135,7 @@ const MONTHS = { Jan: "ಜನವರಿ", Feb: "ಫೆಬ್ರವರಿ", Mar: "
 const span = (d) => (d.endsWith(" min") ? `${d.slice(0, -4)} ನಿಮಿಷದಿಂದ` : `${d.slice(0, -2)} ಸೆಕೆಂಡಿನಿಂದ`);
 /** Text that carries numbers or names: [pattern on the English, Kannada from the captures]. */
 export const KN_PATTERNS = [
+  [/^(\S+:\S+), (loaded|not installed|Ollama is not running)$/, (model, state) => `${model}, ${{ loaded: "ಸಿದ್ಧವಾಗಿದೆ", "not installed": "ಸ್ಥಾಪಿಸಿಲ್ಲ", "Ollama is not running": "Ollama ಚಾಲನೆಯಲ್ಲಿಲ್ಲ" }[state]}`],
   [/^(\d+) questions?$/, (n) => `${n} ಪ್ರಶ್ನೆ`],
   [/^help offered after (\d+) s$/, (n) => `${n} ಸೆ. ನಂತರ ಸಹಾಯ ಬೇಕೇ ಎಂದು ಕೇಳಿತು`],
   // The five levels of 27 December 2026, like all of this file not yet read by a native speaker.

@@ -39,12 +39,9 @@
 <link rel="modulepreload" href="/src/session/left-walk.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
 <link rel="modulepreload" href="/src/types.js">
-<link rel="modulepreload" href="/src/ui/ambient.js">
 <link rel="modulepreload" href="/src/ui/connection-banner.js">
-<link rel="modulepreload" href="/src/ui/cursor.js">
 <link rel="modulepreload" href="/src/ui/dock.js">
 <link rel="modulepreload" href="/src/ui/forms.js">
-<link rel="modulepreload" href="/src/ui/glass.js">
 <link rel="modulepreload" href="/src/ui/graphics.js">
 <link rel="modulepreload" href="/src/ui/icons.js">
 <link rel="modulepreload" href="/src/ui/journey.js">
@@ -96,9 +93,9 @@
   <section class="panel stack" data-panel="companion" id="companion" aria-labelledby="companion-title" hidden>
    <div><h2 id="companion-title">Your companion</h2><p class="sub small">Choose a pet, give it a name and pick its collar. This stays on this device.</p></div>
    <div class="companion-editor">
-    <div class="companion-preview"><span class="companion-preview-art" data-pet-art="scene"></span><b class="companion-preview-name" id="companion-preview-name" translate="no"></b></div>
+    <div class="companion-preview"><span class="companion-preview-art" data-pet-art="idle"></span><b class="companion-preview-name" id="companion-preview-name" translate="no"></b></div>
     <div class="stack">
-     <fieldset class="companion-field"><legend>Pet</legend><div class="pet-card-grid" id="pet-cards" role="radiogroup" aria-label="Pet"></div></fieldset>
+     <fieldset class="companion-field"><legend>Pet</legend><div class="pet-tiles" id="pet-cards" aria-label="Pet"></div></fieldset>
      <label class="field">Your pet's name<span class="input"><input id="pet-name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="For example, Bruno"></span></label>
      <fieldset class="companion-field"><legend>Collar colour</legend><div class="collar-swatches" id="collar-swatches" role="radiogroup" aria-label="Collar colour"></div></fieldset>
      <button type="button" class="ghost" id="companion-reset">Start again with the dog</button>

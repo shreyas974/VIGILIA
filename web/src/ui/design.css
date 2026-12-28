@@ -500,7 +500,7 @@ img[src$="v-glass.svg"] { filter: sepia(0.55) hue-rotate(-28deg) saturate(0.8); 
     --liquid-bg: var(--blue);
     --liquid-bg-hover: var(--blue-deep);
   }
-  .glass, .panel, .rail, .top, .tabs, .drawer, .sheet, .walk-home, .nav, .toast, .input, button, .btn, .companion-stage, .ladder-steps li, .data-col, .gate-card,
+  .glass, .panel, .rail, .top, .tabs, .drawer, .sheet, .nav, .toast, .input, button, .btn, .ladder-steps li, .data-col, .gate-card,
   .timeline li, .stat {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;

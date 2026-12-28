@@ -141,7 +141,7 @@ const parts = {
     await page.click("#to-3");
     await who.shown("#start");
     await who.go("/app");
-    await who.says("h1", /Let’s walk together, Test/);
+    await who.says("h1", /Let’s walk together,\s+Test/);
     part.ok("the first steps end at the Overview, which knows the name");
 
     await page.click(".lang-switch");
@@ -567,11 +567,11 @@ const parts = {
             headings: [...document.querySelectorAll("main h1")].filter(visible).length,
             help: visible(help) && box.right <= innerWidth && box.top >= 0 && box.height >= 40,
             canvas: Boolean(document.querySelector("canvas:not(.leaflet-zoom-animated, .va-wave, .vg-particles, .overview-3d canvas)")),
-            lantern: Boolean(document.querySelector(".overview-3d canvas")), // on the Overview only
+            stage: Boolean(document.querySelector(".pet-host canvas")), // on the Overview only
             lang: document.documentElement.lang,
           };
         });
-        check(seen.wide <= width + 1 && seen.headings === 1 && seen.help && !seen.canvas && (!seen.lantern || path === "/app") && seen.lang === lang, `${path} at ${width}: ${JSON.stringify(seen)}`);
+        check(seen.wide <= width + 1 && seen.headings === 1 && seen.help && !seen.canvas && (!seen.stage || path === "/app") && seen.lang === lang, `${path} at ${width}: ${JSON.stringify(seen)}`);
       }
       part.ok(`ten pages at ${width} px in ${lang === "en" ? "English" : "Kannada"}`);
       if (width === 360) {
@@ -617,14 +617,14 @@ const parts = {
         await onPort(who, port);
         await logIn(who, account);
         await who.go("/settings#companion");
-        await page.click('.pet-card[data-pet="owl"]');
+        await page.click('.pet-tile[data-pet="owl"]');
         await page.fill("#pet-name", "Bruno");
         await page.press("#pet-name", "Tab");
         await page.click('[data-collar="red"]');
         await picture(page, "pet-settings");
         await who.go("/contacts");
-        check((await drawn(".pet-dock-art")) === "owl" && (await drawn(".rail-pet-art")) === "owl", "the chosen pet is not everywhere");
-        check(/Bruno/.test(await who.text(".rail-pet-title")), "its name is not in the menu");
+        check((await drawn(".pet-dock-art")) === "owl" && (await drawn(".rail-nav")) === "owl", "the chosen pet is not everywhere");
+        check((await page.locator(".pet-dock-btn").getAttribute("aria-label")).startsWith("Bruno") && (await page.locator('.pet-dock-art .clay[data-collar="red"]').count()) === 1, "its name or its collar is forgotten");
         part.ok("the pet, its name and collar are chosen in Settings and follow to the other pages");
 
         await page.click(".pet-dock-btn");
@@ -647,13 +647,13 @@ const parts = {
         part.ok("a press opens the assistant; a drag moves the pet, and it stays there");
 
         await who.go("/app");
-        await page.click(".pet-dock-btn");
-        check(await page.locator(".drawer").isHidden() && await page.evaluate(() => document.querySelector("#assistant").contains(document.activeElement)), "on the Overview it should lead to the assistant in the page");
-        // A page that cannot keep up keeps the drawn lantern on purpose (graphics.js); either way exactly one is there.
-        await page.waitForFunction(() => document.querySelector('.overview-3d[data-rendered="true"] canvas') || sessionStorage.getItem("vigiliaEffects") === "still", null, { timeout: 20000 });
-        const burning = (await page.locator('.overview-3d[data-rendered="true"]').count()) === 1;
-        check((await page.locator(".overview-3d-fallback").isVisible()) === !burning, "two lanterns, or none");
-        part.ok(`on the Overview the pet leads to the assistant in the page, and the lantern is ${burning ? "in 3D" : "the drawn one: this computer was too busy"}`);
+        check(!(await page.locator(".pet-dock").count()) && (await drawn("#pet")) === "owl", "the Overview should show the chosen pet once");
+        // A page that cannot keep up keeps the picture on purpose (graphics.js); either way exactly one is there.
+        await page.waitForFunction(() => document.querySelector('#pet[data-rendered="true"] canvas') || sessionStorage.getItem("vigiliaEffects") === "still", null, { timeout: 20000 });
+        const alive = (await page.locator('#pet[data-rendered="true"]').count()) === 1;
+        await page.waitForTimeout(400);
+        check((await page.locator("#pet .stage-still").isVisible()) === !alive, "two pets, or none");
+        part.ok(`on the Overview the companion stands beside its conversation, ${alive ? "live in 3D" : "as a picture: this computer was too busy"}`);
         for (const path of ["/session", "/help"]) {
           await who.go(path);
           check(!(await page.locator(".pet-dock").count()), `a pet in the corner of ${path}`);
@@ -664,6 +664,12 @@ const parts = {
 
         await who.go("/assistant");
         check(!(await page.locator(".pet-dock").count()), "two pets on one page");
+        check((await page.textContent("#pet-word")) === "Bruno", "its name does not stand behind it");
+        await page.focus('#pet-tiles [aria-checked="true"]');
+        await page.keyboard.press("ArrowRight");
+        check((await page.evaluate(() => document.activeElement.dataset.pet)) === "dog" && (await drawn("#pet")) === "dog", "the arrow keys do not choose the next pet");
+        await page.keyboard.press("ArrowLeft");
+        part.ok("on its own page its name stands behind it, and the arrow keys choose another pet");
         const shown = page.evaluate(() => new Promise((done) => {
           const stage = document.querySelector("#stage"), seen = new Set();
           new MutationObserver(() => seen.add(stage.dataset.state)).observe(stage, { attributeFilter: ["data-state"] });
@@ -693,9 +699,9 @@ const parts = {
           check((await page.evaluate(() => document.documentElement.scrollWidth)) <= 391, `${path} is too wide for a phone`);
         }
         await picture(page, "pet-phone");
-        check(await page.locator("#pet-art svg").isVisible() && !asked.length, `with 3D off: ${asked}`);
+        check(await page.locator("#pet .stage-still img").isVisible() && !asked.length, `with 3D off: ${asked}`);
         await who.go("/app");
-        check(await page.locator(".overview-3d-fallback").isVisible(), "no drawn lantern");
+        check(await page.locator("#pet .stage-still img").isVisible(), "no picture of the pet");
         part.ok("with 3D switched off the pictures are drawn ones, and three.js is not fetched");
         await who.context.close();
       })(),

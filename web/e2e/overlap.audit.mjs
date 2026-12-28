@@ -117,7 +117,7 @@ const AUDIT = `(() => {
       if (candidates[i].parentElement === candidates[j].parentElement && [candidates[i], candidates[j]].every((el) => getComputedStyle(el).display === "inline")) continue;
       const a = candidates[i], b = candidates[j];
       if (a.contains(b) || b.contains(a)) continue;
-      if (a.matches(".pet-dock-collapse") && b.matches(".pet-dock-btn")) continue; // sits on the pet's corner on purpose
+      if (a.matches(".pet-dock-collapse") && b.closest(".pet-dock-btn")) continue; // sits on the pet's corner on purpose
       const x = Math.min(rects[i].r, rects[j].r) - Math.max(rects[i].l, rects[j].l);
       const y = Math.min(rects[i].b, rects[j].b) - Math.max(rects[i].t, rects[j].t);
       if (x < 3 || y < 3) continue;
@@ -131,7 +131,7 @@ const AUDIT = `(() => {
     const s = getComputedStyle(el);
     return ownText(el) && el.scrollWidth > el.clientWidth + 2 && /hidden|clip/.test(s.overflowX) && s.textOverflow !== "ellipsis";
   }).map(name);
-  const outside = candidates.filter((el) => { const r = el.getBoundingClientRect(); return r.right > vw + 2 || r.left < -2; }).map(name);
+  const outside = candidates.filter((el) => { const r = rect(el); return r.r > r.l && (r.r > vw + 2 || r.l < -2); }).map(name);
   return { pairs, clipped, outside, scrollW: document.documentElement.scrollWidth, vw };
 })()`;
 

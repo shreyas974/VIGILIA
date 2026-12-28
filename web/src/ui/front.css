@@ -43,25 +43,10 @@ html:has(.front), .front { overflow-x: clip; }
 .hero-pet canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 240ms var(--ease-out); }
 .hero-pet[data-rendered="true"] canvas { opacity: 1; }
 .hero-pet[data-rendered="true"] .hero-still { visibility: hidden; transition: visibility 0s 240ms; }
-:root { --giant: #ecd9b6; }
-:root[data-theme="dark"] { --giant: #2b2621; }
 /* Light: a lamp's warmth behind the dog. Dark: the last sun as one arc on the horizon. */
 .hero-dusk { position: absolute; left: 50%; bottom: -6cqh; width: 100vw; height: 100cqh; translate: -50% 0; background: radial-gradient(38cqh 40cqh at 50% 56%, rgb(255 214 140 / 0.5), rgb(255 214 140 / 0)); }
 [data-theme="dark"] .hero-dusk { background: radial-gradient(circle 150cqh at 50% 178cqh, #161513 0 98.6%, rgb(255 196 110 / 0.95) 99.3%, rgb(240 140 62 / 0.4) 100%, transparent 100%), radial-gradient(circle 186cqh at 50% 178cqh, transparent 80%, rgb(232 134 58 / 0.34) 81%, rgb(200 96 40 / 0.12) 88%, transparent 97%); -webkit-mask: linear-gradient(90deg, transparent 8%, #000 36%, #000 64%, transparent 92%); mask: linear-gradient(90deg, transparent 8%, #000 36%, #000 64%, transparent 92%); }
 
-/* The box lies over the bottom of the hero: glass over the clay, solid under what is read and typed */
-.talk { position: relative; z-index: 3; margin: -64px auto 0; max-width: 1040px; display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); gap: 24px 48px; align-items: start; padding: 32px; border-radius: var(--radius-l); background: var(--glass-bg-strong); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); box-shadow: 0 24px 48px -32px rgb(84 58 30 / 0.4); }
-.talk h2 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); }
-.talk-words p { margin: 12px 0 0; color: var(--ink-2); max-width: 34ch; }
-.talk .va { display: grid; gap: 16px; }
-.talk .va > p { margin: 0; }
-.talk .va-status, .talk .va-hands { display: none; } /* said in words beside it */
-.talk .va-form { order: -1; }
-.talk .va-form .input { background: var(--solid); border-radius: 999px; padding-inline: 20px; }
-.talk .va-ideas button { min-height: 44px; font-weight: 500; background: var(--solid); }
-.talk .va-log { max-height: 280px; order: -2; padding: 16px; border-radius: var(--radius-s); background: var(--solid); }
-.talk .va-wave { height: 40px; }
-.talk .va[data-service="off"] .va-voice { display: none; }
 
 /* Three clay cards */
 .notice-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }

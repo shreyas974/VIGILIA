@@ -7,7 +7,7 @@ export {
   LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping,
   OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Points,
   PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, Shape, SphereGeometry, SplineCurve, Sprite,
-  SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
+  SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, Vector4, WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
 export { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";

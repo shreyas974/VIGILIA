@@ -1,28 +1,30 @@
 // The AI Companion: the pet at full size beside the conversation, and what exactly is running for it.
 
 import { mountAssistant } from "../assistant/panel.js";
-import { attachCompanionReactions } from "../ui/pet-moods.js";
-import { companion, petSvg } from "../ui/pets.js";
+import { language } from "../i18n.js";
+import { PET_NAMES, companion, mountPetTiles } from "../ui/pets.js";
+import { mountStage } from "../ui/stage.js";
 import { STATES } from "../assistant/view.js";
-import { appShell, assistantIsHere, companionOf, esc, icon } from "../ui/shell.js";
+import { appShell, assistantIsHere, companionOf, esc } from "../ui/shell.js";
 
 await appShell("assistant");
 const $ = (s) => document.querySelector(s);
-for (const el of document.querySelectorAll("main [data-icon]")) el.innerHTML = icon(el.dataset.icon);
 
-const stage = $("#stage"), art = $("#pet-art");
-function drawPet() {
-  const { pet, name, collar } = companion();
-  art.innerHTML = petSvg(pet, { scene: true, collar });
-  $("#pet-name").textContent = name;
+// Its name stands large and pale behind it; a pet without a name shows what it is.
+function drawName() {
+  const { pet, name } = companion(), word = name || PET_NAMES[language()][pet];
+  $("#pet-word").textContent = $("#pet-name").textContent = word;
+  $("#stage").classList.toggle("named", Boolean(name));
+  $("#pet-word").style.setProperty("--letters", Math.max(3, [...word].length));
 }
-drawPet();
-addEventListener("vigilia:pet", drawPet);
-addEventListener("storage", ({ key }) => key === "vigiliaCompanion" && drawPet());
-attachCompanionReactions({ host: stage, petContainer: art, liveNode: $("#pet-live"), spotlight: true });
+drawName();
+for (const change of ["vigilia:pet", "vigilia:language"]) addEventListener(change, drawName);
+addEventListener("storage", ({ key }) => key === "vigiliaCompanion" && drawName());
+mountPetTiles($("#pet-tiles"), { language });
+mountStage($("#pet"), { liveNode: $("#pet-live") });
 const IDLE = new Set(["off", "ready"]);
 document.addEventListener("vigilia:assistant-state", ({ detail }) => {
-  stage.dataset.state = IDLE.has(detail.state) ? "idle" : detail.state;
+  $("#stage").dataset.state = IDLE.has(detail.state) ? "idle" : detail.state;
   $("#pet-state").textContent = IDLE.has(detail.state) ? "Here with you" : STATES[detail.state];
 });
 
