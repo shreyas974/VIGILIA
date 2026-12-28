@@ -7,7 +7,7 @@ import { weatherWords } from "../environment/weather.js";
 import { sunAt } from "../environment/sun.js";
 import { mountAssistant } from "../assistant/panel.js";
 import { corridorStore } from "../session/route.js";
-import { appShell, assistantIsHere, assistantPresses, assistantReads, esc, icon, initials, onInbox } from "../ui/shell.js";
+import { appShell, assistantIsHere, companionOf, esc, icon, initials, onInbox } from "../ui/shell.js";
 import { wants3d } from "../ui/graphics.js";
 import { L, personIcon, streetMap } from "../ui/map.js";
 import { locate } from "../nearby.js";
@@ -68,9 +68,11 @@ readiness("motion", "walk", "Motion sensor", "DeviceMotionEvent" in globalThis
 // The assistant in the page itself: the pet in the corner and the menu lead to it.
 const ask = $("#assistant");
 ask.addEventListener("va-status", ({ detail: s }) => readiness("assistant", "chat", "Voice assistant", s.ready ? ["ok", "Ready on this computer"] : s.voice ? ["pending", "Without the language model"] : ["neutral", s.problem === "hosted" ? "Typed requests only" : "Not running"]));
-const panel = mountAssistant(ask, { read: assistantReads, press: assistantPresses });
-assistantIsHere(panel);
-panel.check();
+companionOf().then((companion) => {
+  const panel = mountAssistant(ask, companion);
+  assistantIsHere(panel);
+  panel.check();
+}).catch(() => readiness("assistant", "chat", "Voice assistant", ["pending", "Not running"]));
 
 function draw({ live, allowed, contacts }) {
   const sky = live?.sky, dark = sunAt(Date.now()).altitude < -0.833;

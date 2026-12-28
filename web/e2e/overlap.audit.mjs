@@ -113,6 +113,8 @@ const AUDIT = `(() => {
   const pairs = [];
   for (let i = 0; i < candidates.length; i++) {
     for (let j = i + 1; j < candidates.length; j++) {
+      // Sentences that follow each other in one paragraph: their boxes meet where a line wraps, their words do not.
+      if (candidates[i].parentElement === candidates[j].parentElement && [candidates[i], candidates[j]].every((el) => getComputedStyle(el).display === "inline")) continue;
       const a = candidates[i], b = candidates[j];
       if (a.contains(b) || b.contains(a)) continue;
       if (a.matches(".pet-dock-collapse") && b.matches(".pet-dock-btn")) continue; // sits on the pet's corner on purpose

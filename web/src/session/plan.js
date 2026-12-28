@@ -30,7 +30,7 @@ const loadStops = () => (stops ??= fetch("/models/bengaluru_transport.json", { c
 export function mountPlan(root) {
   const $ = (s) => root.querySelector(s);
   const input = $("#destination"), list = $("#destination-list"), said = $("#route-plan"), saved = $("#corridor");
-  let mode = "walk", results = [], active = -1, destination = null, here = null, route = null, turn = 0;
+  let mode = "walk", results = [], active = -1, destination = null, here = null, route = null, turn = 0, hinted = null;
   const map = streetMap($("#plan-map"), CITY, 12);
   const line = L.polyline([], { className: "map-route", interactive: false }).addTo(map);
   const me = L.marker(CITY, { icon: personIcon("blue"), keyboard: false, title: "You are here" });
@@ -115,7 +115,7 @@ export function mountPlan(root) {
     input.value = place.n;
     saved.value = "";
     draw();
-    work();
+    return work();
   }
   let typed = 0;
   input.oninput = async () => {
@@ -158,12 +158,14 @@ export function mountPlan(root) {
     }
     work();
   };
+  function setMode(next) {
+    mode = next;
+    for (const b of root.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    return work();
+  }
   $("#mode").onclick = (event) => {
     const button = event.target.closest("[data-mode]");
-    if (!button) return;
-    mode = button.dataset.mode;
-    for (const b of root.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b === button));
-    work();
+    if (button) setMode(button.dataset.mode);
   };
 
   // Already allowed: start the map where the person is.
@@ -176,6 +178,23 @@ export function mountPlan(root) {
       const usual = corridorStore.list().find((c) => c.id === saved.value) ?? null;
       const planned = route && destination ? { id: "planned", name: destination.n, points: route.points, planned: true } : null;
       return { mode, corridor: usual ?? planned, destination };
+    },
+    setMode,
+    /** Plan the way to a place for somebody who asked for it: { minutes, lengthM }, { ride: true } or { error }. */
+    async planTo(place) {
+      await choose(place);
+      if (destination !== place) return { error: "Another place was chosen meanwhile." };
+      if (mode === "ride") return { ride: true };
+      return route ? { minutes: Math.max(1, Math.round(route.lengthM / WALK_M_PER_MIN)), lengthM: route.lengthM } : { error: said.textContent || "No route was found." };
+    },
+    /** The way that is planned now, for questions about it. */
+    route: () => (route && destination ? { name: destination.n, points: route.points, lengthM: route.lengthM } : null),
+    /** Mark a place that was asked about, beside the way. */
+    point(place) {
+      hinted?.remove();
+      hinted = L.circleMarker([place.lat, place.lon], { radius: 9, className: "map-help hint" }).addTo(map);
+      map.fitBounds(L.latLngBounds([[place.lat, place.lon], ...(route?.points ?? (here ? [here] : []))]), { padding: [40, 40], maxZoom: 16, animate: false });
+      return true;
     },
     added: (corridor) => saved.append(new Option(corridor.name, corridor.id)),
     shown: () => map.invalidateSize(),

@@ -12,6 +12,8 @@ import { graphicsOn, motionPaused, setGraphics, setMotionPaused } from "../ui/gr
 import { COLLARS, COLLAR_NAMES, NAME_MAX, PETS, PET_NAMES, companion, petSvg, saveCompanion } from "../ui/pets.js";
 import { allowWeather, weatherAllowed } from "../environment/weather.js";
 import { play } from "../ui/motion.js";
+import { manner } from "../assistant/manner.js";
+import { Remembered } from "../assistant/memory.js";
 
 const { user, name, profileKnown } = await appShell("settings", { profile: true });
 const $ = (s) => document.querySelector(s);
@@ -253,5 +255,44 @@ $("#companion-reset").onclick = () => {
 addEventListener("vigilia:pet", drawCompanion);
 addEventListener("vigilia:language", drawCompanion);
 drawCompanion();
+
+// Speaking first, and what the companion was asked to remember (../assistant/manner.js, memory.js).
+{
+  const now = manner.read();
+  $("#ahead-talk").value = now.talk;
+  $("#ahead-quiet").checked = now.quietHours;
+  [$("#ahead-from").value, $("#ahead-to").value] = [now.from, now.to];
+  $("#ahead-talk").onchange = ({ target }) => manner.set({ talk: target.value });
+  $("#ahead-quiet").onchange = ({ target }) => manner.set({ quietHours: target.checked });
+  for (const [id, name] of [["#ahead-from", "from"], ["#ahead-to", "to"]]) $(id).onchange = ({ target }) => {
+    if (target.value) manner.set({ [name]: target.value });
+  };
+}
+const remembered = new Remembered(user.uid);
+const LABELS = { name: "What to call you", note: "Note", home: "Home", office: "Work", college: "College", school: "School", hostel: "Hostel", gym: "Gym" };
+function drawRemembered() {
+  const list = remembered.list();
+  $("#remembered-none").hidden = list.length > 0;
+  $("#remembered-list").replaceChildren(...list.map((item) => {
+    const row = document.createElement("li");
+    row.innerHTML = `<label class="field grow-b"><span></span><span class="input"><input maxlength="120" autocomplete="off"></span></label><button type="button" class="icon-button ghost">${icon("trash")}</button>`;
+    row.querySelector("label > span").textContent = LABELS[item.label] ?? "Place";
+    const input = row.querySelector("input"), drop = row.querySelector("button");
+    input.value = item.value;
+    input.onchange = () => {
+      remembered.change(item.id, input.value);
+      drawRemembered();
+      toast("Saved.");
+    };
+    drop.setAttribute("aria-label", "Delete this");
+    drop.onclick = () => {
+      remembered.remove(item.id);
+      drawRemembered();
+      toast("Deleted.");
+    };
+    return row;
+  }));
+}
+drawRemembered();
 
 if (LINKED.includes(location.hash.slice(1))) document.querySelector(`[data-tab="${location.hash.slice(1)}"]`).click();

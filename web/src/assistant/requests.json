@@ -3,7 +3,7 @@
   "help": {
    "meaning": "the person needs help, is in danger, or asks for the police or an ambulance",
    "touch": true,
-   "pattern": "\\b(emergency|sos|one one two|112|in danger|unsafe|not safe|being followed|following me|need (?:some )?help|help me|hurt|bleeding|attack\\w*|assault\\w*|call (?:the )?police|ambulance|weapon|kill|suicid\\w*|overdose|on fire|threaten\\w*|stalk\\w*)\\b|ಸಹಾಯ ಬೇಕು|ಕಾಪಾಡಿ|ಅಪಾಯ|बचाओ|मदद चाहिए|खतर"
+   "pattern": "\\b(emergency|sos|one one two|112|in danger|unsafe|not safe|being followed|following me|need (?:some )?help|help me(?! (?:with[ ?.!]*$|(?:to )?(?:find|plan|choose|understand|set|change|read|open)\\b))|hurt|bleeding|attack\\w*|assault\\w*|call (?:the )?police|ambulance|weapon|kill|suicid\\w*|overdose|on fire|threaten\\w*|stalk\\w*)\\b|ಸಹಾಯ ಬೇಕು|ಕಾಪಾಡಿ|ಅಪಾಯ|बचाओ|मदद चाहिए|खतर|\\bsave me\\b|\\b(?:chas(?:es|ing|ed)|stalk\\w*|follow(?:s|ing|ed)?|touch(?:es|ing|ed)?|grab(?:s|bing|bed)?|harass(?:es|ing|ed)?|troubl(?:es|ing|ed)) (?:me|behind me)\\b|\\b(?:man|men|guy|guys|boy|boys|someone|somebody|person|people|bike|car|auto|he|they) (?:is |are |keeps? |has been |have been |came |coming |walking |standing )*(?:right )?(?:behind|after) me\\b|\\b(?:harass\\w*|molest\\w*|kidnap\\w*|abduct\\w*|rap(?:e|ed|ist)|robb(?:ed|ing|ery|er)|mugg(?:ed|ing|er)|snatch\\w*|knife|gun)\\b|\\bwon't let me (?:go|leave|out)\\b|\\b(?:don't|do not|not) feel(?:ing)? (?:very |so |at all )?safe\\b|\\bfeel(?:ing)? unsafe\\b|\\b(?:i'm|i am|feeling|getting) (?:very |so |really |too |quite )*(?:scared|afraid|frightened|terrified)\\b(?! of)|\\bbehind me\\b|\\btail(?:s|ing|ed) me\\b|\\bsurround(?:s|ing|ed)? (?:me|us)\\b|\\bstar(?:es|ing) at me\\b|\\b(?:man|men|guy|guys|boys?|he|they|someone|somebody|fellow)\\b.{0,20}\\bstaring\\b|\\bpassing comments\\b|\\b(?:driver|cab|auto|taxi|car|vehicle|he|they)\\b.{0,30}\\b(?:taking|took|going|driving|drove|gone)\\b.{0,16}\\b(?:some other|other|different|another|wrong|unknown)\\b.{0,6}\\b(?:road|route|way|side|direction|place)\\b|\\bnot (?:allowing|letting) (?:me|us)\\b|\\b(?:twisted|sprained|broke|broken|fractured|dislocated|injured|burnt|burned|cut) (?:my|her|his)\\b|\\b(?:my|her|his) (?:\\w+ )?(?:ankle|leg|foot|knee|arm|hand|wrist|head|back|neck|finger)\\b.{0,8}\\b(?:twisted|sprained|broken|fractured|swollen|injured)\\b|\\b(?:cannot|can't|unable to) (?:walk|move|stand|get up|get out|get down)\\b(?! (?:that|so) )|\\beve[- ]?teas\\w*|\\b(?:caught|catch(?:es|ing)?|grab(?:s|bed|bing)?|touch(?:es|ed|ing)?|held|holding|pull(?:s|ed|ing)|push(?:es|ed|ing)|hit(?:s|ting)?|slap(?:ped|ping)?|beat(?:s|ing|en)?|forc(?:es|ed|ing)|drag(?:s|ged|ging)?|block(?:s|ed|ing)?) (?:me|us|my (?:hand|arm|hair|bag|dress|shirt|neck|way|path))\\b(?! up)|\\b(?:met with|had|in|was|is|been) an accident\\b|\\b(?:not|isn't|won't|stopped|can't|cannot) (?:waking|wake|breathing|breathe|moving|responding|respond)\\b|\\b(?:unconscious|fainted|fainting|collapsed|heart attack|chest pain|seizure|panic attack|panicking)\\b|\\b(?:somebody|someone|anybody|anyone|please|pls)[ ,]+(?:please )?help\\b(?! (?:page|center|centre|somebody|someone))|^help(?:[ ,!.]+(?:please|help|me))*[ !.]*$|\\b(?:driver|cab|auto|car|vehicle|he)\\b.{0,30}\\b(?:not stopping|won't stop|isn't stopping|refus\\w+ to stop|not letting|wrong (?:way|route|road)|locked)\\b|\\b(?:leave me alone|let me go|let go of me)\\b|\\bsend (?:someone|somebody|help)\\b|\\b(?:bachao|sahaya|sahaaya|madad|kapadi|kaapadi|kaapaadi)\\b"
   },
   "okay": {
    "meaning": "the person says they are okay or safe",
@@ -18,7 +18,7 @@
   "why": {
    "meaning": "why VIGILIA asked for a check-in, or an explanation of the current concern",
    "touch": false,
-   "pattern": "\\bwhy (?:did|do|are|have) you\\b|\\bwhy .{0,24}check[- ]?in\\b|\\bexplain\\b.{0,24}\\b(?:concern|check|alert)\\b"
+   "pattern": "\\bwhy (?:did|do|are|were|have) you\\b|\\bwhy .{0,24}check[- ]?in\\b|\\bexplain\\b.{0,24}\\b(?:concern|check|alert)\\b"
   },
   "stop": {
    "meaning": "stop monitoring, or end the journey",
@@ -28,7 +28,7 @@
   "status": {
    "meaning": "what the monitoring status is, or whether everything is alright now",
    "touch": false,
-   "pattern": "\\b(?:monitoring )?status\\b|\\bam i being monitored\\b|\\bare you (?:monitoring|watching|listening)\\b"
+   "pattern": "\\b(?:monitoring )?status\\b|\\b(?:state|progress) of (?:my|the) (?:walk|journey|trip)\\b|\\bam i being monitored\\b|\\b(?:how )?(?:is|'s) (?:my|the) (?:walk|journey|trip)\\b|\\bare you (?:monitoring|watching|listening)\\b"
   },
   "start": {
    "meaning": "start monitoring a journey or walk",
@@ -68,7 +68,7 @@
   "information": {
    "meaning": "which information or sensors VIGILIA uses",
    "touch": false,
-   "pattern": "\\bwhat (?:information|data|sensors?)\\b|\\b(?:information|data|sensors?) (?:are|do) you\\b"
+   "pattern": "\\bwhat (?:all )?(?:information|data|sensors?)\\b|\\bwhat (?:all )?(?:do|does) (?:you|vigilia|this app) (?:collect|store|record|track|use)\\b|\\b(?:information|data|sensors?) (?:are|do) you\\b"
   },
   "abilities": {
    "meaning": "who VIGILIA is or what it can do",
@@ -76,7 +76,7 @@
    "pattern": "\\bwhat can you do\\b|\\bwho are you\\b|\\bis (?:this|it) private\\b"
   }
  },
- "urgent": "\\b(emergency|sos|112|danger|unsafe|not safe|follow\\w*|need (?:some )?help|help me|hurt|bleeding|attack\\w*|threaten\\w*|kill)\\b",
+ "urgent": "\\b(emergency|sos|112|danger|unsafe|not safe|follow\\w*|chas\\w*|stalk\\w*|behind me|accident|unconscious|fainted|collapsed|save me|need (?:some )?help|help me|hurt|bleeding|attack\\w*|threaten\\w*|harass\\w*|kidnap\\w*|robb\\w*|snatch\\w*|knife|gun|kill|scared|afraid)\\b",
  "examples": [
   [
    "Start monitoring my journey.",
@@ -172,6 +172,38 @@
   ],
   [
    "Tell me something about the moon",
+   null
+  ],
+  [
+   "There is a man behind me",
+   "help"
+  ],
+  [
+   "He won't let me go",
+   "help"
+  ],
+  [
+   "Two boys are troubling me",
+   "help"
+  ],
+  [
+   "Somebody snatched my bag",
+   "help"
+  ],
+  [
+   "I'm feeling very scared",
+   "help"
+  ],
+  [
+   "Save me",
+   "help"
+  ],
+  [
+   "I don't feel safe here",
+   "help"
+  ],
+  [
+   "I'm scared of spiders",
    null
   ]
  ]

@@ -4,8 +4,12 @@ Microphone -> Silero (is somebody speaking) -> Faster-Whisper (what was said) ->
 Qwen3 4B in Ollama for conversation -> the local voice. Nothing leaves the computer, nothing is
 stored, and there is no other model or service to fall back to: what is missing is reported.
 
-The service cannot send, share, call, start or stop anything. It tells the page which request it
-recognised (intents.py); the page shows it and waits for the person's own press.
+Hands-free, the start of each sentence is checked for "Hey Vigilia" (wake.py). A sentence that does not begin
+with it is dropped at once: it is not sent to the page, not kept and not logged.
+
+The service cannot send, share, call, start or stop anything. It tells the page what was said, and which
+tools from a closed list the language model proposes (planning.py); the page checks them, and whatever
+has an effect waits for the person's own press.
 """
 
 from __future__ import annotations
@@ -27,10 +31,13 @@ import httpx
 import intents
 import numpy as np
 import onnxruntime
+import planning
 import uvicorn
+import wake
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, Response
 from faster_whisper import WhisperModel
+from faster_whisper.tokenizer import Tokenizer
 from faster_whisper.utils import get_assets_path
 from speaker import RATE, Speaker
 
@@ -46,7 +53,8 @@ ORIGINS = frozenset(
 HOSTS = {f"{HOST}:{PORT}", f"localhost:{PORT}"}
 WINDOW = 512  # 32 ms at 16 kHz
 LANGUAGES = {"en": "English", "kn": "Kannada", "hi": "Hindi"}
-SESSION_S = 1800
+SESSION_S = 4 * 3600  # longer than the longest journey, which hands-free may accompany
+FOLLOW_S = 8  # after an answer, no phrase is needed for this long
 SYSTEM = (
     "You are VIGILIA, a calm and professional voice assistant in a personal-safety app for Bengaluru. "
     "Answer in at most two short spoken sentences, in {language}. Be warm, never alarming, never "
@@ -90,7 +98,14 @@ class Gate:
         self.pre: deque[np.ndarray] = deque(maxlen=8)
         self.windows: list[np.ndarray] = []
         self.high = self.low = 0
-        self.active = False
+        self.active = self.dropped = False
+        self.count = 0  # sentences begun
+        self.need = 3  # windows of speech in a row that begin a sentence
+
+    def drop(self) -> None:
+        """This sentence is not for VIGILIA: forget it and keep nothing more of it."""
+        self.dropped = True
+        self.windows = []
 
     def feed(self, chunk: np.ndarray) -> tuple[bool, np.ndarray | None]:
         """(speech began, the finished sentence or None) for 32 ms of sound."""
@@ -101,14 +116,16 @@ class Gate:
         if not self.active:
             self.pre.append(chunk)
             self.high = self.high + 1 if score >= 0.58 else 0
-            if self.high < 3:
+            if self.high < self.need:
                 return False, None
             self.active = True
+            self.count += 1
             self.windows = list(self.pre)
             self.pre.clear()
             self.low = 0
             return True, None
-        self.windows.append(chunk)
+        if not self.dropped:
+            self.windows.append(chunk)
         self.low = self.low + 1 if score < 0.38 else 0
         if self.low < 18 and len(self.windows) < 470:
             return False, None
@@ -117,7 +134,7 @@ class Gate:
     def finish(self) -> np.ndarray | None:
         """The sentence so far (also when a push-to-talk button is let go)."""
         heard = self.windows[: -(self.low - 3)] if self.low > 3 else self.windows
-        self.windows, self.active, self.high, self.low = [], False, 0, 0
+        self.windows, self.active, self.dropped, self.high, self.low = [], False, False, 0, 0
         return np.concatenate(heard) if len(heard) >= 7 else None
 
 
@@ -132,6 +149,18 @@ def write_down(model: Any, sound: np.ndarray, language: str) -> str:
         without_timestamps=True,
     )
     return " ".join(p.text.strip() for p in parts).strip()[:350]
+
+
+GLANCE = 500  # 10 ms steps: five seconds instead of Whisper's thirty, so a look takes 25 ms, not 180
+
+
+def glance(model: Any, sound: np.ndarray) -> str:
+    """A quick look at the start of a sentence, a little less exact than ``write_down``."""
+    words = Tokenizer(model.hf_tokenizer, model.model.is_multilingual, task="transcribe", language="en")
+    seen = model.feature_extractor(sound[: GLANCE * 160], padding=GLANCE * 160)[:, :GLANCE]
+    prompt = [*words.sot_sequence, words.no_timestamps]
+    found = model.model.generate(model.encode(seen), [prompt], beam_size=1, max_length=len(prompt) + 20)
+    return str(words.decode(found[0].sequences_ids[0])).strip()
 
 
 class Qwen:
@@ -165,7 +194,7 @@ class Qwen:
 
     @staticmethod
     def _body(messages: list[dict[str, str]], **options: Any) -> dict[str, Any]:
-        settings = {"temperature": 0.4, "num_ctx": 2048, **options}
+        settings = {"temperature": 0.4, "num_ctx": 4096, **options}
         return {
             "model": MODEL,
             "think": False,
@@ -181,6 +210,14 @@ class Qwen:
         answer = await self.http.post("/api/chat", json=body)
         answer.raise_for_status()
         return str(answer.json()["message"]["content"])
+
+    async def plan(self, text: str, messages: list[dict[str, str]], known: str) -> dict[str, Any]:
+        """Tools from the closed list, or words; both checked (planning.py)."""
+        asked = await self._ask(planning.danger_in(text), planning.DANGER, temperature=0.0, num_predict=12)
+        if '"danger": true' in asked.replace('":true', '": true'):
+            return {"steps": [{"tool": "prepare_help", "value": ""}], "refused": 0, "say": ""}
+        raw = await self._ask(messages, planning.SCHEMA, temperature=0.2, num_predict=200)
+        return planning.read(raw, known)
 
     async def pick(self, text: str) -> str:
         """The request in a sentence that no fixed pattern knew: a name from the list, or chat."""
@@ -222,7 +259,14 @@ class Talk:
         self.history: deque[dict[str, str]] = deque(maxlen=6)  # in memory, gone with the page
         self.lock = asyncio.Lock()
         self.speaking = False
-        self.checkin = False  # the page asked "Are you okay?" and matches the answer itself
+        self.checkin = False  # the page decides what a sentence means; it is only written down here
+        self.handsfree = False
+        self.unasked_for = False  # it speaks first: people near it are not talking to it
+        self.command_open = False  # the phrase was said, or the talk button is held
+        self.follow_until = 0.0
+        self.follow: asyncio.Task[None] | None = None
+        self.looking: asyncio.Task[None] | None = None  # is the phrase at the start of this sentence?
+        self.own = wake.OwnVoice()
 
     async def emit(self, kind: str, **data: Any) -> None:
         """A message for the page."""
@@ -239,6 +283,47 @@ class Talk:
             await self.emit("interrupt")
         self.speaking = False
 
+    async def rest(self) -> None:
+        """Nothing to do: ready for the button, or hands-free waiting for the phrase or a follow-up."""
+        if not self.handsfree:
+            await self.emit("state", state="ready")
+            return
+        self.command_open = False
+        await self.emit("state", state="following" if time.monotonic() < self.follow_until else "waiting")
+
+    def go_on_listening(self) -> None:
+        """For a few seconds the next sentence needs no phrase."""
+        self.follow_until = time.monotonic() + FOLLOW_S
+        if self.follow:
+            self.follow.cancel()
+
+        async def over() -> None:
+            await asyncio.sleep(FOLLOW_S)
+            self.follow_until = 0.0
+            if self.handsfree and not self.gate.active and not (self.turn and not self.turn.done()):
+                await self.rest()
+
+        self.follow = asyncio.create_task(over())
+
+    async def write_down(self, sound: np.ndarray, *, quick: bool = False) -> str:
+        """Speech to words, one sentence at a time."""
+        work = (glance, app.state.whisper, sound) if quick else (write_down, app.state.whisper, sound, self.language)
+        async with app.state.recognising:
+            text: str = await asyncio.get_running_loop().run_in_executor(app.state.pool, *work)
+        return text
+
+    async def look_for_phrase(self, start: np.ndarray, last: bool) -> None:
+        """The start of a sentence that nobody asked for: is it "Hey Vigilia"? If not, drop it."""
+        number = self.gate.count
+        text = await self.write_down(start, quick=not last)
+        if self.command_open or not self.gate.active or self.gate.count != number:
+            return
+        if wake.after_phrase(text) is not None:
+            self.command_open = True
+            await self.emit("state", state="listening")
+        elif last:
+            self.gate.drop()
+
     def begin(self, work: Callable[[int], Coroutine[Any, Any, None]]) -> None:
         """Start the next turn."""
         self.stamp += 1
@@ -251,33 +336,78 @@ class Talk:
             log.warning("A turn failed: %s", type(error).__name__)
             with suppress(RuntimeError, WebSocketDisconnect):
                 await self.emit("error", code="turn-failed")
-                await self.emit("state", state="ready")
+                await self.rest()
 
     async def sound(self, chunk: np.ndarray) -> None:
         """32 ms from the microphone."""
+        before = self.gate.active
+        self.gate.need = 2 if self.speaking else 3  # quicker to stop than to start
         began, sentence = self.gate.feed(chunk)
+        if before and not self.gate.active and sentence is None and self.command_open:
+            await self.rest()  # too short to be a word
+        if began and self.speaking and self.own.made(np.concatenate(self.gate.windows), time.monotonic()):
+            self.gate.high, self.gate.active, self.gate.windows = 0, False, []  # its own voice
+            return
         if began:
-            await self.interrupt()
-            await self.emit("state", state="listening")
+            busy = self.speaking or bool(self.turn and not self.turn.done())
+            if self.handsfree and self.unasked_for and self.speaking and not self.command_open:
+                await self.interrupt()  # silent at once, but only the phrase makes this a request
+                await self.rest()
+            elif not self.handsfree or self.command_open or busy or time.monotonic() < self.follow_until:
+                self.command_open = True
+                await self.interrupt()
+                await self.emit("state", state="listening")
+        if self.handsfree and self.gate.active and not self.command_open and not self.gate.dropped:
+            length = len(self.gate.windows)
+            due = wake.FIRST_LOOK <= length <= wake.LAST_LOOK and (length - wake.FIRST_LOOK) % wake.EVERY == 0
+            if length > wake.LAST_LOOK or (due and (not self.looking or self.looking.done())):
+                last = length >= wake.LAST_LOOK
+                if not last or not self.looking or self.looking.done():
+                    start = np.concatenate(self.gate.windows)
+                    self.looking = asyncio.create_task(self.look_for_phrase(start, last))
         if sentence is not None:
-            self.begin(lambda stamp: self.heard(sentence, stamp))
+            if self.handsfree and not self.command_open:
+                self.begin(lambda stamp: self.unasked(sentence, stamp))
+            else:
+                self.begin(lambda stamp: self.heard(sentence, stamp))
+
+    async def unasked(self, sentence: np.ndarray, stamp: int) -> None:
+        """A whole sentence while waiting. Without the phrase it ends here and leaves no trace."""
+        text = await self.write_down(sentence)
+        words = wake.after_phrase(text)
+        if words is not None and stamp == self.stamp:
+            await self.told(words)
+
+    async def told(self, words: str) -> None:
+        """What was said after the phrase, or an open ear when nothing was."""
+        self.command_open = False
+        if re.search(r"\w{2}", words):
+            await self.emit("state", state="thinking")
+            await self.emit("heard", text=words)
+            return
+        self.go_on_listening()
+        await self.emit("state", state="listening")
 
     async def heard(self, sentence: np.ndarray, stamp: int) -> None:
         """Speech to words, then on to the answer."""
         started = time.monotonic()
         await self.emit("state", state="thinking")
-        async with app.state.recognising:
-            text = await asyncio.get_running_loop().run_in_executor(
-                app.state.pool, write_down, app.state.whisper, sentence, self.language
-            )
+        text = await self.write_down(sentence)
         if stamp != self.stamp:
             return
-        if not text or text.lower() in NOISE:
-            await self.emit("state", state="ready")
+        if self.handsfree:
+            words = wake.after_phrase(text)
+            if words is not None:
+                await self.told(words)
+                return
+        if not text or text.lower() in NOISE or self.own.said(text):
+            await self.rest()
             return
-        if self.checkin:  # only written down: no model may take part in what the answer means
+        self.command_open = False
+        if self.checkin:  # only written down: the page matches it, with its fixed patterns first
             await self.emit("heard", text=text)
-            await self.emit("state", state="ready")
+            if not self.handsfree:
+                await self.emit("state", state="ready")
             return
         await self.answer(text, stamp, started, round((time.monotonic() - started) * 1000))
 
@@ -311,8 +441,35 @@ class Talk:
         self.history.append({"role": "assistant", "content": " ".join(said)})
         await self.emit("done")
 
+    async def plan(self, message: dict[str, Any], words: str, stamp: int) -> None:
+        """A sentence no fixed rule on the page knew: tools from the list, or conversation."""
+        qwen: Qwen = app.state.qwen
+        number = str(message.get("id", ""))[:20]
+        if intents.recognise(words) == "help":  # never left to the model, whatever the page thought
+            await self.emit("plan", id=number, steps=[{"tool": "prepare_help", "value": ""}], refused=0, say="")
+            return
+        if qwen.problem is not None:
+            await self.emit("error", code=qwen.problem)
+            await self.rest()
+            return
+        await self.emit("state", state="thinking")
+        asked = planning.messages(
+            words,
+            message.get("context"),
+            message.get("turns"),
+            language=LANGUAGES[self.language],
+            plain=message.get("plain") is not False,
+            name=str(message.get("name", "")),
+        )
+        said = [m["content"] for m in asked[1:]]
+        known = asked[0]["content"].rpartition("DATA ")[2] + " ".join(said)
+        plan = await qwen.plan(words, asked, known)
+        if stamp == self.stamp:
+            await self.emit("plan", id=number, **plan)
+
     async def say(self, text: str, stamp: int) -> None:
         """Words the page made from its own state."""
+        self.own.clear()  # what an interrupted answer still had to say is never played
         started = time.monotonic()
         for i, part in enumerate(p for p in re.split(r"(?<=[.!?])\s+", text) if p):
             await self.speak(part, stamp, started, None, first=i == 0)
@@ -336,6 +493,7 @@ class Talk:
             took = round((time.monotonic() - started) * 1000)
             await self.emit("timing", heardMs=heard_ms, firstSoundMs=took)
             await self.emit("state", state="speaking")
+        self.own.add(sound, RATE, text, time.monotonic())
         async with self.lock:
             await self.socket.send_bytes(sound)
 
@@ -351,20 +509,38 @@ class Talk:
         if kind == "stop":
             await self.interrupt()
             self.gate.reset()
-            await self.emit("state", state="ready")
-        elif kind == "played":
+            await self.rest()
+        elif kind == "played":  # everything was heard: a follow-up needs no phrase for a while
             self.speaking = False
+            if self.handsfree:
+                if not self.unasked_for:
+                    self.go_on_listening()
+                if not self.gate.active:
+                    await self.rest()
+        elif kind == "handsfree" and isinstance(message.get("on"), bool):
+            self.handsfree = message["on"]
+            self.follow_until, self.command_open = 0.0, False
+            self.gate.reset()
+            await self.rest()
+        elif kind == "attend":  # the talk button is held while hands-free is on
+            await self.interrupt()
+            self.gate.reset()
+            self.command_open = True
+            await self.emit("state", state="listening")
+        elif kind == "plan" and words:
+            self.begin(lambda stamp: self.plan(message, words[:350], stamp))
         elif kind == "release":  # a push-to-talk button was let go
             sentence = self.gate.finish() if self.gate.active else None
             if sentence is not None:
                 self.begin(lambda stamp: self.heard(sentence, stamp))
             elif not self.turn or self.turn.done():
-                await self.emit("state", state="ready")
+                await self.rest()
         elif kind == "text" and words:
             await self.interrupt()
             self.begin(lambda stamp: self.answer(words[:350], stamp, time.monotonic()))
         elif kind == "say" and words:
             await self.interrupt()
+            self.unasked_for = message.get("unasked") is True
             self.begin(lambda stamp: self.say(words[:600], stamp))
         elif kind == "facts" and words:
             self.facts = re.sub(r"[^\w\s.,:;%()'/-]", " ", words)[:900]
@@ -398,6 +574,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.whisper = WhisperModel(
         WHISPER, device="cpu", compute_type="int8", cpu_threads=4, local_files_only=True
     )
+    glance(app.state.whisper, np.zeros(16000, dtype=np.float32))  # the first look is slow
     app.state.recognising = asyncio.Semaphore(1)
     app.state.pool = ThreadPoolExecutor(1, thread_name_prefix="vigilia-stt")
     app.state.open = 0
@@ -444,6 +621,7 @@ async def health() -> dict[str, Any]:
         "voice": app.state.speaker.name,
         "sampleRate": RATE,
         "checkIn": True,  # it can write down the answer to a check-in without judging it
+        "handsFree": True,  # it can wait for "Hey Vigilia", and propose tools from the list
         "loadMs": qwen.load_ms,
         "local": True,
     }
@@ -476,8 +654,9 @@ async def wire(socket: WebSocket) -> None:
         pass
     finally:
         app.state.open -= 1
-        if talk.turn:
-            talk.turn.cancel()
+        for task in (talk.turn, talk.follow, talk.looking):
+            if task:
+                task.cancel()
         with suppress(RuntimeError, WebSocketDisconnect):
             await socket.close()
 
@@ -489,4 +668,4 @@ async def about() -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host=HOST, port=PORT, access_log=False, ws_max_size=4096, ws_max_queue=32)
+    uvicorn.run(app, host=HOST, port=PORT, access_log=False, ws_max_size=16384, ws_max_queue=32)

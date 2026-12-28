@@ -125,6 +125,17 @@ export function mountWalkCompanion({ options, panel, onArrive, clock = makeCheck
     },
     draw,
     acknowledge,
+    /** Whether the check-in the person set is due. */
+    due: () => clock.state().phase === "due",
+    /** Set it for them: before the walk in the list, during the walk at once. Returns the minutes that are set. */
+    set(minutes, walking) {
+      const choice = options.querySelector("[data-interval]");
+      choice.value = String(minutes);
+      note = "";
+      if (walking) clock.start(minutes);
+      draw();
+      return walking ? clock.state().minutes : Number(choice.value);
+    },
     end() {
       clock.clear();
       note = "";

@@ -4,7 +4,10 @@
  * entry stays in English.
  */
 
+import { COMPANION, COMPANION_PATTERNS, withParts } from "./i18n-kn-companion.js";
+
 export const KN = {
+  ...COMPANION,
   "Right now": "ಈಗ",
   "Help near you": "ಹತ್ತಿರದ ಸಹಾಯ",
   "Start a walk": "ನಡಿಗೆ ಆರಂಭಿಸಿ",
@@ -1203,4 +1206,6 @@ export const KN_PATTERNS = [
   [/^([−+]?[\d.]+) to ([−+]?[\d.]+)$/, (low, high) => `${low} ರಿಂದ ${high}`],
   [/^([−+][\d.]+)( vs v1)? \(([−+][\d.]+) to ([−+][\d.]+)\)$/, (gain, v1, low, high) => `${gain}${v1 ? ", v1 ಗೆ ಹೋಲಿಸಿದರೆ" : ""} (${low} ರಿಂದ ${high})`],
   [/^([\d.]+) \((rule|distance)\)$/, (n, what) => `${n} (${what === "rule" ? "ನಿಯಮ" : "ದೂರ"})`],
+  ...withParts(part),
+  ...COMPANION_PATTERNS,
 ];

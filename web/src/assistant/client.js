@@ -29,7 +29,8 @@ export async function serviceStatus(host) {
 export class VoiceClient extends EventTarget {
   constructor() {
     super();
-    this.state = "off"; // off, ready, listening, thinking, speaking
+    this.state = "off"; // off, ready, listening, thinking, speaking; hands-free also waiting, following
+    this.open = false; // hands-free: the microphone stays on and the service waits for "Hey Vigilia"
     this.playing = new Set();
     this.playUntil = 0;
     this.finished = true;
@@ -58,10 +59,13 @@ export class VoiceClient extends EventTarget {
       };
       socket.onerror = () => reject(new Error("The voice service on this computer did not answer."));
       socket.onclose = () => {
+        const lost = this.open;
+        this.open = false;
         this.socket = this.opening = null;
         this.closeMicrophone();
         this.silence();
         this.to("off");
+        if (lost) this.tell("lost"); // nobody closed it here: the service stopped while it was listening
       };
       socket.onmessage = ({ data }) => (typeof data === "string" ? this.hear(JSON.parse(data)) : this.play(data));
     });
@@ -74,6 +78,7 @@ export class VoiceClient extends EventTarget {
     if (type === "interrupt") {
       this.silence();
       this.finished = true;
+      this.tell("interrupt");
     } else if (type === "state") {
       if (detail.state === "speaking" || !this.playing.size) this.to(detail.state);
     } else if (type === "done") {
@@ -96,6 +101,20 @@ export class VoiceClient extends EventTarget {
   get audio() {
     this.context ??= new AudioContext();
     return this.context;
+  }
+
+  /** Whether the browser lets this page make a sound: not before the person has touched it. */
+  async mayPlay() {
+    if (this.audio.state === "suspended") await Promise.race([this.audio.resume(), new Promise((resolve) => setTimeout(resolve, 250))]).catch(() => {});
+    return this.audio.state === "running";
+  }
+
+  /** Nothing is said after all: stop thinking, and tell the service that a follow-up may come. */
+  settle() {
+    this.finished = true;
+    if (this.playing.size) return;
+    this.send("played");
+    if (this.state === "thinking") this.to(this.socket ? "ready" : "off");
   }
 
   /** One sentence of speech, after the ones before it. */
@@ -147,7 +166,7 @@ export class VoiceClient extends EventTarget {
       return;
     }
     this.stream = stream;
-    this.input = new AudioContext({ sampleRate: 16000 });
+    this.input = new AudioContext({ sampleRate: 16000, sinkId: { type: "none" } }); // it plays nothing, so no loudspeaker is needed
     await this.input.audioWorklet.addModule("/src/assistant/capture.js");
     if (this.stream !== stream) return; // let go meanwhile
     const source = this.input.createMediaStreamSource(stream), node = new AudioWorkletNode(this.input, "vigilia-voice-capture");
@@ -169,6 +188,20 @@ export class VoiceClient extends EventTarget {
     this.input?.close().catch(() => {});
     this.input = this.inMeter = null;
     this.tell("microphone", { on: false });
+  }
+
+  /** "Hey Vigilia": the microphone stays on until it is switched off. Call it from a press the first time. */
+  async handsfree(on) {
+    if (on) {
+      await this.listen();
+      if (!this.socket || !this.stream) throw new Error("The voice service on this computer did not answer.");
+      this.open = true;
+      this.send("handsfree", { on: true });
+      return;
+    }
+    this.open = false;
+    this.closeMicrophone();
+    this.send("handsfree", { on: false });
   }
 
   /** Close the microphone; a sentence in progress is still answered. */
@@ -198,6 +231,7 @@ export class VoiceClient extends EventTarget {
   }
 
   close() {
+    this.open = false; // on purpose: not "lost"
     this.closeMicrophone();
     this.silence();
     this.socket?.close();

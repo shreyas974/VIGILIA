@@ -16,6 +16,9 @@
 <script src="/src/ui/transitions.js"></script>
 <title>Settings · VIGILIA</title>
 <!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/assistant/awareness.js">
+<link rel="modulepreload" href="/src/assistant/manner.js">
+<link rel="modulepreload" href="/src/assistant/memory.js">
 <link rel="modulepreload" href="/src/assistant/state.js">
 <link rel="modulepreload" href="/src/backend.js">
 <link rel="modulepreload" href="/src/connection.js">
@@ -24,6 +27,7 @@
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/guard.js">
+<link rel="modulepreload" href="/src/i18n-kn-companion.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
@@ -43,6 +47,7 @@
 <link rel="modulepreload" href="/src/ui/glass.js">
 <link rel="modulepreload" href="/src/ui/graphics.js">
 <link rel="modulepreload" href="/src/ui/icons.js">
+<link rel="modulepreload" href="/src/ui/journey.js">
 <link rel="modulepreload" href="/src/ui/motion.js">
 <link rel="modulepreload" href="/src/ui/pet-moods.js">
 <link rel="modulepreload" href="/src/ui/pets.js">
@@ -99,6 +104,19 @@
      <button type="button" class="ghost" id="companion-reset">Start again with the dog</button>
     </div>
    </div>
+  </section>
+
+  <section class="panel stack" data-panel="companion" aria-labelledby="ahead-title" hidden>
+   <div><h2 id="ahead-title">Speaking first</h2><p class="sub small">When VIGILIA says something you did not ask for. It is always about a real event, and never the same thing twice within ten minutes.</p></div>
+   <label class="field narrow">How much<span class="input"><select id="ahead-talk"><option value="quiet">Quiet: only safety</option><option value="normal">Normal: safety, your journey and your contacts</option><option value="talkative">Talkative: also the weather and the connection</option></select></span></label>
+   <label class="check"><input type="checkbox" id="ahead-quiet"><span><b>Quiet hours</b><br><span class="small muted">VIGILIA then does not speak first. A check-in still comes, as text and vibration.</span></span></label>
+   <div class="row-actions"><label class="field">From<span class="input"><input type="time" id="ahead-from" required></span></label><label class="field">To<span class="input"><input type="time" id="ahead-to" required></span></label></div>
+  </section>
+
+  <section class="panel stack" data-panel="companion" id="remembered" aria-labelledby="remembered-title" hidden>
+   <div><h2 id="remembered-title">What VIGILIA remembers</h2><p class="sub small">Only what you asked for with “remember this”. It stays on this device, and nothing said during a help request is kept.</p></div>
+   <ul class="rows" id="remembered-list"></ul>
+   <p class="small muted" id="remembered-none">Nothing yet. For example, say or type “remember this: my home is near Jayanagar”.</p>
   </section>
 
   <section class="panel stack" data-panel="safety" id="safety" aria-labelledby="safety-title" hidden>

@@ -4,7 +4,7 @@
 //
 //   node web/e2e/app.e2e.mjs --out result.json [--base http://127.0.0.1:5050] [--only help,pages] [--browser edge]
 //
-// Parts: account, journey, decision, research, help, pages, pet, voice, spoken (voice needs the local service, see voice/README.md).
+// Parts: account, journey, decision, research, help, pages, pet, voice, spoken, companion, handsfree (voice needs the local service, see voice/README.md).
 //
 // The positions and the microphone are test inputs of the browser. They check that the software does what
 // it should; they say nothing about how well VIGILIA notices danger.
@@ -39,6 +39,15 @@ const check = (ok, what) => {
 const NO_SIGNAL = /ERR_INTERNET_DISCONNECTED|ERR_NETWORK_CHANGED|Could not reach Cloud Firestore|Failed to fetch|transport errored|cleardot\.gif/;
 
 /** A window of its own for one person. */
+/** Sends the assistant to a voice service of this version on another port; its page must skip the security header. */
+async function onPort(who, port) {
+  if (port === "5160") return;
+  await who.context.route(/assistant\/client\.js/, async (route) => {
+    const reply = await route.fetch();
+    await route.fulfill({ response: reply, body: (await reply.text()).replace(":5160", `:${port}`) });
+  });
+}
+
 async function person(part, { width = 1280, height = 900, ...more } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, permissions: ["geolocation", "microphone"], geolocation: HOME, serviceWorkers: "block", ...more });
   await context.route(/tile\.openstreetmap\.org/, (route) => route.fulfill({ body: PIXEL, contentType: "image/png" }));
@@ -50,6 +59,8 @@ async function person(part, { width = 1280, height = 900, ...more } = {}) {
     if (/open-meteo|cleardot\.gif|Listen\/channel|transport errored/.test(text) || (who.cut && NO_SIGNAL.test(text))) return;
     // The browser notes that the optional voice service is off; the page has to say so in words (part "pages").
     if (/ERR_CONNECTION_REFUSED http:\/\/127\.0\.0\.1:5160\/health/.test(text)) return;
+    // The service serves two pages at a time on purpose; here several people have a page open at once.
+    if (/127\.0\.0\.1:\d+\/ws\/voice' failed: .*response code: 403/.test(text)) return;
     if (/Failed to load resource: (net::ERR_FAILED|the server responded with a status of 400)/.test(text)) return;
     part.problems.push(text);
   };
@@ -392,10 +403,7 @@ const parts = {
     const ready = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null);
     if (!ready?.checkIn || !args.voicefile) return part.ok("SKIPPED: needs a voice service that knows check-ins, and --voicefile");
     const who = await person(part, { bypassCSP: true }), { page } = who;
-    await page.route(/assistant\/client\.js/, async (route) => {
-      const reply = await route.fetch();
-      await route.fulfill({ response: reply, body: (await reply.text()).replace(":5160", `:${port}`) });
-    });
+    await onPort(who, port);
     await logIn(who, await practiceAccount({ contacts: 1 }));
     await who.go("/session");
     await who.shown("#speak-row");
@@ -601,11 +609,12 @@ const parts = {
 
   /** The companion: chosen, named, on every page but a journey's, and in step with the assistant. */
   async pet(part) {
-    const account = await practiceAccount({ contacts: 1 }), shots = args.shots;
+    const account = await practiceAccount({ contacts: 1 }), shots = args.shots, port = args["voice-port"] ?? "5160";
     const picture = (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null);
     await Promise.all([
       (async () => {
-        const who = await person(part), { page } = who, drawn = (where) => page.locator(`${where} [data-pet]`).first().getAttribute("data-pet");
+        const who = await person(part, { bypassCSP: port !== "5160" }), { page } = who, drawn = (where) => page.locator(`${where} [data-pet]`).first().getAttribute("data-pet");
+        await onPort(who, port);
         await logIn(who, account);
         await who.go("/settings#companion");
         await page.click('.pet-card[data-pet="owl"]');
@@ -663,7 +672,7 @@ const parts = {
         await page.fill("#va-text", "What can I do while waiting for a late bus?");
         await page.press("#va-text", "Enter");
         await picture(page, "pet-page");
-        if (await fetch("http://127.0.0.1:5160/health").catch(() => null)) {
+        if ((await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null))?.handsFree) {
           const seen = await shown;
           check(seen.includes("thinking") && seen.includes("speaking"), `the pet showed only: ${seen}`);
           part.ok("the pet thinks and speaks together with the local assistant");
@@ -693,11 +702,109 @@ const parts = {
     ]);
   },
 
+  /** The companion by typing: several steps over pages, what it keeps, what waits for a press, and where it is drawn. */
+  async companion(part) {
+    const who = await person(part, { width: 360, height: 780 }), { page } = who;
+    await page.route(/127\.0\.0\.1:5160/, (route) => route.abort()); // as on the website: typing only
+    await logIn(who, await practiceAccount({ contacts: 2 }));
+    await who.go("/assistant");
+    await who.says(".va", /Typed requests only/);
+    const ask = async (text, pattern) => {
+      await page.fill("#va-text", text);
+      await page.press("#va-text", "Enter");
+      await who.says(".va-log", pattern);
+    };
+    await ask("Is there a pharmacy near me?", /nearest pharmacy on the map is/);
+    await ask("what about the other one?", /The next one is/);
+    await ask("Remember this: my home is near Jayanagar", /your home is Jayanagar/);
+    await ask("What is the meaning of life", /only answer fixed requests/);
+    check(!(await page.locator(".va-hands").isVisible()), "hands-free is offered without a voice service");
+    await page.fill("#va-text", "Get me home");
+    await page.press("#va-text", "Enter");
+    await page.waitForURL(/\/session/);
+    await who.says(".voice-strip", /Home is about \d+ minutes on foot[\s\S]*The route is ready/, 30000);
+    part.ok("a request goes on over two pages, with what was remembered");
+
+    const free = () => page.evaluate(() => {
+      const strip = document.querySelector(".voice-strip").getBoundingClientRect(), hits = [];
+      for (const el of document.querySelectorAll('#top-help, a[href="tel:112"], #help')) {
+        const box = el.getBoundingClientRect();
+        if (box.width && strip.width && box.left < strip.right && box.right > strip.left && box.top < strip.bottom && box.bottom > strip.top) hits.push(el.id || el.textContent);
+      }
+      return { hits, pet: Boolean(document.querySelector(".pet-dock")), wide: document.documentElement.scrollWidth > innerWidth };
+    });
+    let seen = await free();
+    check(!seen.hits.length && !seen.pet && !seen.wide, `the voice control on the journey page: ${JSON.stringify(seen)}`);
+    if (args.shots) await page.screenshot({ path: `${args.shots}/companion-journey-360.png` });
+    await page.check("#live-consent");
+    await page.click("#start");
+    await who.shown("[data-view=active]");
+    seen = await free();
+    check(!seen.hits.length && !seen.pet && !seen.wide, `the voice control during a journey: ${JSON.stringify(seen)}`);
+    await page.locator(".ask-open").first().click();
+    await who.shown("#va-text");
+    await ask("End my journey", /Press to end the journey/);
+    await ask("yes do it", /needs your own press/);
+    check(await page.evaluate(() => Boolean(globalThis.vigiliaSession?.session)), "a sentence ended the journey");
+    part.ok("what ends a journey waits for a press, also after a yes; no pet there, and nothing covers the help buttons");
+
+    await who.go("/settings#companion");
+    await who.shown("#remembered-list input");
+    check((await page.locator("#remembered-list input").first().inputValue()) === "Jayanagar", "what was remembered is not in Settings");
+    await page.selectOption("#ahead-talk", "quiet");
+    if (args.shots) await page.screenshot({ path: `${args.shots}/companion-settings-360.png`, fullPage: true });
+    await page.locator("#remembered-list button").first().click();
+    await who.shown("#remembered-none");
+    check((await page.evaluate(() => JSON.parse(localStorage.vigiliaAhead).talk)) === "quiet", "Quiet was not kept");
+    part.ok("Settings shows what is remembered and deletes it, and keeps how much it says");
+    await who.context.close();
+  },
+
+  /**
+   * "Hey Vigilia" with --voicefile as the microphone (another sentence, then "Hey Vigilia, is there a pharmacy near
+   * me?", made by a computer voice): the other sentence leaves no trace, the request is answered, sounds of the
+   * journey go on being judged while it waits, and one press switches the microphone off.
+   */
+  async handsfree(part) {
+    const port = args["voice-port"] ?? "5160";
+    const ready = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null);
+    if (!ready?.handsFree || !args.voicefile) return part.ok("SKIPPED: needs a voice service that knows Hey Vigilia, and --voicefile");
+    const who = await person(part, { bypassCSP: true }), { page } = who;
+    await onPort(who, port);
+    await logIn(who, await practiceAccount({ contacts: 1 }));
+    await who.go("/session");
+    await page.check("#live-consent");
+    await page.click("#start");
+    await who.shown("[data-view=active]");
+    check(!(await page.locator(".voice-strip [data-off]").isVisible()), "the assistant's microphone is on without being asked for");
+    await page.locator(".ask-open").first().click();
+    await who.shown(".va-hands");
+    await page.evaluate(() => {
+      globalThis.states = [];
+      document.addEventListener("vigilia:assistant-state", ({ detail }) => globalThis.states.push(detail.state));
+    });
+    await page.check(".va-hands input");
+    await who.says(".voice-strip", /Waiting for “Hey Vigilia”[\s\S]*Sounds are still noticed/);
+    await who.says(".va-log", /nearest pharmacy on the map is/, 60000);
+    const log = await who.text(".va-log");
+    check(!/village|closes at nine/i.test(log), "a sentence without the phrase was shown");
+    const states = await page.evaluate(() => globalThis.states);
+    check(["waiting", "speaking"].every((s) => states.includes(s)), `states: ${states.join(", ")}`);
+    if (args.shots) await page.screenshot({ path: `${args.shots}/handsfree.png` });
+    await page.keyboard.press("Escape");
+    await page.click(".voice-strip [data-off]");
+    await page.waitForFunction(() => !/Microphone on/.test(document.querySelector(".voice-strip").innerText));
+    part.ok("hears its name, answers, and one press switches the microphone off", { states });
+    await who.context.close();
+  },
+
   /** The assistant in the page with the real local model: typed requests, buttons that wait for a press. */
   async voice(part) {
-    const ready = await fetch("http://127.0.0.1:5160/health", { headers: { Origin: base } }).then((r) => r.json()).catch(() => null);
-    if (!ready) return part.ok("SKIPPED: the local voice service is not running");
-    const who = await person(part), { page } = who;
+    const port = args["voice-port"] ?? "5160";
+    const ready = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null);
+    if (!ready?.handsFree) return part.ok("SKIPPED: no local voice service of this version is running");
+    const who = await person(part, { bypassCSP: port !== "5160" }), { page } = who;
+    await onPort(who, port);
     await logIn(who, await practiceAccount({ contacts: 2 }));
     await who.go("/assistant");
     await who.says(".va-where", /Running on this computer/, 60000);
@@ -713,6 +820,9 @@ const parts = {
     await ask("Is my microphone working?", /microphone/);
     await ask("What is my current monitoring status?", /No journey/);
     await ask("I need help", /call 112 now.*Nothing is sent until you press/s);
+    await who.shown("dialog.sheet[open]"); // the words open the options at once, on top of the page
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("dialog.sheet[open]", { state: "detached" });
     part.ok("fixed requests get answers made from the state of the page", { model: ready.model });
     await ask("What can I do while waiting for a late bus?", /[a-z]{3,}.{30,}/);
     part.ok("an open question is answered by the local language model");

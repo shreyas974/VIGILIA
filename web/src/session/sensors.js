@@ -7,6 +7,12 @@
 /** Seconds without new data after which a sensor counts as unavailable. */
 export const SILENT_S = 3;
 
+/**
+ * Listening plays nothing. Without this the sound engine waits on the loudspeaker, and when that goes away (a headset
+ * unplugged, a monitor asleep) the microphone stops being read and Chrome can close the whole page.
+ */
+const NO_SPEAKER = { sinkId: { type: "none" } };
+
 /** Friendly, translatable message for microphone start failures (denied, missing, busy, unsupported). */
 export function microphoneErrorMessage(error) {
   const name = String(error?.name ?? "");
@@ -60,13 +66,13 @@ export class SoundSensor {
       audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
     try {
-      this.context = new AudioContext({ sampleRate: 16000 });
+      this.context = new AudioContext({ sampleRate: 16000, ...NO_SPEAKER });
       this.source = this.context.createMediaStreamSource(this.media);
     } catch {
       // Some browsers cannot connect a microphone to a context at another rate: use the
       // device's rate and resample in the worker.
       this.context?.close?.().catch?.(() => {});
-      this.context = new AudioContext();
+      this.context = new AudioContext(NO_SPEAKER);
       this.source = this.context.createMediaStreamSource(this.media);
     }
     this.worker = new Worker("/src/sound/worker.js", { type: "module" });

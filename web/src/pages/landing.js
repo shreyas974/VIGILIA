@@ -2,6 +2,7 @@
 // do. Everything the street stands for is also written on the page, so it works the same without 3D.
 
 import "../i18n.js";
+import { Companion } from "../assistant/core.js";
 import { mountAssistant } from "../assistant/panel.js";
 import { modelTable } from "../model-report.js";
 import { mountAmbient } from "../ui/ambient.js";
@@ -20,10 +21,14 @@ mountLiquidGlass();
 startCursorEffects();
 
 // The assistant knows nothing about a visitor: it answers from what this page can see.
-const panel = mountAssistant($("#assistant"), {
+const visitor = new Companion({
+  page: "front page", uid: "visitor", readings: () => ({ allowed: true, live: null, contacts: null, alerts: 0, online: navigator.onLine }),
   read: () => ({ online: navigator.onLine, contacts: null }),
-  press: { help: () => location.assign("tel:112"), start: () => location.assign("/session") },
+  press: { options() {}, help: () => location.assign("tel:112"), // words alone never open the telephone
+    start: () => location.assign("/session") },
 });
+visitor.visitor = true; // no "Hey Vigilia" here: this page has no place that always shows that the microphone is on
+const panel = mountAssistant($("#assistant"), visitor);
 panel.check();
 mountDock({ plain: true, onPress: () => panel.focus() });
 

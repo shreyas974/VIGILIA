@@ -3,7 +3,8 @@
 import { mountAssistant } from "../assistant/panel.js";
 import { attachCompanionReactions } from "../ui/pet-moods.js";
 import { companion, petSvg } from "../ui/pets.js";
-import { appShell, assistantIsHere, assistantPresses, assistantReads, esc, icon } from "../ui/shell.js";
+import { STATES } from "../assistant/view.js";
+import { appShell, assistantIsHere, companionOf, esc, icon } from "../ui/shell.js";
 
 await appShell("assistant");
 const $ = (s) => document.querySelector(s);
@@ -19,13 +20,13 @@ drawPet();
 addEventListener("vigilia:pet", drawPet);
 addEventListener("storage", ({ key }) => key === "vigiliaCompanion" && drawPet());
 attachCompanionReactions({ host: stage, petContainer: art, liveNode: $("#pet-live"), spotlight: true });
-const DOES = { listening: "Listening", thinking: "Working it out", speaking: "Speaking" };
+const IDLE = new Set(["off", "ready"]);
 document.addEventListener("vigilia:assistant-state", ({ detail }) => {
-  stage.dataset.state = detail.state in DOES ? detail.state : "idle";
-  $("#pet-state").textContent = DOES[detail.state] ?? "Here with you";
+  stage.dataset.state = IDLE.has(detail.state) ? "idle" : detail.state;
+  $("#pet-state").textContent = IDLE.has(detail.state) ? "Here with you" : STATES[detail.state];
 });
 
-const panel = mountAssistant($("#assistant"), { read: assistantReads, press: assistantPresses });
+const panel = mountAssistant($("#assistant"), await companionOf());
 assistantIsHere(panel);
 
 const VOICES = { windows: "Windows voice, on this computer", flite: "Flite, on this computer", none: "No voice found: answers are written only" };
@@ -36,7 +37,7 @@ $("#assistant").addEventListener("va-status", ({ detail }) => {
     ["Speech recognition", detail.speech],
     ["Voice", VOICES[detail.voice] ?? detail.voice],
     ["Loading the model took", detail.loadMs ? `${(detail.loadMs / 1000).toFixed(1)} s` : "—"],
-  ] : [["Local voice service", detail.problem === "hosted" ? "Not available on this website" : "Not running"], ["Typed requests", "Available"]];
+  ] : [["Local voice service", { hosted: "Not available on this website", "old-service": "An older version, start it again" }[detail.problem] ?? "Not running"], ["Typed requests", "Available"]];
   $("#engine").innerHTML = rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("");
 });
 $("#check-again").onclick = () => panel.check();

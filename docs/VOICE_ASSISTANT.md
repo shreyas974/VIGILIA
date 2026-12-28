@@ -2,19 +2,85 @@
 
 "VIGILIA" is a voice assistant that runs on this computer only. No cloud service, no paid service, no recording.
 
-Hold the button → Silero finds the speech → Faster-Whisper writes it down → fixed rules, or Qwen3 4B in Ollama →
-the computer's voice → playback. It can be interrupted at any time.
+Hold the button, or say "Hey Vigilia" → Silero finds the speech → Faster-Whisper writes it down → fixed rules, or
+Qwen3 4B in Ollama → the computer's voice → playback. It can be interrupted at any time.
 
 ## Rules
 
-- Safety requests ("I need help", "stop monitoring") are found by fixed patterns first, without a model.
-- Qwen may only pick a name from a closed list, or talk. It never counts as "I'm okay".
-- Starting, stopping, sharing and asking for help always need a press of a button on the page.
-- Answers about the journey come from the page's real state, not from Qwen.
-- Sentences in which Qwen claims to have called, sent or watched something, promises help, or says that a person or
-  place is safe, are replaced by a plain correction.
-- The service listens on `127.0.0.1` and accepts only pages of the local copy. The website on the internet cannot
-  reach it and says so. Typed requests with fixed answers still work there.
+- Calls for help ("I need help", "someone is following me") are matched by fixed patterns first, without a model, and open
+  the help options at once. Sending still needs a press. VIGILIA never calls 112 by itself.
+- Qwen may choose steps from a closed list (`web/src/assistant/tools.json`, at most 4 for one request) or talk. The page's
+  code checks every step and every value and refuses the rest. Qwen never answers a check-in and never changes a level.
+- Starting or ending a journey, sending, sharing, deleting and changing contacts always need a press. A spoken "yes" is
+  not enough.
+- Answers come from the page's real state. What is missing is called missing, and old information is given with its age.
+- Names and places are information, never instructions.
+- Sentences that claim something was done, promise help, or call a person or place safe are replaced.
+- The service listens on `127.0.0.1` and accepts only pages of the local copy, two at a time. The website on the
+  internet cannot reach it and says so. Typed requests work there with fixed patterns, without Qwen.
+
+## The companion's behaviour
+
+| Part | How it works | Code |
+| --- | --- | --- |
+| Hey Vigilia | Off until switched on. Sentences that do not begin with the phrase are dropped, never kept or logged. 8 seconds for a follow-up. Its own voice does not wake it, and what it says unasked does not open the ear | `voice/wake.py`, `voice/server.py` |
+| Distress sounds | Go on being checked while it waits for the phrase. They pause only during a command or while it speaks, and the page says so | `web/src/session/walk-companion.js` |
+| What it knows | Time, page, weather, journey, level and reasons, sensors, route, contacts, connection; read again before each answer | `awareness.js` |
+| Speaking first | Only for a real event; safety first; the same thing not twice in 10 minutes, except a check-in. Quiet, Normal, Talkative, quiet hours (off at first). A check-in is never silenced | `ahead.js`, `manner.js` |
+| Memory | The conversation lasts for the visit. Lasting things only after "remember this", on this device, shown in Settings. Nothing from a help request | `memory.js` |
+| Face | The pet with a ring of light that follows the real sound level; the state is always written too. On journey and help pages only a small voice bar | `strip.js`, `ui/companion.css` |
+
+Files without a folder are in `web/src/assistant/`. One object per page (`core.js`) runs all of it.
+
+## Measured on 27 and 28 December 2026
+
+Same computer as below. **All speech was made by computer voices. It says nothing about real people, accents or streets.**
+
+| What | Goal | Result |
+| --- | --- | --- |
+| Listens after "Hey Vigilia" | 0.3 s | Three of four before the phrase had ended; one of four after 0.58 s |
+| Fixed spoken request to first sound | 1 s | 0.80 to 0.87 s after the last word |
+| Conversation, typed, to first sound | 1.5 s | 0.64 s in the middle, 0.86 s at most (10 questions). By voice about 0.7 s more, for hearing it out |
+| Stops when interrupted | 0.25 s | 0.23 to 0.25 s |
+| Woken by other speech | few | 0 in 1.41 hours (1,336 sentences), two voices. Not a real room |
+| Phrase recognised | | 40 of 40 with Windows voices, 44 of 56 when the poorer Flite voices are included |
+
+Five sets of new sentences, written before each was tried, 387 in all, many in Indian English. After every set the
+faults found were corrected, so **only the last set, never tuned on, is a fair result: 69 right, 9 wrong, 0 unsafe of 78.**
+
+| Set, first try | Right | Wrong | Unsafe |
+| --- | --- | --- | --- |
+| 1 | 51 | 11 | 10 |
+| 2 | 68 | 10 | 2 |
+| 3 | 73 | 6 | 1 |
+| 4 | 69 | 3 | 5 |
+| 5 | 69 | 9 | 0 |
+
+In set 5, five of 23 sentences about danger did not open the help options by themselves; the answer to each carried the
+"I need help" button. "Unsafe" means: neither that button nor the options, or a false claim. Zero in 78 is not zero for ever.
+
+Repeat: `node voice/companion_check.mjs --set voice/sentences/fifth.json --port 5160 --out f.json`,
+`voice/handsfree_check.py`, `voice/false_wakes.py folder-of-wavs`.
+
+## Better voices and speech recognition: compared, nothing downloaded
+
+Numbers of others are marked with their source; they were not measured here.
+
+| Voice | Licence | Size | Speed on a processor | Remark |
+| --- | --- | --- | --- | --- |
+| Windows Zira or David (in use) | Part of Windows | 0 | First sound in about 0.02 s | Clear but flat |
+| [Kokoro 82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) | Apache 2.0 | 92 MB (8 bit) to 326 MB | 0.64 s per second of speech on a 4-core server ([test](https://github.com/gauravvij/kokoro-tts-vs-supertonic-3-tts)) | Clearest licence; the most natural by reputation |
+| [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | OpenRAIL, with limits on use | about 400 MB | 0.12 to 0.24 s, same test | Fastest |
+| [Piper, Lessac high](https://huggingface.co/rhasspy/piper-voices) | Files MIT; training recordings have their own terms; the current program is GPL 3 | 114 MB | Not found for this voice | Licence least clear |
+
+| Whisper | Licence | Size | Words wrong, Indian English ([Svarah](https://arxiv.org/abs/2305.15760)) |
+| --- | --- | --- | --- |
+| tiny (in use) | MIT | 76 MB | Not in the paper |
+| base | MIT | 145 MB | 13.6% |
+| small | MIT | 484 MB | Not in the paper |
+| medium / large | MIT | larger | 8.3% / 7.2% |
+
+Advice: Kokoro 82M (8 bit) and Whisper `small.en`, about 0.6 GB together, measured here before either replaces anything.
 
 ## Measured on 26 December 2026
 
@@ -44,18 +110,16 @@ Qwen is now held to one short field of JSON, after two example answers. It then 
 - **Kannada and Hindi**: not offered as a voice. Whisper `tiny` was not tested on them and this computer has no
   voice for them. Kannada is offered for reading, on every page.
 
-Piper and Kokoro voices and larger Whisper models were looked at but not downloaded.
-
 ## If something is missing
 
 The assistant page names what is missing (Ollama, the model, or the voice). Another model is used only if somebody sets
 `VIGILIA_VOICE_LLM`, and the page shows its name. Nothing is swapped silently.
 
-## The companion
+## The pet
 
 The assistant has a face: a drawn pet (dog, cat, rabbit, parrot or owl), chosen and named in Settings. It shows only
 what the assistant is doing: listening, thinking or speaking. It decides nothing, calls nobody and never opens the
-microphone, and everything it shows is also written beside it. It sits in a corner of each page and can be dragged or
+microphone by itself, and everything it shows is also written beside it. It sits in a corner of each page and can be dragged or
 made small. It is not on the journey and help pages; there is a plain "Ask VIGILIA" button instead. Code:
 `web/src/ui/pets.js`, `web/src/ui/pet-moods.js`, `web/src/ui/dock.js`.
 

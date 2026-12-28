@@ -443,7 +443,10 @@ const spoken = new SpokenCheck({
   onAnswer: (meant) => {
     if (!running() || shown !== "check") return;
     if (meant === "following" || meant === "help") openHelp();
-    else sayOkay(meant === "okay" ? null : meant);
+    else {
+      sayOkay(meant === "okay" ? null : meant);
+      dispatchEvent(new CustomEvent("vigilia:say", { detail: { key: `answer-${Math.round(session.timeS)}`, kind: "safety", checkIn: true, text: understood(meant) } }));
+    }
   },
   onState: (state) => {
     $("#check-voice").hidden = state === "off";
@@ -638,6 +641,8 @@ function answered() {
   session.timeS = Math.max(session.timeS, session.clock());
   if (steps.firstAskedAt !== null) replyTimes.add(session.timeS - steps.firstAskedAt);
 }
+const ASIDE = { bus: "I'll leave the running aside for a while.", exercise: "I'll leave the running aside for a while.", "other-way": "I'll leave the route aside for a while.", waiting: "I'll leave the standing still aside for a while." };
+const understood = (meant) => ["Understood.", ASIDE[meant] ?? "The journey goes on."];
 /** "I'm okay", perhaps with a reason, which quiets only the signs it explains. */
 function sayOkay(because = null) {
   companion.acknowledge();
@@ -878,6 +883,12 @@ addEventListener("pagehide", () => {
   if (running()) session.stop();
 });
 
+/** The way the assistant is asked about: the planned one, or the one that is being walked. */
+function routeNow() {
+  if (!running()) return plan.route();
+  const { corridor } = session;
+  return corridor ? { name: corridor.name, points: corridor.points } : null;
+}
 // What the assistant may say and press here (../assistant/state.js).
 provide({
   journey: () => (running() ? {
@@ -892,7 +903,32 @@ provide({
     start: () => (shown === "choose" ? $("#start").click() : null),
     share: () => running() && $("#help-share").onclick(),
     route: () => $("#route-map").scrollIntoView({ block: "center" }),
+    /** Words of danger: the options, with nothing sent. */
+    options: () => {
+      if (!running()) $("#top-help").click();
+      else if (steps.requested) view("next");
+      else openHelp();
+    },
+    /** The person's own clear answer to a check-in. Returns what to say. */
+    answer: (meant) => {
+      if (running() && shown === "check") {
+        sayOkay(meant === "okay" ? null : meant);
+        return understood(meant);
+      }
+      return companion.acknowledge() ? ["Good.", "I'll ask again after the same time."] : ["There is no check-in waiting."];
+    },
   },
+  route: routeNow,
+  here: () => (running() && session.lastFix ? { lat: session.lastFix.lat, lon: session.lastFix.lon, accuracy: session.lastFix.accuracy } : null),
+  tools: {
+    point: (place) => (running() ? (map.point(place), true) : shown === "choose" && plan.point(place)),
+    planTo: (place) => plan.planTo(place),
+    setMode: (mode) => plan.setMode(mode),
+    setCheckIn: (minutes) => companion.set(minutes, running()),
+  },
+  timed: () => running() && shown !== "check" && companion.due(),
+  seen: () => (running() ? seen?.count ?? 0 : 0),
+  helping: () => Boolean(steps?.requested || steps?.open || shown === "next") && running(),
   /** Speech for the assistant is not weighed as a sound of the surroundings. */
   quiet: () => session?.sound?.pauseForVoice() ?? null,
 });

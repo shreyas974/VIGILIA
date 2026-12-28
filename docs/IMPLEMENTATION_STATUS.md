@@ -1,20 +1,22 @@
 # Implementation status
 
-27 December 2026, branch `feature/immersive-3d`. The glass version is live at https://vigilia-skit.vercel.app. The rows marked
-**new** are on this computer only and not yet published.
+28 December 2026, branch `feature/immersive-3d`. The version of 27 December, with the trend and the
+five levels, is live at https://vigilia-skit.vercel.app. The rows marked **new** are on this computer only and not yet published.
 
 | Asked for | State | Where |
 | --- | --- | --- |
 | Live journey with real sensors | Done | `web/session.html` |
 | Short forecasts from real data | Done. Leaving a route at 30 and 60 s is marked "not validated" | [AI_MODEL_REPORT.md](AI_MODEL_REPORT.md) |
-| **New:** trend, ordered patterns, confidence with reasons | Done | `web/src/forecast/concern-v2.js`, [card](models/concern_v2.md) |
-| **New:** five levels, bounded waiting, cost table, reasons for "I'm okay" | Done | `web/src/session/decision.js`, [ADR-0005](decisions/ADR-0005-trend-and-five-levels.md) |
-| **New:** quiet hints | Done. Lighting is known for few streets | `web/src/session/hints.js` |
-| **New:** spoken check-in and discreet mode | Done in English, on the local copy | `web/src/session/spoken-check.js` |
-| **New:** measures and made-up journeys on the Research page | Done. No measure of either objective itself exists yet | `web/src/measures.js` |
-| **New:** surfaces, shade and leaves in the small street | Done | `web/src/three/street-scene.js` |
+| Trend, ordered patterns, confidence with reasons | Done | `web/src/forecast/concern-v2.js`, [card](models/concern_v2.md) |
+| Five levels, bounded waiting, cost table, reasons for "I'm okay" | Done | `web/src/session/decision.js`, [ADR-0005](decisions/ADR-0005-trend-and-five-levels.md) |
+| Quiet hints | Done. Lighting is known for few streets | `web/src/session/hints.js` |
+| Spoken check-in and discreet mode | Done in English, on the local copy | `web/src/session/spoken-check.js` |
+| Measures and made-up journeys on the Research page | Done. No measure of either objective itself exists yet | `web/src/measures.js` |
+| Surfaces, shade and leaves in the small street | Done | `web/src/three/street-scene.js` |
 | Fall detection | **Not available.** No licensed data | |
 | Contacts, delivery, seen, withdraw | Done | `web/src/backend.js`, `firebase/firestore.rules` |
+| **New:** companion: "Hey Vigilia", awareness, checked steps, speaking first, memory | Done in English. Tested with computer voices only | [VOICE_ASSISTANT.md](VOICE_ASSISTANT.md) |
+| **New:** a journey keeps listening when the loudspeaker goes away | Done. Before, the page could crash | `web/src/session/sensors.js` |
 | Local assistant with Qwen3 4B | Done in English | [VOICE_ASSISTANT.md](VOICE_ASSISTANT.md) |
 | Assistant in Kannada and Hindi | **Not done** as a voice | |
 | Ten screens, in English and Kannada | Done | `web/` |

@@ -55,6 +55,21 @@ hr { width: 100%; height: 1px; margin: 4px 0; border: 0; background: var(--hairl
 .sheet-state[data-tone="urgent"] b { color: var(--coral); }
 .sheet-state[data-tone="done"] { border-color: var(--ok); }
 
+/* The voice control under the top bar: in the page's flow, so it covers nothing that must stay in reach */
+.voice-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 12px 16px; border-radius: var(--radius-s); background: var(--solid); border: 1px solid var(--hairline); color: var(--ink); }
+.voice-words { flex: 1; min-width: 180px; display: grid; gap: 4px; }
+.voice-words p, .voice-words ol { margin: 0; }
+.voice-words ol { list-style: none; padding: 0; max-height: 32dvh; overflow-y: auto; }
+.voice-words .va-it { display: grid; gap: 8px; }
+.voice-state { font-size: var(--text-sm); color: var(--ink-2); }
+.voice-state b { font-weight: 500; color: var(--ink); }
+.voice-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.voice-ring { position: relative; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); }
+.voice-strip:not([data-state="off"], [data-state="ready"]) .voice-ring { border-color: var(--teal); }
+.voice-strip:is([data-state="speaking"], [data-state="needs"]) .voice-ring { border-color: var(--context); }
+.voice-ring::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; background: var(--teal); opacity: calc(0.15 + var(--voice-level, 0) * 0.5); transform: scale(calc(0.4 + var(--voice-level, 0) * 1.1)); }
+.voice-strip:is([data-state="off"], [data-state="ready"]) .voice-ring::after { opacity: 0; }
+
 /* Assistant: a drawer on every page, and a page of its own */
 .ask-open { min-height: 40px; padding: 0 16px; font-size: var(--text-sm); }
 .ask-open .icon { color: var(--teal); }
@@ -82,6 +97,14 @@ body:not([data-dock-corner]) .drawer { bottom: 20px; max-height: calc(100dvh - 1
 .va-talk:disabled { cursor: not-allowed; background: var(--surface-raised); border-color: var(--hairline); color: var(--ink-2); }
 .va[data-state="listening"] .va-talk { background: var(--surface-raised); border-color: var(--teal); color: var(--ink); }
 .va[data-service="off"] :is(.va-wave, #va-hint) { display: none; }
+.va-card { display: grid; gap: 8px; padding: 12px 16px; border-radius: var(--radius-s); background: var(--surface-row); border: 1px solid var(--hairline); }
+.va-card-title { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.va-card-title .icon { flex: none; color: var(--teal); }
+.va-card dl { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; }
+.va-card dl div { display: grid; }
+.va-card dt { font-size: var(--text-sm); color: var(--ink-2); }
+.va-card dd { margin: 0; overflow-wrap: anywhere; }
+.va-hands b { font-weight: 500; }
 .va-form { display: flex; gap: 8px; }
 .va-form .input { flex: 1; }
 .va-form button { width: 48px; min-height: 48px; padding: 0; }

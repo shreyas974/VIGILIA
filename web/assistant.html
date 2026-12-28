@@ -16,11 +16,19 @@
 <link rel="stylesheet" href="/src/ui/pages.css">
 <script src="/src/ui/transitions.js"></script>
 <!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/area-search.js">
 <link rel="modulepreload" href="/src/assistant/answers.js">
+<link rel="modulepreload" href="/src/assistant/awareness.js">
 <link rel="modulepreload" href="/src/assistant/client.js">
+<link rel="modulepreload" href="/src/assistant/commands.js">
+<link rel="modulepreload" href="/src/assistant/core.js">
+<link rel="modulepreload" href="/src/assistant/decide.js">
+<link rel="modulepreload" href="/src/assistant/memory.js">
 <link rel="modulepreload" href="/src/assistant/panel.js">
 <link rel="modulepreload" href="/src/assistant/requests.js">
 <link rel="modulepreload" href="/src/assistant/state.js">
+<link rel="modulepreload" href="/src/assistant/tools.js">
+<link rel="modulepreload" href="/src/assistant/view.js">
 <link rel="modulepreload" href="/src/backend.js">
 <link rel="modulepreload" href="/src/connection.js">
 <link rel="modulepreload" href="/src/environment/readings.js">
@@ -28,13 +36,17 @@
 <link rel="modulepreload" href="/src/firebase-config.js">
 <link rel="modulepreload" href="/src/firebase.js">
 <link rel="modulepreload" href="/src/guard.js">
+<link rel="modulepreload" href="/src/i18n-kn-companion.js">
 <link rel="modulepreload" href="/src/i18n-kn.js">
 <link rel="modulepreload" href="/src/i18n.js">
 <link rel="modulepreload" href="/src/log.js">
 <link rel="modulepreload" href="/src/nearby.js">
+<link rel="modulepreload" href="/src/route/planner.js">
+<link rel="modulepreload" href="/src/session/check-answers.js">
 <link rel="modulepreload" href="/src/session/help-request.js">
 <link rel="modulepreload" href="/src/session/help-status.js">
 <link rel="modulepreload" href="/src/session/left-walk.js">
+<link rel="modulepreload" href="/src/session/route.js">
 <link rel="modulepreload" href="/src/session/shared-alerts.js">
 <link rel="modulepreload" href="/src/types.js">
 <link rel="modulepreload" href="/src/ui/ambient.js">
@@ -78,7 +90,7 @@
   <section class="panel" aria-labelledby="language-title"><h2 class="side-title" id="language-title">Languages</h2>
    <dl class="facts-list"><div><dt>English</dt><dd>Speech and text</dd></div><div><dt>Kannada</dt><dd>Text only, not checked by a speaker</dd></div><div><dt>Hindi</dt><dd>Fixed requests in text only</dd></div></dl></section>
   <section class="panel" aria-labelledby="limits-title"><h2 class="side-title" id="limits-title">What it cannot do</h2>
-   <ul class="plain-list small"><li>It does not call anyone or send anything. It shows a button, and you press it.</li><li>It does not judge whether you are safe. The concern level comes from the sensors and fixed rules.</li><li>It keeps no recording. The conversation is gone when you leave the page.</li></ul></section>
+   <ul class="plain-list small"><li>It does not call anyone or send anything. It shows a button, and you press it.</li><li>It does not judge whether you are safe. The concern level comes from the sensors and fixed rules.</li><li>It keeps no recording. The conversation lasts for this visit, and only what you ask it to remember is kept, on this device.</li></ul></section>
  </div>
 </main>
 </body>

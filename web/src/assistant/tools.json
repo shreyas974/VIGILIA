@@ -1,0 +1,27 @@
+{
+ "maxSteps": 4,
+ "tools": {
+  "open_page": { "meaning": "open a page of the app", "values": ["overview", "journey", "contacts", "insights", "activity", "nearby", "research", "help", "settings", "companion"] },
+  "find_place": { "meaning": "find the nearest place of one kind", "values": ["hospital", "police", "pharmacy", "clinic", "metro", "railway", "fuel", "bus_stop"] },
+  "place_on_route": { "meaning": "is there a place of one kind on the way, along the planned route", "values": ["hospital", "police", "pharmacy", "clinic", "metro", "railway", "fuel", "bus_stop"] },
+  "next_place": { "meaning": "the other one: the next nearest place of the kind that was just found" },
+  "plan_route": { "meaning": "plan the way to a place; the value is its name, home, or it (the place just found)", "text": 60 },
+  "set_travel": { "meaning": "how the person travels", "values": ["walk", "ride"] },
+  "set_check_in": { "meaning": "ask how the person is after some minutes of the journey", "values": ["5", "10", "20", "off"] },
+  "journey_status": { "meaning": "how the running journey is going" },
+  "explain_check_in": { "meaning": "why VIGILIA asked, or why the concern level is what it is" },
+  "weather": { "meaning": "the weather now and in the next hours, rain, whether an umbrella is needed" },
+  "show_contacts": { "meaning": "who the trusted contacts are" },
+  "microphone": { "meaning": "whether the microphone works" },
+  "location": { "meaning": "whether the location works" },
+  "information": { "meaning": "which information VIGILIA uses" },
+  "abilities": { "meaning": "who VIGILIA is and what it can do" },
+  "set_language": { "meaning": "the language of the pages", "values": ["english", "kannada"] },
+  "set_motion": { "meaning": "whether pictures and lights on the pages move", "values": ["on", "off"] },
+  "prepare_help": { "meaning": "the person needs help or is in danger", "press": true },
+  "start_journey": { "meaning": "start monitoring a journey", "press": true },
+  "end_journey": { "meaning": "stop monitoring, end the journey", "press": true },
+  "share_location": { "meaning": "share the person's location with the contacts", "press": true },
+  "change_settings": { "meaning": "add or remove a contact, change safety settings, delete data", "values": ["contacts", "safety", "account"], "press": true }
+ }
+}

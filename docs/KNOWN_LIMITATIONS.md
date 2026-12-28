@@ -24,8 +24,13 @@
 ## Assistant
 
 - Works only on a computer that runs the local service, not on the website.
-- Voice in English only, the spoken check-in too. It was tested with a computer voice. Real voices and noise were not tested.
-- Qwen3 4B can still be wrong. It never decides anything.
+- Voice in English only, the spoken check-in too. It was tested with a computer voice. Real voices and noise were not tested,
+  also not for "Hey Vigilia".
+- Qwen3 4B can still be wrong. It never decides anything. In the last set of new sentences 9 of 78 answers were wrong.
+- Not every sentence about danger opens the help options by itself (18 of 23 did, or were asked again in a check-in). The
+  "I need help" button is always there.
+- "Hey Vigilia" works only while a VIGILIA page is open and in front.
+- The companion's Kannada texts have not been read by a native speaker.
 
 ## Data
 

@@ -139,8 +139,21 @@
   pointer-events: none;
   transition: opacity 180ms var(--ease-out);
 }
+/* The ring follows the real loudness (--voice-level, ../assistant/strip.js); the words beside it say the same */
+[data-voice="waiting"] .pet-dock-ring { opacity: 0.45; }
+[data-voice="following"] .pet-dock-ring, [data-voice="listening"] .pet-dock-ring, [data-voice="thinking"] .pet-dock-ring,
+[data-voice="speaking"] .pet-dock-ring, [data-voice="needs"] .pet-dock-ring,
 .pet-dock[data-mood="listening"] .pet-dock-ring {
   opacity: 1;
+}
+[data-voice="listening"] .pet-dock-ring, [data-voice="speaking"] .pet-dock-ring, [data-voice="waiting"] .pet-dock-ring, [data-voice="following"] .pet-dock-ring {
+  box-shadow: 0 0 calc(6px + var(--voice-level, 0) * 26px) calc(var(--voice-level, 0) * 6px) rgb(255 218 130 / 0.55);
+}
+[data-voice="thinking"] .pet-dock-ring { border-style: dashed; }
+[data-voice="needs"] .pet-dock-ring { border-color: var(--coral); }
+[data-voice="waiting"] .companion-pet-art, [data-voice="following"] .companion-pet-art, [data-voice="listening"] .companion-pet-art, [data-voice="speaking"] .companion-pet-art {
+  border-radius: 50%;
+  box-shadow: 0 0 calc(12px + var(--voice-level, 0) * 70px) calc(var(--voice-level, 0) * 14px) rgb(255 218 130 / 0.4);
 }
 
 /* Night lantern (19:00-06:00) */

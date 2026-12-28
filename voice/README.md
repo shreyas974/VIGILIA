@@ -3,16 +3,20 @@
 A small service for this computer only. It listens on `127.0.0.1:5160`, accepts pages from the local copy of
 VIGILIA and from nowhere else, and uses no cloud service. The hosted website cannot reach it and says so.
 
-Microphone (while the button is held) → Silero voice detection → Faster-Whisper → fixed request rules, or
+Microphone (while the button is held, or after "Hey Vigilia" when that is switched on) → Silero voice detection → Faster-Whisper → fixed request rules, or
 Qwen3 4B in Ollama → the voice of the computer → playback. No sound or text is stored.
 
 | File | What it does |
 | --- | --- |
 | `server.py` | The service: `GET /health` and the WebSocket `/ws/voice` |
 | `intents.py` | Which request a sentence is. Rules first; the model may only pick from the list, and never "I am okay" |
+| `wake.py` | Whether a sentence begins with "Hey Vigilia", and whether a sound is its own voice |
+| `planning.py` | Qwen chooses steps from a closed list; danger is asked about first |
 | `speaker.py` | The voice: Windows' own, or Flite in FFmpeg where that is missing |
 | `check.py` | Measures the real service. `--model` includes the language model |
-| `test_intents.py`, `test_speaker.py` | Tests of the rules and of starting the voice |
+| `handsfree_check.py`, `false_wakes.py` | Measure "Hey Vigilia": speed, interruption, own voice, false wake-ups |
+| `companion_check.mjs`, `sentences/` | Test sentences and how they are marked |
+| `test_intents.py`, `test_speaker.py`, `test_wake.py` | Tests of the rules, the phrase and starting the voice |
 
 For a spoken check-in (`checkin`) it only writes the answer down; Qwen is not asked.
 

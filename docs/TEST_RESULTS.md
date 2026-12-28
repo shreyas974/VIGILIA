@@ -1,6 +1,6 @@
 # Test results
 
-27 December 2026, after the trend and the five levels were added, on Windows 11, on the local practice copy (`demo-vigilia`). No real person or emergency service was
+28 December 2026, after the companion was added, on Windows 11, on the local practice copy (`demo-vigilia`). No real person or emergency service was
 contacted. Positions and microphone in the browser tests are test inputs: they check the software, not how well
 VIGILIA notices danger.
 
@@ -8,11 +8,11 @@ VIGILIA notices danger.
 
 | Tests | Result |
 | --- | --- |
-| Web app, units | 317 of 317 |
+| Web app, units | 343 of 343 |
 | Backend against the Firestore emulator | 19 of 19 |
 | Database rules | 10 of 10 |
 | Python | 269 of 269. The one that starts its own emulators was left out; its backend and browser tests were run directly |
-| Voice rules and voice start | 7 of 7 |
+| Voice rules, voice start, "Hey Vigilia" | 17 of 17 |
 | Ruff | No findings |
 | Format, mypy (strict) | No findings |
 | Known faults in the app's packages (`npm audit`, 26 December) | 0 |
@@ -28,13 +28,16 @@ VIGILIA notices danger.
 | Journey | Route, Routine → Monitor → check-in with both reasons, answer, summary, saved without positions | Pass | Pass |
 | Decision | The five levels with made-up readings and a wound-on clock: reasons, "following", offer, sent, unseen, failed, countdown cancelled. At 1440, 1024, 768 and 360 px | Pass | Pass |
 | Spoken check-in | Real local service, answers spoken by a computer voice: "I'm okay", "Someone is following me", and something unclear | Pass | Not repeated |
+| Companion requests | Typed: two steps over two pages, memory, a press needed, no pet on a journey, nothing over the help buttons (360 px) | Pass | Pass |
+| Hands-free | "Hey Vigilia" from a recording: another sentence dropped, the request answered, one press switches the microphone off | Pass | Pass |
 | Help | Two people: invitation, offline, exactly one request, seen, withdrawn, removed | Pass | Pass |
 | Pages | Ten pages at 1440, 768 and 360 px, the last in Kannada | Pass | Pass |
 | Voice | Fixed and open requests, typed, with the real Qwen3 4B | Pass | Not repeated |
-| Research | Agreement, keep, download, contents of the file, delete | Pass | Not repeated |
-| Companion | Choose and name it, follow to other pages, drag, open the assistant, none on a journey, 3D off | Pass | Pass |
+| Research | Agreement, keep, download, contents of the file, delete | Pass | Pass |
+| Pet | Choose and name it, follow to other pages, drag, open the assistant, none on a journey, 3D off | Pass | Pass |
 
-Only the Decision part was run in Edge after this change. The other Edge results are from the glass version.
+Found on 28 December: with no loudspeaker (monitor asleep) the journey page crashed in both browsers, in the published
+version too. Listening no longer needs a loudspeaker; the journey then passed in both.
 
 ## Old and new rules on made-up journeys
 

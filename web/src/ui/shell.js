@@ -4,7 +4,7 @@
  * returns the signed-in user; signed-out visitors go to the log-in page.
  */
 
-import { auth, call, contacts, firstUser, profile, watchInbox } from "../firebase.js";
+import { auth, call, contacts, firstUser, profile, watchContacts, watchInbox, watchSeen } from "../firebase.js";
 import { SharedAlerts } from "../session/shared-alerts.js";
 import { takeLeft } from "../session/left-walk.js";
 import { readWhenReachable } from "../connection.js";
@@ -168,6 +168,31 @@ function choosePetIn(rail) {
   for (const change of ["vigilia:pet", "vigilia:language"]) addEventListener(change, draw);
 }
 
+let companionHere = null;
+/** The page's one companion (../assistant/core.js), made when it is first needed. */
+export async function companionOf() {
+  await new Promise((resolve) => setTimeout(resolve, 0)); // `appShell` starts it right after the page's own script
+  return companionHere;
+}
+/**
+ * The companion is part of every page: it goes on with what the last page left, listens for its name if that is
+ * switched on, and speaks first for a real event. It loads after the page and nothing waits for it.
+ */
+function startCompanion(page, uid, name) {
+  companionHere ??= (async () => {
+    const [{ Companion }, { mountStrip }, { watchAhead }] = await Promise.all([import("../assistant/core.js"), import("../assistant/strip.js"), import("../assistant/ahead.js")]);
+    const companion = new Companion({ page, uid, name, readings: () => readings.now, read: assistantReads, press: assistantPresses });
+    mountStrip(companion, () => Boolean(here?.visible() || drawerOpen?.()));
+    await companion.check();
+    watchAhead(companion, { readings, uid, watchSeen });
+    companion.goOn();
+    return companion;
+  })();
+  companionHere.catch(() => (companionHere = null));
+  return companionHere;
+}
+let drawerOpen = null;
+
 let here = null; // the assistant in the page itself, if it has one
 /** A page with the assistant in it says so, and the pet and the menu lead there instead of opening a drawer. */
 export function assistantIsHere(panel) {
@@ -175,7 +200,7 @@ export function assistantIsHere(panel) {
 }
 
 /** The ways to the assistant: the pet in the corner, or a button in the top bar. It opens nothing (no microphone) by itself. */
-function mountDrawer(page, press) {
+function mountDrawer(page, start) {
   const drawer = document.createElement("aside");
   drawer.className = "drawer";
   drawer.id = "assistant-drawer";
@@ -183,6 +208,7 @@ function mountDrawer(page, press) {
   drawer.setAttribute("aria-label", "Assistant");
   drawer.innerHTML = `<header class="sheet-head"><h2>Assistant</h2><button type="button" class="icon-button ghost" aria-label="Close">${icon("x")}</button></header><div></div>`;
   let panel = null, open = null;
+  drawerOpen = () => !drawer.hidden;
   const show = async (on) => {
     drawer.hidden = !on;
     open.setAttribute("aria-expanded", String(on));
@@ -192,8 +218,8 @@ function mountDrawer(page, press) {
       return;
     }
     if (!panel) {
-      const { mountAssistant } = await import("../assistant/panel.js");
-      panel = mountAssistant(drawer.lastElementChild, { read: assistantReads, press });
+      const [{ mountAssistant }, companion] = await Promise.all([import("../assistant/panel.js"), start()]);
+      panel = mountAssistant(drawer.lastElementChild, companion);
     }
     await panel.check();
     panel.focus();
@@ -252,7 +278,9 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   }
   const help = mountQuickHelp(user.uid);
   top.querySelector("#top-help").onclick = () => (situation().journey() ? situation().press.help() : help.open());
-  mountDrawer(page, assistantPresses);
+  let called = user.displayName || "";
+  const start = () => startCompanion(page, user.uid, () => called);
+  mountDrawer(page, start);
 
   const avatar = (name) => {
     top.querySelector("#shell-avatar").textContent = initials(name);
@@ -265,6 +293,7 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
     const me = found ?? {};
     const name = me.displayName || user.displayName || user.email || "";
     avatar(name);
+    called = me.displayName || user.displayName || "";
     if (me.language === "kn" && !chosenHere()) setLanguage("kn"); // the profile's language, on a new device
     return { me, name, meKnown: true };
   });
@@ -273,11 +302,15 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   const { me, name, meKnown } = await Promise.race([needProfile ? profileKnown : waited, waited]);
   followInbox(user.uid, page);
   readings.start();
-  readWhenReachable(() => contacts(user.uid), () => readings.set({ contacts: null })).then((list) => readings.set({ contacts: list }));
+  readWhenReachable(() => contacts(user.uid), () => readings.set({ contacts: null })).then((list) => {
+    readings.set({ contacts: list });
+    watchContacts(user.uid, (now, { known }) => known && readings.set({ contacts: now })); // somebody accepts meanwhile
+  });
   // A position that a closed page could not take back from the contacts' inbox (see that module).
   readWhenReachable(() => new SharedAlerts().clearLeftovers(user.uid, (alert) => call("stopSharingLocation", alert)));
   queueMicrotask(() => {
     document.body.dataset.ready = "1"; // the page's own script has its user and runs next
+    setTimeout(() => start().catch(() => {}), 0);
   });
   return { user: user ?? auth.currentUser, me, name, meKnown, profileKnown };
 }

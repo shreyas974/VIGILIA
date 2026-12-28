@@ -4,17 +4,20 @@
  * part in the question or in understanding the answer (./check-answers.js).
  *
  * The microphone opens after the question has been spoken, for one short answer, and only when the person
- * ticked "Speak check-ins" before the journey. On the website, in discreet mode, in Kannada, or when the
+ * ticked "Speak check-ins" before the journey. On the website, in discreet mode, in quiet hours, in Kannada, or when the
  * service is missing or fails, the same check-in is text, vibration and buttons.
  */
 
 import { language } from "../i18n.js";
+import { quietNow } from "../assistant/manner.js";
 import { VoiceClient, serviceStatus } from "../assistant/client.js";
 import { meaning } from "./check-answers.js";
 
 const LISTEN_MS = 12000;
 const AGAIN = "Sorry, I did not understand. Are you okay, or do you need help?";
 const KEY = "vigiliaSpeakCheckIns";
+/** The companion lets go of the microphone and the voice while this uses them (../assistant/core.js). */
+const mine = (on) => globalThis.dispatchEvent?.(new CustomEvent("vigilia:spoken-check", { detail: { on } }));
 
 /** The person's choice: spoken (the default on the local copy) or discreet. */
 export const speaks = {
@@ -39,8 +42,8 @@ export class SpokenCheck {
    * `onAnswer(meaning)` for a clear answer; `onState(state)`: "speaking", "listening", "unclear" or "off";
    * `quiet()` stops judging sound and returns a function that resumes it.
    */
-  constructor({ onAnswer, onState = () => {}, quiet = () => null, client = () => new VoiceClient(), status = serviceStatus }) {
-    Object.assign(this, { onAnswer, onState, quiet, makeClient: client, status });
+  constructor({ onAnswer, onState = () => {}, quiet = () => null, client = () => new VoiceClient(), status = serviceStatus, hushed = quietNow }) {
+    Object.assign(this, { onAnswer, onState, quiet, makeClient: client, status, hushed });
     this.on = false;
     this.service = null;
     this.turn = null;
@@ -55,20 +58,21 @@ export class SpokenCheck {
   /** Say the question and, where the service can, listen for the answer. Never throws. */
   async ask(words) {
     this.stop();
-    if (!this.on || !this.service?.voice || language() !== "en") return;
+    if (!this.on || !this.service?.voice || language() !== "en" || this.hushed()) return;
+    mine(true);
     const turn = (this.turn = { client: this.makeClient(), again: false, resume: this.quiet() });
     const { client } = turn;
-    const mine = () => this.turn === turn;
-    client.addEventListener("heard", ({ detail }) => mine() && this.hear(turn, detail.text));
-    client.addEventListener("error", () => mine() && this.stop());
+    const own = () => this.turn === turn;
+    client.addEventListener("heard", ({ detail }) => own() && this.hear(turn, detail.text));
+    client.addEventListener("error", () => own() && this.stop());
     try {
       await client.connect(this.service.sampleRate);
-      if (!mine()) return client.close();
+      if (!own()) return client.close();
       client.send("language", { language: "en" });
       if (this.service.checkIn) client.send("checkin", { on: true });
       await this.say(turn, words);
     } catch {
-      if (mine()) this.stop();
+      if (own()) this.stop();
     }
   }
 
@@ -118,6 +122,7 @@ export class SpokenCheck {
     clearTimeout(turn.timer);
     turn.client.close();
     turn.resume?.();
+    mine(false);
     this.onState("off");
   }
 }

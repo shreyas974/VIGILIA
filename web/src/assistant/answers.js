@@ -27,7 +27,7 @@ const NO_JOURNEY = "No journey is being monitored right now. VIGILIA uses sound,
 
 const PERMISSION = {
   microphone: {
-    granted: "This browser allows the microphone for VIGILIA. It is used only during a journey, or while you hold the talk button.",
+    granted: "This browser allows the microphone for VIGILIA. It is used during a journey, while you hold the talk button, or while you let me listen for “Hey Vigilia”.",
     denied: "The microphone is blocked in this browser. Allow it in the site settings, then start again.",
     prompt: "The microphone has not been allowed yet. The browser asks when you start a journey.",
   },
@@ -101,7 +101,7 @@ const answers = {
     ? { text: "Your map is on this page.", actions: [press("Show the map", "route")] }
     : { text: "There is no journey right now, so there is no route to show.", actions: [go("Plan a journey", "/session")] }),
   information: () => ({ text: "During a journey VIGILIA uses the sound level and kind, your movement, your position and speed, your route if you chose one, and whether it is dark. Weather is shown but not counted. All of it is judged on this device; recordings are never made." }),
-  abilities: () => ({ text: "I can explain what VIGILIA notices, tell you the state of a journey, find hospitals and police stations, and open your contacts. I run on this computer. I cannot call anyone, and I cannot tell whether a place is safe." }),
+  abilities: () => ({ text: "I am VIGILIA, a program and not a person. I can explain what VIGILIA notices, tell you the state of a journey, find a place, plan the way there, read the weather and open a page. I cannot call anyone, and I cannot tell whether a place is safe." }),
 };
 
 /** The answer to a request: { text, actions: [{ label, href } or { label, press }] }. */
