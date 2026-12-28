@@ -1,6 +1,6 @@
 # Test results
 
-28 December 2026, after the companion was added, on Windows 11, on the local practice copy (`demo-vigilia`). No real person or emergency service was
+28 December 2026, after the clay redesign and the acting pets, on Windows 11, on the local practice copy (`demo-vigilia`). No real person or emergency service was
 contacted. Positions and microphone in the browser tests are test inputs: they check the software, not how well
 VIGILIA notices danger.
 
@@ -8,7 +8,7 @@ VIGILIA notices danger.
 
 | Tests | Result |
 | --- | --- |
-| Web app, units | 343 of 343 |
+| Web app, units | 348 of 348 |
 | Backend against the Firestore emulator | 19 of 19 |
 | Database rules | 10 of 10 |
 | Python | 269 of 269. The one that starts its own emulators was left out; its backend and browser tests were run directly |
@@ -34,7 +34,10 @@ VIGILIA notices danger.
 | Pages | Ten pages at 1440, 768 and 360 px, the last in Kannada | Pass | Pass |
 | Voice | Fixed and open requests, typed, with the real Qwen3 4B | Pass | Not repeated |
 | Research | Agreement, keep, download, contents of the file, delete | Pass | Pass |
-| Pet | Choose and name it, follow to other pages, drag, open the assistant, none on a journey, 3D off | Pass | Pass |
+| Pet | Choose and name it, follow to other pages, drag, open the assistant, none on a journey, 3D off | Pass | Not repeated |
+| Tour | The pet offers what is needed first, goes over seven pages, jokes, stops joking, answers a press, Escape ends it; no help button is ever covered; none on a journey or Help; also on a phone in Kannada with reduced motion | Pass | Pass |
+
+After the acting pets, everything was repeated in Chrome except the spoken check-in, and in Edge only Account, Pages and Tour.
 
 Found on 28 December: with no loudspeaker (monitor asleep) the journey page crashed in both browsers, in the published
 version too. Listening no longer needs a loudspeaker; the journey then passed in both.
@@ -63,22 +66,24 @@ Repeat: `node web/scripts/compare-decisions.mjs`
 
 | Measure, on the small AMD graphics built into the processor | Result |
 | --- | --- |
-| Text on the front page | 1.0 s |
-| 3D street in place of the drawn one | 3 to 5 s: it waits until the page has shown that it keeps up |
-| Download for 3D | 147 KB in 1 file |
-| Time for one picture, front page | 17 ms, the slowest twentieth 100 ms |
-| Longest pause while the Overview opens | 0.7 s (3.5 s before the change below) |
+| Text on the front page | 0.6 s |
+| Live pet in place of its picture | 3.4 s: it waits until the page has shown that it keeps up |
+| 3D code, all files | 156 KB as the website sends it (brotli), 186 KB with the older gzip |
+| Pictures on the first load of the front page | 161 KB |
+| Layout jumps on the front page (CLS) | under 0.001 |
+| "I need help" opens with a live pet beside it | 16 ms at the slowest of 24 presses |
+| Time for one picture, live pet or street | 17 ms, the slowest twentieth under 18 ms |
 | No graphics chip, 3D off, no WebGL, reduced motion | The drawn pictures stay; no 3D file is loaded |
 
 The new surfaces of the street: a press takes as long as before (16 ms to the next picture), and the longest pause while loading is no
 longer than before. A sky reflection that once caused a pause of 245 ms was taken out again.
 
-Layout check of the front page in both languages, and of Research, Journey, Settings, Insights and Help at 360, 768 and 1440 px in both languages: no
+Layout check of all pages at 360, 768 and 1440 px in both languages: no
 overlaps, no cut-off text, no sideways scrolling.
 
 ## Lighthouse
 
-Measured on 26 December on the design before this one, **not yet repeated** for the glass design.
+Measured on 26 December on the design before this one, **not yet repeated** for the clay design.
 
 | Page | Speed | Accessibility | Best practice | Search |
 | --- | --- | --- | --- | --- |

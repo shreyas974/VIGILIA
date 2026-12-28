@@ -27,12 +27,54 @@
 /* The large one: the picture first, the live figure over it, a lamp's warmth behind (dark: the last sun on the horizon) */
 .pet-set { position: relative; container-type: size; }
 .pet-host { position: absolute; bottom: 0; left: 50%; translate: -50% 0; height: min(100cqh, 100cqw); aspect-ratio: 1; -webkit-mask: linear-gradient(90deg, #000 82%, transparent); mask: linear-gradient(90deg, #000 82%, transparent); }
-.stage-still, .pet-host canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pet-host { cursor: pointer; }
+.pet-host canvas { position: absolute; inset: -12%; width: 124%; height: 124%; pointer-events: none; } /* the figure has room around it: a jump is not cut off */
 .pet-host canvas { opacity: 0; transition: opacity 240ms var(--ease-out); }
 .pet-host[data-rendered="true"] canvas { opacity: 1; }
 .pet-host[data-rendered="true"] .stage-still { visibility: hidden; transition: visibility 0s 240ms; }
 .dusk { position: absolute; inset: -4cqh -20cqw; background: radial-gradient(46cqh 46cqh at 50% 56%, rgb(255 214 140 / 0.5), rgb(255 214 140 / 0)); }
 [data-theme="dark"] .dusk { background: radial-gradient(circle 150cqh at 50% 190cqh, #161513 0 98.4%, rgb(255 196 110 / 0.95) 99.3%, rgb(240 140 62 / 0.4) 100%, transparent 100%), radial-gradient(circle 186cqh at 50% 190cqh, transparent 80%, rgb(232 134 58 / 0.34) 81%, rgb(200 96 40 / 0.12) 88%, transparent 97%); -webkit-mask: linear-gradient(90deg, transparent 6%, #000 38%, #000 62%, transparent 94%); mask: linear-gradient(90deg, transparent 6%, #000 38%, #000 62%, transparent 94%); }
+
+/* Pictures that move (flipbook.js) lie over the still one */
+.clay .flip { position: absolute; inset: -12%; width: 124%; height: 124%; max-width: none; visibility: hidden; }
+[data-flip] > .clay > .flip { visibility: inherit; }
+[data-flip] > .clay > :is(img, i) { visibility: hidden; }
+
+/* What the pet says, and its tour (guide.js) */
+.pet-says, .guide { position: fixed; z-index: 32; left: 0; top: 0; }
+.pet-says { width: max-content; max-width: min(320px, calc(100% - 24px)); }
+.pet-says, .guide-says { padding: 16px 20px; border-radius: var(--radius-s); background: var(--solid); color: var(--ink); border: 1px solid var(--hairline); box-shadow: 0 20px 40px -22px rgb(84 58 30 / 0.55); }
+.pet-says:not([hidden]) { animation: say 340ms var(--ease-land); }
+@keyframes say { from { opacity: 0; scale: 0.86; } }
+.pet-says.asks { max-width: min(384px, calc(100% - 24px)); }
+.pet-says.no-room { visibility: hidden; }
+.pet-says::after { content: ""; position: absolute; width: 18px; height: 18px; background: inherit; border: solid var(--hairline); border-width: 0 1px 1px 0; border-radius: 0 0 5px; }
+.pet-says[data-side="foot"]::after { display: none; }
+.pet-says[data-side="above"]::after { left: calc(var(--tail) - 9px); bottom: -10px; transform: rotate(45deg); }
+.pet-says[data-side="below"]::after { left: calc(var(--tail) - 9px); top: -10px; transform: rotate(225deg); }
+.pet-says[data-side="right"]::after { left: -10px; top: 50%; transform: translateY(-50%) rotate(135deg); }
+.pet-says[data-side="left"]::after { right: -10px; top: 50%; transform: translateY(-50%) rotate(-45deg); }
+:is(.pet-says, .guide-says) p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.45; text-wrap: pretty; }
+:is(.pet-says, .guide-says) p:focus { outline: none; }
+html[lang="kn"] :is(.pet-says, .guide-says) p { line-height: 1.7; }
+.says-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.says-actions :is(button, .btn) { min-height: 44px; padding-inline: 16px; }
+.says-actions .ghost { padding-inline: 8px; }
+.guide { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: end; gap: 8px; width: min(500px, calc(100% - 24px)); }
+.guide-says { transition: opacity 160ms var(--ease-out), scale 340ms var(--ease-land); transform-origin: 0 80%; }
+.guide.walking .guide-says { opacity: 0; scale: 0.86; }
+.guide-says p::before { content: attr(data-count); display: block; margin-bottom: 4px; font-size: var(--text-sm); font-weight: 400; color: var(--ink-2); }
+.guide-pet { filter: drop-shadow(0 10px 8px rgb(84 58 30 / 0.28)); }
+.guide-pet.left { transform: scaleX(-1); }
+.shown-by-pet { outline: 4px solid var(--gold-bright); outline-offset: 6px; border-radius: var(--radius-s); animation: shown 1.5s ease-in-out infinite; }
+@keyframes shown { 50% { outline-offset: 11px; } }
+:is(.pet-host, .hero-pet) { transition: opacity 240ms var(--ease-out); }
+body[data-touring] .pet-dock { visibility: hidden; }
+body[data-touring] :is(.pet-host, .hero-pet) { opacity: 0; }
+.pet-play { display: flex; flex-wrap: wrap; gap: 8px; }
+.talk-words .pet-play { margin-top: 20px; }
+.companion-stage .pet-play { justify-content: center; margin-top: 16px; }
 
 /* AI Companion: its name large and pale behind it, the tiles in an arc below */
 .companion-stage { display: grid; align-content: start; min-width: 0; }
@@ -97,8 +139,8 @@ html[lang="kn"] .pet-word { letter-spacing: 0; line-height: 1.4; font-size: min(
 .pet-dock-btn:hover { background: var(--surface-raised); }
 .pet-dock-btn:active { cursor: grabbing; }
 .pet-dock-btn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; border-radius: 50%; }
-.pet-dock-art { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; pointer-events: none; }
-.pet-dock-art .clay { width: 150%; margin: 2% 0 0 -25%; }
+.pet-dock-art { position: absolute; inset: 0; pointer-events: none; }
+.pet-dock-art .clay { position: absolute; left: -21%; bottom: 2%; width: 142%; } /* it stands in the dish and looks over the edge */
 .pet-dock-ring { position: absolute; inset: -4px; border-radius: 50%; border: 3px solid var(--blue-link); opacity: 0; box-shadow: 0 0 0 calc(var(--voice-level, 0) * 8px) var(--blue-wash); transition: opacity var(--dur-ui) var(--ease-out); }
 .pet-dock:is([data-mood="listening"], [data-mood="thinking"], [data-mood="speaking"]) .pet-dock-ring { opacity: 1; }
 .pet-dock[data-mood="speaking"] .pet-dock-ring { border-color: var(--gold-bright); }
@@ -137,4 +179,10 @@ html[lang="kn"] .pet-word { letter-spacing: 0; line-height: 1.4; font-size: min(
   .pet-tiles.arc .pet-tile:is(:first-child, :last-child, :nth-child(2), :nth-child(4)) { translate: none; }
   .companion-editor { grid-template-columns: minmax(0, 1fr); }
   .companion-preview-art { width: 180px; }
+}
+.clay > img { mask-image: linear-gradient(to right, #000 88%, transparent); } /* the long shadow fades at the edge of the picture instead of being cut */
+@media (max-width: 760px) { /* the pet sits on top of what it says: the words get the whole width */
+  .guide { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .guide-pet { z-index: 1; width: 96px; margin: 0 0 -10px 16px; }
+  .guide-says { transform-origin: 64px 0; }
 }

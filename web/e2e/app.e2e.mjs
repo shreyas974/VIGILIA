@@ -4,7 +4,7 @@
 //
 //   node web/e2e/app.e2e.mjs --out result.json [--base http://127.0.0.1:5050] [--only help,pages] [--browser edge]
 //
-// Parts: account, journey, decision, research, help, pages, pet, voice, spoken, companion, handsfree (voice needs the local service, see voice/README.md).
+// Parts: account, journey, decision, research, help, pages, pet, tour, voice, spoken, companion, handsfree (voice needs the local service, see voice/README.md).
 //
 // The positions and the microphone are test inputs of the browser. They check that the software does what
 // it should; they say nothing about how well VIGILIA notices danger.
@@ -592,7 +592,7 @@ const parts = {
             wide: document.documentElement.scrollWidth,
             headings: [...document.querySelectorAll("main h1")].filter(visible).length,
             help: visible(help) && box.right <= innerWidth && box.top >= 0 && box.height >= 40,
-            canvas: Boolean(document.querySelector("canvas:not(.leaflet-zoom-animated, .va-wave, .vg-particles, .overview-3d canvas)")),
+            canvas: Boolean(document.querySelector("canvas:not(.leaflet-zoom-animated, .va-wave, .flip)")),
             stage: Boolean(document.querySelector(".pet-host canvas")), // on the Overview only
             lang: document.documentElement.lang,
           };
@@ -635,6 +635,87 @@ const parts = {
   },
 
   /** The companion: chosen, named, on every page but a journey's, and in step with the assistant. */
+  /** The pet plays, jokes and shows somebody around; the ways to get help are never under it. */
+  async tour(part) {
+    const free = () => {
+      const help = [...document.querySelectorAll('#top-help, main a[href^="tel:"]')].filter((el) => {
+        const box = el.getBoundingClientRect();
+        return box.width && box.top >= 0 && box.bottom <= innerHeight;
+      });
+      return help.every((el) => {
+        const box = el.getBoundingClientRect();
+        return [0.1, 0.5, 0.9].every((x) => !document.elementFromPoint(box.x + box.width * x, box.y + box.height / 2)?.closest(".guide, .pet-says"));
+      });
+    };
+    const settled = (page) => page.waitForFunction(() => document.querySelector(".guide-says p") && !document.querySelector(".guide.walking"), null, { timeout: 15000 });
+    const again = (page) => page.evaluate(() => sessionStorage.removeItem("vigiliaTourAsked"));
+    const all = async ({ width, height, reducedMotion, lang }) => {
+      const who = await person(part, { width, height, reducedMotion }), { page } = who, account = await practiceAccount({ contacts: 0 });
+      await who.context.addInitScript((to) => localStorage.setItem("vigiliaLang", to), lang);
+      await logIn(who, account);
+      await who.go("/app");
+      await page.waitForSelector(".pet-says.asks:not([hidden]):not(.no-room)", { timeout: 25000 });
+      check(await page.evaluate(free), `the question covers a way to get help at ${width}`);
+      const first = await page.locator(".says-actions button").first().textContent();
+      check(first === (lang === "kn" ? "ನಂಬಿಕೆಯವರನ್ನು ಸೇರಿಸಿ" : "Add someone I trust"), `without a contact it offers first: ${first}`);
+      if (width > 760) await page.locator(".says-actions button:not(.ghost)").last().click();
+      else await page.locator(".says-actions button").first().click();
+      const pages = [];
+      for (let i = 0; i < 9; i++) {
+        await settled(page);
+        await page.waitForTimeout(250);
+        pages.push(new URL(page.url()).pathname);
+        const now = await page.evaluate(() => ({ shown: document.querySelectorAll(".shown-by-pet").length, focus: Boolean(document.activeElement.closest(".guide")), wide: document.documentElement.scrollWidth > innerWidth }));
+        check(now.shown === 1 && now.focus && !now.wide && await page.evaluate(free), `stop ${i} on ${pages.at(-1)} at ${width}: ${JSON.stringify(now)}`);
+        const count = await page.locator(".guide-says p").getAttribute("data-count");
+        await page.locator(".guide-says button:not(.ghost)").last().click();
+        const next = await page.waitForFunction((old) => {
+          const now = document.querySelector(".guide-says p")?.dataset.count;
+          return now && now !== old ? "stop" : document.readyState === "complete" && !sessionStorage.getItem("vigiliaTour") && "over";
+        }, count, { timeout: 20000 });
+        if ((await next.jsonValue()) === "over") break;
+      }
+      check(!pages.some((path) => /session|help/.test(path)) && new Set(pages).size >= (width > 760 ? 7 : 1), `the tour went to ${pages}`);
+      return { who, page };
+    };
+    await Promise.all([
+      (async () => {
+        const { who, page } = await all({ width: 1366, height: 768, lang: "en" });
+        part.ok("without a contact the pet offers that first; the whole tour goes over seven pages and covers no help button");
+        await who.go("/assistant");
+        await page.waitForSelector('#pet[data-rendered="true"]', { timeout: 20000 }).catch(() => {});
+        await page.click('[data-pet-do="joke"]');
+        await page.waitForSelector(".pet-says:not([hidden]) p", { timeout: 8000 });
+        await page.locator(".pet-says .ghost").click();
+        check((await page.evaluate(() => localStorage.getItem("vigiliaPetQuiet"))) === "1", "“No more jokes” is not kept");
+        await page.waitForTimeout(4000);
+        const box = await page.locator("#pet").boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.37);
+        await page.waitForSelector(".pet-says:not([hidden]) p", { timeout: 8000 });
+        part.ok("it tells a joke, stops joking when somebody had enough, and answers a press on its nose");
+        await who.go("/contacts");
+        await page.evaluate(() => sessionStorage.setItem("vigiliaTour", JSON.stringify({ id: "people", at: 0 })));
+        await who.go("/contacts");
+        await settled(page);
+        await page.keyboard.press("Escape");
+        check(!(await page.locator(".guide").count()), "Escape does not end the tour");
+        await page.evaluate(() => sessionStorage.setItem("vigiliaTour", JSON.stringify({ id: "people", at: 0 })));
+        await again(page);
+        for (const path of ["/session", "/help"]) {
+          await who.go(path);
+          await page.waitForTimeout(3500);
+          check(!(await page.locator(".guide, .pet-says, .pet-dock").count()), `the pet came to ${path}`);
+        }
+        part.ok("Escape ends a tour, and neither the pet nor its tour comes to a journey or to Help");
+        await who.context.close();
+      })(),
+      (async () => {
+        const { who } = await all({ width: 390, height: 844, lang: "kn", reducedMotion: "reduce" });
+        part.ok("on a phone, in Kannada and with reduced motion, the pet simply stands at each stop");
+        await who.context.close();
+      })(),
+    ]);
+  },
   async pet(part) {
     const account = await practiceAccount({ contacts: 1 }), shots = args.shots, port = args["voice-port"] ?? "5160";
     const picture = (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null);
@@ -728,7 +809,7 @@ const parts = {
         await picture(page, "pet-phone");
         check(await page.locator("#pet .stage-still img").isVisible() && !asked.length, `with 3D off: ${asked}`);
         await who.go("/app");
-        check(await page.locator("#pet .stage-still img").isVisible(), "no picture of the pet");
+        await page.locator("#pet .stage-still img").waitFor({ timeout: 5000 }); // it comes with its module, after the text
         part.ok("with 3D switched off the pictures are drawn ones, and three.js is not fetched");
         await who.context.close();
       })(),

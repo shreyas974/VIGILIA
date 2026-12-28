@@ -4,6 +4,9 @@
  */
 
 export const COMPANION = {
+  "Show me around": "ಪರಿಚಯ ಮಾಡಿಸು",
+  "Tell me a joke": "ಒಂದು ತಮಾಷೆ ಹೇಳು",
+  "Do a trick": "ಒಂದು ಆಟ ಆಡು",
   // Planning a journey one question at a time, 28 December 2026. Not yet read by a native speaker.
   "Where to": "ಎಲ್ಲಿಗೆ",
   "Who to tell": "ಯಾರಿಗೆ ತಿಳಿಸಬೇಕು",

@@ -91,8 +91,8 @@ test("shouldAnnounce throttles aria-live updates to at most once every 5s", () =
   assert.equal(shouldAnnounce("Companion is asleep.", 1000, "Companion is asleep.", 1000 + ANNOUNCE_COOLDOWN_MS), false, "avoids immediate duplicate repeat");
 });
 
-test("liquid glass, ambient, cursor and companion dock adhere to strict CSP (no inline style attributes or style tags)", () => {
-  for (const file of ["src/ui/glass.js", "src/ui/ambient.js", "src/ui/cursor.js", "src/ui/dock.js", "src/ui/pet-moods.js", "src/ui/pets.js", "src/ui/stage.js"]) {
+test("the companion adheres to strict CSP (no inline style attributes or style tags)", () => {
+  for (const file of ["src/ui/dock.js", "src/ui/pet-moods.js", "src/ui/pets.js", "src/ui/stage.js", "src/ui/pet-life.js", "src/ui/guide.js", "src/ui/flipbook.js"]) {
     const code = read(file).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
     assert.doesNotMatch(code, /setAttribute\(\s*["']style["']/, `${file}: never uses setAttribute("style")`);
     assert.doesNotMatch(code, /<style\b/i, `${file}: never injects inline style element`);
@@ -111,7 +111,7 @@ test("the pet is not where somebody may need help quickly, and never the only wa
   assert.match(shell, /const HAS_PEEK = new Set\(\["setup", "invite"\]\)/, "there it looks over the card instead");
   assert.match(shell, /if \(!NO_PET\.has\(page\)\) petInMenu/, "the menu shows the pet there");
   assert.match(shell, /id="top-help"/, "help is a button of its own");
-  assert.doesNotMatch(read("src/ui/dock.js") + read("src/ui/pet-moods.js") + read("src/ui/stage.js"), /tel:|112|requestHelp|getUserMedia/, "the pet calls nobody and opens no microphone");
+  assert.doesNotMatch(["dock", "pet-moods", "stage", "pet-life", "flipbook", "pet-lines"].map((name) => read(`src/ui/${name}.js`)).join(""), /tel:|112|requestHelp|getUserMedia/, "the pet calls nobody and opens no microphone");
   assert.match(panel, /vigilia:assistant-state/);
   assert.doesNotMatch(panel, /petPicture|pets\.js/, "the conversation works without the pet");
 });

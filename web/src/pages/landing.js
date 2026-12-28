@@ -5,8 +5,11 @@ import "../i18n.js";
 import { Companion } from "../assistant/core.js";
 import { mountAssistant } from "../assistant/panel.js";
 import { modelTable } from "../model-report.js";
-import { wants3d } from "../ui/graphics.js";
+import { stillness, wants3d } from "../ui/graphics.js";
+import { riseOnScroll } from "../ui/motion.js";
 
+import { mountFlipbook } from "../ui/flipbook.js";
+import { enliven } from "../ui/pet-life.js";
 import { mountThemeSwitch } from "../ui/theme.js";
 import { toast } from "../ui/toast.js";
 
@@ -58,10 +61,28 @@ stops.forEach((stop, level) => stop.querySelector("button").addEventListener("cl
 // being looked at moves.
 const stage = $(".street-stage"), host = $("#hero-pet");
 let pet = null, onStreet = false;
+enliven({ host, page: "front", actor: () => (onStreet ? null : pet), pet: () => "dog" });
 const turns = () => {
   pet?.hold(onStreet);
   street?.hold(!onStreet);
 };
+riseOnScroll(".public h2, .notice, .walk-note, .track, .facts > div, .private-col, .missed li, .table-wrap, .end-card");
+new IntersectionObserver(([entry]) => $(".notices").classList.toggle("seen-now", entry.isIntersecting)).observe($(".notice-cards"));
+// The giant word stands a little further back than the dog, and feels it when the dog lands or sneezes.
+const word = $(".hero-word"), calm = stillness();
+addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
+  if (pointerType === "touch" || calm.matches || scrollY > innerHeight) return;
+  $(".hero-stage").style.setProperty("--px", `${((0.5 - clientX / innerWidth) * 26).toFixed(1)}px`);
+  $(".hero-stage").style.setProperty("--py", `${((0.5 - clientY / innerHeight) * 14).toFixed(1)}px`);
+}, { passive: true });
+document.addEventListener("vigilia:pet-act", ({ detail }) => {
+  const after = { jump: 900, sneeze: 1450, dance: 300, startled: 550, faint: 1300 }[detail.act];
+  if (after && !calm.matches) setTimeout(() => {
+    word.classList.add("shaken");
+    setTimeout(() => word.classList.remove("shaken"), 850);
+  }, after);
+});
+
 const near = (element, margin) => new Promise((seen) => {
   const watch = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
@@ -81,7 +102,6 @@ wants3d().then(async (yes) => {
     pet = await mountCompanion(host, { view: "hero" });
     pet?.pose(visitor.doing);
     turns();
-    host.addEventListener("click", () => pet?.greet());
   }).catch(() => {}); // the picture stays
   visitor.addEventListener("state", () => pet?.pose(visitor.doing));
   near(stage, "200px").then(async () => {
@@ -100,6 +120,14 @@ wants3d().then(async (yes) => {
     await build();
     addEventListener("vigilia:theme", () => build().catch(() => {}));
   }).catch(() => {});
+});
+
+// The dog at the end of the page dances when somebody comes by, and laughs when it is pressed.
+const last = $(".end-pet");
+near(last, "120px").then(() => {
+  const film = mountFlipbook(last);
+  new IntersectionObserver(([entry]) => entry.isIntersecting && film.act("dance"), { threshold: 0.8 }).observe(last);
+  last.addEventListener("click", () => film.act("laugh"));
 });
 
 for (const button of document.querySelectorAll("[data-check]")) {

@@ -268,9 +268,6 @@ p { margin: 0 0 16px; max-width: 68ch; text-wrap: pretty; }
 .kn, html[lang="kn"] body { line-height: 1.7; }
 html[lang="kn"] h1, html[lang="kn"] h2, html[lang="kn"] h3, html[lang="kn"] .display { line-height: 1.42; letter-spacing: 0; } /* Kannada vowel signs reach well below the baseline */
 
-/* Layered liquid glass surfaces */
-.vg-svg-defs { position: fixed; width: 0; height: 0; overflow: hidden; pointer-events: none; }
-
 .glass {
   position: relative;
   background: var(--glass-bg);
@@ -303,18 +300,10 @@ html[lang="kn"] h1, html[lang="kn"] h2, html[lang="kn"] h3, html[lang="kn"] .dis
   pointer-events: none;
   z-index: 0;
 }
-.glass.vg-lit::after { opacity: 1; }
 .glass > * { position: relative; z-index: 1; }
 .glass.strong { background: var(--glass-bg-strong); }
-.vg-tilting { will-change: transform; transition: border-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out); }
 .pad { padding: 24px; }
 @media (max-width: 600px) { .pad { padding: 16px; } }
-.pad-s { padding: 16px; }
-.tint-lime { background: var(--glass-bg); border-color: var(--glass-border); color: var(--ink); }
-.tint-lime .muted { color: var(--ink-2); opacity: 1; }
-.tint-coral { background: var(--tint-coral-bg); border-color: var(--coral-border); }
-.tint-blue { background: var(--glass-bg); color: var(--ink); border-color: var(--glass-border); }
-.tint-blue .muted, .tint-blue p { color: var(--ink-2); }
 
 /* Buttons: tactile liquid lens on primary actions; emergency red stays 100% opaque */
 button, .btn, input, select, textarea { font: inherit; color: inherit; }
@@ -339,13 +328,13 @@ button:disabled, form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: 
 .danger-soft { background: var(--coral-chip); border-color: var(--coral-border); color: var(--coral); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .danger-soft:hover { background: var(--coral-chip); border-color: var(--danger); }
 /* Emergency Call 112: always opaque, high contrast, zero blur, zero glass behind text */
-.danger, .workspace-emergency.btn, .street-emergency, .companion-call, .guide-card.sos, .guide-call {
+.danger {
   background: var(--danger); border-color: var(--danger-border); color: #fff;
   box-shadow: 0 4px 14px -4px rgb(168 40 32 / 0.45);
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 .danger::before, .danger::after { display: none; }
-.danger:hover, .workspace-emergency.btn:hover, .street-emergency:hover, .companion-call:hover { background: var(--danger-hover); border-color: var(--danger-border); color: #fff; }
+.danger:hover { background: var(--danger-hover); border-color: var(--danger-border); color: #fff; }
 .ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--blue-link); padding-inline: 12px; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .ghost:hover { background: var(--surface-raised); border-color: transparent; }
 .wide { width: 100%; }
@@ -453,7 +442,6 @@ img[src$="v-glass.svg"] { height: auto; aspect-ratio: 680 / 640; object-fit: con
 .lang-switch { min-height: 36px; height: 36px; padding: 0 12px; font-weight: 500; font-size: var(--text-sm); }
 .theme-switch { min-height: 36px; height: 36px; width: 36px; padding: 0; }
 .theme-switch .icon { width: 18px; height: 18px; }
-.lang-float { position: fixed; top: 16px; right: 16px; z-index: 30; }
 
 /* Phones (mobile-native pass, 18 Dec 2026) */
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
@@ -464,7 +452,7 @@ button, .btn { -webkit-user-select: none; user-select: none; } /* a long press d
 
 /* Worst-case content: long names, emails and place names wrap instead of pushing the layout */
 .person, .rows li > span, .inbox-item, .places li > span:first-child { min-width: 0; }
-.person b, .rows li b, .inbox-item b, .profile-name, .places b, td { overflow-wrap: anywhere; }
+.person b, .rows li b, .inbox-item b, .places b, td { overflow-wrap: anywhere; }
 html[lang="kn"] h1, html[lang="kn"] .display { margin-bottom: 0.4em; } /* stacked consonants hang below the line */
 
 /* The glass V from the old direction is a cool blue image: soften it to sit with the warm page */
@@ -500,8 +488,8 @@ img[src$="v-glass.svg"] { filter: sepia(0.55) hue-rotate(-28deg) saturate(0.8); 
     --liquid-bg: var(--blue);
     --liquid-bg-hover: var(--blue-deep);
   }
-  .glass, .panel, .rail, .top, .tabs, .drawer, .sheet, .nav, .toast, .input, button, .btn, .ladder-steps li, .data-col, .gate-card,
-  .timeline li, .stat {
+  .glass, .panel, .rail, .top, .tabs, .drawer, .sheet, .nav, .toast, .input, button, .btn, .data-col, .gate-card,
+  .timeline li {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -526,5 +514,5 @@ img[src$="v-glass.svg"] { filter: sepia(0.55) hue-rotate(-28deg) saturate(0.8); 
 /* Reduced motion: disable spring squish and card tilt */
 @media (prefers-reduced-motion: reduce) {
   button, .btn, .glass { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
-  button:active, .btn:active, .vg-tilting { transform: none !important; }
+  button:active, .btn:active { transform: none !important; }
 }

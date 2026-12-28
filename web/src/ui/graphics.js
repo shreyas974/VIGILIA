@@ -41,6 +41,10 @@ function hasChip() {
 }
 
 let worn = false; // this device cannot keep up, see easeWhenSlow
+/** The style sheets stand still as well (motion.css). */
+const tellStyles = () => globalThis.document?.documentElement?.toggleAttribute?.("data-still", motionPaused() || worn);
+tellStyles();
+globalThis.addEventListener?.("vigilia:motion", tellStyles);
 
 /** Like matchMedia for "reduce motion", and true as well while the person has paused moving pictures. */
 export function stillness() {
@@ -64,7 +68,8 @@ export function stillness() {
  * Blurred glass over moving lights is too much for a small graphics chip, and a page that cannot keep up is slow
  * to answer a press on "I need help". Once a page has settled its frames are timed. When they are slow the glass
  * is no longer blurred ([data-effects="light"] in design.css); when that is not enough, nothing moves any more.
- * Both last for the visit.
+ * The first lasts for the visit; whether anything may move is measured again on each page, because one busy moment
+ * must not make every page after it stand still.
  */
 const SLOW_MS = 28, STUCK_MS = 90, SETTLE_MS = 1200, FRAMES = 30, SAMPLE_MS = 2000;
 
@@ -102,7 +107,18 @@ async function measure() {
     // as above
   }
   if (known) ease(known);
-  if (known === "still") return;
+  if (known === "still") {
+    await wait(SETTLE_MS * 2);
+    if ((await frameTime()) >= STUCK_MS) return;
+    worn = false;
+    try {
+      sessionStorage.setItem("vigiliaEffects", "light");
+    } catch {
+      // as above
+    }
+    dispatchEvent(new CustomEvent("vigilia:motion"));
+    return;
+  }
   await wait(SETTLE_MS);
   if (!known) {
     if (!((await frameTime()) >= SLOW_MS)) return;

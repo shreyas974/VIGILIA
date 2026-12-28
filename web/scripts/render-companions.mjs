@@ -23,7 +23,7 @@ const SETS = [
   { name: (pet) => `${pet}-hero-dark`, view: "hero", width: 1320, height: 880, quality: 0.84, poses: ["idle"], dark: true, pets: ["dog"] },
 ];
 
-mkdirSync(out, { recursive: true });
+mkdirSync(join(out, "books"), { recursive: true });
 const browser = await chromium.launch({ executablePath: defaultChrome(), headless: true, args: ["--use-angle=default", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage();
 page.on("pageerror", (error) => console.error(error.message));
@@ -60,11 +60,53 @@ for (const pet of pets.filter((name) => !only || only.includes(name))) {
     });
   }
   keep(`${pet}-collars`, await collars(pet, poses));
+  for (const name of await page.evaluate(async () => Object.keys((await import("/src/ui/flipbook.js")).BOOKS))) {
+    const { figure, collars } = await book(pet, name);
+    keep(`books/${pet}-${name}`, figure);
+    keep(`books/${pet}-${name}-collars`, collars);
+  }
 }
 function keep(name, data) {
   const bytes = Buffer.from(data.split(",")[1], "base64");
   total += bytes.length;
   writeFileSync(join(out, `${name}.webp`), bytes);
+}
+/** One scene as a sheet of small pictures, and the three other collar colours on a second one (src/ui/flipbook.js plays them). */
+function book(pet, name) {
+  return page.evaluate(async ({ pet, name }) => {
+    const { createStudio } = await import("/src/three/companion.js"), { ACTS } = await import("/src/three/acts.js");
+    const { BOOKS, CELL, COLUMNS, ROOM, framesOf } = await import("/src/ui/flipbook.js"), many = framesOf(name), lines = Math.ceil(many / COLUMNS), dt = 1 / BOOKS[name].fps;
+    if (Math.abs(ACTS[name][0] - BOOKS[name].seconds) > 0.01) throw new Error(`${name} has another length in flipbook.js`);
+    const sheet = (times) => Object.assign(document.createElement("canvas"), { width: CELL * COLUMNS, height: CELL * lines * times }).getContext("2d");
+    const figure = sheet(1), collars = sheet(3), small = Object.assign(document.createElement("canvas"), { width: CELL, height: CELL }), pen = small.getContext("2d", { willReadFrequently: true });
+    pen.imageSmoothingQuality = "high";
+    const canvas = document.createElement("canvas"), studio = await createStudio(canvas, { pet, view: "portrait", shadow: false, ratio: 2, room: ROOM });
+    studio.size(CELL, CELL);
+    const film = () => {
+      const list = [];
+      for (let i = -4; i < many; i++) { // a few steps before, so that the ears hang still
+        for (let j = 0; j < 4; j++) studio.draw({ t: 1 + (i + j / 4) * dt * 0.2, dt: dt / 4, act: i < 0 ? null : { name, k: Math.min(0.999, (i + j / 4) / many) } });
+        if (i < 0) continue;
+        pen.clearRect(0, 0, CELL, CELL);
+        pen.drawImage(canvas, 0, 0, CELL, CELL);
+        list.push(pen.getImageData(0, 0, CELL, CELL));
+      }
+      return list;
+    };
+    const green = film();
+    green.forEach((picture, i) => figure.putImageData(picture, (i % COLUMNS) * CELL, Math.floor(i / COLUMNS) * CELL));
+    for (const [row, collar] of ["blue", "red", "gold"].entries()) {
+      await studio.setPet(pet, collar);
+      film().forEach((now, i) => {
+        const a = green[i].data, b = now.data;
+        for (let p = 0; p < b.length; p += 4) b[p + 3] *= Math.max(0, Math.min(1, (Math.max(Math.abs(a[p] - b[p]), Math.abs(a[p + 1] - b[p + 1]), Math.abs(a[p + 2] - b[p + 2])) - 5) / 14));
+        collars.putImageData(now, (i % COLUMNS) * CELL, (row * lines + Math.floor(i / COLUMNS)) * CELL);
+      });
+    }
+    studio.destroy();
+    studio.renderer.forceContextLoss();
+    return { figure: figure.canvas.toDataURL("image/webp", 0.74), collars: collars.canvas.toDataURL("image/webp", 0.7) };
+  }, { pet, name });
 }
 /**
  * The pictures have the green collar. One sheet per pet holds the other colours alone, to lie over them: a column for

@@ -1,13 +1,12 @@
 // Page-to-page transitions (styled in motion.css). Redirects skip the transition, and an aborted
 // transition (a page that sends you on before it is shown) ends quietly instead of as an error.
 // A classic script in <head>, so it is listening before the page is first shown.
-// It also adds `motion-ok` to <html> on the first animation frame (see motion.css), and is the
-// page's error boundary: anything that fails without its own handling shows a short, actionable
+// It is also the page's error boundary: anything that fails without its own handling shows a short, actionable
 // message with Reload, instead of leaving a half-drawn page.
 (() => {
   const reducedMotion = () => {
     try {
-      return matchMedia("(prefers-reduced-motion: reduce)").matches;
+      return matchMedia("(prefers-reduced-motion: reduce)").matches || localStorage.getItem("vigiliaMotion") === "paused";
     } catch {
       return false;
     }
@@ -69,9 +68,7 @@
       return transition;
     };
   }
-  // Entrance motion hides content only once the browser is actually drawing frames, so a paused
-  // or throttled page (background tab, power saving) shows everything instead of nothing.
-  requestAnimationFrame(() => document.documentElement.classList.add("motion-ok"));
+  if (reducedMotion()) document.documentElement.dataset.still = ""; // before the first paint (motion.css)
 
   // The look chosen earlier (theme.js), or the system's: before the first paint, so nothing flashes.
   const root = document.documentElement;

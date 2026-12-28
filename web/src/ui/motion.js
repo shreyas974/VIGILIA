@@ -3,41 +3,29 @@
  * motion.css). Everything respects prefers-reduced-motion through the CSS.
  */
 
-/** Split a heading's words into spans that rise in sequence; screen readers still read the text. */
-export function splitWords(element) {
-  const text = element.textContent.trim();
-  element.setAttribute("aria-label", text);
-  element.innerHTML = text
-    .split(/\s+/)
-    .map((word, i) => `<span class="word" aria-hidden="true" data-i="${i}">${word.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</span>`)
-    .join(" ");
-  stagger(element.querySelectorAll(".word"));
-}
+import { stillness } from "./graphics.js";
 
-/** Give elements an index for CSS stagger delays (`--i`). */
-export function stagger(elements, start = 0) {
-  [...elements].forEach((el, i) => el.style.setProperty("--i", String(start + i)));
-}
-
-/** Reveal `.reveal` elements once, as they scroll into view. */
-export function revealOnScroll(root = document) {
-  const items = root.querySelectorAll(".reveal");
-  if (!("IntersectionObserver" in globalThis)) {
-    items.forEach((el) => el.classList.add("in"));
-    return;
+/**
+ * Parts below the first screen rise once they are reached. Only what cannot be seen yet is touched, so nothing on the
+ * screen blinks or moves, and nothing with a way to get help in it is ever hidden.
+ */
+export function riseOnScroll(selector, root = document) {
+  if (!("IntersectionObserver" in globalThis) || stillness().matches) return;
+  const watch = new IntersectionObserver((entries) => {
+    let i = 0;
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      watch.unobserve(target);
+      target.style.setProperty("--i", String(i++));
+      target.classList.add("came");
+      target.classList.remove("to-come");
+    }
+  }, { rootMargin: "0px 0px -6% 0px" });
+  for (const part of root.querySelectorAll(selector)) {
+    if (part.getBoundingClientRect().top < innerHeight || part.querySelector('.danger, a[href^="tel:"]')) continue;
+    part.classList.add("to-come");
+    watch.observe(part);
   }
-  const seen = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          seen.unobserve(entry.target);
-        }
-      }
-    },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
-  );
-  items.forEach((el) => seen.observe(el));
 }
 
 /** Replay a one-shot CSS animation class on an element (restarts it if already running). */

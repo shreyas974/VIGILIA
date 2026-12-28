@@ -4,9 +4,9 @@
  * shade and light are worked out by this file.
  *
  *   buildCompanion("dog", { collar }) -> { root, rig, ... }   the figure alone
- *   mountCompanion(host, { pet, collar }) -> { pose, level, look, destroy }   a live picture, or null without WebGL
+ *   mountCompanion(host, { pet, collar }) -> { pose, act, level, look, destroy }   a live picture, or null without WebGL
  *
- * A pose only shows what the assistant really does; the page says which one (see pages/*.js). It draws at most 30 times
+ * Acts (acts.js) are play: laughing, crying, a jump. A pose only shows what the assistant really does; the page says which one (see pages/*.js). It draws at most 30 times
  * a second, only on screen, and once only when movement is not wanted (ui/graphics.js).
  */
 
@@ -17,6 +17,7 @@ import {
   WebGLRenderer,
 } from "/vendor/three/three.js";
 import { blob, clayHeights, clayMaterial, duskSky, knead, nextSeed, noise, resetSeeds, roll, smooth, softNormals } from "./clay.js";
+import { ACTS, LOOPS, PARTS, flight } from "./acts.js";
 import { stillness } from "../ui/graphics.js";
 import { theme } from "../ui/theme.js";
 
@@ -127,7 +128,7 @@ function* contactShade(root, parts) {
       }
       const w = noise(p.x * 2.1 + seed, p.y * 2.1, p.z * 2.1) * 0.05 + noise(p.x * 6, p.y * 6 + seed, p.z * 6) * 0.025;
       tint.copy(base).multiplyScalar(1 + w);
-      const shade = (1 - Math.max(0.12, open)) * (bare ? 0.3 : 1);
+      const shade = (1 - Math.max(0.12, open)) * (bare === true ? 0.3 : bare || 1);
       tint.r *= 1 - shade * (1 - DEEP.r * 1.1);
       tint.g *= 1 - shade * (1 - DEEP.g * 0.9);
       tint.b *= 1 - shade * (1 - DEEP.b * 0.9);
@@ -154,7 +155,7 @@ export async function inSlices(steps, slice = 7) {
 }
 export function* buildCompanion(pet = "dog", { collar = "green", materials } = {}) {
   resetSeeds();
-  const kind = COATS[pet] ? pet : "dog", coat = COATS[kind], build = BUILD[kind], { root, trunk, head, group } = figure(build.head), parts = [], rig = { root, trunk, head, ears: [], lids: [], under: [], eyes: [], brows: [], wings: [], jaw: null, tail: null };
+  const kind = COATS[pet] ? pet : "dog", coat = COATS[kind], build = BUILD[kind], { root, trunk, head, group } = figure(build.head), parts = [], rig = { root, trunk, head, ears: [], lids: [], under: [], eyes: [], brows: [], wings: [], legs: [], feet: [], jaw: null, tail: null };
   const { clay, gloss, metal } = materials;
   const add = (parent, geometry, color, { at = [0, 0, 0], turn = [0, 0, 0], solid = true, thin = 0, bare = false, material = clay } = {}) => {
     const mesh = new Mesh(geometry, material);
@@ -181,10 +182,28 @@ export function* buildCompanion(pet = "dog", { collar = "green", materials } = {
 
   yield;
   yield* HEADS[kind](kit);
+  props(kit);
 
   yield* contactShade(root, parts);
   rig.rest = { ears: rig.ears.map((e) => e.rotation.clone()), wings: rig.wings.map((w) => w.rotation.clone()), brows: rig.brows.map((b) => b.position.y), head: head.position.clone() };
   return { root, rig, pet: kind, feet: build.feet };
+}
+
+/** What an act brings along: tears of blue clay, small stars for a dizzy head, and a butterfly. Hidden until then. */
+function props({ add, group, rig, gloss, face }) {
+  const drop = new SphereGeometry(0.05, 14, 10), { position } = drop.attributes;
+  for (let i = 0; i < position.count; i++) if (position.getY(i) > 0) position.setXYZ(i, position.getX(i) * (1 - position.getY(i) * 13), position.getY(i) * 1.9, position.getZ(i) * (1 - position.getY(i) * 13));
+  drop.computeVertexNormals();
+  rig.tears = Array.from({ length: 12 }, () => add(face, drop, "", { material: gloss.tear }));
+  rig.stars = Array.from({ length: 5 }, () => add(face, star(0.07), "", { material: gloss.star }));
+  rig.fly = group(face);
+  add(rig.fly, new SphereGeometry(0.03, 10, 8), "", { material: gloss.nose }).scale.set(0.7, 0.7, 2.2);
+  rig.flaps = [-1, 1].map((s) => {
+    const flap = group(rig.fly);
+    for (const [z, size] of [[0.045, 0.085], [-0.05, 0.06]]) add(flap, new SphereGeometry(size, 14, 10), "", { material: gloss.wing, at: [s * size * 1.05, 0, z] }).scale.y = 0.16;
+    return flap;
+  });
+  for (const thing of [...rig.tears, ...rig.stars, rig.fly]) thing.visible = false;
 }
 
 /** Sizes: where the head sits, the collar [height, radius], and where the feet touch the floor [x, z, width, depth]. */
@@ -216,10 +235,13 @@ function* seated({ add, group, rig, coat, root, trunk }, { scale, long = 1 }) {
     yield;
     // Haunch and hind foot
     add(sits, blob(0.29, 0.4, 0.44, { dent: 0.018, shape(p) { p.x *= 1 - 0.2 * smooth(0, 0.4, p.y); p.z += p.y * 0.12; } }), coat.coat, { at: [s * 0.47, 0.4, -0.03], turn: [0.1, s * 0.25, s * -0.12] });
-    add(stands, blob(0.185, 0.145, 0.3 * long, { shape: toes(0.062) }), coat.light, { at: [s * 0.6, 0.1, 0.36 + (long - 1) * 0.2], turn: [0, s * 0.42, 0] });
-    // Front leg and paw
-    add(stands, roll([[s * 0.23, 0.95, 0.26], [s * 0.245, 0.6, 0.42], [s * 0.235, 0.16, 0.5]], (t) => 0.15 - 0.012 * t + 0.02 * smooth(0.75, 1, t), { dent: 0.01, around: 28 }), coat.coat);
-    add(stands, blob(0.182, 0.15, 0.235, { shape: toes(0.06) }), coat.light, { at: [s * 0.235, 0.105, 0.58], turn: [0, s * 0.1, 0] });
+    const foot = group(stands, s * 0.52, 0.05, 0.12), leg = group(stands, s * 0.23, 0.95, 0.26);
+    rig.feet.push(foot);
+    rig.legs.push(leg);
+    add(foot, blob(0.185, 0.145, 0.3 * long, { shape: toes(0.062) }), coat.light, { at: [s * 0.08, 0.05, 0.24 + (long - 1) * 0.2], turn: [0, s * 0.42, 0] });
+    // Front leg and paw, lifted from the shoulder
+    add(leg, roll([[0, 0, 0], [s * 0.015, -0.35, 0.16], [s * 0.005, -0.79, 0.24]], (t) => 0.15 - 0.012 * t + 0.02 * smooth(0.75, 1, t), { dent: 0.01, around: 28 }), coat.coat, { bare: 0.45 });
+    add(leg, blob(0.182, 0.15, 0.235, { shape: toes(0.06) }), coat.light, { at: [s * 0.005, -0.845, 0.32], turn: [0, s * 0.1, 0] });
   }
 
   yield;
@@ -336,7 +358,7 @@ function eye({ add, group, rig, gloss, face }, { s, at, turn, size = 1, lid: col
   const lash = [-1.25, -0.8, -0.4, 0, 0.4, 0.8, 1.25].map((a) => [Math.sin(a) * 0.113, -0.011, Math.cos(a) * 0.113]);
   add(lid, roll(lash, () => 0.0115, { dent: 0, steps: 24, around: 8 }), dark, { solid: false });
   const lower = group(socket);
-  add(lower, knead(new SphereGeometry(0.109, 32, 10, 0, Math.PI * 2, Math.PI * 0.79, Math.PI * 0.21), { dent: 0.002 }), color, { solid: false, bare: true });
+  add(lower, knead(new SphereGeometry(0.109, 32, 10, 0, Math.PI * 2, Math.PI * 0.6, Math.PI * 0.4), { dent: 0.002 }), color, { solid: false, bare: true });
   rig.under.push(lower);
   rig.eyes.push(ball);
   rig.lids.push(lid);
@@ -498,48 +520,119 @@ const POSE = Object.freeze({
   resting: { lid: 0.88, ear: -0.3, pitch: 0.2, roll: 0.09, jaw: 0, wag: 0, lift: -0.07, up: 0, brow: -0.008, cheek: 0 },
 });
 
-/** Moves a figure toward its pose. `state` keeps the values between calls. */
-function animate({ rig }, state, { pose, t, dt, look, level, still }) {
-  const want = POSE[pose] ?? POSE.idle, ease = still ? 1 : 1 - Math.exp(-dt * 7);
+/** What an act adds at this moment: all parts, most of them 0. */
+const calm = Object.fromEntries(PARTS.map((part) => [part, 0]));
+/** A part that swings after a movement and comes to rest, like an ear. */
+function swing(state, name, push, dt) {
+  const at = state[name] ?? 0, speed = (state[`${name}V`] ?? 0) + (push - at * 190 - (state[`${name}V`] ?? 0) * 11) * dt;
+  state[`${name}V`] = speed;
+  return (state[name] = Math.max(-0.7, Math.min(0.7, at + speed * dt)));
+}
+
+/** Moves a figure toward its pose, with what it acts on top. `state` keeps the values between calls. */
+function animate({ root, rig, pet }, state, { pose, t, dt, look, level, still, act }) {
+  const want = POSE[pose] ?? POSE.idle, ease = still ? 1 : 1 - Math.exp(-dt * 7), a = { ...calm };
+  if (act) ACTS[act.name][1](a, act.k, act.k * ACTS[act.name][0], pet);
   for (const key of Object.keys(want)) state[key] = (state[key] ?? want[key]) + (want[key] - (state[key] ?? want[key])) * ease;
-  const slow = still ? 1 : 1 - Math.exp(-dt * 4.2), quick = still ? 1 : 1 - Math.exp(-dt * 10);
+  const slow = still ? 1 : 1 - Math.exp(-dt * 5), quick = still ? 1 : 1 - Math.exp(-dt * 13);
   state.x = (state.x ?? 0) + (look.x - (state.x ?? 0)) * slow;
   state.y = (state.y ?? 0) + (look.y - (state.y ?? 0)) * slow;
   state.ex = (state.ex ?? 0) + (look.x - (state.ex ?? 0)) * quick;
   state.ey = (state.ey ?? 0) + (look.y - (state.ey ?? 0)) * quick;
   state.level = (state.level ?? 0) + ((pose === "speaking" ? level : 0) - (state.level ?? 0)) * (still ? 1 : 1 - Math.exp(-dt * 18));
-  state.wave = (state.wave ?? 0) + dt * (still ? 0 : state.wag * 5);
+  const wag = Math.max(0, state.wag + a.wag), go = still ? 0 : 1;
+  state.wave = (state.wave ?? 0) + dt * go * wag * 5;
 
-  const asleep = pose === "resting" ? 1 : 0, breath = still ? 0 : Math.sin(t * (asleep ? 1.15 : 1.75)), hop = pose === "happy" && !still ? Math.abs(Math.sin(t * 5.2)) : 0;
-  // Breathing, and a slight stretch and settle when it is glad
-  rig.trunk.scale.set(1 + breath * 0.006 - hop * 0.008, 1 + breath * 0.01 + hop * 0.018, 1 + breath * 0.012);
-  rig.head.position.set(rig.rest.head.x, rig.rest.head.y + state.lift + breath * 0.012 + hop * 0.03, rig.rest.head.z + (asleep ? 0.05 : 0));
-  rig.head.rotation.set(state.pitch - state.y * 0.16 + breath * 0.006, state.x * 0.42 * (1 - asleep), state.roll + (still ? 0 : Math.sin(t * 0.6) * 0.012));
+  const asleep = pose === "resting" ? 1 : 0, awake = 1 - asleep, breath = go * Math.sin(t * (asleep ? 1.15 : 1.9)), hop = pose === "happy" && !still ? Math.abs(Math.sin(t * 5.2)) : 0;
+  // The whole figure: it shifts its weight, turns a little to where it looks, and an act throws it about
+  const lean = go * awake * Math.sin(t * 0.55) * 0.014, down = 1 - a.squash - hop * -0.03, wide = 1 + a.squash * 0.55 - hop * 0.012;
+  root.position.set(a.x, a.y + hop * 0.05, a.z);
+  root.rotation.set(a.lean, state.x * 0.16 * awake + a.turn, a.tilt + lean);
+  root.scale.set(wide, down, wide);
+  rig.trunk.scale.set(1 + breath * 0.012, 1 + breath * 0.016, 1 + breath * 0.024);
+  rig.head.position.set(rig.rest.head.x, rig.rest.head.y + state.lift + breath * 0.02 + hop * 0.03 + a.dip, rig.rest.head.z + asleep * 0.05 + a.neck);
+  const yaw = state.x * 0.5 * awake + a.yaw, pitch = state.pitch - state.y * 0.22 + breath * 0.012 + a.pitch, tip = state.roll + go * Math.sin(t * 0.6) * 0.03 + a.roll;
+  rig.head.rotation.set(pitch, yaw, tip);
+
+  // Ears and tail swing after what the head and the body do
+  let flopZ = 0, flopX = 0, sway = 0;
+  if (go) {
+    const v = (name, now) => {
+      const speed = (now - (state[`${name}0`] ?? now)) / Math.max(dt, 0.01);
+      state[`${name}0`] = now;
+      return Math.max(-9, Math.min(9, speed));
+    };
+    const spin = v("yaw", yaw), roll = v("tip", tip), up = v("up", root.position.y + rig.head.position.y * down), nod = v("nod", pitch), turn = v("turn", a.turn + a.tilt);
+    flopZ = swing(state, "flopZ", (spin + roll) * -9, dt);
+    flopX = swing(state, "flopX", up * -26 - nod * 9 + (state.gust ?? 0) * 60, dt);
+    sway = swing(state, "sway", turn * -8, dt);
+    state.gust = (state.gust ?? 0) * Math.exp(-dt * 6);
+  }
 
   // A blink now and then, sometimes two
-  let shut = state.lid;
+  let shut = state.lid + a.lid;
   if (!still && !asleep) {
-    const beat = t % 4.6, blink = Math.max(1 - Math.abs(beat - 0.11) / 0.1, t % 9.2 > 4.6 ? 1 - Math.abs(beat - 0.36) / 0.1 : 0, 0);
+    const beat = t % 4.1, blink = Math.max(1 - Math.abs(beat - 0.11) / 0.1, t % 8.2 > 4.1 ? 1 - Math.abs(beat - 0.36) / 0.1 : 0, 0);
     shut = Math.max(shut, blink);
   }
-  for (const lid of rig.lids) lid.rotation.x = -1.05 + shut * 2.05;
-  for (const lower of rig.under) lower.rotation.x = -state.cheek * 0.62;
-  for (const eye of rig.eyes) eye.rotation.set(-state.ey * 0.35 - state.up * 0.7, state.ex * 0.5, 0), eye.position.set(state.ex * 0.012, state.ey * 0.01 + state.up * 0.016, 0);
-  rig.brows.forEach((brow, i) => (brow.position.y = rig.rest.brows[i] + state.brow + (pose === "thinking" && i ? 0.02 : 0)));
-  const open = state.jaw * (pose === "speaking" ? 0.3 : 1) + state.level * 0.4;
+  rig.lids.forEach((lid, i) => (lid.rotation.x = -1.05 - a.wide * 0.6 + Math.max(0, Math.min(1, shut * (i ? 1 : 1 - a.wink))) * 2.05));
+  for (const lower of rig.under) lower.rotation.x = 0.6 - Math.min(2.5, state.cheek + a.cheek) * 0.62; // from below: eyes that laugh
+  const ex = Math.max(-1, Math.min(1, state.ex + a.eyeX)), ey = Math.max(-1, Math.min(1, state.ey + a.eyeY));
+  rig.eyes.forEach((eye, i) => {
+    const inward = (i ? -1 : 1) * a.cross;
+    eye.rotation.set(-ey * 0.35 - state.up * 0.7 + a.cross * 0.25, ex * 0.5 + inward * 0.55, 0);
+    eye.position.set(ex * 0.014 + inward * 0.014, ey * 0.012 + state.up * 0.016, 0);
+    eye.scale.setScalar(1 + a.wide * 0.6);
+  });
+  rig.brows.forEach((brow, i) => (brow.position.y = rig.rest.brows[i] + state.brow + a.brow + a.wide * 0.05 + (pose === "thinking" && i ? 0.02 : 0)));
+  const open = Math.max(0, state.jaw * (pose === "speaking" ? 0.3 : 1) + state.level * 0.4 + a.jaw);
   rig.jaw.rotation.x = open * 0.9;
   rig.jaw.position.y = -0.235 - open * 0.17;
+  const flick = go * awake * Math.max(0, 1 - Math.abs((t % 7.3) - 3) / 0.14); // one ear twitches
   rig.ears.forEach((ear, i) => {
-    const s = i ? 1 : -1, rest = rig.rest.ears[i];
-    ear.rotation.z = rest.z + s * state.ear * 0.75 - state.x * 0.07 + (still ? 0 : Math.sin(t * 1.3 + i) * 0.015);
-    ear.rotation.x = rest.x - state.ear * 0.3 + hop * 0.12;
+    const s = i ? 1 : -1, rest = rig.rest.ears[i], raise = state.ear + a.ear + (i ? flick * 0.3 : 0), up = pet === "rabbit" ? raise * (raise > 0 ? 0.3 : 1.9) : raise; // long ears never cross
+    ear.rotation.z = rest.z + s * up * 0.75 - state.x * 0.07 + flopZ + go * Math.sin(t * 1.3 + i) * 0.02 - s * Math.abs(flopX) * 0.25;
+    ear.rotation.x = rest.x - up * 0.3 + flopX;
   });
-  rig.tail.rotation.set(0, Math.sin(state.wave * 2) * 0.12 * Math.min(1.6, state.wag), Math.sin(state.wave * 2) * 0.1 * Math.min(1.6, state.wag) - asleep * 0.35);
+  rig.tail.rotation.set(0, Math.sin(state.wave * 2) * 0.24 * Math.min(1.7, wag) + sway, Math.sin(state.wave * 2) * 0.16 * Math.min(1.7, wag) - asleep * 0.35 - (wag < 0.1 ? 0.12 : 0));
   rig.wings.forEach((wing, i) => {
-    const s = i ? 1 : -1, rest = rig.rest.wings[i];
-    wing.rotation.z = rest.z + s * (hop * 0.5 + state.cheek * 0.1 + breath * 0.008);
+    const s = i ? 1 : -1, rest = rig.rest.wings[i], lift = i ? a.wingR : a.wingL;
+    wing.rotation.z = rest.z + s * (hop * 0.5 + state.cheek * 0.1 + breath * 0.02 + lift);
+    wing.rotation.x = rest.x - lift * 0.18;
   });
-  rig.star.rotation.z = -state.x * 0.1 + (still ? 0 : Math.sin(t * 1.9) * 0.02);
+  rig.legs.forEach((leg, i) => {
+    const s = i ? 1 : -1, up = i ? a.pawR : a.pawL;
+    leg.rotation.set(-up * 2.05, 0, s * (up * 0.22) + (i ? a.wave * up : 0));
+  });
+  rig.feet.forEach((foot, i) => (foot.rotation.x = -(i ? a.thump : a.thump * 0.25) * 0.5));
+  rig.star.rotation.z = -state.x * 0.1 - flopZ * 0.6 + go * Math.sin(t * 1.9) * 0.03;
+  rig.star.rotation.x = Math.max(-0.05, flopX * -0.4);
+
+  // Tears leap from both eyes, stars go round, a butterfly comes by
+  const s0 = act ? act.k * ACTS[act.name][0] : 0;
+  rig.tears.forEach((tear, i) => {
+    const s = i % 2 ? 1 : -1, u = (s0 * 1.15 + (i >> 1) / 6) % 1, size = Math.min(1, a.tears) * Math.min(1, u * 5) * (1 - u ** 5);
+    tear.visible = size > 0.03;
+    if (!tear.visible) return;
+    tear.position.set(s * (0.3 + u * (0.5 + 0.12 * (i % 3))), 0.06 + u * 1.25 - u * u * 2.3, 0.6 + u * 0.3);
+    tear.rotation.z = s * -(0.5 + u * 2.2);
+    tear.scale.setScalar(size * (1.25 + 0.2 * (i % 3)));
+  });
+  rig.stars.forEach((one, i) => {
+    const w = s0 * 4.2 + (i * Math.PI * 2) / 5;
+    one.visible = a.stars > 0.02;
+    one.position.set(Math.cos(w) * 0.78, 0.8 + Math.sin(w * 2) * 0.05, Math.sin(w) * 0.6);
+    one.rotation.set(0, -w, s0 * 3);
+    one.scale.setScalar(Math.max(0.01, a.stars));
+  });
+  rig.fly.visible = a.fly > 0;
+  if (rig.fly.visible) {
+    const [x, y, z] = flight(a.fly, s0), [nx, , nz] = flight(Math.min(1, a.fly + 0.01), s0), rests = a.cross > 0.6;
+    rig.fly.position.set(x, y, z);
+    rig.fly.rotation.set(rests ? -0.5 : 0.25, rests ? 0 : Math.atan2(nx - x, nz - z), 0);
+    rig.flaps.forEach((flap, i) => (flap.rotation.z = (i ? 1 : -1) * (rests ? 0.75 + Math.sin(s0 * 5) * 0.35 : 0.3 + Math.sin(s0 * 34) * 0.85)));
+  }
+  return Math.max(0, root.position.y);
 }
 
 /* ---------- The picture ---------- */
@@ -567,9 +660,9 @@ void main() {
   });
   const look = new ShaderMaterial({
     transparent: true, depthWrite: false, toneMapped: false,
-    uniforms: { map: { value: target.texture }, taps: { value: taps }, tint: { value: new Color(tint) }, size: { value: new Vector2(FLOOR.w, FLOOR.d) }, area: { value: new Vector2(FLOOR.x, FLOOR.z) }, feet: { value: [new Vector4(), new Vector4()] }, power: { value: 0.5 } },
+    uniforms: { map: { value: target.texture }, taps: { value: taps }, tint: { value: new Color(tint) }, size: { value: new Vector2(FLOOR.w, FLOOR.d) }, area: { value: new Vector2(FLOOR.x, FLOOR.z) }, feet: { value: [new Vector4(), new Vector4()] }, power: { value: 0.5 }, lift: { value: 0 } },
     vertexShader: "varying vec2 at; void main() { vec4 p = modelMatrix * vec4(position, 1.0); at = p.xz; gl_Position = projectionMatrix * viewMatrix * p; }",
-    fragmentShader: `uniform sampler2D map; uniform vec2 taps[28]; uniform vec3 tint; uniform vec2 size; uniform vec2 area; uniform vec4 feet[2]; uniform float power; varying vec2 at;
+    fragmentShader: `uniform sampler2D map; uniform vec2 taps[28]; uniform vec3 tint; uniform vec2 size; uniform vec2 area; uniform vec4 feet[2]; uniform float power; uniform float lift; varying vec2 at;
 float spot(vec2 c, vec2 r) { return exp(-dot((at - c) / r, (at - c) / r)); }
 float foot(vec4 f) { return spot(f.xy, f.zw) + spot(f.xy * vec2(-1.0, 1.0), f.zw); }
 void main() {
@@ -580,6 +673,7 @@ void main() {
   for (int i = 0; i < 28; i++) sum += texture2D(map, (at + spin * taps[i] * soft * vec2(1.0, 1.25) - area) / size).r;
   float fall = sum / 28.0 * mix(0.9, 0.0, smoothstep(0.1, 2.5, away));
   float touch = 0.55 * spot(vec2(0.0, 0.1), vec2(0.72, 0.5)) + 0.5 * (foot(feet[0]) + foot(feet[1]));
+  touch *= 1.0 - min(0.8, lift * 2.4);
   float a = 1.0 - (1.0 - fall * power) * (1.0 - min(1.0, touch) * power * 0.9);
   gl_FragColor = vec4(tint, a);
   #include <colorspace_fragment>
@@ -626,7 +720,7 @@ export const VIEWS = Object.freeze({
  * Everything around the figure: camera, sky, sun and shadows. `draw(options)` draws one picture. Also used by
  * scripts/render-companions.mjs for the still pictures.
  */
-export async function createStudio(canvas, { pet = "dog", collar = "green", view = "portrait", dark = false, shadow = true, ratio = 1 } = {}) {
+export async function createStudio(canvas, { pet = "dog", collar = "green", view = "portrait", dark = false, shadow = true, ratio = 1, room = 1 } = {}) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.debug.checkShaderErrors = false; // asking for them stops the page until the chip answers
   renderer.setPixelRatio(ratio);
@@ -658,6 +752,9 @@ export async function createStudio(canvas, { pet = "dog", collar = "green", view
       eye: new MeshStandardMaterial({ color: "#1a120e", roughness: 0.12, envMapIntensity: 0.9 }),
       nose: new MeshStandardMaterial({ color: "#38221a", roughness: 0.42 }),
       glint: new MeshStandardMaterial({ color: "#ffffff", emissive: "#fff6e4", emissiveIntensity: 1 }),
+      tear: new MeshStandardMaterial({ color: "#7cc3dc", roughness: 0.16 }),
+      star: new MeshStandardMaterial({ color: "#efb443", roughness: 0.4, emissive: "#7a4d0c", emissiveIntensity: 0.5 }),
+      wing: new MeshStandardMaterial({ color: "#d9703f", roughness: 0.7 }),
     },
   };
   let floor = shadow ? floorShadow("#4a3426") : null;
@@ -705,20 +802,23 @@ export async function createStudio(canvas, { pet = "dog", collar = "green", view
   return {
     renderer, scene, camera, setPet, setLight,
     size(width, height) {
-      const aspect = width / height, tall = frame.height, distance = camera.position.z;
+      const aspect = width / height, tall = frame.height * room, distance = camera.position.z;
       camera.aspect = aspect;
       // The whole height always fits; a narrow picture steps back until the figure's width fits as well.
-      const need = Math.max(tall, (view === "bust" ? 1.9 : 2.35) / aspect);
+      const need = Math.max(tall, ((view === "bust" ? 1.9 : 2.35) * room) / aspect);
       camera.fov = (Math.atan(need / 2 / distance) * 360) / Math.PI;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     },
-    draw({ pose = "idle", t = 0, dt = 0.033, look = { x: 0, y: 0 }, level = 0, still = false } = {}) {
-      animate(figureNow, state, { pose, t, dt, look, level, still });
+    draw({ pose = "idle", t = 0, dt = 0.033, look = { x: 0, y: 0 }, level = 0, still = false, act = null } = {}) {
+      const lift = animate(figureNow, state, { pose, t, dt, look, level, still, act });
+      if (floor) floor.look.uniforms.lift.value = lift;
       scene.updateMatrixWorld();
       floor?.update(renderer, scene, camera);
       renderer.render(scene, camera);
     },
+    /** Something rushes past: the ears fly up. */
+    gust: (much) => (state.gust = Math.max(-1, Math.min(1, much))),
     destroy() {
       floor?.dispose();
       figureNow?.root.traverse((o) => o.geometry?.dispose());
@@ -731,20 +831,33 @@ export async function createStudio(canvas, { pet = "dog", collar = "green", view
 
 /**
  * The live companion in `host`, over the still picture that is already there: resolves with null when it cannot be
- * drawn (the picture then stays), or { pose(name), level(0..1), greet(), pet(kind, collar), destroy() }.
+ * drawn (the picture then stays), or { pose(name), act(name), level(0..1), pet(kind, collar), destroy() }.
+ * The canvas is larger than `host` on every side (ROOM), so that a jump is not cut off.
  */
+const ROOM = 1.24;
 export async function mountCompanion(host, { pet = "dog", collar = "green", view = "portrait" } = {}) {
   if (!host) return null;
   const canvas = document.createElement("canvas"), still = stillness();
   canvas.setAttribute("aria-hidden", "true");
   let studio;
   try {
-    studio = await createStudio(canvas, { pet, collar, view, dark: theme() === "dark", ratio: Math.min(devicePixelRatio || 1, 1.5) });
+    studio = await createStudio(canvas, { pet, collar, view, room: ROOM, dark: theme() === "dark", ratio: Math.min(devicePixelRatio || 1, 1.5) });
   } catch {
     return null;
   }
-  let raf = 0, last = 0, shown = true, held = false, ready = false, over = false, sized = false, pose = "idle", loud = 0, glad = 0;
+  let raf = 0, last = 0, shown = true, held = false, ready = false, over = false, sized = false, pose = "idle", loud = 0, playing = null, seen = 0, glance = 0;
   const look = { x: 0, y: 0 };
+  /** Nobody moves the pointer: it looks about by itself, as animals do. */
+  function wander(now) {
+    if (now - seen < 2600 || now < glance) return;
+    glance = now + 700 + Math.random() * 2600;
+    Object.assign(look, Math.random() < 0.4 ? { x: 0, y: 0 } : { x: Math.random() * 1.5 - 0.75, y: Math.random() * 0.8 - 0.35 });
+  }
+  function end(finished) {
+    const { done } = playing;
+    playing = null;
+    done(finished);
+  }
 
   function draw(now) {
     raf = 0;
@@ -752,7 +865,15 @@ export async function mountCompanion(host, { pet = "dog", collar = "green", view
     if (last && now - last < FRAME_MS - 4 && !still.matches) return wake();
     const dt = last ? Math.min(0.06, (now - last) / 1000) : 0.033;
     last = now;
-    studio.draw({ pose: glad > now ? "happy" : pose, t: now / 1000, dt, look: still.matches ? { x: 0, y: 0 } : look, level: loud, still: still.matches });
+    wander(now);
+    let act = null;
+    if (playing) {
+      playing.from ??= now;
+      const long = ACTS[playing.name][0] * 1000, k = (now - playing.from) / long;
+      if (still.matches || (k >= 1 && !(playing.round && LOOPS.includes(playing.name)))) end(!still.matches);
+      else act = { name: playing.name, k: k % 1 };
+    }
+    studio.draw({ pose, act, t: now / 1000, dt, look: still.matches ? { x: 0, y: 0 } : look, level: loud, still: still.matches });
     host.dataset.rendered = "true";
     if (!still.matches) wake();
   }
@@ -763,7 +884,7 @@ export async function mountCompanion(host, { pet = "dog", collar = "green", view
     const { clientWidth: w, clientHeight: h } = host;
     sized = w > 0 && h > 0;
     if (!sized) return;
-    studio.size(w, h);
+    studio.size(w * ROOM, h * ROOM);
     last = 0;
     if (ready && !document.hidden) draw(performance.now()); // at once: a new size clears the picture
   };
@@ -773,8 +894,9 @@ export async function mountCompanion(host, { pet = "dog", collar = "green", view
     const box = host.getBoundingClientRect(), x = (event.clientX - box.left - box.width / 2) / (innerWidth * 0.5), y = (box.top + box.height * 0.38 - event.clientY) / (innerHeight * 0.6);
     look.x = Math.max(-1, Math.min(1, x));
     look.y = Math.max(-1, Math.min(1, y));
+    seen = last;
   };
-  const ahead = () => Object.assign(look, { x: 0, y: 0 });
+  const ahead = () => (seen = 0);
   const back = () => {
     last = 0;
     wake();
@@ -782,6 +904,7 @@ export async function mountCompanion(host, { pet = "dog", collar = "green", view
   const gone = (event) => {
     event.preventDefault();
     over = true;
+    if (playing) end(false);
     delete host.dataset.rendered; // the picture comes back
   };
   host.append(canvas);
@@ -813,8 +936,25 @@ export async function mountCompanion(host, { pet = "dog", collar = "green", view
   return {
     pose(name) {
       pose = POSES.includes(name) ? name : "idle";
+      if (playing && !["idle", "happy"].includes(pose)) end(false); // what the assistant does comes first
       back();
     },
+    /** Plays a scene and tells afterwards whether it came to its end. A new one takes the place of the old. */
+    act(name, { round = false } = {}) {
+      if (!ACTS[name] || still.matches || !["idle", "happy"].includes(pose)) return Promise.resolve(false);
+      if (playing) end(false);
+      return new Promise((done) => {
+        playing = { name, round, done };
+        wake();
+      });
+    },
+    stop: () => playing && end(false),
+    /** Looks somewhere for a moment (-1 to 1 each way). */
+    glance(x, y, ms = 1200) {
+      Object.assign(look, { x, y });
+      [seen, glance] = [0, performance.now() + ms];
+    },
+    gust: (much) => studio.gust(much),
     level(value) {
       loud = Math.max(0, Math.min(1, value || 0));
     },
@@ -824,17 +964,13 @@ export async function mountCompanion(host, { pet = "dog", collar = "green", view
       held = yes;
       back();
     },
-    /** Glad for a moment, when somebody presses it. */
-    greet() {
-      if (still.matches || pose !== "idle") return;
-      glad = performance.now() + 1700;
-    },
     async pet(kind, color) {
       await studio.setPet(kind, color);
       back();
     },
     destroy() {
       over = true;
+      if (playing) end(false);
       cancelAnimationFrame(raf);
       sizes.disconnect();
       sight.disconnect();

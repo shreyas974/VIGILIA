@@ -17,6 +17,7 @@ import { mountQuickHelp } from "./quick-help.js";
 import { mountThemeSwitch } from "./theme.js";
 import { companion, petPicture } from "./pets.js";
 import { mountDock } from "./dock.js";
+import { riseOnScroll } from "./motion.js";
 
 export { LOGO, esc, icon, logoHtml } from "./icons.js";
 
@@ -191,7 +192,7 @@ function mountDrawer(page, start) {
   drawer.id = "assistant-drawer";
   drawer.hidden = true;
   drawer.setAttribute("aria-label", "Assistant");
-  drawer.innerHTML = `<header class="sheet-head"><h2>Assistant</h2><button type="button" class="icon-button ghost" aria-label="Close">${icon("x")}</button></header><div></div>`;
+  drawer.innerHTML = `<header class="sheet-head"><h2>Assistant</h2>${NO_PET.has(page) ? "" : '<button type="button" class="sm" data-pet-do="tour">Show me around</button>'}<button type="button" class="icon-button ghost" aria-label="Close">${icon("x")}</button></header><div></div>`;
   let panel = null, open = null;
   drawerOpen = () => !drawer.hidden;
   const show = async (on) => {
@@ -221,13 +222,14 @@ function mountDrawer(page, start) {
     open.innerHTML = `${icon("mic")}<span>Ask VIGILIA</span>`;
     open.onclick = ask;
     document.querySelector(".top-right").prepend(open);
-  } else if (!HAS_STAGE.has(page) && !HAS_PEEK.has(page)) open = mountDock({ onPress: ask });
+  } else if (!HAS_STAGE.has(page) && !HAS_PEEK.has(page)) open = mountDock({ onPress: ask, page });
   if (open) {
     open.setAttribute("aria-expanded", "false");
     open.setAttribute("aria-controls", drawer.id);
     document.body.append(drawer);
   }
-  drawer.querySelector("button").onclick = () => show(false);
+  drawer.querySelector(".icon-button").onclick = () => show(false);
+  drawer.querySelector("[data-pet-do]")?.addEventListener("click", () => show(false));
   drawer.addEventListener("keydown", ({ key }) => key === "Escape" && show(false));
 }
 
@@ -264,6 +266,7 @@ export async function appShell(page, { profile: needProfile = false } = {}) {
   let called = user.displayName || "";
   const start = () => startCompanion(page, user.uid, () => called);
   mountDrawer(page, start);
+  if (!NO_PET.has(page)) riseOnScroll(".panel, .page-head ~ .table-wrap");
 
   const avatar = (name) => {
     top.querySelector("#shell-avatar").textContent = initials(name);

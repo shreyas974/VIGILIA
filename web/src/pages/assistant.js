@@ -21,7 +21,7 @@ drawName();
 for (const change of ["vigilia:pet", "vigilia:language"]) addEventListener(change, drawName);
 addEventListener("storage", ({ key }) => key === "vigiliaCompanion" && drawName());
 mountPetTiles($("#pet-tiles"), { language });
-mountStage($("#pet"), { liveNode: $("#pet-live") });
+mountStage($("#pet"), { page: "assistant", liveNode: $("#pet-live") });
 const IDLE = new Set(["off", "ready"]);
 document.addEventListener("vigilia:assistant-state", ({ detail }) => {
   $("#stage").dataset.state = IDLE.has(detail.state) ? "idle" : detail.state;

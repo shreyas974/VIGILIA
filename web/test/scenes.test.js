@@ -1,4 +1,4 @@
-// The 3D pictures (the clay companion, the street, the lantern, the glass V): a drawn picture first, loaded late, never on the
+// The 3D pictures (the clay companion and the street): a drawn picture first, loaded late, never on the
 // pages of a journey, and nothing in the three.js bundle that is not used.
 
 import { test } from "node:test";
@@ -43,8 +43,9 @@ test("no page waits for three.js: it comes later, and only where a picture is", 
 });
 
 test("the pictures stand still when the system or the person asks for it", () => {
-  assert.doesNotMatch(read("src/three/clay.js"), /requestAnimationFrame|setInterval|performance\.now/, "only shapes and surfaces: nothing moves there");
-  for (const name of [...readdirSync(join(web, "src/three")).filter((file) => file !== "clay.js").map((file) => `src/three/${file}`), "src/ui/ambient.js", "src/ui/cursor.js", "src/ui/glass.js"]) {
+  const plain = ["clay.js", "acts.js"]; // shapes and surfaces, and where a part is at a moment: nothing moves by itself there
+  for (const name of plain) assert.doesNotMatch(read(`src/three/${name}`), /requestAnimationFrame|setInterval|setTimeout|performance\.now|Date\.now/, name);
+  for (const name of [...readdirSync(join(web, "src/three")).filter((file) => !plain.includes(file)).map((file) => `src/three/${file}`), "src/ui/flipbook.js", "src/ui/pet-life.js", "src/ui/guide.js", "src/ui/motion.js", "src/ui/stage.js"]) {
     assert.match(read(name), /stillness\(\)/, name);
     assert.doesNotMatch(read(name), /matchMedia\("\(prefers-reduced-motion/, `${name} would miss the choice in Settings`);
   }

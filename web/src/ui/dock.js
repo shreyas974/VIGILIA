@@ -6,6 +6,8 @@
 
 import { t } from "../i18n.js";
 import { companion, petPicture, showPose } from "./pets.js";
+import { mountFlipbook } from "./flipbook.js";
+import { enliven } from "./pet-life.js";
 import { followMoods, loadDockPrefs, saveDockPrefs, snapCorner } from "./pet-moods.js";
 
 const CHEVRON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>';
@@ -18,9 +20,9 @@ const store = () => {
   }
 };
 
-/** @param onPress the assistant's opener */
-export function mountDock({ onPress }) {
-  let prefs = loadDockPrefs(store()), drag = null, dragged = false, pose = "idle";
+/** @param onPress the assistant's opener · @param page the page's name for the tour */
+export function mountDock({ onPress, page }) {
+  let prefs = loadDockPrefs(store()), drag = null, dragged = false, pose = "idle", film = null;
   const dock = document.createElement("div");
   dock.className = "pet-dock";
   dock.innerHTML = `<span class="sr-only" aria-live="polite" data-dock-live></span>
@@ -44,6 +46,7 @@ export function mountDock({ onPress }) {
   function draw() {
     const { pet, name, collar } = companion();
     art.innerHTML = petPicture(pet, { pose, collar });
+    film?.refresh();
     button.setAttribute("aria-label", name ? `${name}: ${t("Open the assistant")}` : "Open the assistant");
     small.setAttribute("aria-label", "Make the companion smaller");
   }
@@ -82,10 +85,13 @@ export function mountDock({ onPress }) {
   draw();
   place();
   document.body.append(dock);
+  film = mountFlipbook(art);
   followMoods({ pet: art, liveNode: dock.querySelector("[data-dock-live]"), show(next) {
     dock.dataset.mood = pose = next;
     showPose(art, next);
+    film.pose(next);
   } });
+  enliven({ host: button, page, actor: () => film, pet: () => companion().pet, pressable: false });
   for (const change of ["vigilia:pet", "vigilia:language"]) addEventListener(change, draw);
   addEventListener("storage", ({ key }) => key === "vigiliaCompanion" && draw());
   return button;

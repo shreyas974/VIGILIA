@@ -66,7 +66,7 @@ readiness("motion", "walk", "Motion sensor", "DeviceMotionEvent" in globalThis
   ? navigator.maxTouchPoints > 0 ? ["neutral", "Checked when you start"] : ["neutral", "Usually missing on a computer"]
   : ["pending", "Sensor unavailable"]);
 // The companion, and the assistant in the page itself.
-mountStage($("#pet"));
+mountStage($("#pet"), { page: "home" });
 const ask = $("#assistant");
 ask.addEventListener("va-status", ({ detail: s }) => {
   $("#ask-voice").textContent = s.voice ? "Hold the button and speak, or type." : "Voice is not available here. It runs only on the project team's own computer. You can type.";

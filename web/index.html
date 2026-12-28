@@ -46,9 +46,13 @@
 <link rel="modulepreload" href="/src/route/planner.js">
 <link rel="modulepreload" href="/src/session/check-answers.js">
 <link rel="modulepreload" href="/src/session/route.js">
+<link rel="modulepreload" href="/src/ui/flipbook.js">
 <link rel="modulepreload" href="/src/ui/graphics.js">
 <link rel="modulepreload" href="/src/ui/icons.js">
 <link rel="modulepreload" href="/src/ui/journey.js">
+<link rel="modulepreload" href="/src/ui/motion.js">
+<link rel="modulepreload" href="/src/ui/pet-life.js">
+<link rel="modulepreload" href="/src/ui/pets.js">
 <link rel="modulepreload" href="/src/ui/theme.js">
 <link rel="modulepreload" href="/src/ui/toast.js">
 <link rel="modulepreload" href="/vendor/firebase/firebase-app.js">
@@ -75,7 +79,7 @@
    </div>
    <div class="hero-stage" aria-hidden="true">
     <div class="hero-dusk"></div>
-    <div class="hero-word" translate="no">VIGILIA</div>
+    <div class="hero-word" translate="no"><span>V</span><span>I</span><span>G</span><span>I</span><span>L</span><span>I</span><span>A</span></div>
     <div class="hero-pet" id="hero-pet"><div class="hero-still"></div></div>
    </div>
    <ul class="hero-facts">
@@ -89,6 +93,7 @@
    <div class="talk-words">
     <h2 id="ask-title">Talk to VIGILIA</h2>
     <p id="ask-voice">Checking whether voice is available</p>
+    <div class="pet-play"><button type="button" class="sm" data-pet-do="tour">Show me around</button><button type="button" class="sm" data-pet-do="joke">Tell me a joke</button><button type="button" class="sm" data-pet-do="trick">Do a trick</button></div>
    </div>
    <div id="assistant"></div>
   </section>
@@ -96,9 +101,9 @@
   <section class="notices" aria-labelledby="notices-title">
    <h2 id="notices-title">Three things it notices on your walk</h2>
    <div class="notice-cards">
-    <article class="notice"><img src="/img/companions/thing-sound.webp" alt="" width="360" height="360" loading="lazy"><h3>Sound</h3><p>It listens for sounds like a scream or breaking glass, and keeps none of them.</p></article>
-    <article class="notice"><img src="/img/companions/thing-movement.webp" alt="" width="360" height="360" loading="lazy"><h3>Movement</h3><p>It knows whether you stand, walk or run, and how long you have been standing still.</p></article>
-    <article class="notice"><img src="/img/companions/thing-route.webp" alt="" width="360" height="360" loading="lazy"><h3>Route</h3><p>It follows the way you planned on real Bengaluru paths, and sees when you leave it.</p></article>
+    <article class="notice"><span class="notice-art" data-art="sound"><img src="/img/companions/thing-sound.webp" alt="" width="360" height="360" loading="lazy"><i></i><i></i><i></i><i></i></span><h3>Sound</h3><p>It listens for sounds like a scream or breaking glass, and keeps none of them.</p></article>
+    <article class="notice"><span class="notice-art" data-art="movement"><img src="/img/companions/thing-movement.webp" alt="" width="360" height="360" loading="lazy"><i></i><i></i></span><h3>Movement</h3><p>It knows whether you stand, walk or run, and how long you have been standing still.</p></article>
+    <article class="notice"><span class="notice-art" data-art="route"><img src="/img/companions/thing-route.webp" alt="" width="360" height="360" loading="lazy"><svg viewBox="0 0 360 360" aria-hidden="true"><path d="M56 272C96 287 122 262 160 262S252 268 292 253"/></svg></span><h3>Route</h3><p>It follows the way you planned on real Bengaluru paths, and sees when you leave it.</p></article>
    </div>
   </section>
 
@@ -155,7 +160,7 @@
   </section>
 
   <section class="end" aria-labelledby="end-title">
-   <img src="/img/companions/dog-happy.webp" alt="" width="520" height="520" loading="lazy">
+   <span class="end-pet" aria-hidden="true"><span class="clay" data-pet="dog" data-pose="happy" data-collar="green"><img src="/img/companions/dog-happy.webp" alt="" width="520" height="520" loading="lazy"></span></span>
    <div class="end-card"><h2 id="end-title">Take it along on your next journey</h2><a class="btn lg" href="/signup" id="end-start">Create account</a></div>
   </section>
  </main>

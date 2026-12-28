@@ -46,6 +46,17 @@ export function toggleTheme() {
   setTheme(theme() === "dark" ? "light" : "dark");
 }
 
+/** The new look opens as a circle from the switch, where the browser can do that and motion is wanted. */
+function turnWith(button) {
+  const root = document.documentElement;
+  if (!document.startViewTransition || root.hasAttribute("data-still") || matchMedia("(prefers-reduced-motion: reduce)").matches) return toggleTheme();
+  const box = button.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.dataset.turning = "";
+  const turn = document.startViewTransition(toggleTheme);
+  turn.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }), () => {});
+  turn.finished.finally(() => delete root.dataset.turning).catch(() => {});
+}
+
 /** Mount a sun/moon toggle button inside every `.theme-slot` under `root`. */
 export function mountThemeSwitch(root = document) {
   for (const slot of root.querySelectorAll(".theme-slot")) {
@@ -61,7 +72,7 @@ export function mountThemeSwitch(root = document) {
       button.title = dark ? "Light theme" : "Dark theme";
     };
     sync();
-    button.onclick = () => toggleTheme();
+    button.onclick = () => turnWith(button);
     addEventListener("vigilia:theme", sync);
     slot.append(button);
   }

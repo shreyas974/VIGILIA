@@ -1,6 +1,6 @@
 # Implementation status
 
-28 December 2026, branch `feature/immersive-3d`. The version of 27 December, with the trend and the
+28 December 2026, branch `feature/clay-redesign`. The version of 27 December, with the trend and the
 five levels, is live at https://vigilia-skit.vercel.app. The rows marked **new** are on this computer only and not yet published.
 
 | Asked for | State | Where |
@@ -20,7 +20,10 @@ five levels, is live at https://vigilia-skit.vercel.app. The rows marked **new**
 | Local assistant with Qwen3 4B | Done in English | [VOICE_ASSISTANT.md](VOICE_ASSISTANT.md) |
 | Assistant in Kannada and Hindi | **Not done** as a voice | |
 | Ten screens, in English and Kannada | Done | `web/` |
-| Glass design with street model, lantern and companion | Done, brought back on 27 December at the owner's wish | `web/src/ui/`, `web/src/three/` |
+| **New:** clay redesign of every page, light and dark | Done. Replaces the glass design, which is still the published one | [Design system](3d/DESIGN_SYSTEM.md) |
+| **New:** five clay pets that act: laugh, cry, sneeze, joke, answer a press | Done. Live 3D on three pages, moving pictures on the others. Not tested on a real phone | `web/src/three/acts.js`, `web/src/ui/pet-life.js` |
+| **New:** a tour of the website by what somebody needs | Done in English and Kannada. The Kannada is not reviewed | `web/src/ui/tours.js`, `web/src/ui/guide.js` |
+| **New:** motion between pages, on scrolling, and in the pictures of the front page | Done, stands still on request | `web/src/ui/motion.css` |
 | Realistic street and dog in Blender | Made, not in use. Kept under the tag `before-glass-return` | `scripts/street/`, `scripts/blender/` |
 | Bengaluru map, places, stops, walking routes | Done from OpenStreetMap | [BENGALURU_DATA.md](BENGALURU_DATA.md) |
 | Official streetlight and police boundary files | **Not done.** The site must be opened by a person | |
