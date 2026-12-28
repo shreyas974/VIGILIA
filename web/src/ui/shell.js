@@ -230,6 +230,7 @@ function mountDrawer(page, start) {
   }
   drawer.querySelector(".icon-button").onclick = () => show(false);
   drawer.querySelector("[data-pet-do]")?.addEventListener("click", () => show(false));
+  document.addEventListener("vigilia:pet-do", ({ detail }) => detail.what === "tour" && !drawer.hidden && show(false));
   drawer.addEventListener("keydown", ({ key }) => key === "Escape" && show(false));
 }
 

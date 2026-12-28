@@ -5,6 +5,8 @@ import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+const { stepsIn } = await import("../src/assistant/commands.js");
+const { soundsWorried } = await import("../src/assistant/decide.js");
 const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const LIST = json("../src/assistant/tools.json"), REQUESTS = json("../src/assistant/requests.json");
 
@@ -189,11 +191,31 @@ test("what is missing is called unknown, and old readings have their age", () =>
   assert.equal(summary({ page: "home", situation: usual, readings: READINGS }).weather, "unknown");
 });
 
+test("long conversations: the tour, a named destination, the second one, and true answers about VIGILIA", () => {
+  const steps = (say) => stepsIn(say)?.map(({ tool, value }) => (value ? `${tool}=${value}` : tool)).join(" ") ?? null;
+  assert.equal(steps("No, I am asking give me full website tour so I can understand about your website"), "tour=everything");
+  assert.equal(steps("Can you start my journey today? I am heading to Majestic"), "plan_route=majestic start_journey");
+  assert.equal(steps("Take me to the second one"), "next_place plan_route=it");
+  assert.equal(steps("No wait, I meant Indiranagar metro"), "plan_route=indiranagar metro");
+  assert.equal(steps("tell me another joke please"), "joke");
+  assert.equal(steps("I am going to sleep"), null);
+  const recognise = recogniser(REQUESTS);
+  assert.equal(recognise("How does it decide to ask me if I am okay?"), "decides");
+  assert.equal(recognise("Is Bengaluru dangerous?"), "place_safety");
+  assert.equal(recognise("Which area of Bangalore is dangerous?"), "place_safety");
+  assert.equal(recognise("It's funny, the same bike has gone past me three times now"), "help");
+  for (const plain of ["This website can help keep your data private.", "I read about safety rules."]) assert.ok(!soundsWorried(plain), plain);
+  assert.ok(soundsWorried("Are you being followed?"));
+});
+
 test("an open sentence about other people always comes with the help options", async () => {
-  assert.ok(mayNeedHelp("He keeps asking where I live"));
+  assert.ok(mayNeedHelp("He will not stop talking to me"));
+  const strict = make({});
+  await strict.c.ask("He keeps asking where I live"); // plain enough for the fixed rules: the help options, without the model
+  assert.match(strict.words(), /call 112/i);
   assert.ok(!mayNeedHelp("Tell me a riddle"));
-  const { c, said, words, pressed } = make({ plan: () => ({ steps: [], say: "I don't know where you live." }) });
-  await c.ask("He keeps asking where I live");
+  const { c, said, words, pressed } = make({ plan: () => ({ steps: [], say: "That sounds tiring." }) });
+  await c.ask("He will not stop talking to me");
   assert.match(words(), /help options are one press away/);
   c.press(said.at(-1).actions.at(-1));
   assert.deepEqual(pressed, ["help"]);

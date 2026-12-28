@@ -29,7 +29,7 @@ const HUSH = /^(?:(?:ok|okay|please|vigilia|enough|no|just|alright)[ ,.!]+)*(?:s
 const OTHERS = /\b(?:he|she|him|they|them|man|men|woman|women|guys?|boys?|girls?|gang|group|fellows?|uncle|stranger|strangers|someone|somebody|people|persons?|driver|conductor|auto|cab|car|van|bike|scooter|friend|brother|sister|mother|father|child|kid|door|gate|alone|dark|pain\w*|sick|ill|dizzy|giddy|blood|head|chest|stomach|throat|leg|hand|knee|die|dying|dead|end|hiding|hide|stuck|lost|stole\w*|smoke|fire|burning|shaking|shivering|crying|footsteps?|behind|follow\w*|scared|afraid|fright\w*|nervous|panic\w*|unsafe|threat\w*)\b/i;
 export const mayNeedHelp = (sentence) => OTHERS.test(sentence);
 /** The model's own words can show that it understood worry which the sentence did not name. */
-const WORRY = /\b(?:followed|following you|bothering|hurt|threat\w*|scared|afraid|worried|worrying|unsettling|uncomfortable|frightening|danger|safe|safer|safety|unsafe|112)\b/i;
+const WORRY = /\b(?:followed|following you|bothering|hurt|threat\w*|scared|afraid|worried|worrying|unsettling|uncomfortable|frightening|danger|unsafe|112|(?:feel|are you|be|somewhere|stay|get|keep you) (?:\w+ )?(?:safe|safer|safety)|to safety)\b/i;
 export const soundsWorried = (reply) => WORRY.test(reply ?? "");
 
 /**

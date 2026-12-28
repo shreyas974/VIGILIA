@@ -18,8 +18,10 @@ import { weatherNow } from "./awareness.js";
 import { isLabel } from "./memory.js";
 
 const PAGES = { overview: ["/app", "Overview"], journey: ["/session", "Journey"], contacts: ["/contacts", "Contacts"], insights: ["/insights", "Insights"], activity: ["/activity", "History"], nearby: ["/nearby", "Nearby help"], research: ["/research", "Research"], help: ["/help", "Help"], settings: ["/settings", "Settings"], companion: ["/assistant", "AI Companion"] };
+/** What is asked for -> the tour of ../ui/tours.js. A visitor on the front page has a tour of its own. */
+const TOUR = { everything: "all", walk: "walk", contacts: "people", nearby: "near", decisions: "how" };
 const ON_THE_WAY_M = 1000;
-const ANSWERS = { journey_status: "status", explain_check_in: "why", microphone: "microphone", location: "location", information: "information", abilities: "abilities", start_journey: "start", end_journey: "stop", share_location: "share", prepare_help: "help" };
+const ANSWERS = { journey_status: "status", explain_check_in: "why", microphone: "microphone", location: "location", information: "information", abilities: "abilities", how_it_decides: "decides", who_is_told: "told", place_safety: "place_safety", start_journey: "start", end_journey: "stop", share_location: "share", prepare_help: "help" };
 const RAIN = { thunder: "There is a thunderstorm.", thunderSoon: "Thunder is expected within three hours.", heavyRain: "It is raining hard.", rain: "It is raining a little.", rainSoon: "Rain is likely within three hours." };
 
 const SPOKEN = { 5: /\b(?:5|five)\b/, 10: /\b(?:10|ten)\b/, 20: /\b(?:20|twenty)\b/ };
@@ -31,6 +33,7 @@ export function grounded(steps, sentence, before = "") {
   const now = sentence.toLowerCase(), all = `${now} ${before.toLowerCase()}`;
   return steps.filter(({ tool, value }) => {
     if (tool === "set_check_in") return SPOKEN[value]?.test(now) ?? true;
+    if (tool === "tour") return /\b(?:tour|around|explain|website|site|app|new here|guide|everything|understand|what is (?:this|all this)|how to use)\b/.test(now);
     if (tool !== "plan_route" || /^(?:it|there)$/i.test(value)) return true;
     const words = value.toLowerCase().match(/[\p{L}\p{M}\d]{3,}/gu) ?? [];
     return words.length > 0 && words.every((w) => all.includes(w));
@@ -90,7 +93,8 @@ export function pick(found, asked) {
  * @param app what the tools reach, all of it given from outside so that a test can stand in for it:
  *   page, situation(), readings(), talk (Conversation), remembered, state() for ./answers.js,
  *   places() the map's places, find(name) places by name, locate() a position,
- *   language(set?), motion(on), checkIn(minutes)
+ *   language(set?), motion(on), checkIn(minutes),
+ *   pet(what, value) lets the pet on this page act, false when there is none, touring(), tourLater(id) its first page, joke()
  */
 export function makeTools(app) {
   const done = (say, more = {}) => ({ state: "done", say, ...more });
@@ -151,7 +155,28 @@ export function makeTools(app) {
       return offer(places[0], places[0].distance, kind);
     },
 
+    async tour(value) {
+      if (journey()) return failed("A journey is running, and the tour would end it. Ask me again when you have arrived.");
+      if (value === "stop" || value === "next") {
+        if (!app.touring()) return ask("No tour is running. Shall I show you around?", { actions: [{ label: "Show me everything", steps: [{ tool: "tour", value: "everything" }] }] });
+        app.pet("tour", value);
+        return done([value === "stop" ? "The tour is over." : "Next stop."], { aloud: value === "stop" });
+      }
+      const id = app.page === "front page" ? "round" : TOUR[value];
+      app.talk.set({ tourAloud: true });
+      if (app.pet("tour", id)) return done(["Come along, I'll show you around.", "Press Next, or say “next”."], { aloud: false }); // the first stop is said aloud
+      return go(app.tourLater(id), ["Come along, I'll show you around."]);
+    },
+    async joke() {
+      app.pet("joke");
+      return done([app.joke()]);
+    },
+    async trick() {
+      return app.pet("trick") ? done(["Watch this."]) : ask("There is no pet on this page. Shall I open its own page?", { actions: [{ label: "Open the companion", steps: [{ tool: "open_page", value: "companion" }] }] });
+    },
+
     async next_place() {
+      if (app.touring()) return run.tour("next");
       const { found } = app.talk.now;
       if (!found) return ask("Which kind of place do you mean?");
       if (found.at + 1 >= found.places.length) return failed("I have no more of them in my short list. Nearby help shows the rest.");

@@ -14,10 +14,16 @@ const PAGES = [
   ["activity", /\b(?:activity|history)\b/], ["nearby", /\bnearby(?: help)?\b/], ["research", /\b(?:research|test results?)\b/], ["settings", /\bsettings?\b/],
   ["companion", /\bcompanion\b/], ["help", /\bhelp page\b/],
 ];
+const SITE = "(?:web ?site|site|app|application)";
+/** The pet's tour of the website, however it is asked for, and the way out of it. */
+const TOUR = new RegExp(`\\b(?:full |whole |quick |guided |website |site |app )?tour\\b(?! (?:of|to|in) (?!the ${SITE}|this|your|vigilia))|\\bshow me (?:around|everything)\\b|\\bwalk me through\\b.{0,20}\\b${SITE}\\b|\\b(?:understand|explain|teach me|guide me|learn)\\b.{0,30}\\b(?:this|the|your|full|whole|entire) ${SITE}\\b|\\bhow (?:do|can|to|does)\\b.{0,12}\\b(?:use|work)?\\b.{0,6}\\b(?:this|the|your) ${SITE}\\b`);
+const TOUR_OVER = /\b(?:stop|end|close|skip|leave|exit|cancel)\b.{0,10}\btour\b/, TOUR_ON = /^(?:next stop|continue(?: the)? tour|go on with the tour)$/;
 const NUMBERS = { five: 5, ten: 10, twenty: 20 };
 const NO_CHECK_IN = /\b(?:stop|cancel|remove|no more|turn off|switch off)\b.{0,16}\b(?:timed )?check[- ]?ins?\b|\b(?:stop|cancel) the reminder\b/;
 const NOT = /\b(?:don'?t|do not|never|not|isn'?t|won'?t|stop asking)\b/;
 const step = (tool, value) => (value === undefined ? { tool } : { tool, value });
+/** Whether a destination has a name of its own: "majestic bus stand", but not "the bus stand". */
+const named = (to) => PLACE.reduce((left, [, pattern]) => left.replace(pattern, ""), to.replace(/\b(?:the|a|an|nearest|closest|nearby|some|my)\b/g, "")).trim().length > 2;
 const place = (said) => PLACE.filter(([, pattern]) => pattern.test(said)).map(([kind]) => kind);
 
 /** One part of a sentence: a step, "talk" for words that ask for nothing, or null when it is not clear. */
@@ -28,6 +34,12 @@ function part(said) {
   if (/ಹವಾಮಾನ|ಮಳೆ/.test(said)) return step("weather");
   if (/ಕನ್ನಡ/.test(said) || /\b(?:switch|change|speak|show|talk|use|put)\b.{0,30}\bkannada\b|^kannada(?: please)?$/.test(said)) return step("set_language", "kannada");
   if (/ಇಂಗ್ಲಿಷ್/.test(said) || /\b(?:switch|change|speak|show|talk|use|put)\b.{0,30}\benglish\b|^english(?: please)?$/.test(said)) return step("set_language", "english");
+  if (/^(?:tell|say|crack|give|share|do you know|got|have you got|i want|another|one more|more|any)\b.{0,24}\bjokes?\b|^jokes?$|\bmake me laugh\b/.test(said)) return step("joke");
+  if (/\b(?:do|show|perform|play)\b.{0,16}\btricks?\b|^(?:dance|dance for me)$/.test(said)) return step("trick");
+  if ((m = said.match(/^(?:start|begin)\b.{0,14}\b(?:journey|walk|trip)\b (?:to|till|towards) (?:the )?(.{2,60})$/)) && named(m[1])) return [step("plan_route", m[1]), step("start_journey")];
+  if (/^(?:start|begin)\b.{0,14}\b(?:journey|walk|trip|monitoring)\b/.test(said)) return step("start_journey");
+  if ((m = said.match(/^(?:i'?m |i am |we are |we're )(?:now |just )?(?:heading|headed|travell?ing|on my way|off|walking) (?:to|towards) (?:the )?(.{2,60}?)(?: today| now| tonight| please)*$/)) && named(m[1])) return step("plan_route", m[1]);
+  if (/^(?:this|that|it)(?: one)? is (?:too|very) far(?: away)?$/.test(said)) return "talk";
   // The other one
   if (/\b(?:the )?(?:other|next|another|second) one\b|\b(?:any|show|find)(?: me)? (?:some )?(?:other|another|more)s?\b(?! way| route)|^(?:next|another)$/.test(said)) return step("next_place");
   if (/^(?:i'?ll|i will|i'?m going to|let me) walk(?: it)?$/.test(said)) return step("set_travel", "walk");
@@ -84,6 +96,17 @@ export function stepsIn(sentence) {
   const asked = said.replace(/[ ,]+(?:no|na|yaar|ya|right|please)[ ?.!]*$/, ""); // "…, no?" at the end is Indian English for "right?"
   if (NO_CHECK_IN.test(said)) return [step("set_check_in", "off")];
   if (!said || said.length > 160 || NOT.test(asked)) return /^not (?:that|this)(?: one)?,? (?:show|find|give|try)\b.{0,12}\b(?:other|another|next)\b/.test(asked) ? [step("next_place")] : null;
+  // "Take me to the second one" is a step along the list and then a way; "no, I meant Indiranagar metro" is a new place.
+  const which = asked.match(/\b(?:take|get|bring|walk|guide|lead) me to (?:the |that )?(next|other|another|second|third) one$/);
+  if (which) return [...Array(which[1] === "third" ? 2 : 1).fill(step("next_place")), step("plan_route", "it")];
+  const meant = asked.match(/^(?:no|not that|wait|sorry|actually)?\b.{0,16}\bi mean(?:t)? (?:the )?([\p{L}\p{M}\d .']{3,60})[ .!?]*$/u);
+  if (meant && place(meant[1]).length === 1 && named(meant[1])) return [step("plan_route", meant[1].trim())];
+  if (TOUR_OVER.test(said)) return [step("tour", "stop")];
+  if (TOUR_ON.test(asked)) return [step("tour", "next")];
+  if (TOUR.test(said)) return [step("tour", "everything")];
+  // "Start my journey, I am going to Majestic": here "going to" can only be a place
+  const off = asked.match(/\b(?:start|begin)\b.{0,14}\b(?:journey|walk|trip|monitoring)\b.*?\b(?:heading|headed|going|travell?ing|way) (?:to|towards) (?:the )?([\p{L}\p{M}\d .']{2,40}?)(?: today| now| tonight)*[ .!?]*$/u);
+  if (off && named(off[1])) return [step("plan_route", off[1].trim()), step("start_journey")];
   const along = place(said);
   if (along.length === 1 && /^(?:on|along) (?:the|my|our) (?:way|route),? /.test(said)) return [step("place_on_route", along[0])];
   const often = said.match(/^(?:every|in|after) (\d+|five|ten|twenty) (?:minutes?|mins?),? (?:please )?(?:ask|check|see|ping)\b/) ?? said.match(/^(?:please )?(?:ask|check|see)\b.{0,24} (?:every|in|after) (\d+|five|ten|twenty) (?:minutes?|mins?)\b(?! walk)/);
@@ -95,5 +118,7 @@ export function stepsIn(sentence) {
     if (found === null) return null;
     if (found !== "talk") steps.push(...[found].flat());
   }
+  if (steps.length === 1 && steps[0].tool === "start_journey") return null; // the fixed request answers that alone
+  steps.sort((a, b) => (a.tool === "start_journey") - (b.tool === "start_journey"));
   return steps.length ? steps : null;
 }

@@ -63,8 +63,8 @@ export class Conversation {
   }
 
   /** The last turns for the language model. */
-  turns(count = 6) {
-    return this.now.lines.slice(-count).map(({ who, text }) => ({ role: who === "me" ? "user" : "assistant", content: text.join(" ").slice(0, 240) }));
+  turns(count = 14) {
+    return this.now.lines.slice(-count - 1).map(({ who, text }) => ({ role: who === "me" ? "user" : "assistant", content: text.join(" ").slice(0, 240) }));
   }
 
   /** The place that "it" and "there" mean. */

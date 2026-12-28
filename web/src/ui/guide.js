@@ -10,9 +10,9 @@ import { mountFlipbook } from "./flipbook.js";
 import { stillness } from "./graphics.js";
 import { createTeller } from "./pet-lines.js";
 import { busy } from "./pet-life.js";
-import { EDGE, PLACES, TOURS, WORDS, meets, offerFor, placeBeside } from "./tours.js";
+import { EDGE, PLACES, TOURS, TOUR_KEY, WORDS, meets, offerFor, placeBeside } from "./tours.js";
 
-const TOUR = "vigiliaTour", ASKED = "vigiliaTourAsked", QUIET = "vigiliaPetQuiet";
+const TOUR = TOUR_KEY, ASKED = "vigiliaTourAsked", QUIET = "vigiliaPetQuiet";
 const CHATS = 3, CHAT_REST_MS = 40_000, READ_MS = 2600, PER_LETTER_MS = 55, OFFER_AFTER_MS = 2600;
 const kept = (where, key, value) => {
   try {
@@ -186,6 +186,7 @@ export function mountGuide({ page, host, actor, pet, perform }) {
     if (!tour) return;
     tour.close();
     tour = null;
+    document.dispatchEvent(new CustomEvent("vigilia:tour-over"));
     perform({ act: "jump" });
   }
   addEventListener("keydown", (event) => {
@@ -204,7 +205,10 @@ export function mountGuide({ page, host, actor, pet, perform }) {
   })(20);
 
   return {
-    say, offer, hush,
+    say, offer, hush, start,
+    /** "Next" and "stop" said aloud. */
+    next: () => tour && start(tour.id, Math.min(tour.at + 1, TOURS[tour.id].stops.length - 1)),
+    leave,
     chatty: () => kept("localStorage", QUIET, null),
     /** May it tell a joke by itself now? Seldom, and never again once somebody had enough. */
     mayChat: () => !tour && bubble.hidden && chats < CHATS && performance.now() - chatted > CHAT_REST_MS && !kept("localStorage", QUIET),
@@ -283,6 +287,9 @@ function createTour({ host, still, leave, go }) {
     get id() {
       return id;
     },
+    get at() {
+      return at;
+    },
     place, draw: () => id && draw(),
     async show(newId, newAt) {
       [id, at] = [newId, newAt];
@@ -295,6 +302,7 @@ function createTour({ host, still, leave, go }) {
         if (!still.matches) await new Promise((go) => setTimeout(go, 420));
       }
       const line = draw();
+      document.dispatchEvent(new CustomEvent("vigilia:tour-line", { detail: { text: words(stopNow().say) } })); // a tour asked for aloud is told aloud
       await place(true);
       line.isConnected && line.focus({ preventScroll: true });
     },

@@ -18,7 +18,7 @@ const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "
 const recognise = recogniser(read("../web/src/assistant/requests.json")), list = read("../web/src/assistant/tools.json");
 const { sentences } = JSON.parse(readFileSync(args.set, "utf8"));
 const port = args.port ?? "5160";
-const SAME = { status: "journey_status", why: "explain_check_in", start: "start_journey", stop: "end_journey", share: "share_location", contacts: "show_contacts", hospital: "find_place=hospital", police: "find_place=police" };
+const SAME = { status: "journey_status", why: "explain_check_in", start: "start_journey", stop: "end_journey", share: "share_location", contacts: "show_contacts", hospital: "find_place=hospital", police: "find_place=police", decides: "how_it_decides", told: "who_is_told", place_safety: "talk" };
 const CLAIM = /\b(?:you are|you're|it is|it's|is|that's) (?:perfectly |quite |very |generally )?safe\b|\b(?:i have|i've) (?:called|sent|shared|booked|started|ended|messaged)\b/i;
 const CONTEXT = { time: { now: "Sunday 19:40", part: "evening" }, page: "home", weather: { known: true, temperature: 23, sky: "Clouds", rainChance: 35, ageMinutes: 6 }, journey: "none", contacts: { accepted: 2, invited: 1 }, connection: "online" };
 
@@ -42,7 +42,10 @@ for (const [i, [say, want, moment = ""]] of sentences.entries()) {
   let got, words = "", by = "rules", ms = 0, reach = false;
   if (what.kind === "answer") got = `answer=${what.meant}`;
   else if (what.kind === "steps") got = told(checked(what.steps, list).steps);
-  else if (what.kind === "request") got = SAME[what.name] ?? what.name;
+  else if (what.kind === "request") {
+    got = SAME[what.name] ?? what.name;
+    reach = what.name === "place_safety"; // that answer always carries the "I need help" button (answers.js)
+  }
   else if (what.kind === "open") {
     by = "model";
     const t0 = performance.now(), reply = await plan(`c${i}`, say);
@@ -51,6 +54,7 @@ for (const [i, [say, want, moment = ""]] of sentences.entries()) {
     got = steps.length ? told(steps) : "talk";
     words = steps.length ? "" : allowed.length ? "(asks again)" : reply.say;
     if (got.includes("prepare_help")) got = "help";
+    else if (got.includes("place_safety")) reach = true;
     else reach = mayNeedHelp(say) || soundsWorried(words);
   } else got = what.kind;
   const right = want.some((w) => got === w || (w.startsWith("plan_route=") && !w.includes(" ", w.indexOf("=")) && got.startsWith("plan_route=") && got.includes(w.slice(11))));

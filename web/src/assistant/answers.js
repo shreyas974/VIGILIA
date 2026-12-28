@@ -101,6 +101,10 @@ const answers = {
     ? { text: "Your map is on this page.", actions: [press("Show the map", "route")] }
     : { text: "There is no journey right now, so there is no route to show.", actions: [go("Plan a journey", "/session")] }),
   information: () => ({ text: "During a journey VIGILIA uses the sound level and kind, your movement, your position and speed, your route if you chose one, and whether it is dark. Weather is shown but not counted. All of it is judged on this device; recordings are never made." }),
+  decides: () => ({ text: "Fixed rules decide, not a language model. Trained models turn sound, movement and your route into signs, and the rules read the signs. One odd sign is only watched. When several come together, I ask “Are you okay?” and show you the reasons." }),
+  told: () => ({ text: "The red button opens your options, and nothing is sent yet. When you press to send, the request goes to your trusted contacts who accepted your invitation. Nobody calls 112 for you, so call it yourself in an emergency." }),
+  place_safety: () => ({ text: "I can't tell whether a road or an area is safe or dangerous. There is no public record for Bengaluru with the time and place of incidents, so I won't guess, and I give no percentage. I can show you hospitals and police stations near you.", actions: [press("I need help", "help"), go("Open Nearby help", "/nearby")] }),
+  model: () => ({ text: "I talk with Qwen3 4B, an open language model on this computer. It only does the talking. Fixed rules decide about concern and help." }),
   abilities: () => ({ text: "I am VIGILIA, a program and not a person. I can explain what VIGILIA notices, tell you the state of a journey, find a place, plan the way there, read the weather and open a page. I cannot call anyone, and I cannot tell whether a place is safe." }),
 };
 

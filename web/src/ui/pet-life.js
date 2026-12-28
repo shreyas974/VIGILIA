@@ -153,6 +153,14 @@ export function enliven({ host, actor, pet, page, pressable = true }) {
   }, 1000);
 
   let trick = 0;
+  document.addEventListener("vigilia:pet-do", (event) => { // asked for in words (../assistant/tools.js)
+    const { what, value } = event.detail, list = TRICKS[pet()] ?? TRICKS.dog;
+    if (what === "tour" && !guide) return;
+    event.preventDefault();
+    if (what === "joke") perform({ act: "laugh", say: null });
+    if (what === "trick") perform({ act: list[trick++ % list.length], say: null });
+    if (what === "tour") value === "stop" ? guide.leave() : value === "next" ? guide.next() : guide.start(value);
+  });
   document.addEventListener("click", ({ target }) => {
     const wanted = target.closest?.("[data-pet-do]")?.dataset.petDo, list = TRICKS[pet()] ?? TRICKS.dog;
     if (wanted === "joke") guide?.chatty();

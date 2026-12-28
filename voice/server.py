@@ -223,7 +223,7 @@ class Qwen:
 
     @staticmethod
     def _body(messages: list[dict[str, str]], **options: Any) -> dict[str, Any]:
-        settings = {"temperature": 0.4, "num_ctx": 4096, **options}
+        settings = {"temperature": 0.4, "num_ctx": 8192, **options}
         return {
             "model": MODEL,
             "think": False,
@@ -245,13 +245,19 @@ class Qwen:
         asked = await self._ask(planning.danger_in(text), planning.DANGER, temperature=0.0, num_predict=12)
         if '"danger": true' in asked.replace('":true', '": true'):
             return {"steps": [{"tool": "prepare_help", "value": ""}], "refused": 0, "say": ""}
-        raw = await self._ask(messages, planning.SCHEMA, temperature=0.3, num_predict=200)
+        raw = await self._ask(messages, planning.SCHEMA, temperature=0.3, num_predict=240)
         plan = planning.read(raw, known)
         if plan["say"] in (intents.INSTEAD, planning.NOT_DONE, planning.UNKNOWN) or not (plan["steps"] or plan["say"]):
             # It claimed something it may not: once more, told so. What it says then is checked just the same.
             again = [*messages, {"role": "assistant", "content": raw[:600]}, {"role": "user", "content": planning.AGAIN.format(text=text)}]
             second = planning.read(await self._ask(again, planning.SCHEMA, temperature=0.3, num_predict=200), known)
-            return second if second["say"] or second["steps"] else plan
+            if second["say"] in ("", intents.INSTEAD) and not second["steps"]:
+                second["say"] = planning.NO_WORDS
+            return second
+        if planning.repeats(plan["say"], messages[1:]):
+            again = [*messages, {"role": "assistant", "content": raw[:600]}, {"role": "user", "content": planning.SAID.format(text=text)}]
+            second = planning.read(await self._ask(again, planning.SCHEMA, temperature=0.8, num_predict=240), known)
+            return second if second["steps"] or second["say"] not in ("", intents.INSTEAD, planning.NOT_DONE, planning.UNKNOWN) else plan
         return plan
 
     async def pick(self, text: str) -> str:

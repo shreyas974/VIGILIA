@@ -16,6 +16,9 @@ import { answerTo } from "./answers.js";
 import { clockAt, summary } from "./awareness.js";
 import { VoiceClient, serviceStatus } from "./client.js";
 import { decide, mayNeedHelp, soundsWorried } from "./decide.js";
+import { companion } from "../ui/pets.js";
+import { JOKES, MORE_JOKES } from "../ui/pet-lines.js";
+import { PLACES, TOURS, TOUR_KEY } from "../ui/tours.js";
 import { Conversation, Remembered, itemFrom } from "./memory.js";
 import { loadRecogniser } from "./requests.js";
 import { situation } from "./state.js";
@@ -75,7 +78,25 @@ export class Companion extends EventTarget {
     this.tools = makeTools({
       page, situation, readings, talk: this.talk, remembered: this.remembered, state: () => this.state(),
       places: loadPlaces, find: findByName, locate, checkIn: null,
+      pet: (what, value) => !document.dispatchEvent(new CustomEvent("vigilia:pet-do", { cancelable: true, detail: { what, value } })),
+      touring: () => Boolean(document.body?.dataset.touring),
+      tourLater: (id) => {
+        sessionStorage.setItem(TOUR_KEY, JSON.stringify({ id, at: 0 }));
+        return PLACES[TOURS[id].stops[0].page];
+      },
+      joke: () => {
+        const lines = [...(JOKES[companion().pet] ?? JOKES.dog), ...MORE_JOKES], told = this.talk.now.jokes ?? [];
+        const left = lines.map((_, i) => i).filter((i) => !told.includes(i)), list = left.length ? left : lines.map((_, i) => i);
+        const i = list[Math.floor(Math.random() * list.length)];
+        this.talk.set({ jokes: left.length ? [...told, i] : [i] });
+        return lines[i][language() === "kn" ? 1 : 0];
+      },
       language: (to) => (to ? setLanguage(to) : language()), motion: (on) => setMotionPaused(!on),
+    });
+    document.addEventListener("vigilia:tour-line", ({ detail }) => this.talk.now.tourAloud && this.speak(detail.text));
+    document.addEventListener("vigilia:tour-over", () => {
+      if (this.talk.now.tourAloud) this.quiet();
+      this.talk.set({ tourAloud: false });
     });
     const { client } = this;
     client.addEventListener("state", () => this.changed());
@@ -143,7 +164,7 @@ export class Companion extends EventTarget {
   /** Words of VIGILIA: shown, and spoken where there is a voice for the language. */
   async tell(text, { card = null, actions = [], state = "done", aloud = true, note = false, keep = true, unasked = false } = {}) {
     if (this.inReach && !note && !actions.some((a) => a.press === "help")) {
-      text = [...text, IN_REACH];
+      if (!this.talk.now.lines.filter((l) => l.who === "it").at(-1)?.text.includes(IN_REACH)) text = [...text, IN_REACH]; // said once; the button always comes
       actions = [...actions, { label: "I need help", press: "options", kind: "danger" }];
     }
     this.inReach = false;
@@ -346,7 +367,7 @@ export class Companion extends EventTarget {
     if (last.state === "done" && (more || refused.length)) say.push(more ? "I do at most four things at once, so I left out the rest." : "One part of that is not something I can do.");
     this.talk.set({ expect: last.state === "ask" && steps.at(-1).tool === "plan_route" ? "place" : null });
     this.busy = false;
-    await this.tell([...this.greeting(), ...say], { card: last.card, actions: last.actions, state: last.state });
+    await this.tell([...this.greeting(), ...say], { card: last.card, actions: last.actions, state: last.state, aloud: last.aloud !== false });
   }
 
   /** Real work takes a moment: say so once, only while it lasts. */
@@ -380,6 +401,8 @@ export class Companion extends EventTarget {
     const { pending, handsfree } = this.talk.now;
     if (pending) this.talk.set({ pending: null });
     if (handsfree) await this.handsfree(true, { again: true });
+    const stop = this.talk.now.tourAloud && document.body?.dataset.touring && document.querySelector(".guide-says p")?.textContent;
+    if (stop) await this.speak(stop); // the tour went on to this page before the voice was ready
     if (!pending || Date.now() - pending.at > PENDING_MS) return;
     if (!this.status) await this.check();
     const run = (this.run += 1);

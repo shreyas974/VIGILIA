@@ -42,6 +42,18 @@ export const JOKES = Object.freeze({
   ],
 });
 
+/** Jokes any pet can tell when somebody asks for one. */
+export const MORE_JOKES = Object.freeze([
+  ["Why did the phone go to school? It wanted to be smarter.", "ಫೋನ್ ಶಾಲೆಗೆ ಯಾಕೆ ಹೋಯಿತು? ಇನ್ನೂ ಸ್ಮಾರ್ಟ್ ಆಗಲು."],
+  ["I asked the map where I am. It said: right here. Very helpful.", "ನಾನು ಎಲ್ಲಿದ್ದೇನೆ ಎಂದು ನಕ್ಷೆಯನ್ನು ಕೇಳಿದೆ. ಇಲ್ಲೇ ಎಂದಿತು. ತುಂಬಾ ಉಪಯೋಗವಾಯಿತು."],
+  ["What do you call a sleeping computer? A laptop nap.", "ನಿದ್ದೆ ಮಾಡುವ ಕಂಪ್ಯೂಟರ್‌ಗೆ ಏನೆನ್ನುತ್ತಾರೆ? ಲ್ಯಾಪ್‌ಟಾಪ್ ನ್ಯಾಪ್."],
+  ["I went on a diet of small bytes. I am still hungry.", "ಸಣ್ಣ ಬೈಟ್‌ಗಳ ಪಥ್ಯ ಮಾಡಿದೆ. ಇನ್ನೂ ಹಸಿವು."],
+  ["My exam had one question: sit. I stood up for my beliefs.", "ಪರೀಕ್ಷೆಯಲ್ಲಿ ಒಂದೇ ಪ್ರಶ್ನೆ: ಕುಳಿತುಕೋ. ನಾನು ಎದ್ದು ನಿಂತೆ."],
+  ["Traffic is only a parking place with hope.", "ಟ್ರಾಫಿಕ್ ಎಂದರೆ ಆಸೆ ಇಟ್ಟುಕೊಂಡಿರುವ ಪಾರ್ಕಿಂಗ್ ಜಾಗ."],
+  ["I told my alarm clock a joke. It went off.", "ಅಲಾರಂಗೆ ಜೋಕ್ ಹೇಳಿದೆ. ಅದು ಜೋರಾಗಿ ಹೊಡೆದುಕೊಂಡಿತು."],
+  ["The tea was so strong that it carried its own cup.", "ಚಹಾ ಎಷ್ಟು ಸ್ಟ್ರಾಂಗ್ ಎಂದರೆ ಅದೇ ಕಪ್ ಹೊತ್ತುಕೊಂಡು ಬಂತು."],
+]);
+
 /** Short answers to what a person does. */
 export const ANSWERS = Object.freeze({
   nose: [["Ah... ah... achoo! That was my nose.", "ಆ... ಆ... ಆಕ್ಷೀ! ಅದು ನನ್ನ ಮೂಗು."], ["My nose is not a button. It works like one, though.", "ನನ್ನ ಮೂಗು ಬಟನ್ ಅಲ್ಲ. ಆದರೆ ಹಾಗೇ ಕೆಲಸ ಮಾಡುತ್ತದೆ."]],

@@ -5,6 +5,8 @@
  * The Kannada has not been checked by a speaker yet.
  */
 
+/** Where the running tour is kept from page to page: { id, at }. */
+export const TOUR_KEY = "vigiliaTour";
 /** The address of each page a tour can visit. */
 export const PLACES = Object.freeze({ front: "/", home: "/app", assistant: "/assistant", contacts: "/contacts", nearby: "/nearby", insights: "/insights", activity: "/activity", research: "/research", settings: "/settings" });
 

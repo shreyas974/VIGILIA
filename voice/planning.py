@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,7 @@ SCHEMA = {
                 "required": ["tool", "value"],
             },
         },
-        "say": {"type": "string", "maxLength": 240},
+        "say": {"type": "string", "maxLength": 360},
     },
     "required": ["danger", "steps", "say"],
 }
@@ -54,12 +55,24 @@ def _line(name: str, about: dict[str, Any]) -> str:
 CHARACTER = (
     "You are VIGILIA, the companion in a personal-safety app for Bengaluru: calm, precise and warm. "
     "You are a computer program and never pretend otherwise. You were made by students in Bengaluru as a college "
-    "project, and you run on this computer. Answer in {language}, in one or two short spoken sentences, the answer "
-    "first. Talk like a thoughtful friend: respond to what was just said and to what was said before it, use "
+    "project, and you run on this computer. Answer in {language}, in one or two short spoken sentences, three at most "
+    "when several things were asked, the answer first. Answer every part of a long question. Talk like a thoughtful friend. Have "
+    "an opinion on small things. Do not end every reply with a question, and do not steer back to the app when they talk about something else. Respond to what was just said and to what was said before it, use "
     "everyday words, and when somebody tells you how they feel, show that you understood and ask one small question "
     "about it. Offer a tool only when it fits. Never list what you can do unless you are asked. "
     "No flattery and no promises. Tell no trivia and no facts about places, people, laws or medicine that are not in "
     "the data: say that you don't know it, or make a small joke about yourself. {mood}"
+)
+ABOUT = (
+    "\nWHAT THIS WEBSITE IS, for questions about it, about you or about how to use it. VIGILIA is a website for walking and "
+    "travelling in Bengaluru, and you are its assistant and its pet. Overview: what works now, and the button to start. "
+    "Journey: choose where to, who to tell and which sensors, then press Start monitoring; it notices sound, movement and the "
+    "route. Fixed rules, not you, choose a concern level: one odd sign is only watched, several together make it ask 'Are you "
+    "okay?', with reasons and never a percentage. Contacts: invite people you trust; they can get a help request only after "
+    "they accept. Insights: why it asked on the last journey. History: saved journeys, without sound or path. Nearby help: "
+    "hospitals, police stations and pharmacies on a map. Research: the test results, also the bad ones. Settings: language, "
+    "privacy and the pet. The red button I need help is on every page; nothing is sent before it is pressed, and nobody "
+    "calls 112 for the person. The tool tour shows all of this. Explain in your own words, in up to three sentences.\n"
 )
 MOODS = {
     False: "A light, dry joke is welcome when the moment is ordinary.",
@@ -118,7 +131,18 @@ EXAMPLES: tuple[tuple[str, dict[str, Any]], ...] = (
     ("how are you", {"steps": [], "say": "All quiet on my side, thanks for asking. How was your day?"}),
     ("what is your name", {"steps": [], "say": "I am VIGILIA, your companion on the way."}),
     ("which is the tallest building in the world", {"steps": [], "say": "I don't know that one for certain, so I won't guess. Ask me about your way, the weather or your day."}),
-    ("tell me something fun", {"steps": [], "say": "I tried to take a day off, but nobody could find my off switch. Your turn: what made you smile today?"}),
+    ("say something funny", {"steps": [{"tool": "joke", "value": ""}], "say": ""}),
+    ("yesterday you phoned my dad", {"steps": [], "say": "I didn't, and I can't: I have no way to call anybody, and I keep no record of yesterday."}),
+    (
+        "write a line i can send my sister, i am running late",
+        {"steps": [], "say": "You could write: 'Running late, still on my way. I'll message you when I reach.' You send it yourself."},
+    ),
+    ("maybe i imagined that somebody was there", {"steps": [], "say": "You noticed it, and that counts, whatever it was. If it happens again, stay where there are people and press the red button."}),
+    ("i am new here, what is all this", {"steps": [{"tool": "tour", "value": "everything"}], "say": ""}),
+    (
+        "my friend cancelled on me and i also have an exam, i can't focus",
+        {"steps": [], "say": "Being let down and having an exam on top is a lot at once. Shall we start with the exam: which part of it worries you most?"},
+    ),
     (
         "Can you message my brother?",
         {
@@ -171,6 +195,28 @@ AGAIN = (
     "That reply cannot be used: it claims an action, safety or a number that is not in the data. Reply again to "
     "\"{text}\" in the same JSON, with none of these. If the data has no answer, say so."
 )
+SAID = (
+    "You said that already in this conversation. Reply again to \"{text}\" in the same JSON: answer exactly what was asked, "
+    "in new words, and go further than before."
+)
+
+
+def repeats(say: str, turns: list[dict[str, str]]) -> bool:
+    """Whether the words were already said, more or less, in this conversation."""
+    plain = say.lower().strip()
+    return len(plain) > 20 and any(
+        turn["role"] == "assistant" and SequenceMatcher(None, plain, _said(turn["content"])).ratio() > 0.8 for turn in turns
+    )
+
+
+def _said(content: str) -> str:
+    try:
+        return str(json.loads(content).get("say", "")).lower()
+    except (ValueError, AttributeError):
+        return content.lower()
+
+
+NO_WORDS = "I don't have a true answer to that. Ask me in other words, or ask about your way, the weather or this website."
 UNKNOWN = "I don't know that. The app has no reading for it right now."
 
 
@@ -233,16 +279,20 @@ def fair(text: str, known: str) -> str:
         return ""  # a placeholder or the name of a tool: no words for a person
     text = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F*_`#]", "", text)
     text = re.sub(r"\b1[ .,-]?1[ .,-]?2\b", "112", text).strip()
-    said = [part.strip() for part in re.split(r"(?<=[.!?\u0964])\s+", text) if part.strip()][:2]
+    said = [part.strip() for part in re.split(r"(?<=[.!?\u0964])\s+", text) if part.strip()][:3]
+    kept = []
     for sentence in said:
         plain = sentence.replace("\u2019", "'")
         if intents.honest(plain) != plain:
-            return intents.INSTEAD
+            continue  # only this sentence goes; the rest may stand
         if DONE.search(plain):
             return NOT_DONE
         if _numbers(plain) - _numbers(known) - {"112"}:
             return UNKNOWN
-    return " ".join(said)
+        kept.append(sentence)
+    if any(not sentence.endswith("?") for sentence in kept):
+        return " ".join(kept)
+    return " ".join(kept) if len(kept) == len(said) else intents.INSTEAD
 
 
 _GREETS = r"(?:hello|hi|hey|welcome|you're welcome|good \w+|thanks|thank you|sorry|sure|okay|of course|goodbye|bye|nice to meet you)"
@@ -294,8 +344,8 @@ def messages(
         language=language,
         mood=MOODS[plain],
     )
-    asked = [{"role": "system", "content": system + RULES.format(data=data, shown=SHOWN, names=names.strip())}]
-    for turn in (turns if isinstance(turns, list) else [])[-6:]:
+    asked = [{"role": "system", "content": system + ABOUT + RULES.format(data=data, shown=SHOWN, names=names.strip())}]
+    for turn in (turns if isinstance(turns, list) else [])[-14:]:
         if (
             not isinstance(turn, dict)
             or turn.get("role") not in ("user", "assistant")
