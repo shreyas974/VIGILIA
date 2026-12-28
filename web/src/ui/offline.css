@@ -1,6 +1,6 @@
 /* The page shown without a connection (offline.html). sw.js keeps it on the device with that page,
    so it stands alone: no other stylesheet and no web font. Colours as in design.css. */
-:root { color-scheme: light dark; --page: #f7f4ee; --card: #fdfbf7; --ink: #1f1b16; --quiet: #5e554a; --line: rgb(31 27 22 / 0.14); --mark: #265240; --danger: #a82820; }
+:root { color-scheme: light dark; --page: #f8f1e5; --card: #fdfbf7; --ink: #1f1b16; --quiet: #5e554a; --line: rgb(31 27 22 / 0.14); --mark: #265240; --danger: #a82820; }
 @media (prefers-color-scheme: dark) {
   :root { --page: #161513; --card: #1c1a18; --ink: #efe9de; --quiet: #aaa398; --line: rgb(239 233 222 / 0.16); --mark: #e8b86d; --danger: #b8322a; }
 }

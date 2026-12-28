@@ -1,4 +1,5 @@
-// The front page's small 3D street in a real browser: it appears after the words, follows the three buttons,
+// The front page's clay companion and small 3D street in a real browser: they appear after the words, only the one
+// that is looked at moves, the street follows the three buttons,
 // and the page works the same without it. The glass V of the log-in page as well.
 //
 //   node web/e2e/scene.e2e.mjs --out scene.json [--base http://127.0.0.1:5050] [--shots folder] [--software 1]
@@ -43,26 +44,47 @@ async function open({ graphics = null, ...more } = {}, prepare = null) {
 const usable = async (page) => {
   check(/^A light on\s+the way home$/.test(await page.locator("h1").innerText()), "the headline");
   check(await page.locator("#hero-start").isVisible(), "the start button");
-  const call = page.locator('.street-copy a[href="tel:112"]'), box = await call.boundingBox();
+  const call = page.locator('.hero-copy a[href="tel:112"]'), box = await call.boundingBox();
   check(await call.isVisible() && box.y + box.height <= page.viewportSize().height, "112 is not on the first screen");
-  check(await page.locator(".street-stage img").count(), "the drawn street");
+  check(await page.locator(".street-still").count() && await page.locator(".hero-still").count(), "the still pictures");
+};
+
+const frameTimes = async (page) => {
+  const frames = await page.evaluate(() => new Promise((resolve) => {
+    const times = [];
+    let last = performance.now();
+    const frame = (now) => {
+      times.push(now - last);
+      last = now;
+      if (times.length < 180) requestAnimationFrame(frame);
+      else resolve(times.slice(20).sort((a, b) => a - b));
+    };
+    requestAnimationFrame(frame);
+  }));
+  return { medianMs: +frames[frames.length >> 1].toFixed(1), p95Ms: +frames[Math.floor(frames.length * 0.95)].toFixed(1) };
 };
 
 async function withoutChip() {
   const { page, asked } = await open();
   await usable(page);
   await page.waitForTimeout(3000);
-  check(!asked.length && !(await page.locator(".street-stage canvas").count()), "3D is drawn by the processor");
+  check(!asked.length && !(await page.locator(".street-stage canvas, #hero-pet canvas").count()), "3D is drawn by the processor");
   step("without a graphics chip the drawn street stays");
 }
 
 async function withChip() {
   const { context, page, asked } = await open();
   await usable(page);
+  await page.waitForSelector('#hero-pet[data-rendered="true"] canvas', { timeout: WAIT });
+  const timing = await page.evaluate(() => ({ firstPaintMs: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0), companionLiveMs: Math.round(performance.now()), kb: Math.round(performance.getEntriesByType("resource").filter((r) => /vendor\/three/.test(r.name)).reduce((a, r) => a + r.encodedBodySize, 0) / 1024) }));
+  check(timing.firstPaintMs < timing.companionLiveMs, "the words waited for the companion");
+  step("the words come first, then the companion", { ...timing, files: asked.length });
+  const heroFrames = await frameTimes(page);
+  step("time of a frame with the companion", heroFrames);
+  await page.locator(".street-stage").scrollIntoViewIfNeeded();
+  await page.locator(".walk-steps").scrollIntoViewIfNeeded();
   await page.waitForSelector('.street-stage[data-rendered="true"] canvas', { timeout: WAIT });
-  const timing = await page.evaluate(() => ({ firstPaintMs: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0), sceneLiveMs: Math.round(performance.now()), kb: Math.round(performance.getEntriesByType("resource").filter((r) => /vendor\/three/.test(r.name)).reduce((a, r) => a + r.encodedBodySize, 0) / 1024) }));
-  check(timing.firstPaintMs < timing.sceneLiveMs, "the words waited for the street");
-  step("the words come first, then the street", { ...timing, files: asked.length });
+  step("the street comes when it is reached");
 
   const said = new Set();
   for (const name of ["check", "arrive", "depart"]) {
@@ -75,18 +97,7 @@ async function withChip() {
   check(said.size === 3, "the three stages say the same");
   step("the three stages of the practice walk");
 
-  const frames = await page.evaluate(() => new Promise((resolve) => {
-    const times = [];
-    let last = performance.now();
-    const frame = (now) => {
-      times.push(now - last);
-      last = now;
-      if (times.length < 180) requestAnimationFrame(frame);
-      else resolve(times.slice(20).sort((a, b) => a - b));
-    };
-    requestAnimationFrame(frame);
-  }));
-  step("time of a frame on this computer", { medianMs: +frames[frames.length >> 1].toFixed(1), p95Ms: +frames[Math.floor(frames.length * 0.95)].toFixed(1) });
+  step("time of a frame with the street", await frameTimes(page));
   await page.goto(`${base}/login`);
   await page.waitForSelector(".gate-art.is-3d canvas", { timeout: WAIT });
   step("the glass V stands beside the log-in form");
@@ -96,7 +107,7 @@ async function withChip() {
   await usable(off.page);
   await off.page.waitForTimeout(2500);
   check(!(await off.page.locator(".street-stage canvas").count()) && !off.asked.length, `with 3D off it still loads ${off.asked.length} 3D files`);
-  check(await off.page.locator(".street-stage img").isVisible(), "no still picture");
+  check(await off.page.locator(".street-still").isVisible(), "no still picture");
   await off.context.close();
   step("switched off: a still picture and no 3D files");
 
@@ -108,7 +119,7 @@ async function withChip() {
   });
   await usable(none.page);
   await none.page.waitForTimeout(2500);
-  check(await none.page.locator(".street-stage img").isVisible(), "no still picture without WebGL");
+  check(await none.page.locator(".street-still").isVisible(), "no still picture without WebGL");
   await none.page.goto(`${base}/login`);
   await none.page.waitForTimeout(1500);
   check(await none.page.locator(".gate-art img").isVisible() && await none.page.locator("[name=email]").isVisible(), "the log-in page needs WebGL");
@@ -125,7 +136,8 @@ async function withChip() {
 
   const slow = await open({}, () => sessionStorage.setItem("vigiliaEffects", "still"));
   await usable(slow.page);
-  await slow.page.waitForSelector(".vg-ambient.is-calm");
+  await slow.page.waitForTimeout(2500);
+  check(!(await slow.page.locator("#hero-pet canvas").count()), "3D is still drawn");
   check((await slow.page.locator(".nav").evaluate((e) => getComputedStyle(e).backdropFilter)) === "none", "the glass is still blurred");
   await slow.context.close();
   step("on a computer that cannot keep up nothing moves and nothing is blurred");

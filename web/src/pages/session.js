@@ -385,7 +385,7 @@ function drawCountdown(seconds) {
 }
 // The countdown moves every second, between the updates.
 setInterval(() => {
-  if (running() && steps.endsAt !== null) {
+  if (running() && steps && steps.endsAt !== null) {
     session.timeS = Math.max(session.timeS, session.clock());
     const step = steps.update(session.timeS, lastDecision().ahead);
     carryOut(step, lastDecision().ahead);

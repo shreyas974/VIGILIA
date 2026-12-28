@@ -1,4 +1,4 @@
-// The small 3D pictures (the street, the lantern, the glass V): a drawn picture first, loaded late, never on the
+// The 3D pictures (the clay companion, the street, the lantern, the glass V): a drawn picture first, loaded late, never on the
 // pages of a journey, and nothing in the three.js bundle that is not used.
 
 import { test } from "node:test";
@@ -15,10 +15,18 @@ const pages = readdirSync(web).filter((name) => name.endsWith(".html"));
 const entry = (page) => read(page).match(/<script type="module" src="([^"]+)">/)?.[1];
 
 test("every 3D picture has a drawn one on the page before it", () => {
-  assert.match(read("index.html"), /class="street-stage" aria-hidden="true"><img src="\/img\/street-still\.svg"/);
+  const front = read("index.html"), css = read("src/ui/front.css");
+  assert.match(front, /id="hero-pet"><div class="hero-still"><\/div>/);
+  assert.match(front, /class="street-stage" aria-hidden="true"><div class="street-still"><\/div>/);
+  let first = 0; // what the front page loads before anybody scrolls, in one look: at most 400 KB of pictures
+  for (const name of ["dog-hero", "dog-hero-dark", "street", "street-dark"]) {
+    assert.ok(css.includes(`/img/companions/${name}.webp`), name);
+    first += statSync(join(web, `img/companions/${name}.webp`)).size;
+  }
+  assert.ok(first < 400 * 1024, `${first} bytes`);
   assert.match(read("app.html"), /id="overview-3d"><svg class="overview-3d-fallback"/);
   for (const page of pages.filter((name) => read(name).includes('class="gate"'))) assert.match(read(page), /class="gate-art" aria-hidden="true"><img src="\/img\/v-glass\.svg"/, page);
-  for (const name of ["street-still", "v-glass"]) assert.ok(statSync(join(web, `img/${name}.svg`)).size < 60 * 1024, name);
+  assert.ok(statSync(join(web, "img/v-glass.svg")).size < 60 * 1024);
 });
 
 test("no page waits for three.js: it comes later, and only where a picture is", () => {
@@ -32,7 +40,8 @@ test("no page waits for three.js: it comes later, and only where a picture is", 
 });
 
 test("the pictures stand still when the system or the person asks for it", () => {
-  for (const name of [...readdirSync(join(web, "src/three")).map((file) => `src/three/${file}`), "src/ui/ambient.js", "src/ui/cursor.js", "src/ui/glass.js", "src/ui/pet-moods.js"]) {
+  assert.doesNotMatch(read("src/three/clay.js"), /requestAnimationFrame|setInterval|performance\.now/, "only shapes and surfaces: nothing moves there");
+  for (const name of [...readdirSync(join(web, "src/three")).filter((file) => file !== "clay.js").map((file) => `src/three/${file}`), "src/ui/ambient.js", "src/ui/cursor.js", "src/ui/glass.js", "src/ui/pet-moods.js"]) {
     assert.match(read(name), /stillness\(\)/, name);
     assert.doesNotMatch(read(name), /matchMedia\("\(prefers-reduced-motion/, `${name} would miss the choice in Settings`);
   }

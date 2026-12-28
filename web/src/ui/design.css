@@ -1,20 +1,23 @@
-/* VIGILIA design system: warm cream (light, the default) or warm black (dark) with soft lights behind it,
-   panels of glass, evergreen actions, lamp gold for emphasis, and one emergency red that is used for nothing
-   else. Emergency controls always sit on solid colour. Without support for glass, or when the system asks for
+/* VIGILIA design system: a clay companion on warm cream (light, the default) or on warm black with one arc of dusk
+   light (dark). Solid cards, evergreen actions, lamp gold and clay orange as small accents, and one emergency red that
+   is used for nothing else. Glass only on the navigation and on cards that lie over the clay. Emergency controls always sit on solid colour. Without support for glass, or when the system asks for
    less transparency, every panel is solid. Contrast (WCAG 2.2 AA) is checked in web/test/design.test.js.
    Older names stay so that every page restyles at once: --blue is the action colour, --sky the page. */
 
 @font-face { font-family: "Vigilia"; src: url("/fonts/inter-regular.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-0C7F, U+0D00-FFFF; }
 @font-face { font-family: "Vigilia"; src: url("/fonts/inter-medium.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0000-0C7F, U+0D00-FFFF; }
 @font-face { font-family: "Vigilia"; src: url("/fonts/inter-semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-0C7F, U+0D00-FFFF; }
-@font-face { font-family: "Vigilia"; src: url("/fonts/lohit-kannada.woff2") format("woff2"); font-weight: 400 600; font-display: swap; unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC; }
+@font-face { font-family: "Vigilia"; src: url("/fonts/inter-extrabold.woff2") format("woff2"); font-weight: 800; font-display: swap; unicode-range: U+0000-0C7F, U+0D00-FFFF; }
+@font-face { font-family: "Vigilia"; src: url("/fonts/inter-black.woff2") format("woff2"); font-weight: 900; font-display: swap; unicode-range: U+0000-0C7F, U+0D00-FFFF; }
+/* Kannada comes in one weight. As a family of its own the browser thickens it for headings. */
+@font-face { font-family: "Vigilia Kannada"; src: url("/fonts/lohit-kannada.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC; }
 
 :root {
   color-scheme: light;
   /* Warm near-neutral parchment ramp */
   --bg-deep: #efe9df;
-  --sky: #f7f4ee;
-  --sky-2: #f7f4ee;
+  --sky: #f8f1e5;
+  --sky-2: #f8f1e5;
   --sky-glow: #fdfbf7;
 
   /* Ink & hairlines */
@@ -60,14 +63,14 @@
   --ok: #2d6a47;
 
   /* Solid neutral fallback ramp + layered liquid glass tokens (light theme: 68% translucent parchment) */
-  --surface-card: #fdfbf7;
-  --surface-raised: #efe9df;
+  --surface-card: #fffaf1;
+  --surface-raised: #f1e7d6;
   --glass-1: rgb(239 233 223 / 0.64);
   --glass-2: rgb(253 251 247 / 0.68);
   --glass-3: rgb(253 251 247 / 0.75);
   --glass: rgb(253 251 247 / 0.68);
   --glass-strong: rgb(253 251 247 / 0.76);
-  --glass-bg: rgb(253 251 247 / 0.68);
+  --glass-bg: #fffaf1;
   --glass-bg-strong: rgb(253 251 247 / 0.76);
   --glass-bg-subtle: rgb(247 242 233 / 0.6);
   --glass-blur: 22px;
@@ -77,15 +80,15 @@
   --glass-highlight: linear-gradient(180deg, rgb(255 255 255 / 0.62) 0%, rgb(255 255 255 / 0) 44%);
   --glass-shadow: 0 1px 1px rgb(31 27 22 / 0.04), 0 10px 28px -8px rgb(31 27 22 / 0.1), 0 22px 46px -18px rgb(47 93 74 / 0.08);
   --glass-sheen: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.56), rgb(232 184 109 / 0.14) 44%, transparent 74%);
-  --liquid-bg: rgb(47 93 74 / 0.88);
-  --liquid-bg-hover: rgb(36 74 58 / 0.94);
+  --liquid-bg: #2f5d4a;
+  --liquid-bg-hover: #244a3a;
   --liquid-sheen: radial-gradient(150px circle at var(--mx, 50%) var(--my, 18%), rgb(255 252 240 / 0.36), rgb(232 184 109 / 0.14) 48%, transparent 76%);
   --liquid-edge: rgb(255 255 255 / 0.42);
   --surface-row: rgb(239 233 223 / 0.64);
   --surface-input: rgb(253 251 247 / 0.74);
   --surface-table: rgb(253 251 247 / 0.66);
   --surface-hover: rgb(239 233 223 / 0.78);
-  --solid: #fdfbf7;
+  --solid: #fffaf1;
 
   /* Neutral surface tints (no decorative chrome gradients) */
   --tint-lime-bg: #fdfbf7;
@@ -108,14 +111,14 @@
   --space-6: 32px;
   --space-7: 48px;
 
-  /* Radius scale: tags 6px, buttons/inputs/rows 10px, cards 14px, panels 18px */
+  /* Radius scale: tags 6px, inputs and rows 14px, cards 20px, large panels 28px, buttons round */
   --radius-tag: 6px;
-  --radius-xs: 10px;
-  --radius-s: 14px;
-  --radius-m: 18px;
-  --radius: 14px;
-  --radius-l: 18px;
-  --radius-pill: 10px;
+  --radius-xs: 14px;
+  --radius-s: 20px;
+  --radius-m: 28px;
+  --radius: 20px;
+  --radius-l: 28px;
+  --radius-pill: 999px;
 
   /* Type scale */
   --text-xs: 0.75rem;
@@ -124,7 +127,7 @@
   --text-lg: 1.0625rem;
   --text-xl: clamp(1.75rem, 2.2vw, 2rem);
   --text-2xl: 2rem;
-  --font: "Vigilia", "Inter", "Noto Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font: "Vigilia", "Vigilia Kannada", "Inter", "Noto Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* Motion tokens: one curve, two durations */
@@ -185,7 +188,7 @@
   --glass-3: rgb(34 31 28 / 0.72);
   --glass: rgb(28 26 24 / 0.64);
   --glass-strong: rgb(30 28 25 / 0.74);
-  --glass-bg: rgb(28 26 24 / 0.64);
+  --glass-bg: #1f1c19;
   --glass-bg-strong: rgb(30 28 25 / 0.74);
   --glass-bg-subtle: rgb(22 21 19 / 0.56);
   --glass-blur: 24px;
@@ -195,8 +198,8 @@
   --glass-highlight: linear-gradient(180deg, rgb(255 244 224 / 0.14) 0%, rgb(255 244 224 / 0) 42%);
   --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.24), 0 12px 32px -8px rgb(0 0 0 / 0.46), 0 24px 54px -18px rgb(0 0 0 / 0.36);
   --glass-sheen: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgb(255 240 205 / 0.16), rgb(232 184 109 / 0.06) 46%, transparent 74%);
-  --liquid-bg: rgb(47 106 82 / 0.86);
-  --liquid-bg-hover: rgb(36 86 65 / 0.94);
+  --liquid-bg: #2f6a52;
+  --liquid-bg-hover: #245641;
   --liquid-sheen: radial-gradient(150px circle at var(--mx, 50%) var(--my, 18%), rgb(255 242 210 / 0.3), rgb(232 184 109 / 0.14) 48%, transparent 78%);
   --liquid-edge: rgb(255 244 224 / 0.28);
   --surface-row: rgb(38 36 33 / 0.62);
@@ -251,11 +254,11 @@ img { max-width: 100%; display: block; }
 
 b, strong { font-weight: 500; }
 em, i { font-style: normal; }
-h1, h2, h3, .display { margin: 0 0 8px; letter-spacing: -0.025em; line-height: 1.15; font-weight: 500; text-wrap: balance; }
-.display { font-weight: 500; letter-spacing: -0.03em; line-height: 1.08; }
+h1, h2, h3, .display { margin: 0 0 8px; letter-spacing: -0.025em; line-height: 1.12; font-weight: 800; text-wrap: balance; }
+.display { font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; }
 h1 { font-size: var(--text-2xl); }
 h2 { font-size: var(--text-xl); letter-spacing: -0.02em; line-height: 1.18; }
-h3 { font-size: 1.0625rem; letter-spacing: -0.01em; font-weight: 500; line-height: 1.3; }
+h3 { font-size: 1.0625rem; letter-spacing: -0.01em; font-weight: 600; line-height: 1.3; }
 p { margin: 0 0 16px; max-width: 68ch; text-wrap: pretty; }
 .sub { color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; margin-top: 0; }
 .muted { color: var(--ink-2); }
@@ -328,22 +331,10 @@ button:hover, .btn:hover { background: var(--surface-hover); border-color: var(-
 button:active, .btn:active { transform: scale(0.97); }
 button:disabled, form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 .primary {
-  overflow: hidden;
   background: var(--liquid-bg);
   border-color: var(--blue); color: #fff;
-  box-shadow: inset 0 1px 0 var(--liquid-edge), 0 6px 20px -6px rgb(47 93 74 / 0.45);
+  box-shadow: 0 6px 16px -8px rgb(47 93 74 / 0.5);
 }
-.primary::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--liquid-sheen);
-  opacity: 0.45;
-  transition: opacity var(--dur-ui) var(--ease-out);
-  pointer-events: none;
-}
-.primary:hover::after, .primary.vg-lit::after { opacity: 1; }
 .primary:hover { background: var(--liquid-bg-hover); border-color: var(--blue-deep); color: #fff; } /* darker, never lighter: white text keeps its contrast */
 .danger-soft { background: var(--coral-chip); border-color: var(--coral-border); color: var(--coral); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .danger-soft:hover { background: var(--coral-chip); border-color: var(--danger); }
@@ -481,7 +472,6 @@ img[src$="v-glass.svg"] { filter: sepia(0.55) hue-rotate(-28deg) saturate(0.8); 
 
 /* Chromium liquid-glass lens via SVG displacement filter (fallback: normal blur everywhere else) */
 @supports (backdrop-filter: url(#vg-liquid) blur(1px)) {
-  .primary:not(.danger),
   .rail-nav a[aria-current="page"],
   .pet-dock-btn {
     backdrop-filter: url(#vg-liquid) blur(14px) saturate(185%);

@@ -83,7 +83,7 @@
   }
   const dark = look === "dark" || (look !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   root.dataset.theme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#161513" : "#f7f4ee");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#161513" : "#f8f1e5");
 
   // Kannada chosen earlier: keep the page hidden until it is translated (i18n.js), at most 1.5 s.
   try {

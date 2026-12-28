@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { LEVELS } from "../src/ui/journey.js";
+import { STEP_TEXT } from "../src/ui/journey.js";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(join(web, path), "utf8");
@@ -65,11 +65,11 @@ test("the front page keeps its headline, its entry points and its limits", () =>
   assert.match(html, /<h1[^>]*><span>A light on<\/span> <em>the way home<\/em><\/h1>/);
   assert.match(html, /href="\/session" id="hero-start"/);
   assert.match(html, /not an emergency service/);
-  const hero = html.slice(html.indexOf('class="street-hero"'), html.indexOf('class="moment"'));
+  const hero = html.slice(html.indexOf('class="hero"'), html.indexOf('class="talk"'));
   assert.match(hero, /href="tel:112"/, "112 stands beside the headline");
   assert.match(html, /Illustration · Not a real route/, "the street is not taken for a real place");
-  const levels = [...html.slice(html.indexOf('class="ladder-steps"'), html.indexOf("</ol>")).matchAll(/<li><b>([^<]+)<\/b>/g)].map((m) => m[1]);
-  assert.deepEqual(levels, Object.values(LEVELS).map(([name]) => name), "the five levels, named as on a journey");
+  const levels = [...html.slice(html.indexOf('class="track-levels"'), html.indexOf("</ol>")).matchAll(/<b>([^<]+)<\/b><\/button>/g)].map((m) => m[1]);
+  assert.deepEqual(levels, STEP_TEXT.map(([name]) => name), "the five levels, named as on a journey");
   for (const text of ["Never called for you", "Only people who accepted your invitation", "Movement only, never a chance of danger"]) assert.ok(html.includes(text), text);
 });
 

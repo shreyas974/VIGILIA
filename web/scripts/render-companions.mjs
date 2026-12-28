@@ -1,0 +1,99 @@
+// Draws every clay companion in every pose from the same 3D figure as the live one (src/three/companion.js) and
+// keeps the pictures as small transparent WebP files in img/companions/. Run it after changing a figure:
+//
+//   node web/scripts/render-companions.mjs [--only dog]      (needs the practice copy: npm start)
+//
+// The three clay things on the front page's cards and the still pictures of its street are made here as well (--only scene).
+// The pages show these first, everywhere, and most pages show nothing else: they look like clay without any 3D.
+
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { defaultChrome } from "../e2e/chrome.mjs";
+
+const out = join(dirname(fileURLToPath(import.meta.url)), "..", "img", "companions");
+const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : null;
+const base = "http://127.0.0.1:5050";
+/** name -> how it is drawn. The hero has both looks because its light is part of the page. */
+const SETS = [
+  { name: (pet, pose) => `${pet}-${pose}`, view: "portrait", width: 520, height: 520, quality: 0.86, poses: null },
+  { name: (pet) => `${pet}-face`, view: "bust", width: 176, height: 176, quality: 0.86, poses: ["idle"], shadow: false },
+  { name: (pet) => `${pet}-hero`, view: "hero", width: 1320, height: 880, quality: 0.84, poses: ["idle"] },
+  { name: (pet) => `${pet}-hero-dark`, view: "hero", width: 1320, height: 880, quality: 0.84, poses: ["idle"], dark: true },
+];
+
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ executablePath: defaultChrome(), headless: true, args: ["--use-angle=default", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const page = await browser.newPage();
+page.on("pageerror", (error) => console.error(error.message));
+await page.goto(`${base}/offline`);
+const { pets, poses } = await page.evaluate(async () => {
+  const { COMPANIONS, POSES } = await import("/src/three/companion.js");
+  return { pets: COMPANIONS, poses: POSES };
+});
+let total = 0;
+for (const pet of pets.filter((name) => !only || only.includes(name))) {
+  for (const set of SETS) {
+    const wanted = set.poses ?? poses, { width, height, view, dark = false, shadow = true, quality } = set;
+    const pictures = await page.evaluate(async ({ pet, wanted, width, height, view, dark, shadow, quality }) => {
+      const { createStudio } = await import("/src/three/companion.js"), canvas = document.createElement("canvas");
+      // Drawn at twice the size and made smaller: smooth edges.
+      const studio = await createStudio(canvas, { pet, view, dark, shadow, ratio: 2 });
+      studio.size(width, height);
+      const small = Object.assign(document.createElement("canvas"), { width, height }), ink = small.getContext("2d"), list = [];
+      ink.imageSmoothingQuality = "high";
+      for (const pose of wanted) {
+        studio.draw({ pose, still: true, level: pose === "speaking" ? 0.6 : 0 });
+        ink.clearRect(0, 0, width, height);
+        ink.drawImage(canvas, 0, 0, width, height);
+        list.push(small.toDataURL("image/webp", quality));
+      }
+      studio.destroy();
+      studio.renderer.forceContextLoss();
+      return list;
+    }, { pet, wanted, width, height, view, dark, shadow, quality });
+    pictures.forEach((data, i) => {
+      const bytes = Buffer.from(data.split(",")[1], "base64");
+      total += bytes.length;
+      writeFileSync(join(out, `${set.name(pet, wanted[i])}.webp`), bytes);
+    });
+  }
+}
+const keep = (name, data) => {
+  const bytes = Buffer.from(data.split(",")[1], "base64");
+  total += bytes.length;
+  writeFileSync(join(out, `${name}.webp`), bytes);
+};
+if (!only || only.includes("scene")) {
+  for (const thing of ["sound", "movement", "route"]) {
+    keep(`thing-${thing}`, await page.evaluate(async (name) => (await import("/scripts/clay-objects.js")).drawThing(name, 360), thing));
+  }
+  // The street as it stands before a press, with nothing behind it.
+  for (const dark of [false, true]) {
+    const quiet = await browser.newPage({ viewport: { width: 1200, height: 675 }, deviceScaleFactor: 1.5, reducedMotion: "reduce" });
+    await quiet.goto(`${base}/offline`);
+    await quiet.evaluate(async (dark) => {
+      const css = new CSSStyleSheet();
+      css.replaceSync("html, body { background: none !important; margin: 0 } #street { position: fixed; inset: 0 } #street canvas { width: 100%; height: 100% }");
+      document.adoptedStyleSheets = [css];
+      document.body.replaceChildren(Object.assign(document.createElement("div"), { id: "street" }));
+      const { createStreet } = await import("/src/three/street-scene.js");
+      await createStreet(document.querySelector("#street"), { dark });
+    }, dark);
+    await quiet.waitForSelector('#street[data-rendered="true"]');
+    const png = (await quiet.screenshot({ omitBackground: true })).toString("base64");
+    keep(dark ? "street-dark" : "street", await quiet.evaluate(async (png) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${png}`;
+      await img.decode();
+      const small = Object.assign(document.createElement("canvas"), { width: 1200, height: 675 }), ink = small.getContext("2d");
+      ink.imageSmoothingQuality = "high";
+      ink.drawImage(img, 0, 0, 1200, 675);
+      return small.toDataURL("image/webp", 0.8);
+    }, png));
+    await quiet.close();
+  }
+}
+await browser.close();
+console.log(`${pets.length} companion(s), ${Math.round(total / 1024)} KB in all`);

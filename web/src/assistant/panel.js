@@ -11,14 +11,14 @@ import { STATES, entryView, spans } from "./view.js";
 const IDEAS = ["Find a pharmacy and take me there", "Will it rain?", "What is my monitoring status?", "Is my microphone working?"];
 const BARS = 48;
 
-/** @param host the element to fill · @param companion ./core.js */
-export function mountAssistant(host, companion) {
+/** @param host the element to fill · @param companion ./core.js · @param ideas example requests to press */
+export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
   host.classList.add("va");
   host.innerHTML = `<div class="va-status"><span class="va-dot" aria-hidden="true"></span><span class="va-where"></span></div>
     <p class="va-problem small" role="status" hidden></p>
     <ol class="va-log" aria-live="polite" aria-relevant="additions"></ol>
     <p class="va-now small muted" role="status" hidden></p>
-    <div class="va-ideas">${IDEAS.map((idea, i) => `<button type="button" class="sm" data-idea="${i}">${idea}</button>`).join("")}</div>
+    <div class="va-ideas">${ideas.map((idea, i) => `<button type="button" class="sm" data-idea="${i}">${idea}</button>`).join("")}</div>
     <div class="va-voice">
       <canvas class="va-wave" height="56" aria-hidden="true"></canvas>
       <div class="va-talk-row">
@@ -128,7 +128,7 @@ export function mountAssistant(host, companion) {
   };
   $(".va-ideas").onclick = ({ target }) => {
     const idea = target.closest("[data-idea]");
-    if (idea) companion.ask(IDEAS[idea.dataset.idea]);
+    if (idea) companion.ask(ideas[idea.dataset.idea]);
   };
   draw();
 

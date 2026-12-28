@@ -2,11 +2,12 @@
 // without the unused parts.
 export {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture,
-  CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
-  Float32BufferAttribute, FrontSide, Group, HemisphereLight, IcosahedronGeometry, LatheGeometry, Mesh,
-  MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, OrthographicCamera,
-  PMREMGenerator, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, RingGeometry, SRGBColorSpace,
-  Scene, Shape, SphereGeometry, SplineCurve, Sprite, SpriteMaterial, TorusGeometry, Vector2, Vector3,
-  WebGLRenderer,
+  CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, EquirectangularReflectionMapping,
+  ExtrudeGeometry, Float32BufferAttribute, FrontSide, Group, HalfFloatType, HemisphereLight, LatheGeometry,
+  LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping,
+  OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Points,
+  PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, Shape, SphereGeometry, SplineCurve, Sprite,
+  SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
+  WebGLRenderTarget,
 } from "three";
 export { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
