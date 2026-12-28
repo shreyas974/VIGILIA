@@ -84,7 +84,7 @@ html[lang="kn"] .content .panel h2 { line-height: 1.42; }
 .nearby-grid .live-map { height: calc(100dvh - 300px); min-height: 420px; border-radius: var(--radius-l); }
 .places { max-height: calc(100dvh - 300px); min-height: 420px; overflow-y: auto; }
 .places li.active { background: var(--surface-raised); box-shadow: none; border-radius: var(--radius-s); padding-inline: 12px; }
-.preferences-layout { display: grid; grid-template-columns: 200px minmax(0, 640px); gap: 40px; align-items: start; }
+.preferences-layout { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 40px; align-items: start; }
 .preferences-layout .segments { width: auto; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: none; }
 .preferences-layout .segments { gap: 2px; }
 .preferences-layout .segments button { justify-content: flex-start; text-align: left; border-color: transparent; background: none; }

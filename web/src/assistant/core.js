@@ -15,7 +15,7 @@ import { setMotionPaused } from "../ui/graphics.js";
 import { answerTo } from "./answers.js";
 import { clockAt, summary } from "./awareness.js";
 import { VoiceClient, serviceStatus } from "./client.js";
-import { decide, mayNeedHelp } from "./decide.js";
+import { decide, mayNeedHelp, soundsWorried } from "./decide.js";
 import { Conversation, Remembered, itemFrom } from "./memory.js";
 import { loadRecogniser } from "./requests.js";
 import { situation } from "./state.js";
@@ -28,6 +28,8 @@ export const PROBLEMS = {
   "ollama-off": "Ollama is not running on this computer, so I can answer fixed requests but not have a conversation.",
   "model-missing": "The language model Qwen3 4B is not installed on this computer, so I can answer fixed requests but not have a conversation.",
 };
+const MISSED = ["I did not catch that. Please say it again.", "I could not hear that clearly. A little closer to the microphone, please."];
+const WELCOME = ["You're welcome.", "Any time.", "Glad to help."];
 const FAILED = "That did not work. Please try again.";
 const ONLY_FIXED = "I can only answer fixed requests here, such as “Is my microphone working?”, “Find a nearby hospital” or “Take me to Jayanagar”.";
 const WHILE = { plan_route: "Checking the route.", place_on_route: "Checking the route.", find_place: "Looking at the map." };
@@ -78,8 +80,12 @@ export class Companion extends EventTarget {
     const { client } = this;
     client.addEventListener("state", () => this.changed());
     client.addEventListener("microphone", () => this.changed());
-    client.addEventListener("interrupt", () => (this.run += 1));
-    client.addEventListener("heard", ({ detail }) => this.ask(detail.text, { spoken: true }));
+    client.addEventListener("interrupt", () => {
+      this.run += 1;
+      this.busy = false; // what was being worked out is over: the next words must find it ready
+      this.changed();
+    });
+    client.addEventListener("heard", ({ detail }) => this.ask(detail.text, { spoken: true, sure: detail.sure !== false }));
     client.addEventListener("error", ({ detail }) => this.tell([PROBLEMS[detail.code] ?? FAILED], { aloud: false }));
     client.addEventListener("lost", () => this.lost());
     document.addEventListener("visibilitychange", () => (document.hidden ? this.away() : this.back()));
@@ -170,7 +176,7 @@ export class Companion extends EventTarget {
   }
 
   /** Something somebody said or typed. */
-  async ask(sentence, { spoken = false } = {}) {
+  async ask(sentence, { spoken = false, sure = true } = {}) {
     const words = sentence.trim().slice(0, 300);
     if (!words) return;
     const run = (this.run += 1), mine = () => run === this.run;
@@ -184,6 +190,8 @@ export class Companion extends EventTarget {
     const { journey } = await this.state();
     const what = decide(words, recognise, { asked: Boolean(journey?.asked), held: this.talk.now.held, timed: Boolean(situation().timed?.()) });
     if (what.kind === "help" || what.kind === "answer") this.talk.private = true;
+    // A guess of the recogniser is neither shown nor kept as the person's words, and nothing is done because of it.
+    if (!sure && what.kind !== "help" && !journey?.asked) return this.tell([MISSED[(this.missed = (this.missed ?? -1) + 1) % MISSED.length]], { keep: false });
     const before = this.talk.now.lines.filter((l) => l.who === "me").at(-1);
     this.talk.add({ who: "me", text: [words] });
     this.emit("entry", { who: "me", text: [words], spoken });
@@ -215,6 +223,7 @@ export class Companion extends EventTarget {
       talk.set({ held: false, options: null });
       return;
     }
+    if (what.kind === "thanks") return this.tell([WELCOME[(this.thanked = (this.thanked ?? -1) + 1) % WELCOME.length]]);
     if (what.kind === "yes") return this.tell(["That one needs your own press. The button is on the screen."], { state: "held" });
     if (what.kind === "memory") return this.remember(what, before);
     if (what.kind === "request") {
@@ -258,6 +267,7 @@ export class Companion extends EventTarget {
     if (steps.length < allowed.steps.length) return this.tell(["I'm not sure what you mean. Could you say it another way?"]);
     if (steps.length) return this.carryOut(steps, mine);
     if (refused.length && !plan.say) return this.tell(["That is not something I can do here."]);
+    if (soundsWorried(plan.say)) this.inReach = true;
     return this.tell([plan.say || "I'm not sure what you mean. Could you say it another way?"]);
   }
 
@@ -284,6 +294,7 @@ export class Companion extends EventTarget {
         id, text: words, turns,
         context: summary({ page: this.page, situation: situation(), readings: this.readings(), talk: this.talk, remembered: this.remembered }),
         plain: this.helping || Boolean(concern && concern !== "routine"),
+        person: this.called,
         name: this.talk.now.replies % 5 === 4 ? this.called : "",
       });
       this.talk.set({ replies: this.talk.now.replies + 1 });

@@ -25,7 +25,7 @@ from collections.abc import AsyncIterator, Callable, Coroutine
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import httpx
 import intents
@@ -79,7 +79,8 @@ EXAMPLES = [
         ("assistant", '{"say": "I cannot send messages. You can ask your trusted contacts for help with the I need help button."}'),
     ),
 ]
-NOISE = {"thank you for watching.", "thanks for watching!", "you", "bye.", "thank you.", "."}
+NOISE = {"thank you for watching", "thanks for watching", "you", "bye", ""}  # what Whisper makes of a noise
+UNSURE, GUESS = -0.75, -1.1  # mean log probability of the words: below the first it may be wrong, below the second it is
 log = logging.getLogger("vigilia.voice")
 
 
@@ -138,17 +139,33 @@ class Gate:
         return np.concatenate(heard) if len(heard) >= 7 else None
 
 
-def write_down(model: Any, sound: np.ndarray, language: str) -> str:
-    """The words in the sound."""
+class Words(NamedTuple):
+    """What was said, and whether the recogniser is sure of it."""
+
+    text: str
+    sure: bool = True
+    guess: bool = False  # most likely no words at all
+
+
+def write_down(model: Any, sound: np.ndarray, language: str, *, command: bool = False) -> Words:
+    """The words in the sound. In a sentence meant for VIGILIA its own name may well occur."""
     parts, _ = model.transcribe(
         sound,
         language=language,
-        beam_size=1,
+        beam_size=5 if command else 1,
+        hotwords="Vigilia" if command and language == "en" else None,
         temperature=0,
         condition_on_previous_text=False,
         without_timestamps=True,
     )
-    return " ".join(p.text.strip() for p in parts).strip()[:350]
+    found = list(parts)
+    text = " ".join(p.text.strip() for p in found).strip()[:350]
+    if not re.search(r"\w", text):
+        return Words("", False, True)
+    score = min(p.avg_logprob for p in found)
+    circling = max(p.compression_ratio for p in found) > 2.4  # the same words again and again
+    guess = circling or score < GUESS or (score < -0.6 and max(p.no_speech_prob for p in found) > 0.6)
+    return Words(text, score >= UNSURE and not guess, guess)
 
 
 GLANCE = 500  # 10 ms steps: five seconds instead of Whisper's thirty, so a look takes 25 ms, not 180
@@ -185,7 +202,8 @@ class Qwen:
             return
         started = time.monotonic()
         try:
-            await self._ask([{"role": "user", "content": "Hi"}], num_predict=1)
+            first = planning.messages("Hi", {}, [], language="English", plain=False, name="")
+            await self._ask(first, planning.SCHEMA, num_predict=1)  # read once, so that the first answer is quick
         except (httpx.HTTPError, ValueError, KeyError):
             self.problem = "model-failed"
             return
@@ -216,8 +234,14 @@ class Qwen:
         asked = await self._ask(planning.danger_in(text), planning.DANGER, temperature=0.0, num_predict=12)
         if '"danger": true' in asked.replace('":true', '": true'):
             return {"steps": [{"tool": "prepare_help", "value": ""}], "refused": 0, "say": ""}
-        raw = await self._ask(messages, planning.SCHEMA, temperature=0.2, num_predict=200)
-        return planning.read(raw, known)
+        raw = await self._ask(messages, planning.SCHEMA, temperature=0.3, num_predict=200)
+        plan = planning.read(raw, known)
+        if plan["say"] in (intents.INSTEAD, planning.NOT_DONE, planning.UNKNOWN) or not (plan["steps"] or plan["say"]):
+            # It claimed something it may not: once more, told so. What it says then is checked just the same.
+            again = [*messages, {"role": "assistant", "content": raw[:600]}, {"role": "user", "content": planning.AGAIN.format(text=text)}]
+            second = planning.read(await self._ask(again, planning.SCHEMA, temperature=0.3, num_predict=200), known)
+            return second if second["say"] or second["steps"] else plan
+        return plan
 
     async def pick(self, text: str) -> str:
         """The request in a sentence that no fixed pattern knew: a name from the list, or chat."""
@@ -267,6 +291,9 @@ class Talk:
         self.follow: asyncio.Task[None] | None = None
         self.looking: asyncio.Task[None] | None = None  # is the phrase at the start of this sentence?
         self.own = wake.OwnVoice()
+        self.aside = False  # somebody speaks while an answer is worked out: words may replace it, a noise may not
+        self.loose = False  # this sentence began without the phrase or the button: only sure words count
+        self.last = False  # "thank you": nothing more is expected
 
     async def emit(self, kind: str, **data: Any) -> None:
         """A message for the page."""
@@ -305,17 +332,21 @@ class Talk:
 
         self.follow = asyncio.create_task(over())
 
-    async def write_down(self, sound: np.ndarray, *, quick: bool = False) -> str:
+    async def write_down(self, sound: np.ndarray, *, quick: bool = False, command: bool = False) -> Words:
         """Speech to words, one sentence at a time."""
-        work = (glance, app.state.whisper, sound) if quick else (write_down, app.state.whisper, sound, self.language)
+
+        def work() -> Words:
+            if quick:
+                return Words(glance(app.state.whisper, sound))
+            return write_down(app.state.whisper, sound, self.language, command=command)
+
         async with app.state.recognising:
-            text: str = await asyncio.get_running_loop().run_in_executor(app.state.pool, *work)
-        return text
+            return await asyncio.get_running_loop().run_in_executor(app.state.pool, work)
 
     async def look_for_phrase(self, start: np.ndarray, last: bool) -> None:
         """The start of a sentence that nobody asked for: is it "Hey Vigilia"? If not, drop it."""
         number = self.gate.count
-        text = await self.write_down(start, quick=not last)
+        text = (await self.write_down(start, quick=not last)).text
         if self.command_open or not self.gate.active or self.gate.count != number:
             return
         if wake.after_phrase(text) is not None:
@@ -341,23 +372,27 @@ class Talk:
     async def sound(self, chunk: np.ndarray) -> None:
         """32 ms from the microphone."""
         before = self.gate.active
-        self.gate.need = 2 if self.speaking else 3  # quicker to stop than to start
+        self.gate.need = 4 if self.speaking and self.handsfree else 3  # a cough does not end an answer
         began, sentence = self.gate.feed(chunk)
         if before and not self.gate.active and sentence is None and self.command_open:
             await self.rest()  # too short to be a word
         if began and self.speaking and self.own.made(np.concatenate(self.gate.windows), time.monotonic()):
             self.gate.high, self.gate.active, self.gate.windows = 0, False, []  # its own voice
             return
-        if began:
+        thinking = bool(self.turn and not self.turn.done()) and not self.speaking
+        if began and self.handsfree and thinking and not self.command_open:
+            self.aside = True
+        elif began:
             busy = self.speaking or bool(self.turn and not self.turn.done())
             if self.handsfree and self.unasked_for and self.speaking and not self.command_open:
                 await self.interrupt()  # silent at once, but only the phrase makes this a request
                 await self.rest()
             elif not self.handsfree or self.command_open or busy or time.monotonic() < self.follow_until:
+                self.loose = self.handsfree and not self.command_open
                 self.command_open = True
                 await self.interrupt()
                 await self.emit("state", state="listening")
-        if self.handsfree and self.gate.active and not self.command_open and not self.gate.dropped:
+        if self.handsfree and self.gate.active and not self.command_open and not self.gate.dropped and not self.aside:
             length = len(self.gate.windows)
             due = wake.FIRST_LOOK <= length <= wake.LAST_LOOK and (length - wake.FIRST_LOOK) % wake.EVERY == 0
             if length > wake.LAST_LOOK or (due and (not self.looking or self.looking.done())):
@@ -365,7 +400,11 @@ class Talk:
                 if not last or not self.looking or self.looking.done():
                     start = np.concatenate(self.gate.windows)
                     self.looking = asyncio.create_task(self.look_for_phrase(start, last))
-        if sentence is not None:
+        if self.aside and not self.gate.active:
+            self.aside = False
+            if sentence is not None:
+                self.meanwhile = asyncio.create_task(self._guarded(self.overheard(sentence)))
+        elif sentence is not None:
             if self.handsfree and not self.command_open:
                 self.begin(lambda stamp: self.unasked(sentence, stamp))
             else:
@@ -373,14 +412,30 @@ class Talk:
 
     async def unasked(self, sentence: np.ndarray, stamp: int) -> None:
         """A whole sentence while waiting. Without the phrase it ends here and leaves no trace."""
-        text = await self.write_down(sentence)
+        text = (await self.write_down(sentence)).text
         words = wake.after_phrase(text)
         if words is not None and stamp == self.stamp:
             await self.told(words)
 
+    async def overheard(self, sentence: np.ndarray) -> None:
+        """Something said while an answer was worked out: only the phrase, or words of danger, replace the answer."""
+        text, sure, _ = await self.write_down(sentence)
+        words = wake.after_phrase(text)
+        if words is None and not (sure and intents.recognise(text) == "help"):
+            return
+        await self.interrupt()
+        self.begin(lambda _: self.told(text if words is None else words))
+
+    def ends(self, words: str) -> None:
+        """After "thank you" the next sentence needs the phrase again."""
+        self.last = bool(wake.THANKS.match(words))
+        if self.last:
+            self.follow_until = 0.0
+
     async def told(self, words: str) -> None:
         """What was said after the phrase, or an open ear when nothing was."""
         self.command_open = False
+        self.ends(words)
         if re.search(r"\w{2}", words):
             await self.emit("state", state="thinking")
             await self.emit("heard", text=words)
@@ -392,18 +447,25 @@ class Talk:
         """Speech to words, then on to the answer."""
         started = time.monotonic()
         await self.emit("state", state="thinking")
-        text = await self.write_down(sentence)
+        written, sure, guess = await self.write_down(sentence, command=True)
         if stamp != self.stamp:
             return
-        if self.handsfree:
-            words = wake.after_phrase(text)
-            if words is not None:
-                await self.told(words)
-                return
-        if not text or text.lower() in NOISE or self.own.said(text):
+        text = wake.without_name(written) if self.language == "en" else written
+        if self.handsfree and text != written and not re.search(r"\w{2}", text):
+            await self.told("")  # only the name: go on
+            return
+        noise = re.sub(r"[^\w ]", "", text.lower()).strip() in NOISE or self.own.said(text)
+        help_now = intents.recognise(text) == "help"  # never dropped, however badly it was heard
+        if not help_now and (noise or (self.handsfree and (guess or (self.loose and not sure)))):
             await self.rest()
             return
         self.command_open = False
+        self.ends(text)
+        if self.checkin and not sure and not help_now:
+            await self.emit("heard", text=text, sure=False)
+            if not self.handsfree:
+                await self.emit("state", state="ready")
+            return
         if self.checkin:  # only written down: the page matches it, with its fixed patterns first
             await self.emit("heard", text=text)
             if not self.handsfree:
@@ -460,10 +522,12 @@ class Talk:
             language=LANGUAGES[self.language],
             plain=message.get("plain") is not False,
             name=str(message.get("name", "")),
+            person=str(message.get("person", "")),
         )
         said = [m["content"] for m in asked[1:]]
-        known = asked[0]["content"].rpartition("DATA ")[2] + " ".join(said)
-        plan = await qwen.plan(words, asked, known)
+        data = asked[0]["content"].rpartition("DATA ")[2]
+        plan = await qwen.plan(words, asked, data + " ".join(said))
+        plan["say"] = planning.right_name(plan["say"], str(message.get("person", "")), data)
         if stamp == self.stamp:
             await self.emit("plan", id=number, **plan)
 
@@ -513,7 +577,7 @@ class Talk:
         elif kind == "played":  # everything was heard: a follow-up needs no phrase for a while
             self.speaking = False
             if self.handsfree:
-                if not self.unasked_for:
+                if not self.unasked_for and not self.last:
                     self.go_on_listening()
                 if not self.gate.active:
                     await self.rest()

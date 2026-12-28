@@ -1,7 +1,7 @@
 /* The frame of the signed-in pages: menu, top bar, help sheet and assistant. */
 
 body.app { display: grid; grid-template: "rail top" auto "rail main" 1fr / 248px minmax(0, 1fr); min-height: 100dvh; padding: 0; }
-body.app > main.content { grid-area: main; overflow-x: clip; width: 100%; max-width: 1440px; margin: 0; padding: 24px 32px 112px; }
+body.app > main.content { grid-area: main; overflow-x: clip; width: 100%; max-width: 2160px; margin: 0 auto; padding: 24px clamp(32px, 2.6vw, 64px) 112px; }
 body.app > .status-stack { grid-area: main; }
 
 /* Menu: a sheet of glass beside the page */
@@ -19,7 +19,7 @@ body.app > .status-stack { grid-area: main; }
 .nav-badge { border-radius: 10px; }
 
 /* Top bar */
-.top { grid-area: top; position: sticky; top: 16px; z-index: 15; display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 16px 32px 0; padding: 6px 8px 6px 24px; border-radius: 999px; background: var(--glass-bg-strong); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow); }
+.top { grid-area: top; position: sticky; top: 16px; z-index: 15; display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 16px clamp(32px, 2.6vw, 64px) 0; padding: 6px 8px 6px 24px; border-radius: 999px; background: var(--glass-bg-strong); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow); }
 .top-brand { display: none; }
 .top-page { flex: 1; font-weight: 600; }
 .top-right { margin-left: auto; }
@@ -150,3 +150,7 @@ body:not([data-dock-corner]) .drawer { bottom: 20px; max-height: calc(100dvh - 1
   .top-right { gap: 6px; }
   .top-right .lang-switch { padding-inline: 10px; }
  }
+
+/* Large monitors: the page fills them, and everything grows a little with them */
+@media (min-width: 1800px) { html { font-size: 112.5%; } body.app { grid-template-columns: 280px minmax(0, 1fr); } }
+@media (min-width: 2300px) { html { font-size: 125%; } body.app { grid-template-columns: 312px minmax(0, 1fr); } }

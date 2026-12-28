@@ -1,14 +1,14 @@
 /* The front page: the clay companion in front of its giant name, then one idea per section on calm space. */
 
 html:has(.front), .front { overflow-x: clip; }
-.public { width: min(100% - 48px, 1280px); margin: 0 auto; }
+.public { width: min(100% - 48px, var(--page, 1280px)); margin: 0 auto; }
 .public section { scroll-margin-top: 96px; }
 .public h2 { margin: 0; font-size: clamp(1.875rem, 3.6vw, 3rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.06; max-width: 20ch; text-wrap: balance; }
 .lead { margin: 16px 0 0; max-width: 58ch; font-size: 1.0625rem; color: var(--ink-2); }
 .notices, .walk, .levels, .private, .tests { padding: 80px 0; }
 
 /* Navigation: glass, because the clay scene passes under it */
-.nav { position: sticky; top: 16px; z-index: 20; width: min(100% - 48px, 1280px); margin: 16px auto 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 8px 8px 8px 24px; border-radius: 999px; background: var(--glass-bg-strong); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); }
+.nav { position: sticky; top: 16px; z-index: 20; width: min(100% - 48px, var(--page, 1280px)); margin: 16px auto 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 8px 8px 8px 24px; border-radius: 999px; background: var(--glass-bg-strong); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border: 1px solid var(--glass-border); }
 .wordmark { justify-self: start; white-space: nowrap; font-weight: 800; font-size: 1.125rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 .wordmark .mark { width: 24px; height: 20px; flex: none; color: var(--logo-mark); } /* the same V as the app's top bar */
 .nav .links { display: flex; gap: 8px; min-width: 0; }
@@ -132,7 +132,7 @@ html:has(.front), .front { overflow-x: clip; }
 .end-card .btn { background: #fff7e6; border-color: #fff7e6; color: #1f1b16; }
 .end-card .btn:hover { background: #f3e3c4; }
 .end-card :focus-visible, .private-col.main :focus-visible { outline-color: #fff7e6; }
-.footer { width: min(100% - 48px, 1280px); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0 40px; line-height: 1.7; font-size: var(--text-sm); color: var(--ink-2); }
+.footer { width: min(100% - 48px, var(--page, 1280px)); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0 40px; line-height: 1.7; font-size: var(--text-sm); color: var(--ink-2); }
 .footer a { display: inline-block; }
 
 /* Kannada: letters are wider, signs hang below the line */
@@ -191,7 +191,7 @@ html[lang="kn"] .track-levels p { font-size: clamp(1rem, 1.4vw, 1.125rem); line-
   .track-levels li p { position: static; translate: none; width: auto; visibility: visible; opacity: 1; text-align: left; font-size: 1rem; font-weight: 400; color: var(--ink-2); text-wrap: pretty; }
 }
 @media (max-width: 640px) {
-  .public, .footer { width: min(100% - 32px, 1280px); }
+  .public, .footer { width: min(100% - 32px, var(--page, 1280px)); }
   .hero { padding-top: 32px; }
   .hero h1 { font-size: clamp(2.5rem, 12.6vw, 3.25rem); }
   .notice { grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px; padding-right: 20px; }
@@ -208,3 +208,7 @@ html[lang="kn"] .track-levels p { font-size: clamp(1rem, 1.4vw, 1.125rem); line-
 }
 @media (prefers-reduced-motion: reduce) { .track-ball, .hero-pet canvas { transition: none; } }
 @media (forced-colors: active) { .track-levels .on button { outline: 3px solid Highlight; } }
+
+/* Large monitors: the page, the dog and the giant word grow with them */
+@media (min-width: 1800px) { .front { --page: 1640px; } .hero { min-height: clamp(760px, calc(100svh - 150px), 980px); } .hero-copy { max-width: 520px; } .hero h1 { font-size: 4.25rem; } .hero-facts { width: 264px; } .talk { max-width: 1320px; } .street-stage { width: min(100%, 1400px); } }
+@media (min-width: 2300px) { .front { --page: 2080px; } .hero { min-height: clamp(840px, calc(100svh - 170px), 1200px); } .hero-copy { max-width: 680px; } .hero h1 { font-size: 5rem; } .hero-facts { width: 320px; } .talk { max-width: 1680px; } }

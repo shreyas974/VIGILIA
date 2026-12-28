@@ -132,7 +132,12 @@ const AUDIT = `(() => {
     return ownText(el) && el.scrollWidth > el.clientWidth + 2 && /hidden|clip/.test(s.overflowX) && s.textOverflow !== "ellipsis";
   }).map(name);
   const outside = candidates.filter((el) => { const r = rect(el); return r.r > r.l && (r.r > vw + 2 || r.l < -2); }).map(name);
-  return { pairs, clipped, outside, scrollW: document.documentElement.scrollWidth, vw };
+  // Signed-in pages use the whole window: what reaches furthest right ends where the top bar does.
+  const page = document.querySelector("body.app > main.content"), bar = document.querySelector("body.app > .top");
+  const far = page ? Math.max(0, ...[...page.querySelectorAll("*")].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().right)) : 0;
+  const near = page ? Math.min(vw, ...[...page.querySelectorAll("*")].filter((el) => el.offsetParent && el.getBoundingClientRect().width).map((el) => el.getBoundingClientRect().left)) : 0;
+  const empty = page && bar ? Math.round(bar.getBoundingClientRect().right - far - Math.max(0, near - bar.getBoundingClientRect().left)) : 0; // a narrow page may stand in the middle
+  return { pairs, clipped, outside, scrollW: document.documentElement.scrollWidth, vw, empty };
 })()`;
 
 const findings = new Map(); // signature -> { where: Set, example }
@@ -156,6 +161,7 @@ async function audit(path, lang, width) {
   for (const p of r.pairs) note("overlap", [p.a, p.b].sort().join("  <>  "), where, `${p.w}x${p.h}px`);
   for (const c of r.clipped) note("cut-off text", c, where);
   for (const o of r.outside) note("outside the screen", o, where);
+  if (r.empty > 60) note("empty on the right", `${r.empty}px`, where);
   if (r.scrollW > r.vw + 1) note("sideways scroll", `page is ${r.scrollW}px wide`, where);
   if (args.shots) {
     // Full-page picture for looking at the layout by eye (logos, icons, alignment).

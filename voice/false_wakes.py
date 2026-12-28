@@ -35,7 +35,7 @@ def main() -> None:
             text = glance(model, said[: length * WINDOW])
             if wake.after_phrase(text) is not None:
                 return len(sound) / 16000, path.stem, text
-        text = write_down(model, said[: wake.LAST_LOOK * WINDOW] if windows > wake.LAST_LOOK else said, "en")
+        text = write_down(model, said[: wake.LAST_LOOK * WINDOW] if windows > wake.LAST_LOOK else said, "en").text
         return len(sound) / 16000, path.stem, text if wake.after_phrase(text) is not None else ""
 
     with ThreadPoolExecutor(6) as pool:

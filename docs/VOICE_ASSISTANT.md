@@ -98,6 +98,25 @@ Ryzen 7 9700X, 15 GB memory, RTX 5060 Ti 16 GB. Windows voice, Whisper `tiny`, `
 The six spoken requests used a computer voice, not real people. **Real voices, accents and street noise have not been
 tested.** `voice/check.py --model` repeats this.
 
+## Faults the owner found on 28 December, now fixed
+
+- **It called the owner "Julia".** Whisper `tiny` writes a quickly spoken "Vigilia" as "Julia", and Qwen took that for the
+  person's name. Now the name at the start of a sentence is removed however it was written, Whisper is told that the word
+  "Vigilia" may occur, Qwen is told the real name, and any other name for the person is taken out of its answer.
+- **It answered noises and repeated itself.** A guess of the recogniser counted like clear words. Now an unsure sentence
+  does nothing except bring "I did not catch that" (or silence, when nobody had called it). Words of danger still count,
+  however badly they were heard. After "thank you" the next sentence needs the phrase again.
+- **Some words got no answer.** Any sound while it was thinking stopped the answer, and the page stayed stuck. Now only
+  the phrase or words of danger replace an answer that is being worked out.
+- **Stiff answers.** Qwen now responds to what was said and asks back. It tells no trivia, so it invents no facts.
+
+A new safeguard: when Qwen's own words show worry, the "I need help" button stands beside them (`soundsWorried`).
+
+Measured again with computer voices: the phrase check has no faults, first sound after a request 0.82 to 0.89 s, stops
+when interrupted in 0.28 to 0.33 s (slower than before, so that a cough does not stop it). All 387 sentences:
+**366 right, 21 wrong, 0 unsafe.** The rules were corrected with these sentences, so this is no longer a fair test.
+With strong echo or from far away, Whisper `tiny` still fails often; it then mostly asks again.
+
 ## A fault found and fixed
 
 This build of Qwen3 always starts by thinking. With thinking switched off it wrote its thoughts into the answer

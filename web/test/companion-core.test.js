@@ -390,3 +390,29 @@ test("on the front page words alone never open the telephone; only the button do
   assert.ok(said.at(-1).actions.some((a) => a.href === "tel:112" || a.press));
   assert.match(readFileSync(new URL("../src/pages/landing.js", import.meta.url), "utf8"), /press: \{ options\(\) \{\}/);
 });
+
+test("a guess of the recogniser does nothing, except words of danger; thanks get a short reply without the model", async () => {
+  const { c, sent, said, pressed, words } = make();
+  await c.ask("Find a hospital", { spoken: true, sure: false });
+  assert.match(words(), /^I did not catch that/);
+  await c.ask("Take care of the camera", { spoken: true, sure: false });
+  assert.match(words(), /^I could not hear that clearly/);
+  await c.ask("Thank you.");
+  await c.ask("thanks a lot");
+  assert.deepEqual(said.slice(-2).map((e) => e.text.join(" ")), ["You're welcome.", "Any time."]);
+  assert.equal(sent.filter((m) => m.type === "plan").length, 0);
+  await c.ask("Someone is following me", { spoken: true, sure: false });
+  assert.deepEqual(pressed, ["help"]);
+});
+
+test("an interruption never leaves it stuck, and the model is told the real name", async () => {
+  const { c, sent, words } = make({ plan: (m) => (m.text === "first" ? null : { steps: [], say: "Here I am." }) });
+  c.ask("first");
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(c.doing, "thinking");
+  c.client.tell("interrupt");
+  assert.notEqual(c.doing, "thinking");
+  await c.ask("second");
+  assert.equal(words(), "Here I am.");
+  assert.equal(sent.find((m) => m.type === "plan").person, "Asha");
+});

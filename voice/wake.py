@@ -72,6 +72,29 @@ def is_name(word: str) -> bool:
     return said[:1] == "v" and "l" in said and len(said) >= 5 and _distance(said, NAME) <= 2
 
 
+# What small recognisers write for the name. As a wake phrase they would be too common; at the start of a sentence
+# that is already meant for VIGILIA they are its name, never the name of the person.
+SOUNDS_LIKE = {"julia", "virginia", "vigilant", "vigil", "vanilla", "villia", "julian", "juliet"}
+
+
+def without_name(text: str) -> str:
+    """A sentence that is meant for VIGILIA, without a "Hey Vigilia" at its start, however it was written down."""
+    after = after_phrase(text)
+    if after is not None:
+        return after
+    words = text.split()
+    clean = [re.sub(r"[^a-z]", "", w.lower()) for w in words]
+    at = 1 if clean and clean[0] in GREETINGS | {"but", "the"} - {"a", "he"} else 0
+    if at and clean[at : at + 1] == ["the"]:
+        at += 1
+    if at < len(words) and (is_name(clean[at]) or clean[at] in SOUNDS_LIKE):
+        return " ".join(words[at + 1 :]).lstrip(" ,.!?-").strip()
+    return text
+
+
+THANKS = re.compile(r"^(?:ok(?:ay)?[ ,]+)?(?:thanks|thank you)(?: (?:so much|very much|a lot|vigilia))?[ .!]*$", re.I)
+
+
 def after_phrase(text: str) -> str | None:
     """What follows "Hey Vigilia" at the start of a sentence ("" when nothing does), or None without it."""
     words = text.split()
