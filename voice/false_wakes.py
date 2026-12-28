@@ -16,14 +16,14 @@ import numpy as np
 from faster_whisper import WhisperModel
 
 import wake
-from server import WHISPER, glance, write_down
+from server import glance, write_down
 
 WINDOW = 512
 
 
 def main() -> None:
     files = sorted(Path(sys.argv[1]).glob("*.wav"))
-    model = WhisperModel(WHISPER, device="cpu", compute_type="int8", cpu_threads=2, num_workers=6, local_files_only=True)
+    model = WhisperModel("tiny", device="cpu", compute_type="int8", cpu_threads=2, num_workers=6, local_files_only=True)
 
     def one(path: Path) -> tuple[float, str, str]:
         with wave.open(str(path)) as f:

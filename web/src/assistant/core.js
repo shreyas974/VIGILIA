@@ -16,6 +16,7 @@ import { answerTo } from "./answers.js";
 import { clockAt, summary } from "./awareness.js";
 import { VoiceClient, serviceStatus } from "./client.js";
 import { decide, mayNeedHelp, soundsWorried } from "./decide.js";
+import { TO_GEMINI } from "./live-words.js";
 import { Conversation, Remembered, itemFrom } from "./memory.js";
 import { loadRecogniser } from "./requests.js";
 import { situation } from "./state.js";
@@ -87,6 +88,11 @@ export class Companion extends EventTarget {
     });
     client.addEventListener("heard", ({ detail }) => this.ask(detail.text, { spoken: true, sure: detail.sure !== false }));
     client.addEventListener("error", ({ detail }) => this.tell([PROBLEMS[detail.code] ?? FAILED], { aloud: false }));
+    client.addEventListener("live-heard", ({ detail }) => this.liveHeard(detail.text));
+    client.addEventListener("live-said", ({ detail }) => this.tell([detail.text], { aloud: false }));
+    client.addEventListener("live-step", ({ detail }) => this.liveStep(detail));
+    client.addEventListener("claim", () => this.tell(["I can't do that or see around you myself.", "Use the buttons here, or call 112 in danger."], { aloud: false }));
+    client.addEventListener("live-over", ({ detail }) => this.liveOver(detail.reason));
     client.addEventListener("lost", () => this.lost());
     document.addEventListener("visibilitychange", () => (document.hidden ? this.away() : this.back()));
     addEventListener("pagehide", () => this.away());
@@ -180,6 +186,10 @@ export class Companion extends EventTarget {
     const words = sentence.trim().slice(0, 300);
     if (!words) return;
     const run = (this.run += 1), mine = () => run === this.run;
+    if (this.client.live) {
+      if (!(await this.liveHeard(words))) this.client.send("text", { text: words });
+      return;
+    }
     this.talk.private = this.helping;
     let recognise;
     try {
@@ -483,8 +493,86 @@ export class Companion extends EventTarget {
     return this.client.open || this.starting;
   }
 
+  // Live talk with Gemini (voice/gemini.py): only everyday conversation, and only after the person's own press.
+
+  /** Whether it may be offered here: never on a journey or help page, during a journey, or to a visitor. */
+  get mayTalkLive() {
+    return Boolean(this.status?.live && !this.visitor && !["journey", "help"].includes(this.page) && !situation().journey() && !this.helping);
+  }
+  async talkLive(on) {
+    if (!on) return this.client.live && this.liveOver("ended");
+    if (this.client.live || !this.mayTalkLive) return;
+    this.quiet();
+    this.client.close();
+    const { client } = this, { time, page, weather } = summary({ page: this.page, situation: situation(), readings: this.readings() });
+    client.live = this.busy = true;
+    this.changed();
+    try {
+      await client.mayPlay();
+      await client.connect(24000);
+      const begun = new Promise((resolve, reject) => {
+        client.addEventListener("live-on", resolve, { once: true });
+        client.addEventListener("live-over", reject, { once: true });
+        this.giveUp = reject; // ended by the person before it began
+        setTimeout(reject, 20_000);
+      });
+      client.send("live", { context: { time, page, weather }, person: this.called });
+      await begun;
+      if (!client.live) return;
+      await client.listen();
+      client.to("following");
+      this.guard = setInterval(() => (this.helping || situation().journey()) && this.liveOver("help-open"), 300);
+      this.emit("live", { on: true });
+    } catch (error) {
+      if (client.live) this.liveOver(error?.name === "NotAllowedError" ? "microphone" : "service");
+    } finally {
+      if (client.live) this.busy = false;
+      this.changed();
+    }
+  }
+  /** What the person said in a live talk. Words of danger end it and open the help options. */
+  async liveHeard(text) {
+    this.talk.private = this.helping;
+    const help = decide(text, await loadRecogniser()).kind === "help";
+    if (help) {
+      await this.liveOver("help", text);
+      return true;
+    }
+    this.talk.add({ who: "me", text: [text] });
+    this.emit("entry", { who: "me", text: [text], spoken: true });
+    return false;
+  }
+  /** A step Gemini asks for: the same closed list, checked again here. What is private is shown, and Gemini is only told that. */
+  async liveStep({ id, tool, value, open }) {
+    const { steps } = checked([{ tool, value }], await loadTools());
+    const sure = grounded(steps, this.talk.turns().filter((t) => t.role === "user").map((t) => t.content).join(" "));
+    if (!sure.length) return this.client.send("result", { id, text: TO_GEMINI.unclear });
+    if (tool === "prepare_help") return this.liveOver("help");
+    const done = await this.tools(sure[0]);
+    if (!this.client.live) return;
+    if (done.go) {
+      this.client.send("result", { id, text: TO_GEMINI.leaving });
+      await this.liveOver("moved");
+      return this.move(done, done.go.steps ?? [], []);
+    }
+    this.client.send("result", { id, text: open ? done.say.join(" ") : done.state === "failed" ? TO_GEMINI.failed : TO_GEMINI.shown });
+    await this.tell(done.say, { card: done.card, actions: done.actions, state: done.state, aloud: false });
+  }
+  async liveOver(reason, words = "") {
+    clearInterval(this.guard);
+    this.client.close();
+    this.giveUp?.();
+    this.busy = false;
+    this.emit("live", { on: false });
+    this.changed();
+    if (reason === "help") return this.act({ kind: "help" }, words, { mine: () => true });
+    if (LIVE_OVER[reason]) await this.tell([LIVE_OVER[reason]], { aloud: false });
+    if (reason !== "moved") this.back();
+  }
+
   /** The check-in uses the microphone and the voice itself. */
   suspend(on) {
+    if (on && this.client.live) this.liveOver("help-open");
     if (on === this.suspended) return;
     this.suspended = on;
     if (!this.talk.now.handsfree) return;
@@ -530,6 +618,18 @@ export class Companion extends EventTarget {
   }
 }
 
+const LIVE_OVER = {
+  ended: "The live talk is over. Nothing goes to Google any more.",
+  quiet: "I ended the live talk because nobody spoke. Nothing goes to Google any more.",
+  long: "I ended the live talk after ten minutes, to save your credit. You can start it again.",
+  "help-open": "The live talk is over, because help or a journey comes first.",
+  microphone: "The microphone is blocked in this browser. Allow it in the site settings, or type your request.",
+  service: "The voice service on this computer did not answer.",
+  "gemini-key": "Google did not accept the key. Check the file voice/gemini-key.txt.",
+  "gemini-credit": "Google says that the credit or the limit is used up. The voice on this computer still works.",
+  "gemini-model": "Google does not offer this live voice to your key.",
+  "gemini-offline": "Google could not be reached. The voice on this computer still works.",
+};
 const HANDS = {
   language: "“Hey Vigilia” works in English only. Kannada answers are in writing.",
   hosted: "“Hey Vigilia” needs the voice service on your own computer, so it is not available on this website. You can type the same requests.",

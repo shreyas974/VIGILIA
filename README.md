@@ -52,7 +52,7 @@ says what is missing). It uses practice accounts only. A guided tour: [docs/DEMO
 - **Around you:** a live street map of your real location (never a made-up one) with the nearest
   police station and hospital; nearby hospitals, police and pharmacies across Bengaluru Urban,
   Rural and South from OpenStreetMap; on a device without GPS, type your area instead.
-- **Ask VIGILIA:** a voice assistant on this computer (Faster-Whisper, Qwen3 4B, the computer's voice). It cannot
+- **Ask VIGILIA:** a voice assistant on this computer (Faster-Whisper, Qwen3 4B, the computer's voice; live talk with Gemini is optional and off). It cannot
   send, call or decide anything. On the website only typed requests with fixed answers work.
 - **Fair use on the free plan:** per-person daily budgets (20 invitations, 60 saved sessions, 30
   profile changes, 10 alerts an hour), enforced by the database rules.

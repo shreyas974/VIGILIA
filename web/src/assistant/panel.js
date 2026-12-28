@@ -27,6 +27,9 @@ export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
       </div>
       <p class="tiny muted" id="va-hint">Hold the button, or hold the space bar while it is selected.</p>
       <label class="check va-hands"><input type="checkbox" role="switch"><span><b>Listen for “Hey Vigilia”</b><br><span class="tiny muted">The microphone then stays on until you switch it off. Every sentence that does not begin with “Hey Vigilia” is dropped at once: not kept and not sent.</span></span></label>
+      <div class="va-live" hidden><button type="button" class="va-live-talk">${icon("mic")}<span>Talk live with Gemini</span></button>
+        <p class="tiny muted">For everyday talk, over the internet. While it is on, your voice and words go to Google and use your credit. It ends when you ask for help or start a journey.</p></div>
+      <p class="tiny muted va-live-missing" hidden>Live talk with Gemini needs your own Google key. The file voice/README.md says how.</p>
     </div>
     <form class="va-form"><label class="sr-only" for="va-text">Type a request</label>
       <span class="input"><input id="va-text" name="text" maxlength="300" autocomplete="off" placeholder="Type a request"></span>
@@ -36,6 +39,7 @@ export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
   const log = $(".va-log"), talk = $(".va-talk"), hush = $(".va-stop"), wave = $(".va-wave"), hands = $(".va-hands input"), doing = $(".va-now");
   const { client } = companion;
   const levels = new Float32Array(BARS);
+  let where = "";
 
   function put(entry) {
     const item = entryView(entry, (action) => companion.press(action));
@@ -52,6 +56,13 @@ export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
     talk.querySelector("span").textContent = companion.holding ? "Listening, release to send" : ["listening", "thinking", "speaking"].includes(now) ? STATES[now] : "Press and hold to talk";
     hush.hidden = now !== "speaking" && now !== "thinking";
     hands.checked = companion.listensForPhrase;
+    const live = client.live;
+    $(".va-live").hidden = !live && !companion.mayTalkLive;
+    $(".va-live-talk span").textContent = live ? "End the live talk" : "Talk live with Gemini";
+    host.dataset.live = live;
+    talk.hidden = $(".va-hands").hidden = $("#va-hint").hidden = live;
+    if (!live) $(".va-hands").hidden = !companion.status?.voice || companion.visitor;
+    $(".va-where").textContent = live ? "Live with Gemini, over the internet" : where;
     if (now !== "thinking") doing.hidden = true;
   }
 
@@ -89,13 +100,16 @@ export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
     move();
   });
   companion.addEventListener("handsfree", draw);
+  companion.addEventListener("live", draw);
+  $(".va-live-talk").onclick = () => companion.talkLive(!client.live);
   companion.addEventListener("status", ({ detail }) => {
     const talks = Boolean(detail.voice); // speech works even while the language model is missing
     talk.disabled = !talks;
     hands.disabled = !detail.handsFree;
     host.dataset.service = talks ? "on" : "off";
     $(".va-hands").hidden = !talks || companion.visitor;
-    $(".va-where").textContent = talks ? (detail.ready ? "Running on this computer" : "Running on this computer, without the language model") : "Typed requests only";
+    $(".va-live-missing").hidden = !talks || companion.visitor || detail.live !== false;
+    where = talks ? (detail.ready ? "Running on this computer" : "Running on this computer, without the language model") : "Typed requests only";
     $(".va-problem").replaceChildren(...spans(PROBLEMS[detail.problem] ?? ""));
     $(".va-problem").hidden = !PROBLEMS[detail.problem];
     host.dispatchEvent(new CustomEvent("va-status", { detail, bubbles: true }));

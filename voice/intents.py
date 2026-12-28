@@ -86,6 +86,7 @@ CLAIM = re.compile(
     r"(?:call(?:ed|ing)?|sen[dt](?:ing)?|alert(?:ed|ing)?|shar(?:e|ed|ing)|notif(?:y|ied|ying)|"
     r"dispatch(?:ed|ing)?|contact(?:ed|ing)?|track(?:ed|ing)?|monitor(?:ed|ing)?|watch(?:ed|ing)?)\b|"
     r"(?<!if )(?<!whether )(?<!that )\byou(?:'re| are) (?:completely |perfectly |quite )?safe\b|\bstay safe\b|"
+    r"\b(?:a|the|this|that|your) (?:very |quite )?(?:safest|safer|safe) (?:route|road|street|way|path|area|place|spot|walk|trip)\b|"
     r"\b(?:road|street|area|place|it)(?:'s| is) (?:very |quite |generally )?safe\b|"
     r"\bhelp (?:is (?:on|coming)|will (?:come|arrive|be))\b|\bpolice (?:are|will)\b|"
     r"\bcontacts? (?:will|have been|has been|were|was) (?:be )?(?:notified|alerted|called|contacted|told)\b|"

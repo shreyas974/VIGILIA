@@ -30,7 +30,7 @@ export function mountStrip(companion, open) {
     const now = companion.doing, on = client.listening;
     strip.dataset.state = document.documentElement.dataset.voice = now;
     $("b").textContent = STATES[now];
-    $(".voice-state span").textContent = on ? (now === "waiting" ? "Microphone on. Sounds are still noticed during a journey." : "Microphone on. Sounds are not judged while we talk.") : "";
+    $(".voice-state span").textContent = client.live ? "Live with Gemini: your voice goes to Google." : on ? (now === "waiting" ? "Microphone on. Sounds are still noticed during a journey." : "Microphone on. Sounds are not judged while we talk.") : "";
     $("[data-off]").hidden = !on || companion.holding;
     $("[data-hush]").hidden = now !== "speaking";
     $("[data-close]").hidden = on || !shown;
@@ -61,7 +61,7 @@ export function mountStrip(companion, open) {
     moving ||= requestAnimationFrame(ring);
   });
   companion.addEventListener("handsfree", draw);
-  $("[data-off]").onclick = () => companion.handsfree(false);
+  $("[data-off]").onclick = () => (client.live ? companion.talkLive(false) : companion.handsfree(false));
   $("[data-hush]").onclick = () => companion.quiet();
   $("[data-close]").onclick = () => {
     shown = false;

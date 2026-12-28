@@ -41,6 +41,8 @@ class Requests(unittest.TestCase):
             "Help will arrive soon.",
             "Pressing the button will help you.",
             "That area is generally safe.",
+            "I can plan a safe route home.",
+            "Take the safest road.",
         ):
             self.assertEqual(intents.honest(claim), intents.INSTEAD, claim)
         for fine in ("I don't know if you're safe right now.", "That sounds like a long day.", "You can press I need help at any time."):

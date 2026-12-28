@@ -61,6 +61,7 @@ web/.vercel/
 
 # Local voice server environment
 .venv-voice/
+.venv-tts/
 
 # College reports, posters and exports stay on this computer, not in the public repository
 docs/report/
@@ -72,3 +73,4 @@ assets/exports/
 # pictures the street's scripts make again (about 150 MB)
 assets/textures/
 *.blend1
+voice/gemini-key.txt

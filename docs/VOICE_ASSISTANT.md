@@ -1,6 +1,7 @@
 # Voice assistant
 
-"VIGILIA" is a voice assistant that runs on this computer only. No cloud service, no paid service, no recording.
+"VIGILIA" is a voice assistant that runs on this computer. No recording. The one exception to "on this computer" is live talk
+with Gemini, which is off until the person switches it on (last section).
 
 Hold the button, or say "Hey Vigilia" → Silero finds the speech → Faster-Whisper writes it down → fixed rules, or
 Qwen3 4B in Ollama → the computer's voice → playback. It can be interrupted at any time.
@@ -75,12 +76,12 @@ Numbers of others are marked with their source; they were not measured here.
 
 | Whisper | Licence | Size | Words wrong, Indian English ([Svarah](https://arxiv.org/abs/2305.15760)) |
 | --- | --- | --- | --- |
-| tiny (in use) | MIT | 76 MB | Not in the paper |
+| tiny (reserve since 28 Dec) | MIT | 76 MB | Not in the paper |
 | base | MIT | 145 MB | 13.6% |
 | small | MIT | 484 MB | Not in the paper |
 | medium / large | MIT | larger | 8.3% / 7.2% |
 
-Advice: Kokoro 82M (8 bit) and Whisper `small.en`, about 0.6 GB together, measured here before either replaces anything.
+This was the state before the measurements of 28 December, below.
 
 ## Measured on 26 December 2026
 
@@ -149,3 +150,42 @@ running. Are you okay?" The words come from the page's state, never from Qwen. T
 (message `checkin`), and the page matches it with fixed patterns, help first. An unclear answer is asked once more, then the
 buttons decide. A spoken call for help opens the options; sending needs a press. Discreet mode, chosen before a journey, is text and
 vibration only. An older running service speaks the question but does not listen: restart VIGILIA once.
+
+## Better listening and other voices (28 Dec 2026)
+
+14 sentences by the Windows voice, three noise draws each, cut as the service cuts them. Words wrong:
+
+| Recogniser | Clean | Fast | Noise | Far with echo | One sentence takes |
+| --- | --- | --- | --- | --- | --- |
+| Whisper `tiny`, processor | 8% | 14% | 50% | 82% | 0.16 s |
+| Whisper `large-v3-turbo`, graphics card (in use) | 5% | 5% | 7% | 24% | 0.14 s |
+
+Turbo needs about 4 s on the processor, so without a working graphics card `tiny` takes over by itself (`voice/hearing.py`).
+Computer voice and made-up noise only: real people and rooms have not been tested. The 387 sentences, typed, gave 366 right,
+21 wrong, 0 unsafe.
+
+| Voice | Speed here | Result |
+| --- | --- | --- |
+| Windows (in use) | First sound of an answer after 0.8 s | Quick but flat |
+| Kokoro 82M, 8 bit, processor | About 0.45 s for a second of speech; first sound after 3.5 s | Not in use: too slow in this form. `VIGILIA_VOICE=kokoro` tries it |
+| Qwen3-TTS 1.7B, graphics card | About 1.2 s for a second of speech, no streaming in its package | Not in use: too slow for talk |
+
+Qwen3-TTS can learn one voice, only from its Base model (4.54 GB more) and from recordings of a person who agrees. Its
+guide does not say whether control of the feeling survives. Nothing was trained.
+
+## Live talk with Gemini (28 Dec 2026)
+
+For everyday conversation only (`voice/gemini.py`). It needs the owner's own key and internet, and is off until a press.
+
+| Question | Answer |
+| --- | --- |
+| What goes to Google | The microphone and typed words while it is on, the first name, the time, the page and the weather |
+| What does not | Names of contacts, positions, places that were found, and anything about a journey |
+| When it is not offered | On journey and help pages, during a journey, while help is asked for, and without a key |
+| Words of danger | Whisper on this computer listens beside it with the usual fixed rules. It ends the talk and opens the help options. The words have then already gone to Google |
+| Steps in the app | The same closed list, checked by the service and again by the page. Whatever has an effect still needs a press |
+| False claims | When the written form of its speech claims an action, help or safety, the rest is not played and a correction is shown. The first words may already have been heard |
+| The key | Read by the service from `voice/gemini-key.txt`. The page never gets it |
+
+Tested against a stand-in for Google on this computer. Google recognised the owner's key on 28 December but refused because the
+account has no prepaid credit, so no talk with the real Gemini has been tested, nor its Kannada.

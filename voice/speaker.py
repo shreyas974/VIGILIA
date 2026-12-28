@@ -1,4 +1,4 @@
-"""Speech made on this computer: the Windows voice, or Flite through FFmpeg where there is none.
+"""Speech made on this computer: the Windows voice, Kokoro (kokoro.py) when chosen, or Flite through FFmpeg.
 
 The Windows voice runs in one small process that stays open, so a sentence takes tens of
 milliseconds instead of a program start. Text goes to it through a pipe: never on a command line,
@@ -10,12 +10,14 @@ from __future__ import annotations
 import asyncio
 import base64
 import logging
+import os
 import re
 import shutil
 import sys
 import tempfile
 from contextlib import suppress
 from pathlib import Path
+from typing import Any
 
 _SCRIPT = """
 $ErrorActionPreference = 'Stop'
@@ -25,7 +27,7 @@ $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $voice.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]::Female)
 $bits = [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen
 $mono = [System.Speech.AudioFormat.AudioChannel]::Mono
-$format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(22050, $bits, $mono)
+$format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(24000, $bits, $mono)
 [Console]::Out.WriteLine('ready')
 while ($null -ne ($line = [Console]::In.ReadLine())) {
   $out = New-Object System.IO.MemoryStream
@@ -35,7 +37,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
   [Console]::Out.WriteLine([Convert]::ToBase64String($out.ToArray()))
 }
 """
-RATE = 22050
+RATE = 24000
 log = logging.getLogger("vigilia.voice")
 
 
@@ -51,9 +53,32 @@ class Speaker:
         self.process: asyncio.subprocess.Process | None = None
         self.lock = asyncio.Lock()
         self.name = "none"
+        self.kokoro: Any = None
 
     async def start(self) -> None:
-        """Open the Windows voice, at most three tries; keep Flite in reserve."""
+        """Load Kokoro when it was chosen (it is prettier but slower); otherwise open the Windows voice, at most three tries; keep Flite in reserve."""
+        if os.environ.get("VIGILIA_VOICE", "windows") == "kokoro" and await self._load():
+            return
+        await self._plain()
+
+    async def _load(self) -> bool:
+        try:
+            self.kokoro = await asyncio.to_thread(self._made)
+        except Exception as error:  # any missing file or library means: use the plain voice
+            log.warning("Kokoro did not start, so the plain voice speaks: %r", error)
+            return False
+        self.name = "kokoro"
+        return True
+
+    @staticmethod
+    def _made() -> Any:
+        import kokoro
+
+        made = kokoro.Kokoro()
+        made.say("Hello.")
+        return made
+
+    async def _plain(self) -> None:
         shell = shutil.which("powershell") if sys.platform == "win32" else None
         for attempt in range(1, 4 if shell else 1):
             problem = await self._open(str(shell))
@@ -101,6 +126,13 @@ class Speaker:
         words = spoken(text)
         if not words:
             return b""
+        if self.name == "kokoro":
+            try:
+                async with self.lock:
+                    return await asyncio.wait_for(asyncio.shield(asyncio.to_thread(self.kokoro.say, words)), 15)
+            except Exception as error:
+                log.warning("Kokoro failed, so the plain voice speaks: %r", error)
+                await self._plain()
         if self.name == "windows":
             try:
                 return await asyncio.shield(asyncio.create_task(self._windows(words)))
