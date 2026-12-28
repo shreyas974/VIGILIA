@@ -15,6 +15,15 @@ export const LEVELS = Object.freeze({
   requested: ["Assistance requested", "You asked for help. See below what is known about your request."],
 });
 
+/** The one large sentence of the live page for each level. None of them says that a person or a place is safe. */
+export const STATUS = Object.freeze({
+  insufficient: "Too little to go on",
+  routine: "Observing your journey",
+  monitor: "Watching something unusual",
+  check: "Unusual signs noticed",
+  requested: "You asked for help",
+});
+
 /** The five levels of the decision, as the page lists them. */
 export const STEP_TEXT = Object.freeze([
   ["Observing", "No interruption"],

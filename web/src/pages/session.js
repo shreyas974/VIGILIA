@@ -13,6 +13,7 @@ import { Decision, replyTimes } from "../session/decision.js";
 import { Hints } from "../session/hints.js";
 import { SpokenCheck, speaks } from "../session/spoken-check.js";
 import { mountPlan } from "../session/plan.js";
+import { mountSteps, peopleHtml } from "../session/plan-steps.js";
 import { journeyMap } from "../session/journey-map.js";
 import { corridorStore } from "../session/route.js";
 import { HelpDelivery, backgroundAlert, explicitAlert } from "../session/help-request.js";
@@ -34,7 +35,7 @@ import { mountHelpStrip } from "../ui/help-strip.js";
 import { appShell, esc, icon, toast } from "../ui/shell.js";
 import {
   LEVELS, confidenceText, contactStates, hintText, historyRows, lastJourney, lastedText, nextHtml, reasons, recentHtml, recentRows, sensorRows, sensorsHtml,
-  spokenQuestion, statesHtml, stepsHtml, traceRow, trendText, whyLevel,
+  spokenQuestion, statesHtml, stepsHtml, traceRow, trendText, whyLevel, STATUS,
 } from "../ui/journey.js";
 import { insightHtml as signalsHtml } from "../ui/insight.js";
 import { play } from "../ui/motion.js";
@@ -47,7 +48,28 @@ for (const el of document.querySelectorAll("main [data-icon]")) if (!el.firstChi
 const plan = mountPlan($("[data-view=choose]"));
 const map = journeyMap($("#route-map"), $("#recenter"));
 const companion = mountWalkCompanion({
-  options: $("#walk-companion-options"), panel: $("#walk-companion-live"), onArrive: () => finish(),
+  options: $("#walk-companion-options"), panel: $("#walk-companion-live"),
+});
+/** What the assistant said a while ago takes no room from the next question or from a walk. */
+const putAway = () => document.querySelector(".voice-strip [data-close]:not([hidden])")?.click();
+// One question at a time; the last page repeats the answers.
+const questions = mountSteps($("[data-view=choose]"), {
+  read() {
+    const { mode, corridor, destination } = plan.read(), to = corridor?.name ?? destination?.n;
+    const names = people?.filter((c) => c.status === "accepted").map((c) => c.name) ?? [];
+    const check = $("[data-interval]").value;
+    return [
+      [1, "Going to", to ?? (mode === "ride" ? "By bus, metro or cab" : "No destination"), Boolean(to)],
+      [2, "Told if you ask", names.length ? names.join(", ") : people ? "Nobody yet" : "Your accepted contacts", names.length > 0],
+      [3, "Notices", $("#listen-on").checked ? "Sound, movement and location" : "Movement and location"],
+      [3, "Timed check-in", check === "0" ? "None" : `After ${check} minutes`],
+    ];
+  },
+  onPeople: () => showPeople(),
+  onShow() {
+    putAway();
+    plan.shown();
+  },
 });
 
 let autoHelp = false; // the person switched automatic help requests on (Settings)
@@ -121,6 +143,7 @@ function view(name) {
   document.body.classList.toggle("walk-active", active);
   dispatchEvent(new CustomEvent("vigilia:walk-state", { detail: { active, view: name } }));
   scrollTo({ top: 0, behavior: "instant" });
+  if (name === "check" || name === "next") document.querySelector(".drawer:not([hidden]) .sheet-head button")?.click(); // an open conversation makes room for the answer
   if (name === "check") play(section.querySelector(".check-card"), "arrive");
   if (name === "choose") plan.shown();
   document.body.classList.toggle("is-asking", name === "check");
@@ -134,6 +157,18 @@ async function refreshContacts() {
   companion.setContacts(accepted.length);
   allowCountdown();
   return accepted;
+}
+/** Who would get a request, on the plan's second question. The answer of the server, never a guess. */
+async function showPeople() {
+  try {
+    await refreshContacts();
+  } catch {
+    people = null;
+  }
+  $("#plan-people").innerHTML = peopleHtml(people);
+  $("#plan-when").textContent = autoHelp && accepted?.length
+    ? "Nothing is sent when you start. A request goes out when you ask for help, or when the countdown you switched on in Settings runs out."
+    : "Nothing is sent when you start. A request goes out only when you ask for help.";
 }
 /** The countdown runs only for somebody who switched it on and has an accepted contact. */
 function allowCountdown() {
@@ -222,6 +257,7 @@ function begin(destination) {
   for (const id of ["mic-banner", "hidden-banner", "cap-banner", "gps-notice", "sharing-banner", "hint"]) $(`#${id}`).hidden = true;
   $("#ended-sub").textContent = "What VIGILIA noticed and what you answered.";
   $("#journey-sub").textContent = destination ? `To ${destination.n}` : session.corridor ? session.corridor.name : session.mode === "ride" ? "By bus, metro or cab" : "Walking, no route chosen";
+  putAway();
   view("active");
   companion.start(accepted?.length ?? null);
   map.start(session.corridor);
@@ -257,6 +293,7 @@ function render(decision) {
   // How concerned, and why
   const level = steps.requested ? "requested" : concern.state;
   $("#concern").dataset.state = level;
+  put("#now-status", STATUS[level]);
   put("#level-name", LEVELS[level][0]);
   draw("#level-why", (level === "requested" ? [LEVELS.requested[1]] : reasons(concern)).map((r) => `<li>${esc(r)}</li>`).join(""));
   const [trend, trendWhy] = trendText(concern.trend), sure = confidenceText(concern.confidence);
@@ -304,13 +341,13 @@ function drawDecision(concern) {
   const states = contactStates(steps, seen?.count ?? 0);
   $("#help-states").hidden = !states.length;
   draw("#help-states", statesHtml(states));
-  draw("#explain", explainHtml(steps.explain(concern), concern));
+  draw("#explain", explainHtml(steps.explain(concern), concern, false)); // the confidence stands right above it
   $("[data-view=next]").dataset.level = String(steps.level);
 }
-function explainHtml(e, concern) {
+function explainHtml(e, concern, withConfidence = true) {
   const { why, next } = whyLevel(e), lasted = lastedText(e.lastedS), sure = confidenceText(e.confidence);
   return [
-    ["Noticed", reasons(concern)], ["Lasted", [lasted ?? "Nothing to measure"]], ["Confidence", [sure.name, ...sure.why]],
+    ["Noticed", reasons(concern)], ["Lasted", [lasted ?? "Nothing to measure"]], ...(withConfidence ? [["Confidence", [sure.name, ...sure.why]]] : []),
     ["This level", [why]], ["Not the next", [next]],
   ].map(([name, parts]) => `<div><dt>${name}</dt><dd>${parts.map((p) => `<span>${esc(p)}</span>`).join(" ")}</dd></div>`).join("");
 }
@@ -467,7 +504,8 @@ $("#check-hush").onclick = () => spoken.stop();
 
 // 3. Help
 $("#stop").onclick = () => finish();
-$("#help-now").onclick = () => askForHelp(session.sos());
+$("#help-now").onclick = $("#why-help").onclick = () => askForHelp(session.sos());
+$("#live-call").onclick = () => session.record("dialler_opened");
 
 /** The help options, with nothing sent: "someone is following me", or a spoken call for help. */
 function openHelp() {
@@ -825,6 +863,7 @@ $("#again").onclick = () => {
   session = null;
   $("#remember").hidden = true;
   view("choose");
+  questions.go(1);
 };
 
 /** Share of updates in which at least one sensor reported. */
@@ -900,7 +939,11 @@ provide({
     help: () => (running() ? (shown === "check" ? $("#help") : $("#help-now")).click() : null),
     okay: () => shown === "check" && $("#ok").click(),
     stop: () => finish(),
-    start: () => (shown === "choose" ? $("#start").click() : null),
+    start() {
+      if (shown !== "choose") return;
+      questions.go(4); // where the agreement is
+      $("#start").click();
+    },
     share: () => running() && $("#help-share").onclick(),
     route: () => $("#route-map").scrollIntoView({ block: "center" }),
     /** Words of danger: the options, with nothing sent. */
@@ -922,8 +965,14 @@ provide({
   here: () => (running() && session.lastFix ? { lat: session.lastFix.lat, lon: session.lastFix.lon, accuracy: session.lastFix.accuracy } : null),
   tools: {
     point: (place) => (running() ? (map.point(place), true) : shown === "choose" && plan.point(place)),
-    planTo: (place) => plan.planTo(place),
-    setMode: (mode) => plan.setMode(mode),
+    planTo(place) {
+      if (questions.at() !== 1) questions.go(1, { focus: false });
+      return plan.planTo(place);
+    },
+    setMode(mode) {
+      if (questions.at() !== 1) questions.go(1, { focus: false });
+      return plan.setMode(mode);
+    },
     setCheckIn: (minutes) => companion.set(minutes, running()),
   },
   timed: () => running() && shown !== "check" && companion.due(),

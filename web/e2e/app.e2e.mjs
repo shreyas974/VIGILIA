@@ -175,7 +175,22 @@ const parts = {
     check(/almost no information|cannot tell whether a lamp works/.test(await who.text("#route-plan")), "lighting is told as more than the map knows");
     part.ok("a destination gives a walking route worked out on the device");
 
-    check(await page.locator("#start").isDisabled() || !(await page.isChecked("#live-consent")), "a journey could start without agreement");
+    // One question at a time, and the last page repeats the answers.
+    check(await page.locator("#start").isHidden(), "more than one question at a time");
+    await page.click("#plan-next");
+    await who.says("#plan-people", /Gets your request[\s\S]*Not accepted yet/);
+    check(/Nothing is sent when you start/.test(await who.text("#plan-when")), "it does not say that starting sends nothing");
+    await page.click("#plan-next");
+    await who.shown("#listen-on");
+    await page.click("#plan-next");
+    await who.says("#plan-sum", /Richmond[\s\S]*Meera Rao[\s\S]*Sound, movement and location/);
+    check(!/Imran/.test(await who.text("#plan-sum")), "a contact who has not accepted is named as told");
+    await page.click("#start");
+    await who.says("#choose-error", /tick the box/);
+    await page.click('[data-change="1"]');
+    check((await page.inputValue("#destination")) !== "" && (await page.evaluate(() => document.activeElement.id)) === "ask-where", "going back loses the answer or the focus");
+    part.ok("four questions, one at a time; the last page repeats the answers, and nothing starts without agreement");
+    await page.click('[data-go="4"]');
     await page.check("#live-consent");
     await page.click("#start");
     await who.shown("[data-view=active]");
@@ -219,6 +234,7 @@ const parts = {
 
     // A page that is left ends its journey, and the next page says so once.
     await who.go("/session");
+    await page.click('[data-go="4"]');
     await page.check("#live-consent");
     await page.click("#start");
     await who.shown("[data-view=active]");
@@ -252,7 +268,8 @@ const parts = {
       }
       await who.go("/session");
       check(await page.locator("#speak-row").isHidden(), "speaking is offered without a voice service");
-      await page.check("#live-consent");
+      await page.click('[data-go="4"]');
+    await page.check("#live-consent");
       await page.click("#start");
       await who.shown("[data-view=active]");
       await page.evaluate((first) => {
@@ -289,6 +306,12 @@ const parts = {
         check(/Steady/.test(await who.text("#trend")) && /High/.test(await who.text("#confidence")), "trend and confidence of a quiet walk");
         check(/stays quiet/.test(await who.text("#explain")), "level 0 is not explained");
         check(/Falls are not detected/.test(await who.text("main")), "falls are not mentioned");
+        check(/Observing your journey/.test(await who.text("#now-status")), "no status sentence");
+        for (const y of [0, 900]) {
+          await page.evaluate((top) => scrollTo(0, top), y);
+          for (const id of ["#help-now", "#live-call"]) check(await page.locator(id).evaluate((el) => { const b = el.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); }), `${id} is out of reach at ${y}`);
+        }
+        await page.evaluate(() => scrollTo(0, 0));
         await who.shot("decision-observe-1440");
         await who.alarm(false);
         const cause = await who.text("#check-cause");
@@ -315,7 +338,8 @@ const parts = {
         await who.pass(70);
         await who.alarm();
         await page.evaluate(() => scrollTo(0, 0));
-        const bar = (await page.locator(".tabs").boundingBox()).y;
+        check(await page.locator(".tabs").isHidden(), "the menu lies over the answers");
+        const bar = page.viewportSize().height;
         for (const id of ["#ok", "#help", "#check-call"]) {
           const box = await page.locator(id).boundingBox();
           check(box.y + box.height <= bar, `${id} is not on a phone's first screen`);
@@ -408,6 +432,7 @@ const parts = {
     await who.go("/session");
     await who.shown("#speak-row");
     check(await page.isChecked("#speak-on"), "speaking is not on by default on the local copy");
+    await page.click('[data-go="4"]');
     await page.check("#live-consent");
     await page.click("#start");
     await who.shown("[data-view=active]");
@@ -443,7 +468,8 @@ const parts = {
     await logIn(who, await practiceAccount());
     const walk = async () => {
       await who.go("/session");
-      await page.check("#live-consent");
+      await page.click('[data-go="4"]');
+    await page.check("#live-consent");
       await page.click("#start");
       await who.shown("[data-view=active]");
       for (let i = 0, lat = HOME.latitude; i < 66; i++) {
@@ -598,6 +624,7 @@ const parts = {
     await who.context.setPermissions?.([]).catch(() => {});
     await who.context.clearPermissions();
     await who.go("/session");
+    await page.click('[data-go="4"]');
     await page.check("#live-consent");
     await page.waitForTimeout(300);
     await who.go("/settings");
@@ -742,6 +769,7 @@ const parts = {
     let seen = await free();
     check(!seen.hits.length && !seen.pet && !seen.wide, `the voice control on the journey page: ${JSON.stringify(seen)}`);
     if (args.shots) await page.screenshot({ path: `${args.shots}/companion-journey-360.png` });
+    await page.click('[data-go="4"]');
     await page.check("#live-consent");
     await page.click("#start");
     await who.shown("[data-view=active]");
@@ -749,6 +777,7 @@ const parts = {
     check(!seen.hits.length && !seen.pet && !seen.wide, `the voice control during a journey: ${JSON.stringify(seen)}`);
     await page.locator(".ask-open").first().click();
     await who.shown("#va-text");
+    for (const id of ["#help-now", "#live-call"]) check(await page.locator(id).evaluate((el) => { const b = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); }), `the open conversation covers ${id}`);
     await ask("End my journey", /Press to end the journey/);
     await ask("yes do it", /needs your own press/);
     check(await page.evaluate(() => Boolean(globalThis.vigiliaSession?.session)), "a sentence ended the journey");
@@ -779,6 +808,7 @@ const parts = {
     await onPort(who, port);
     await logIn(who, await practiceAccount({ contacts: 1 }));
     await who.go("/session");
+    await page.click('[data-go="4"]');
     await page.check("#live-consent");
     await page.click("#start");
     await who.shown("[data-view=active]");

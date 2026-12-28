@@ -1135,6 +1135,10 @@ const MONTHS = { Jan: "ಜನವರಿ", Feb: "ಫೆಬ್ರವರಿ", Mar: "
 const span = (d) => (d.endsWith(" min") ? `${d.slice(0, -4)} ನಿಮಿಷದಿಂದ` : `${d.slice(0, -2)} ಸೆಕೆಂಡಿನಿಂದ`);
 /** Text that carries numbers or names: [pattern on the English, Kannada from the captures]. */
 export const KN_PATTERNS = [
+  [/^To ([^.]{1,60})$/, (place) => `${place} ಕಡೆಗೆ`],
+  [/^([\d.]+ k?m), about (\d+) min on foot\. (?:Mapped as lit: (\d+)% of the way; unknown: (\d+)%\. The map cannot tell whether a lamp works\.|The map has almost no information about street lights here\.) This is the short way, not a promise that it is safe\.$/,
+    (far, min, lit, unknown) => `${far}, ನಡೆದು ಸುಮಾರು ${min} ನಿಮಿಷ. ${lit === undefined ? "ಇಲ್ಲಿನ ಬೀದಿ ದೀಪಗಳ ಬಗ್ಗೆ ನಕ್ಷೆಯಲ್ಲಿ ಬಹುತೇಕ ಮಾಹಿತಿ ಇಲ್ಲ." : `ನಕ್ಷೆಯ ಪ್ರಕಾರ ದಾರಿಯ ${lit}% ಭಾಗದಲ್ಲಿ ದೀಪಗಳಿವೆ; ${unknown}% ಭಾಗದ ಬಗ್ಗೆ ತಿಳಿದಿಲ್ಲ. ದೀಪ ಉರಿಯುತ್ತಿದೆಯೇ ಎಂದು ನಕ್ಷೆ ಹೇಳಲಾರದು.`} ಇದು ಹತ್ತಿರದ ದಾರಿ, ಸುರಕ್ಷಿತ ಎಂಬ ಭರವಸೆಯಲ್ಲ.`],
+  [/^After (\d+) minutes$/, (n) => `${n} ನಿಮಿಷಗಳ ನಂತರ`],
   [/^(\S+:\S+), (loaded|not installed|Ollama is not running)$/, (model, state) => `${model}, ${{ loaded: "ಸಿದ್ಧವಾಗಿದೆ", "not installed": "ಸ್ಥಾಪಿಸಿಲ್ಲ", "Ollama is not running": "Ollama ಚಾಲನೆಯಲ್ಲಿಲ್ಲ" }[state]}`],
   [/^(\d+) questions?$/, (n) => `${n} ಪ್ರಶ್ನೆ`],
   [/^help offered after (\d+) s$/, (n) => `${n} ಸೆ. ನಂತರ ಸಹಾಯ ಬೇಕೇ ಎಂದು ಕೇಳಿತು`],

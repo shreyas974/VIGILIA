@@ -35,7 +35,9 @@ export function mountPlan(root) {
   const line = L.polyline([], { className: "map-route", interactive: false }).addTo(map);
   const me = L.marker(CITY, { icon: personIcon("blue"), keyboard: false, title: "You are here" });
   const goal = L.marker(CITY, { icon: L.divIcon({ className: "map-goal", html: icon("pin"), iconSize: [36, 36], iconAnchor: [18, 34] }), keyboard: false, title: "Destination" });
+  const offerSaved = () => ($("#corridor-field").hidden = saved.options.length < 2);
   for (const c of corridorStore.list()) saved.append(new Option(c.name, c.id));
+  offerSaved();
 
   function tell(text) {
     said.textContent = text;
@@ -168,6 +170,13 @@ export function mountPlan(root) {
     if (button) setMode(button.dataset.mode);
   };
 
+  // Opened from a saved route on the Overview.
+  const asked = new URLSearchParams(location.search).get("route");
+  if (corridorStore.list().some((c) => c.id === asked)) {
+    saved.value = asked;
+    work();
+  }
+
   // Already allowed: start the map where the person is.
   navigator.permissions?.query({ name: "geolocation" }).then(async (status) => {
     if (status.state === "granted" && (await findMe())) frame();
@@ -196,7 +205,13 @@ export function mountPlan(root) {
       map.fitBounds(L.latLngBounds([[place.lat, place.lon], ...(route?.points ?? (here ? [here] : []))]), { padding: [40, 40], maxZoom: 16, animate: false });
       return true;
     },
-    added: (corridor) => saved.append(new Option(corridor.name, corridor.id)),
-    shown: () => map.invalidateSize(),
+    added(corridor) {
+      saved.append(new Option(corridor.name, corridor.id));
+      offerSaved();
+    },
+    shown() {
+      map.invalidateSize();
+      frame();
+    },
   };
 }
