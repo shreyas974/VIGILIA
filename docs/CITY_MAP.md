@@ -1,6 +1,9 @@
 # City map (Greater Bengaluru)
 
-The page `/map` draws all of the Greater Bengaluru Authority (GBA) area on the device. It uses vector
+The page "Map" (`/nearby`; `/map` forwards there) draws all of the Greater Bengaluru Authority (GBA) area on the
+device. It is the app's only map page: it also lists the nearest hospitals, police stations, pharmacies, metro
+stations and bus stops (from `bengaluru_places.json`) around a sample point, an area you search for, or your
+position, numbered on the map. The old Nearby help page with map pictures from OpenStreetMap's servers is gone. It uses vector
 tiles that VIGILIA serves itself, so no tile, search or route request leaves the computer. The page shows what
 OpenStreetMap contributors have mapped. It never calls a place safe or dangerous, and it shows no incidents,
 because there is no public data on incidents with a time and a place.

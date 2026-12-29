@@ -74,6 +74,7 @@ export function cityStyle(origin, bounds, view = "streets", { names = false, hei
       route: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
       me: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
       trip: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+      nearest: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     },
     layers: [
       { id: "land", type: "background", paint: { "background-color": C.land } },
@@ -98,6 +99,9 @@ export function cityStyle(origin, bounds, view = "streets", { names = false, hei
       { id: "route-casing", source: "route", type: "line", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 9 } },
       { id: "route", source: "route", type: "line", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C.route, "line-width": 5 } },
       { id: "route-ends", source: "route", type: "circle", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-color": C.route, "circle-radius": 7, "circle-stroke-color": "#fff", "circle-stroke-width": 2 } },
+      { id: "nearest-centre", source: "nearest", type: "circle", filter: ["has", "centre"], paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 9, "circle-stroke-color": C.me, "circle-stroke-width": 3, "circle-pitch-alignment": "viewport" } },
+      { id: "nearest-pin", source: "nearest", type: "circle", filter: ["has", "n"], paint: { "circle-color": C.text, "circle-radius": 11, "circle-stroke-color": "#fff", "circle-stroke-width": 2.5, "circle-pitch-alignment": "viewport" } },
+      ...(names ? [{ id: "nearest-number", source: "nearest", type: "symbol", filter: ["has", "n"], layout: { "text-field": ["get", "n"], "text-font": ["inter-semibold"], "text-size": 12, "text-allow-overlap": true, "text-ignore-placement": true }, paint: { "text-color": "#fff" } }] : []),
       { id: "me-accuracy", source: "me", type: "circle", filter: ["has", "radiusPx"], paint: { "circle-color": C.me, "circle-opacity": 0.1, "circle-radius": ["get", "radiusPx"] } },
       { id: "me", source: "me", type: "circle", paint: { "circle-color": C.me, "circle-radius": 7, "circle-stroke-color": "#fff", "circle-stroke-width": 2.5 } },
     ],

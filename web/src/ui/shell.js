@@ -29,8 +29,7 @@ const NAV = [
   ["contacts", "/contacts", "Contacts", "contacts"],
   ["insights", "/insights", "Insights", "insights"],
   ["activity", "/activity", "History", "activity"],
-  ["nearby", "/nearby", "Nearby help", "nearby"],
-  ["citymap", "/map", "City map", "route"],
+  ["nearby", "/nearby", "Map", "nearby"], // the city map and the nearest help in one page
   ["research", "/research", "Research", "flask"],
   ["help", "/help", "Help", "help"],
   ["settings", "/settings", "Settings", "settings"],

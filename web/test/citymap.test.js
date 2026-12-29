@@ -26,17 +26,17 @@ test("the map fetches nothing from other servers: no outside tiles, fonts or pic
     for (const source of Object.values(style.sources)) for (const url of source.tiles ?? []) assert.ok(url.startsWith(`${ORIGIN}/models/citymap/`), url);
     assert.doesNotMatch(JSON.stringify(style), /https?:\/\/(?!127\.0\.0\.1:5050|www\.openstreetmap\.org\/copyright)/);
   }
-  const page = readFileSync(join(web, "src/pages/citymap.js"), "utf8");
+  const page = readFileSync(join(web, "src/pages/nearby.js"), "utf8");
   assert.doesNotMatch(page, /https?:\/\//, "the page script names no outside address");
   assert.match(page, /setWorkerUrl\("\/vendor\/maplibre\//);
 });
 
 test("the page fits the strict security header: no inline style or script", () => {
-  const html = readFileSync(join(web, "map.html"), "utf8");
+  const html = readFileSync(join(web, "nearby.html"), "utf8");
   assert.doesNotMatch(html, /\sstyle="/);
   assert.doesNotMatch(html, /<script>(?!<\/script>)/);
   for (const src of html.matchAll(/<script[^>]*src="([^"]+)"/g)) assert.ok(src[1].startsWith("/"), src[1]);
-  assert.doesNotMatch(readFileSync(join(web, "src/pages/citymap.js"), "utf8"), /style="/);
+  assert.doesNotMatch(readFileSync(join(web, "src/pages/nearby.js"), "utf8"), /style="/);
 });
 
 test("lighting and pavements always show 'nothing mapped' as its own colour, never as 'no'", () => {
@@ -52,14 +52,14 @@ test("lighting and pavements always show 'nothing mapped' as its own colour, nev
 test("nothing on the map calls a place safe or dangerous", () => {
   const words = [...VIEWS.flatMap((v) => legend(v)), ...PLACE_KEY, ...TRIP_KEY, ...buildingKey("all"), ...buildingKey("mapped")].map(([, w]) => w).join(" ");
   assert.doesNotMatch(words, /\b(safe|unsafe|danger\w*|risk\w*|crime)\b/i);
-  const page = readFileSync(join(web, "src/pages/citymap.js"), "utf8").replace(/\/\/.*$/gm, "");
+  const page = readFileSync(join(web, "src/pages/nearby.js"), "utf8").replace(/\/\/.*$/gm, "");
   for (const [, text] of page.matchAll(/"([A-Z][^"\\\n]{3,})"/g)) assert.doesNotMatch(text, /\b(?:is|are|looks|seems) (?:safe|dangerous)\b/i, text);
 });
 
 test("every word the map shows has Kannada", () => {
   const known = (text) => text in KN || KN_PATTERNS.some(([p]) => p.test(text));
   const strings = new Set();
-  const html = readFileSync(join(web, "map.html"), "utf8").replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<title>([^<]*) · VIGILIA<\/title>/, "<title>$1</title>");
+  const html = readFileSync(join(web, "nearby.html"), "utf8").replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<title>([^<]*) · VIGILIA<\/title>/, "<title>$1</title>");
   for (const m of html.matchAll(/>([^<>]+)</g)) {
     const text = m[1].replace(/\s+/g, " ").trim();
     if (/[a-z]{3}/i.test(text)) strings.add(text);
@@ -68,7 +68,7 @@ test("every word the map shows has Kannada", () => {
   for (const view of VIEWS) for (const [, w] of legend(view)) strings.add(w);
   for (const [, w] of [...PLACE_KEY, ...TRIP_KEY, ...buildingKey("all"), ...buildingKey("mapped")]) strings.add(w);
   for (const w of Object.values(MODES)) strings.add(w);
-  const page = readFileSync(join(web, "src/pages/citymap.js"), "utf8");
+  const page = readFileSync(join(web, "src/pages/nearby.js"), "utf8");
   for (const [, text] of page.matchAll(/\bt\("([^"]+)"\)/g)) strings.add(text);
   for (const [, text] of page.matchAll(/(?:far|long|none): "([^"]+)"/g)) strings.add(text);
   for (const [, text] of page.matchAll(/status\("(?:map|me|trip)", "([^"]+)"\)/g)) strings.add(text);
@@ -80,9 +80,16 @@ test("every word the map shows has Kannada", () => {
   assert.deepEqual(missing, []);
 });
 
-test("the menu has the city map", () => {
+test("the menu has one map: the city map and the nearest help on one page, and /map leads there", () => {
   const shell = readFileSync(join(web, "src/ui/shell.js"), "utf8");
-  assert.match(shell, /\["citymap", "\/map", "City map"/);
+  assert.match(shell, /\["nearby", "\/nearby", "Map"/);
+  assert.equal((shell.match(/^  \["[a-z]+", "\/(?:map|nearby)"/gm) ?? []).length, 1, "only one map in the menu");
+  const hosting = JSON.parse(readFileSync(join(web, "..", "firebase.json"), "utf8")).hosting;
+  assert.ok(hosting.redirects.some((r) => r.source === "/map" && r.destination === "/nearby"));
+  const page = readFileSync(join(web, "nearby.html"), "utf8");
+  for (const id of ["citymap", "places", "locate", "pick", "trip", "tilt"]) assert.match(page, new RegExp(`id="${id}"`), id);
+  for (const kind of ["hospital", "police", "pharmacy", "metro", "bus_stop"]) assert.match(page, new RegExp(`data-kind="${kind}"`), kind);
+  assert.doesNotMatch(page, /leaflet/i, "no second map engine, and no map pictures from outside");
 });
 
 test("every view is a valid MapLibre style (checked with MapLibre's own style rules)", async () => {
@@ -91,7 +98,7 @@ test("every view is a valid MapLibre style (checked with MapLibre's own style ru
 });
 
 test("the tiles start at a zoom where the whole city fits, so the first view is never empty", () => {
-  const page = readFileSync(join(web, "src/pages/citymap.js"), "utf8");
+  const page = readFileSync(join(web, "src/pages/nearby.js"), "utf8");
   const pageMin = Number(page.match(/minZoom: (\d+)/)[1]);
   assert.ok(cityStyle(ORIGIN, BOUNDS).sources.city.minzoom <= pageMin);
   const builder = readFileSync(join(web, "..", "src/vigilia/data/citymap.py"), "utf8");

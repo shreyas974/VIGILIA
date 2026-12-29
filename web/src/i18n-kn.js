@@ -1189,6 +1189,10 @@ export const KN = {
   "City Corporation boundary": "ನಗರ ನಿಗಮದ ಗಡಿ",
   "Ward boundary": "ವಾರ್ಡ್ ಗಡಿ",
   // City map in 3D and your own trip (29 Dec 2026, not reviewed by a native speaker)
+  "Map and nearby help": "ನಕ್ಷೆ ಮತ್ತು ಹತ್ತಿರದ ಸಹಾಯ",
+  "All of Bengaluru from OpenStreetMap, drawn on this device, with the nearest hospitals, police stations, pharmacies, metro stations and bus stops. It shows what people have mapped. It never says that a place is safe or dangerous.": "OpenStreetMap‌ನಿಂದ ಇಡೀ ಬೆಂಗಳೂರು, ಈ ಸಾಧನದಲ್ಲೇ ಬಿಡಿಸಲಾಗಿದೆ, ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗಳು, ಪೊಲೀಸ್ ಠಾಣೆಗಳು, ಔಷಧಾಲಯಗಳು, ಮೆಟ್ರೋ ನಿಲ್ದಾಣಗಳು ಮತ್ತು ಬಸ್ ನಿಲ್ದಾಣಗಳೊಂದಿಗೆ. ಜನರು ನಕ್ಷೆಯಲ್ಲಿ ಗುರುತಿಸಿರುವುದನ್ನು ಇದು ತೋರಿಸುತ್ತದೆ. ಯಾವುದೇ ಸ್ಥಳ ಸುರಕ್ಷಿತ ಅಥವಾ ಅಪಾಯಕಾರಿ ಎಂದು ಇದು ಎಂದಿಗೂ ಹೇಳುವುದಿಲ್ಲ.",
+  "Find an area, ward or corporation, or set where you are": "ಪ್ರದೇಶ, ವಾರ್ಡ್ ಅಥವಾ ನಗರ ಪಾಲಿಕೆಯನ್ನು ಹುಡುಕಿ, ಅಥವಾ ನೀವು ಎಲ್ಲಿದ್ದೀರಿ ಎಂದು ಹೊಂದಿಸಿ",
+  "Nearest": "ಹತ್ತಿರದವು",
   "3D": "3D ನೋಟ",
   "Record my trip": "ನನ್ನ ಪ್ರಯಾಣವನ್ನು ದಾಖಲಿಸಿ",
   "My trip": "ನನ್ನ ಪ್ರಯಾಣ",
@@ -1305,7 +1309,7 @@ export const KN_PATTERNS = [
   [/^Contact alert recorded for (\d+) contacts?, never delivered\.$/, (n) => `${n} ಸಂಪರ್ಕ(ಗಳಿಗೆ) ಎಚ್ಚರಿಕೆ ದಾಖಲಾಗಿದೆ, ಎಂದಿಗೂ ತಲುಪಿಸಲಾಗುವುದಿಲ್ಲ.`],
   [/^Contact alert recorded for (\d+) contacts?\. Only help you ask for yourself is sent to them\.$/, (n) => `${n} ಸಂಪರ್ಕ(ಗಳಿಗೆ) ಎಚ್ಚರಿಕೆ ದಾಖಲಾಗಿದೆ. ನೀವೇ ಕೇಳುವ ಸಹಾಯ ಮಾತ್ರ ಅವರಿಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.`],
   [/^Your location was shared with (\d+) contacts?\. It updates every minute during this journey\.$/, (n) => `ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ${n} ಸಂಪರ್ಕ(ಗಳೊಂದಿಗೆ) ಹಂಚಿಕೊಳ್ಳಲಾಗಿದೆ. ಈ ಸೆಷನ್ ನಡೆಯುವವರೆಗೆ ಪ್ರತಿ ನಿಮಿಷ ನವೀಕರಿಸಲಾಗುತ್ತದೆ.`],
-  [/^Showing the nearest (hospitals|police stations|pharmacies) (.+)\.$/, (kind, where) => `${{ hospitals: "ಆಸ್ಪತ್ರೆಗಳು", "police stations": "ಪೊಲೀಸ್ ಠಾಣೆಗಳು", pharmacies: "ಔಷಧಾಲಯಗಳು" }[kind]}: ${where.replace("around MG Road (a sample point, not the person's position)", "ಎಂ.ಜಿ. ರಸ್ತೆಯ ಸುತ್ತ (ಮಾದರಿ ಸ್ಥಳ)").replace(/^around MG Road \(a sample point\)/, "ಎಂ.ಜಿ. ರಸ್ತೆಯ ಸುತ್ತ (ಮಾದರಿ ಸ್ಥಳ)").replace(/^around you/, "ನಿಮ್ಮ ಸುತ್ತ").replace(/^around (.+) \(set by you\)$/, "$1 ರ ಸುತ್ತ (ನೀವು ಹೊಂದಿಸಿದ್ದು)")}.`],
+  [/^Showing the nearest (hospitals|police stations|pharmacies|metro stations|bus stops) (.+)\.$/, (kind, where) => `${{ hospitals: "ಆಸ್ಪತ್ರೆಗಳು", "police stations": "ಪೊಲೀಸ್ ಠಾಣೆಗಳು", pharmacies: "ಔಷಧಾಲಯಗಳು", "metro stations": "ಮೆಟ್ರೋ ನಿಲ್ದಾಣಗಳು", "bus stops": "ಬಸ್ ನಿಲ್ದಾಣಗಳು" }[kind]}: ${where.replace("around MG Road (a sample point, not the person's position)", "ಎಂ.ಜಿ. ರಸ್ತೆಯ ಸುತ್ತ (ಮಾದರಿ ಸ್ಥಳ)").replace(/^around MG Road \(a sample point\)/, "ಎಂ.ಜಿ. ರಸ್ತೆಯ ಸುತ್ತ (ಮಾದರಿ ಸ್ಥಳ)").replace(/^around you/, "ನಿಮ್ಮ ಸುತ್ತ").replace(/^around (.+) \(set by you\)$/, "$1 ರ ಸುತ್ತ (ನೀವು ಹೊಂದಿಸಿದ್ದು)")}.`],
   [/^Nearest (police station|hospital): (.+), ([\d.]+ k?m)( · Nearest (police station|hospital): (.+), ([\d.]+ k?m))?$/, (k1, n1, d1, _rest, k2, n2, d2) => {
     const kind = (k) => (k === "hospital" ? "ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ" : "ಹತ್ತಿರದ ಪೊಲೀಸ್ ಠಾಣೆ");
     return `${kind(k1)}: ${n1}, ${d1}${k2 ? ` · ${kind(k2)}: ${n2}, ${d2}` : ""}`;
@@ -1332,7 +1336,8 @@ export const KN_PATTERNS = [
   [/^Your sign-in email is (\S+) again\. If you didn't change it, reset your password\.$/, (email) => `ನಿಮ್ಮ ಲಾಗ್ ಇನ್ ಇಮೇಲ್ ಮತ್ತೆ ${email} ಆಗಿದೆ. ಆ ಬದಲಾವಣೆ ನೀವು ಮಾಡಿದ್ದಲ್ಲದಿದ್ದರೆ, ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ.`],
   [/^Location shared (.+?)(?: \((\d+) updates\))?, accurate to about ([\d.]+ k?m)\.$/, (when, updates, near) => `ಸ್ಥಳ ಹಂಚಿಕೊಂಡಿದ್ದು ${part(when)}${updates ? ` (${updates} ನವೀಕರಣಗಳು)` : ""}, ನಿಖರತೆ ಸುಮಾರು ${near}.`],
   [/^Call (\+?\d[\d\s()/,;-]*)$/, (number) => `ಕರೆ ಮಾಡಿ ${number}`],
-  [/^(\d+\. )?Unnamed (police station|hospital|pharmacy)$/, (n, kind) => `${n ?? ""}ಹೆಸರಿಲ್ಲದ ${{ "police station": "ಪೊಲೀಸ್ ಠಾಣೆ", hospital: "ಆಸ್ಪತ್ರೆ", pharmacy: "ಔಷಧಾಲಯ" }[kind]}`],
+  [/^(\d+\. )?Unnamed (police station|hospital|pharmacy|metro station|bus stop)$/, (n, kind) => `${n ?? ""}ಹೆಸರಿಲ್ಲದ ${{ "police station": "ಪೊಲೀಸ್ ಠಾಣೆ", hospital: "ಆಸ್ಪತ್ರೆ", pharmacy: "ಔಷಧಾಲಯ", "metro station": "ಮೆಟ್ರೋ ನಿಲ್ದಾಣ", "bus stop": "ಬಸ್ ನಿಲ್ದಾಣ" }[kind]}`],
+  [/^(\d+(?:\.\d)? k?m) away$/, (far) => `${far} ದೂರ`],
   [/^((?:Your position: accurate|Your device can only place|Waiting for your position|Location is off).* · .+)$/, (line) => line.split(" · ").map(part).join(" · ")],
   [/^Your position: accurate to about (\d+) m$/, (m) => `ನಿಮ್ಮ ಸ್ಥಾನ: ನಿಖರತೆ ಸುಮಾರು ${m} m`],
   [/^Your device can only place you within about (\d+) km \(no GPS\), so the map, route and nearby help stay off\. Use a phone for live sessions$/, (km) => `ನಿಮ್ಮ ಸಾಧನ ನಿಮ್ಮ ಸ್ಥಾನವನ್ನು ಸುಮಾರು ${km} km ಒಳಗೆ ಮಾತ್ರ ಅಂದಾಜಿಸಬಲ್ಲದು (GPS ಇಲ್ಲ), ಆದ್ದರಿಂದ ನಕ್ಷೆ, ಮಾರ್ಗ ಮತ್ತು ಹತ್ತಿರದ ಸಹಾಯ ಆಫ್ ಆಗಿರುತ್ತವೆ. ಲೈವ್ ಸೆಷನ್‌ಗೆ ಫೋನ್ ಬಳಸಿ`],

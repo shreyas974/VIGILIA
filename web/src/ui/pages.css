@@ -80,8 +80,6 @@ html[lang="kn"] .content .panel h2 { line-height: 1.42; }
 .segments { gap: 8px; padding: 0; border: 0; border-radius: 0; background: none; }
 .segments button { min-height: 44px; padding-inline: 16px; border-radius: 999px; border-color: var(--hairline); background: var(--solid); }
 .nearby-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.nearby-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
-.nearby-grid .live-map { height: calc(100dvh - 300px); min-height: 420px; border-radius: var(--radius-l); }
 .places { max-height: calc(100dvh - 300px); min-height: 420px; overflow-y: auto; }
 .places li.active { background: var(--surface-raised); box-shadow: none; border-radius: var(--radius-s); padding-inline: 12px; }
 .preferences-layout { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 40px; align-items: start; }
@@ -118,10 +116,9 @@ html[lang="kn"] .peeking .page-head h1 { font-size: 1.625rem; letter-spacing: 0;
   .near { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1000px) {
-  .companion-grid, .companion-facts, .insight-grid, .nearby-grid, .contact-board, .help-layout, .preferences-layout { grid-template-columns: minmax(0, 1fr); }
+  .companion-grid, .companion-facts, .insight-grid, .contact-board, .help-layout, .preferences-layout { grid-template-columns: minmax(0, 1fr); }
   .preferences-layout { gap: 24px; }
   .preferences-layout .segments { flex-direction: row; }
-  .nearby-grid .live-map { height: 44dvh; min-height: 280px; }
   .places { max-height: none; min-height: 0; }
 }
 @media (max-width: 760px) {
