@@ -79,7 +79,7 @@ driver changing the route; texts from new numbers after blocking). In both, the 
 Every voice measure is **not measured**: word error rate (English, Indian English), Kannada character error rate,
 code-switching, place names, negation, intent from speech, cleanup errors, time to first partial text,
 release-to-final text, final-to-first audio. Missing: consented recordings with independent reference transcripts and
-intents, separated by speaker. Installed today: `faster-whisper small.en` (English only) and Kokoro (English only).
+intents, separated by speaker. Installed: `faster-whisper small.en` (English only), Kokoro (English) and espeak-ng (Kannada, robotic).
 Kannada speech recognition was tried on 29 Dec and does not work with the small model (below); Kannada speech output exists (espeak-ng) but is not yet judged by a fluent speaker.
 
 ### Voice software built and checked on 29 Dec (not a quality measure)
@@ -119,7 +119,10 @@ accuracy is not measured. Evidence: [speech_models.json](results/evidence/2026-1
 
 **Kannada speech output:** espeak-ng 1.50 (Ubuntu package, GPL-3.0, unpacked in the home folder, no system change)
 has a Kannada voice and reads Kannada script with the right sounds (for example "n'anage s'aha:ja b'e:ku"). It is
-robotic, and no fluent speaker has listened to it yet, so the app still shows Kannada replies as text only.
+robotic. **Switched on 29 Dec** at the user's request after they listened to three samples: Kannada replies are now
+spoken by it and still shown as text; "112" is read as Kannada digits. Through the running service a two-sentence
+Kannada reply gave 5.5 s of sound, ready in 0.1 s. How well people understand it is **not measured**, and no
+independent fluent reviewer has judged it.
 
 Fixed-rule reading of key phrases (`decide.js`, 29 Dec; behaviour of the rules, not a measured accuracy; Kannada not
 reviewed by a fluent speaker):

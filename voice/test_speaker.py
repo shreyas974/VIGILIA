@@ -56,5 +56,39 @@ class Starting(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(one.name, "windows")
 
 
+
+class Kannada(unittest.IsolatedAsyncioTestCase):
+    """Kannada is spoken by espeak-ng when it is installed, and only then."""
+
+    async def test_spoken_when_espeak_is_there(self):
+        one = speaker.Speaker()
+        if not one.kannada:
+            self.skipTest("espeak-ng is not installed here")
+        sound = await one.say_kannada("ನನಗೆ ಸಹಾಯ ಬೇಕು.")
+        self.assertGreater(len(sound) // 2, speaker.RATE // 2)  # more than half a second of sound at the voice's rate
+
+    async def test_112_is_read_in_kannada(self):
+        one = speaker.Speaker()
+        one.espeak = "espeak-ng"
+        sent = []
+
+        class Done:
+            returncode = 0
+
+            async def communicate(self, data):
+                sent.append(data.decode())
+                return b"", b""
+
+        with mock.patch.object(speaker.asyncio, "create_subprocess_exec", return_value=Done()) as started, mock.patch.object(speaker, "at_rate", return_value=b""):
+            await one.say_kannada("112 ಗೆ ಕರೆ ಮಾಡಿ")
+        self.assertEqual(sent, ["ಒಂದು ಒಂದು ಎರಡು ಗೆ ಕರೆ ಮಾಡಿ"])
+        self.assertNotIn("ಕರೆ", " ".join(map(str, started.call_args.args)))  # the words go through the pipe only
+
+    def test_without_espeak_nothing_is_spoken(self):
+        one = speaker.Speaker()
+        one.espeak = None
+        self.assertFalse(one.kannada)
+
+
 if __name__ == "__main__":
     unittest.main()

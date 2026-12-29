@@ -5,6 +5,7 @@
 
 export const COMPANION = {
   // Talk and Dictate (./assistant/dictate.js), 29 Dec 2026
+  "Kannada replies are spoken by a robotic computer voice (espeak-ng), and also shown as text.": "ಕನ್ನಡ ಉತ್ತರಗಳನ್ನು ಯಾಂತ್ರಿಕ ಕಂಪ್ಯೂಟರ್ ಧ್ವನಿ (espeak-ng) ಹೇಳುತ್ತದೆ, ಮತ್ತು ಪಠ್ಯವಾಗಿಯೂ ತೋರಿಸಲಾಗುತ್ತದೆ.",
   "Yelahanka": "ಯಲಹಂಕ",
   "Jayanagar": "ಜಯನಗರ",
   "Whitefield": "ವೈಟ್‌ಫೀಲ್ಡ್",

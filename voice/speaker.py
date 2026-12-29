@@ -15,9 +15,12 @@ import re
 import shutil
 import sys
 import tempfile
+import wave
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 _SCRIPT = """
 $ErrorActionPreference = 'Stop'
@@ -38,6 +41,9 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
 }
 """
 RATE = 24000
+# Kannada is spoken by espeak-ng: robotic, but it reads Kannada script with the right sounds. Switched on 29 Dec 2026
+# at the user's request after they listened to it. Found on PATH, or at VIGILIA_ESPEAK.
+KANNADA = re.compile(r"[\u0c80-\u0cff]")
 log = logging.getLogger("vigilia.voice")
 
 
@@ -54,6 +60,7 @@ class Speaker:
         self.lock = asyncio.Lock()
         self.name = "none"
         self.kokoro: Any = None
+        self.espeak = os.environ.get("VIGILIA_ESPEAK") or shutil.which("espeak-ng")
 
     async def start(self) -> None:
         """Load Kokoro when it was chosen (it is prettier but slower); otherwise open the Windows voice, at most three tries; keep Flite in reserve."""
@@ -121,6 +128,29 @@ class Speaker:
             await self.process.wait()
         self.process = None
 
+    @property
+    def kannada(self) -> bool:
+        """Whether Kannada can be spoken here."""
+        return bool(self.espeak)
+
+    async def say_kannada(self, text: str) -> bytes:
+        """One Kannada sentence as sound at RATE, from espeak-ng. The text goes through a pipe, never a command line."""
+        words = spoken(text).replace("one one two", "ಒಂದು ಒಂದು ಎರಡು")
+        if not words or not self.espeak:
+            return b""
+        process = await asyncio.create_subprocess_exec(
+            self.espeak, "-v", "kn", "-s", "150", "--stdin", "--stdout",
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+        )
+        try:
+            made, _ = await asyncio.wait_for(process.communicate(words.encode("utf-8")), 10)
+        finally:
+            if process.returncode is None:
+                with suppress(ProcessLookupError):
+                    process.kill()
+                await process.wait()
+        return at_rate(made)
+
     async def say(self, text: str) -> bytes:
         """One sentence as sound. A cancelled turn lets the voice finish, so answers never mix."""
         words = spoken(text)
@@ -175,3 +205,15 @@ class Speaker:
             if process.returncode or not sound:
                 raise RuntimeError("Flite failed")
             return sound
+
+
+def at_rate(made: bytes) -> bytes:
+    """A WAV file as 16-bit mono samples at RATE."""
+    import io
+
+    with wave.open(io.BytesIO(made)) as w:
+        rate, samples = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64)
+    if not len(samples):
+        return b""
+    places = np.arange(0, len(samples) - 1, rate / RATE)
+    return np.interp(places, np.arange(len(samples)), samples).astype("<i2").tobytes()

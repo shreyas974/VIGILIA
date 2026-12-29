@@ -25,7 +25,9 @@ Two modes of the same button. **Talk**: the companion answers. **Dictate**: only
 tidied (raw words kept if the tidy copy adds a word or changes a number, a "not" or Kannada), compared with the raw words,
 undone, and put in the text box. It never runs a command. A held button keeps the sentence through pauses until the
 release, at most 60 seconds; Escape cancels. Names to listen for and the speech language are kept on the device. Auto and
-Kannada need a multilingual recogniser, which is not installed. Code: `web/src/assistant/dictate.js`, `voice/dictation.py`;
+Kannada stay off: the multilingual recogniser tried on 29 Dec could not hear Kannada. Kannada replies are
+spoken by espeak-ng (a robotic voice, installed in `~/.local/opt/espeak-ng`, found on PATH or at `VIGILIA_ESPEAK`) and also
+shown as text. Code: `web/src/assistant/dictate.js`, `voice/dictation.py`;
 check: `voice/dictate_check.py`.
 
 ## The companion's behaviour

@@ -39,7 +39,7 @@ from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, Response
 from faster_whisper.tokenizer import Tokenizer
 from faster_whisper.utils import get_assets_path
-from speaker import RATE, Speaker
+from speaker import KANNADA, RATE, Speaker
 
 import dictation
 
@@ -623,14 +623,17 @@ class Talk:
     async def speak(
         self, text: str, stamp: int, started: float, heard_ms: int | None, *, first: bool
     ) -> None:
-        """One sentence, written and spoken. Kannada and Hindi are written only: no voice here has them."""
+        """One sentence, written and spoken. Kannada by espeak-ng when it is there; Hindi is written only."""
         if stamp != self.stamp:
             return
         await self.emit("answer", text=text)
         speaker: Speaker = app.state.speaker
-        if speaker.name == "none" or re.search(r"[\u0900-\u097f\u0c80-\u0cff]", text):
+        kannada = bool(KANNADA.search(text))
+        if re.search(r"[\u0900-\u097f]", text) or (kannada and not speaker.kannada) or (not kannada and speaker.name == "none"):
             return
-        sound = await speaker.say(text)
+        sound = await (speaker.say_kannada(text) if kannada else speaker.say(text))
+        if not sound:
+            return
         if stamp != self.stamp:
             return
         self.speaking = True
@@ -773,6 +776,7 @@ async def health() -> dict[str, Any]:
         "model": MODEL,
         "speech": f"faster-whisper {app.state.hears}",
         "voice": app.state.speaker.name,
+        "spoken": ["en", *(["kn"] if app.state.speaker.kannada else [])],  # Kannada: espeak-ng, a robotic voice
         "sampleRate": RATE,
         "dictate": True,  # speech written down for review only
         "hearing": hearing_languages(),  # what the speech recogniser can take: an .en model knows English only
