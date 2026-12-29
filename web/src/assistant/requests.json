@@ -48,7 +48,7 @@
     "hospital": {
       "meaning": "find a nearby hospital",
       "touch": false,
-      "pattern": "\\b(?:hospitals?|clinic|doctor)\\b|ಆಸ್ಪತ್ರೆ|अस्पताल"
+      "pattern": "\\b(?:hospitals?|clinic)\\b|\\b(?:need|find|see|nearest|nearby|get|want) (?:a |the )?doctor\\b|\\bdoctor\\b.{0,12}\\b(?:near|nearby|close)\\b|ಆಸ್ಪತ್ರೆ|अस्पताल"
     },
     "police": {
       "meaning": "find a nearby police station",
@@ -73,7 +73,7 @@
     "abilities": {
       "meaning": "who VIGILIA is or what it can do",
       "touch": false,
-      "pattern": "\\bwhat can you do\\b|\\bwho are you\\b|\\bis (?:this|it) private\\b|\\b(?:your|ur) (?:special\\w*|purpose|job|role)\\b|\\bwhat (?:can|does) (?:this|the|your) (?:web ?site|app|site)(?: can)? (?:do|help)\\b"
+      "pattern": "\\bwhat can you do\\b|\\bwho are you\\b|\\bis (?:this|it) private\\b|\\b(?:your|ur) (?:special\\w*|purpose|job|role)\\b|\\bwhat (?:can|does) (?:this|the|your) (?:web ?site|app|site)(?: can)? (?:do|help)\\b|\\btell me (?:about|more about) (?:yourself|you|vigilia)\\b"
     },
     "decides": {
       "meaning": "how VIGILIA decides a concern level or when to ask if somebody is okay, and whether AI decides it",

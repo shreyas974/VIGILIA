@@ -65,12 +65,12 @@ function part(said) {
   if (kinds.length === 1 && /\b(?:on|along) (?:the|my|our) (?:way|route)\b|\ben ?route\b/.test(said)) return step("place_on_route", kinds[0]);
   if (kinds.length === 1 && (/\b(?:find|show|where|nearest|closest|near(?:by|est)?|search|locate|look for|any|need|want|is there|which)\b/.test(said) || said.split(" ").length <= 3 || /ಹತ್ತಿರ/.test(said))) return step("find_place", kinds[0]);
   // The weather
-  if (/\bweather\b|\bforecast\b|\bthunder\w*\b|\bdrizzl\w*\b|\brain(?:ing|y)?\b|\bumbrella\b|\bhow (?:hot|cold|warm) is it\b|\btemperature\b/.test(said)) return step("weather");
+  if (/\bweather\b|\bforecast\b|\bthunder\w*\b|\bdrizzl\w*\b|\brain(?:ing|y)?\b|\bumbrella\b|\bhow (?:hot|cold|warm) is it\b|\btemperature\b|\b(?:need|take|carry|wear|bring)\b.{0,12}\b(?:sweater|jacket|raincoat|coat|shawl|sunscreen)\b|\b(?:cold|hot|chilly|warm) (?:tonight|today|outside|this (?:evening|morning))\b/.test(said)) return step("weather");
   // A question after some minutes
   if ((m = said.match(/\b(?:(?:check (?:on|in with)|ping|buzz|nudge) me|check[- ]?in(?: with me)?|ask (?:me )?(?:if|whether|how) i(?:'m| am)(?: (?:okay|ok|fine|doing))?|remind me to check in)\b.{0,16}\b(?:in|after|every)\s+(\d+|five|ten|twenty)\b\s*(?:minutes?|mins?)?/))) return step("set_check_in", String(NUMBERS[m[1]] ?? m[1]));
   // How somebody travels
   if (/\b(?:i'?m|i am|i'll be|i will be|we are|going|travel(?:ling|ing)?|set|switch|change)\b.{0,30}\b(?:by|on|in|to|taking)\s+(?:a |an |the )?(?:bus|metro|cab|auto|taxi|train)\b(?! (?:stop|station|stand))/.test(said)) return step("set_travel", "ride");
-  if (/\b(?:i'?m|i am|i'll be|i will be|we are|going)\b.{0,16}\b(?:walking|on foot|by walk)\b|\b(?:set|switch|change)\b.{0,20}\bwalk(?:ing)?\b/.test(said)) return step("set_travel", "walk");
+  if (/^(?:i|we) (?:shall|will|'ll) (?:go )?(?:walk|walking)(?: today| now| there)?$|\b(?:i'?m|i am|i'll be|i will be|we are|going)\b.{0,16}\b(?:walking|on foot|by walk)\b|\b(?:set|switch|change)\b.{0,20}\bwalk(?:ing)?\b/.test(said)) return step("set_travel", "walk");
   // Moving pictures
   if (/\b(?:movement|moving|animations?|motion)\b.{0,40}\b(?:dizzy|sick|distract\w*|headache|too much)\b/.test(said)) return step("set_motion", "off");
   if (/\b(?:stop|pause|turn off|switch off|reduce|less|no)\b.{0,20}\b(?:animations?|motion|moving (?:pictures?|lights?))\b/.test(said)) return step("set_motion", "off");

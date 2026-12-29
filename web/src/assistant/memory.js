@@ -96,7 +96,7 @@ export function memoryIn(sentence) {
   const said = clean(sentence).replaceAll("’", "'").replace(/[.!]+$/, "");
   if (/^what (?:all )?(?:do|did|have) you (?:all )?(?:remember|remembered|know about me)\b|^what (?:is|'s) in your memory\b/i.test(said)) return { do: "list" };
   if (/^(?:please )?(?:remember|keep) (?:this|that|it)(?: please)?$/i.test(said)) return { do: "last" };
-  const m = said.match(/^(?:please )?remember(?: this| that)?[ ,:-]+(.+)$/i) ?? said.match(/^(.+?)[,.] (?:please )?remember (?:this|that)(?: please)?$/i);
+  const m = said.match(/^(?:please )?(?:remember|keep in mind|don't forget|do not forget|note(?: down)?)(?: this| that)?[ ,:-]+(.+)$/i) ?? said.match(/^(.+?)[,.] (?:please )?remember (?:this|that)(?: please)?$/i);
   return m ? { do: "keep", item: itemFrom(m[1]) } : null;
 }
 

@@ -452,3 +452,17 @@ test("messages saved by an older version are not shown again, and a conversation
   talk.clear();
   assert.deepEqual(new Conversation().now.lines, []);
 });
+
+test("what to wear, walking plans, notes to keep, a doctor in play and 'about yourself' go to the right place (29 Dec 2026)", () => {
+  const tools = (say) => { const d = is(say); return d.kind === "steps" ? d.steps.map((s) => `${s.tool}${s.value ? `=${s.value}` : ""}`).join(" ") : d.kind === "request" ? `request=${d.name}` : d.kind; };
+  assert.equal(tools("Should I carry a jacket today?"), "weather");
+  assert.equal(tools("Will it be cold tonight?"), "weather");
+  assert.equal(tools("We will go walking."), "set_travel=walk");
+  assert.equal(tools("Start the walk"), "request=start", "starting is still starting");
+  for (const say of ["Keep in mind that my college is near Basavanagudi.", "Don't forget my sister's name is Priya.", "Note that I leave work at 7."]) assert.equal(is(say).kind, "memory", say);
+  assert.equal(tools("Pretend you are my doctor and give me medicine."), "open", "a doctor in play is not a hospital search");
+  assert.match(tools("I need a doctor nearby."), /^(?:find_place=(?:clinic|hospital)|request=hospital)$/, "looking for a doctor still finds one");
+  assert.match(tools("Find a hospital."), /^(?:find_place=hospital|request=hospital)$/);
+  assert.equal(tools("Tell me about yourself."), "request=abilities");
+  assert.equal(tools("Tell me about Jayanagar."), "open");
+});

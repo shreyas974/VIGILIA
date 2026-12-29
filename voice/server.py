@@ -245,7 +245,9 @@ class Qwen:
         asked = await self._ask(planning.danger_in(text), planning.DANGER, temperature=0.0, num_predict=12)
         if '"danger": true' in asked.replace('":true', '": true'):
             return {"steps": [{"tool": "prepare_help", "value": ""}], "refused": 0, "say": ""}
-        raw = await self._ask(messages, planning.SCHEMA, temperature=0.3, num_predict=240)
+        # Temperature 0: the same sentence always gets the same choice of tool (29 Dec 2026; at 0.3 one or two in a
+        # hundred choices changed from run to run). Words that would repeat an earlier answer are asked again below.
+        raw = await self._ask(messages, planning.SCHEMA, temperature=0.0, num_predict=240)
         plan = planning.read(raw, known)
         if plan["say"] in (intents.INSTEAD, planning.NOT_DONE, planning.UNKNOWN) or not (plan["steps"] or plan["say"]):
             # It claimed something it may not: once more, told so. What it says then is checked just the same.
