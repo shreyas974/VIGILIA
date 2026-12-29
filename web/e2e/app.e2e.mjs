@@ -595,7 +595,7 @@ const parts = {
             wide: document.documentElement.scrollWidth,
             headings: [...document.querySelectorAll("main h1")].filter(visible).length,
             help: visible(help) && box.right <= innerWidth && box.top >= 0 && box.height >= 40,
-            canvas: Boolean(document.querySelector("canvas:not(.leaflet-zoom-animated, .va-wave, .flip)")),
+            canvas: Boolean(document.querySelector("canvas:not(.leaflet-zoom-animated, .maplibregl-canvas, .va-wave, .flip)")), // the maps are allowed (user confirmed for the 3D map, 29 Dec 2026)
             stage: Boolean(document.querySelector(".pet-host canvas")), // on the Overview only
             lang: document.documentElement.lang,
           };
