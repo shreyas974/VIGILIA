@@ -12,7 +12,8 @@ because there is no public data on incidents with a time and a place.
 python3 -m venv .venv-map
 .venv-map/bin/pip install osmium geopandas shapely pyproj pyogrio mapbox-vector-tile pyyaml pydantic pytest
 
-# the build (about 6 minutes and 4 GB of memory on an i5-11400H)
+.venv-map/bin/python -m pip install freetype-py   # or: uv pip install --python .venv-map/bin/python freetype-py
+# the build (about 11 minutes and 4.2 GB of memory on an i5-11400H)
 PYTHONPATH=src .venv-map/bin/python -m vigilia.data.citymap
 # show the city outlines it would choose, without building
 PYTHONPATH=src .venv-map/bin/python -m vigilia.data.citymap --discover
@@ -22,7 +23,8 @@ cd web && npm run build      # copies the tiles into web/models/citymap and vend
 
 Input: the newest `data/raw/osm_india_southern/*.osm.pbf`, or the file named in `VIGILIA_CITYMAP_PBF`.
 Output: `data/processed/web_models/citymap/`, which holds `tiles/{z}/{x}/{y}.pbf` (zoom 9–15),
-`boundaries.geojson`, `coverage.json` (every ward) and `manifest.json` (the source hash, the checks and the counts).
+`fonts/` (letters for names), `boundaries.geojson`, `coverage.json` (every ward) and `manifest.json` (the source hash,
+the checks and the counts). About 80 MB, most of it buildings.
 Neither the data nor the tiles are committed.
 
 ## Source and licence
@@ -33,7 +35,27 @@ Neither the data nor the tiles are committed.
 - Licence: ODbL 1.0. The map shows "© OpenStreetMap contributors" at all times.
 - The renderer is MapLibre GL JS 5.24.2 (BSD-3-Clause). It is vendored into `web/vendor/maplibre/` with its
   licence, and runs under the strict security header: the CSP build, a worker from `'self'`, and no fonts or icons
-  from outside. For that reason the map has no text labels; names show in search and on tap.
+  from outside.
+- Names on the map are drawn from letter files that `vigilia.data.mapfont` makes from the Inter font installed on
+  this computer (`/usr/share/fonts/opentype/inter`, Debian package fonts-inter, SIL Open Font License 1.1), with
+  FreeType (freetype-py, build tool only). Only Latin letters: MapLibre cannot join Kannada letters, so a name is
+  drawn from `name:en`, or the Latin part of `name`; Kannada names stay in search and in the tap boxes.
+
+## 3D and your own trip
+
+- **3D** tilts the map and raises the buildings. Of 864,832 mapped buildings only 14,185 (1.6%) have a mapped
+  height (`height` or `building:levels`, 3.2 m a floor). The switch decides how the rest are drawn:
+  - *All buildings*: the rest rise as low 6 m blocks in a lighter colour, keyed "Height not mapped: drawn as a
+    low block".
+  - *Mapped heights only*: the rest stay flat outlines.
+  A height in feet or written unclearly is treated as not mapped, never guessed.
+- **Record my trip** draws your own way through the city from your phone's position, coloured by how you said you
+  travel: walk (dotted), bus, metro, or car or auto. You press the way; VIGILIA does not guess it. It shows the
+  distance by each way, the time and the speed now, and follows you (in 3D it turns with your direction).
+  Readings rougher than 60 m, jumps faster than 180 km/h and wobble under 4 m are not drawn
+  (`web/src/route/trip.js`). The trip lives only in the page: not stored, not sent, gone when the page closes.
+  It is not a VIGILIA journey: it alerts nobody.
+- No buses or trains of other people are shown: there is no open live feed for Bengaluru, and nothing is invented.
 
 ## Boundaries, as mapped in OpenStreetMap
 
@@ -99,7 +121,8 @@ Places mapped as building outlines are counted at the outline's centre. A place 
 ## Tests
 
 - `tests/test_citymap.py`: tile maths; city and ward choice; gaps and overlaps; edge checks; metro before rail; one
-  of each named place.
+  of each named place; Latin names; building heights; the letter files' format.
+- `web/test/trip.test.js`: legs by the way you chose, the line stays joined, rough readings and jumps left out.
 - `web/test/citymap.test.js`:
   - no outside addresses, fonts or icons
   - no inline style or script

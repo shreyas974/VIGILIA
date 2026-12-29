@@ -62,6 +62,10 @@ TRANSIT = {("highway", "bus_stop"): "bus", ("railway", "station"): "rail", ("rai
 GREEN = {("leisure", "park"), ("leisure", "garden"), ("landuse", "forest"), ("natural", "wood"),
          ("landuse", "grass"), ("leisure", "playground"), ("landuse", "recreation_ground")}  # fmt: skip
 WATER = {("natural", "water"), ("water", "lake"), ("water", "reservoir"), ("landuse", "reservoir")}
+AREA_NAMES = {"suburb": 11, "town": 11, "quarter": 13, "neighbourhood": 13, "locality": 14, "village": 12}  # place=* -> first zoom
+FLOOR_M = 3.2
+UNMAPPED_HEIGHT_M = 6.0  # a low standard block for a building with no mapped height (drawn lighter, keyed as such)
+LATIN = re.compile(r"^[\u0020-\u024F\u2010-\u2027]+$")  # inside the blocks mapfont writes
 
 
 def pbf_path() -> Path:
@@ -222,15 +226,49 @@ def tag_kind(tags: Any, table: dict[tuple[str, str], str]) -> str | None:
     return None
 
 
+def latin_label(tags: Any) -> str:
+    """The name the map can draw: ``name:en``, else ``name`` when it is all Latin, else its Latin part
+    ("Jayanagar / ಜಯನಗರ"). Empty when there is none: the map then draws no text, and search still finds it."""
+    for value in (tags.get("name:en", ""), tags.get("name", "")):
+        value = value.strip()
+        if value and LATIN.match(value):
+            return value
+        for part in re.split(r"\s*[/;()]\s*", value):
+            if part and LATIN.match(part) and any(c.isalpha() for c in part):
+                return part.strip()
+    return ""
+
+
+def metres(value: str) -> float | None:
+    """A height tag in metres ("12", "12 m", "12.5"); None for feet or anything unclear."""
+    match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(?:m)?\s*", value or "")
+    return float(match.group(1)) if match else None
+
+
+def building_height(tags: Any) -> tuple[float, float, bool]:
+    """Height and base in metres, and whether the height was mapped (``height`` or ``building:levels``)."""
+    height = metres(tags.get("height", ""))
+    levels = metres(tags.get("building:levels", ""))
+    mapped = height is not None or levels is not None
+    if height is None:
+        height = levels * FLOOR_M if levels is not None else UNMAPPED_HEIGHT_M
+    base = metres(tags.get("min_height", ""))
+    if base is None:
+        min_level = metres(tags.get("building:min_level", ""))
+        base = min_level * FLOOR_M if min_level is not None else 0.0
+    height = min(max(height, 2.0), 300.0)
+    return round(height, 1), round(min(base, height - 1), 1), mapped
+
+
 def add_point(layers: dict[str, list[dict[str, Any]]], counts: Counter[str], tags: Any, point: tuple[float, float]) -> None:
     """A help place or a stop, at a point: mapped as a point, or the middle of a building or platform outline."""
     kind = tag_kind(tags, POI)
     if kind:
-        layers["place"].append({"geometry": point, "props": {"kind": kind, "name": tags.get("name", "")}})
+        layers["place"].append({"geometry": point, "props": {"kind": kind, "name": tags.get("name", ""), "label": latin_label(tags)}})
         counts[f"place_{kind}"] += 1
     transit = tag_kind(tags, TRANSIT)
     if transit:
-        layers["transit"].append({"geometry": point, "props": {"kind": transit, "name": tags.get("name", "")}})
+        layers["transit"].append({"geometry": point, "props": {"kind": transit, "name": tags.get("name", ""), "label": latin_label(tags)}})
         counts[f"transit_{transit}"] += 1
 
 
@@ -247,7 +285,7 @@ def features(pbf: Path, clip: Any) -> tuple[dict[str, list[dict[str, Any]]], Cou
     factory = osmium.geom.WKBFactory()
     layers: dict[str, list[dict[str, Any]]] = defaultdict(list)
     counts: Counter[str] = Counter()
-    wanted = KeyFilter("highway", "amenity", "healthcare", "railway", "public_transport", "station", "crossing")
+    wanted = KeyFilter("highway", "amenity", "healthcare", "railway", "public_transport", "station", "crossing", "place")
     for obj in osmium.FileProcessor(str(pbf)).with_locations().with_filter(wanted):
         tags = obj.tags
         if isinstance(obj, osmium.osm.Node):
@@ -255,6 +293,10 @@ def features(pbf: Path, clip: Any) -> tuple[dict[str, list[dict[str, Any]]], Cou
                 continue
             point = (obj.location.lon, obj.location.lat)
             add_point(layers, counts, tags, point)
+            if tags.get("place") in AREA_NAMES and latin_label(tags):
+                kind = tags["place"]
+                layers["label"].append({"geometry": point, "props": {"kind": kind, "label": latin_label(tags), "minzoom": AREA_NAMES[kind]}})
+                counts["area_name"] += 1
             if tags.get("highway") in ("crossing", "traffic_signals") or "crossing" in tags:
                 layers["crossing"].append({"geometry": point, "props": {"kind": tags.get("crossing", "unknown")}})
                 counts["crossing"] += 1
@@ -287,7 +329,7 @@ def features(pbf: Path, clip: Any) -> tuple[dict[str, list[dict[str, Any]]], Cou
             side = 0 if not sidewalk else (2 if sidewalk in ("no", "none", "separate") else 1)
             crossing = 1 if tags.get("footway") == "crossing" else 0
             props = {"class": klass, "walk": int(walkable), "lit": lit, "sidewalk": side, "crossing": crossing,
-                     "name": tags.get("name", ""), "minzoom": minzoom}  # fmt: skip
+                     "label": latin_label(tags), "minzoom": minzoom}  # fmt: skip
             layers["road"].append({"geometry": line, "props": props})
             counts[f"road_{klass}"] += 1
     from osmium.filter import TagFilter
@@ -306,12 +348,36 @@ def features(pbf: Path, clip: Any) -> tuple[dict[str, list[dict[str, Any]]], Cou
         if inside.intersects(shape):
             layers[kind].append({"geometry": shape, "props": {"name": obj.tags.get("name", "")}})
             counts[kind] += 1
+    buildings(pbf, inside, layers, counts)
     for name in ("place", "transit"):
         layers[name], dropped = one_of_each(layers[name])
         counts[f"{name}_duplicates_dropped"] = dropped
         for kind, n in Counter(item["props"]["kind"] for item in layers[name]).items():
             counts[f"{name}_{kind}"] = n  # after duplicates were dropped
     return layers, counts
+
+
+def buildings(pbf: Path, inside: Any, layers: dict[str, list[dict[str, Any]]], counts: Counter[str]) -> None:
+    """Building outlines with a height in metres; ``mapped`` says whether OpenStreetMap gives the height."""
+    import osmium
+    from osmium.filter import EntityFilter, KeyFilter
+    from shapely import wkb
+
+    factory = osmium.geom.WKBFactory()
+    for obj in osmium.FileProcessor(str(pbf)).with_areas(KeyFilter("building")).with_filter(EntityFilter(osmium.osm.AREA)):
+        if not isinstance(obj, osmium.osm.Area) or obj.tags.get("building") in ("no", "construction", "proposed", "roof"):
+            continue
+        try:
+            shape = wkb.loads(factory.create_multipolygon(obj), hex=True)
+        except Exception:  # noqa: S112 - a broken outline
+            counts["building_broken"] += 1
+            continue
+        if not inside.intersects(shape):
+            continue
+        height, base, mapped = building_height(obj.tags)
+        layers["building"].append({"geometry": shape, "props": {"h": height, "base": base, "mapped": int(mapped)}})
+        counts["building"] += 1
+        counts["building_height_mapped"] += int(mapped)
 
 
 def one_of_each(items: list[dict[str, Any]], metres: float = 250) -> tuple[list[dict[str, Any]], int]:
@@ -385,7 +451,7 @@ def write_tiles(layers: dict[str, list[dict[str, Any]]], bounds: tuple[float, fl
             geoms.append((g, item["props"]))
         projected[name] = geoms
     trees = {name: STRtree([g for g, _ in items]) for name, items in projected.items() if items}
-    MIN_ZOOM_OF = {"place": 12, "transit": 13, "crossing": 15, "green": 12, "water": 9, "boundary": 9, "ward": 12}
+    MIN_ZOOM_OF = {"place": 12, "transit": 13, "crossing": 15, "green": 12, "water": 9, "boundary": 9, "ward": 12, "building": 14, "label": 11, "ward_label": 12}
     written = 0
     for z in range(MIN_ZOOM, MAX_ZOOM + 1):
         x0, y0, x1, y1 = tile_range(bounds, z)
@@ -545,10 +611,20 @@ def build(pbf: Path) -> Path:
         layers["boundary"].append({"geometry": district["shape"].boundary, "props": {"kind": "district", "name": district["name"]}})
     layers["boundary"] += [{"geometry": a["shape"].boundary, "props": {"kind": "corporation", "name": a["name"]}} for a in picked["corporations"]]
     layers["ward"] = [{"geometry": a["shape"].boundary, "props": {"kind": "ward", "name": a["name"], "ref": a["ref"]}} for a in picked["wards"]]
+    layers["ward_label"] = [{"geometry": (p.x, p.y), "props": {"label": f"{latin_label({'name': a['name']}) or 'Ward'} ({a['ref']})" if a["ref"] else latin_label({"name": a["name"]})}}
+                            for a in picked["wards"] for p in [a["shape"].representative_point()]]  # fmt: skip
     tile_box = (west - margin, south - margin, east + margin, north + margin)
     if district:  # the district line is drawn wherever it crosses the city's tiles
         layers["boundary"][-1]["geometry"] = district["shape"].boundary.intersection(make_box(*tile_box).buffer(0.05))
     written = write_tiles(layers, tile_box, tiles)
+    from vigilia.data import mapfont
+
+    fonts_dir = out / "fonts"
+    if fonts_dir.exists():
+        import shutil
+
+        shutil.rmtree(fonts_dir)  # written only here
+    letters = mapfont.write_all(fonts_dir)
     outlines = [outline_feature(city, "city")] + [outline_feature(a, "corporation") for a in picked["corporations"]] + [outline_feature(a, "ward") for a in picked["wards"]]
     (out / "boundaries.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": outlines}, ensure_ascii=False), "utf-8")
     rows = coverage(clip, layers, parts)
@@ -572,6 +648,10 @@ def build(pbf: Path) -> Path:
         "repairs": picked["repairs"], "edge_checks": edge_checks(clip),
         "tiles": {"min_zoom": MIN_ZOOM, "max_zoom": MAX_ZOOM, "count": written, "format": "MVT 2.1, one file per tile"},
         "counts": dict(sorted(counts.items())),
+        "buildings": {"count": counts["building"], "height_mapped": counts["building_height_mapped"],
+                      "unmapped_drawn_as_m": UNMAPPED_HEIGHT_M, "floor_m": FLOOR_M},
+        "fonts": {"stacks": letters, "source": f"{mapfont.FONT_DIR} (Inter, SIL Open Font License 1.1)",
+                  "note": "Latin only: MapLibre cannot join Kannada letters, so Kannada names stay in search and tap boxes"},
         "coverage": [row for row in rows if row["level"] != "ward"],
         "coverage_file": "coverage.json (every ward)",
         "missing": [

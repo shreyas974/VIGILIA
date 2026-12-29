@@ -7,17 +7,21 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { cityStyle, legend, PLACE_KEY, roadColour, VIEWS } from "../src/ui/citymap-style.js";
+import { buildingKey, cityStyle, legend, PLACE_KEY, roadColour, TRIP_KEY, VIEWS } from "../src/ui/citymap-style.js";
+import { MODES } from "../src/route/trip.js";
 import { KN, KN_PATTERNS } from "../src/i18n-kn.js";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = "http://127.0.0.1:5050";
 const BOUNDS = [77.46, 12.83, 77.78, 13.14];
+/** Every combination the page can ask for. */
+const OPTIONS = VIEWS.flatMap((view) => [false, true].flatMap((names) => [false, true].flatMap((threeD) => ["all", "mapped"].map((heights) => [view, { names, threeD, heights }]))));
 
 test("the map fetches nothing from other servers: no outside tiles, fonts or pictures", () => {
-  for (const view of VIEWS) {
-    const style = cityStyle(ORIGIN, BOUNDS, view);
-    assert.equal(style.glyphs, undefined);
+  for (const [view, options] of OPTIONS) {
+    const style = cityStyle(ORIGIN, BOUNDS, view, options);
+    if (options.names) assert.equal(style.glyphs, `${ORIGIN}/models/citymap/fonts/{fontstack}/{range}.pbf`, "letters only from VIGILIA's own files");
+    else assert.equal(style.glyphs, undefined);
     assert.equal(style.sprite, undefined);
     for (const source of Object.values(style.sources)) for (const url of source.tiles ?? []) assert.ok(url.startsWith(`${ORIGIN}/models/citymap/`), url);
     assert.doesNotMatch(JSON.stringify(style), /https?:\/\/(?!127\.0\.0\.1:5050|www\.openstreetmap\.org\/copyright)/);
@@ -46,7 +50,7 @@ test("lighting and pavements always show 'nothing mapped' as its own colour, nev
 });
 
 test("nothing on the map calls a place safe or dangerous", () => {
-  const words = [...VIEWS.flatMap((v) => legend(v)), ...PLACE_KEY].map(([, w]) => w).join(" ");
+  const words = [...VIEWS.flatMap((v) => legend(v)), ...PLACE_KEY, ...TRIP_KEY, ...buildingKey("all"), ...buildingKey("mapped")].map(([, w]) => w).join(" ");
   assert.doesNotMatch(words, /\b(safe|unsafe|danger\w*|risk\w*|crime)\b/i);
   const page = readFileSync(join(web, "src/pages/citymap.js"), "utf8").replace(/\/\/.*$/gm, "");
   for (const [, text] of page.matchAll(/"([A-Z][^"\\\n]{3,})"/g)) assert.doesNotMatch(text, /\b(?:is|are|looks|seems) (?:safe|dangerous)\b/i, text);
@@ -62,13 +66,15 @@ test("every word the map shows has Kannada", () => {
   }
   for (const m of html.matchAll(/(?:aria-label|placeholder)="([^"]+)"/g)) strings.add(m[1]);
   for (const view of VIEWS) for (const [, w] of legend(view)) strings.add(w);
-  for (const [, w] of PLACE_KEY) strings.add(w);
+  for (const [, w] of [...PLACE_KEY, ...TRIP_KEY, ...buildingKey("all"), ...buildingKey("mapped")]) strings.add(w);
+  for (const w of Object.values(MODES)) strings.add(w);
   const page = readFileSync(join(web, "src/pages/citymap.js"), "utf8");
   for (const [, text] of page.matchAll(/\bt\("([^"]+)"\)/g)) strings.add(text);
   for (const [, text] of page.matchAll(/(?:far|long|none): "([^"]+)"/g)) strings.add(text);
-  for (const [, text] of page.matchAll(/status\("(?:map|me)", "([^"]+)"\)/g)) strings.add(text);
+  for (const [, text] of page.matchAll(/status\("(?:map|me|trip)", "([^"]+)"\)/g)) strings.add(text);
   strings.add("OpenStreetMap data until 2026-12-28");
   strings.add("On this device only · ±12 m");
+  strings.add("Recording · ±12 m");
   strings.add("Mapped as lit: 12% of the way; unknown: 80%. The map cannot tell whether a lamp works.");
   const missing = [...strings].filter((s) => !known(s));
   assert.deepEqual(missing, []);
@@ -81,7 +87,7 @@ test("the menu has the city map", () => {
 
 test("every view is a valid MapLibre style (checked with MapLibre's own style rules)", async () => {
   const { validateStyleMin } = await import("@maplibre/maplibre-gl-style-spec");
-  for (const view of VIEWS) assert.deepEqual(validateStyleMin(cityStyle(ORIGIN, BOUNDS, view)).map((e) => e.message), [], view);
+  for (const [view, options] of OPTIONS) assert.deepEqual(validateStyleMin(cityStyle(ORIGIN, BOUNDS, view, options)).map((e) => e.message), [], `${view} ${JSON.stringify(options)}`);
 });
 
 test("the tiles start at a zoom where the whole city fits, so the first view is never empty", () => {
@@ -90,4 +96,16 @@ test("the tiles start at a zoom where the whole city fits, so the first view is 
   assert.ok(cityStyle(ORIGIN, BOUNDS).sources.city.minzoom <= pageMin);
   const builder = readFileSync(join(web, "..", "src/vigilia/data/citymap.py"), "utf8");
   assert.equal(Number(builder.match(/^MIN_ZOOM, MAX_ZOOM = (\d+), (\d+)/m)[1]), cityStyle(ORIGIN, BOUNDS).sources.city.minzoom);
+});
+
+test("buildings without a mapped height are never drawn like mapped ones", () => {
+  for (const heights of ["all", "mapped"]) {
+    const [[mapped], [unmapped, words]] = buildingKey(heights);
+    assert.notEqual(mapped, unmapped);
+    assert.match(words, /^Height not mapped/);
+    const layers = cityStyle(ORIGIN, BOUNDS, "streets", { threeD: true, heights }).layers;
+    const raised = layers.find((l) => l.id === "building-3d");
+    assert.deepEqual(raised.filter, heights === "mapped" ? ["==", ["get", "mapped"], 1] : ["has", "h"]);
+    assert.equal(raised.paint["fill-extrusion-color"][0], "match", "colour by mapped or not");
+  }
 });

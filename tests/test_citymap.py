@@ -75,3 +75,31 @@ def test_one_of_each_keeps_a_named_station_once_and_every_unnamed_place() -> Non
     unnamed = [{"geometry": (77.6, 12.97), "props": {"kind": "pharmacy", "name": ""}}] * 2
     kept, dropped = citymap.one_of_each([station, outline, far, *unnamed])
     assert dropped == 1 and len(kept) == 4
+
+
+def test_latin_label_draws_only_what_the_map_can_write() -> None:
+    assert citymap.latin_label({"name": "Jayanagar"}) == "Jayanagar"
+    assert citymap.latin_label({"name": "ಜಯನಗರ", "name:en": "Jayanagar"}) == "Jayanagar"
+    assert citymap.latin_label({"name": "Jayanagar / ಜಯನಗರ"}) == "Jayanagar"
+    assert citymap.latin_label({"name": "ಜಯನಗರ"}) == ""  # no text drawn; search still finds it
+    assert citymap.latin_label({"name": "1st Main Road – 4th Block"}) == "1st Main Road – 4th Block"
+
+
+def test_building_height_says_whether_it_was_mapped() -> None:
+    assert citymap.building_height({"height": "21 m"}) == (21.0, 0.0, True)
+    assert citymap.building_height({"building:levels": "4"}) == (12.8, 0.0, True)
+    assert citymap.building_height({"building": "yes"}) == (citymap.UNMAPPED_HEIGHT_M, 0.0, False)
+    assert citymap.building_height({"height": "40 ft"}) == (citymap.UNMAPPED_HEIGHT_M, 0.0, False)  # unclear: not guessed
+    assert citymap.building_height({"building:levels": "3", "building:min_level": "1"}) == (9.6, 3.2, True)
+
+
+def test_map_letters_are_distance_pictures_in_maplibre_glyph_format() -> None:
+    from vigilia.data import mapfont
+
+    solid = mapfont.sdf([255] * 16, 4, 4)
+    assert len(solid) == (4 + 6) ** 2
+    middle, corner = solid[5 * 10 + 5], solid[0]
+    assert middle > 191 > corner  # 191 is the edge at cutoff 0.25
+    message = mapfont.block_file("inter-regular", 0, [mapfont.glyph_message(65, solid, 4, 4, 1, -20, 16)])
+    assert message[0] == 0x0A and b"inter-regular" in message and b"0-255" in message
+    assert mapfont._sint(5, -20) == bytes([0x28, 39])  # zigzag: -20 -> 39

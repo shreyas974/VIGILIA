@@ -1,9 +1,11 @@
 // The city map: all of Bengaluru from VIGILIA's own vector tiles (MapLibre, vendored). Search, walks and the position
 // are worked out in the page: no address, route or position leaves the device. The position is shown only after a
-// press, is never stored, and stops when pressed again or when the page closes.
+// press, is never stored, and stops when pressed again or when the page closes. "Record my trip" draws your own way
+// through the city, coloured by how you said you travel (walk, bus, metro, car or auto); it lives only in this page.
 
 import { appShell, esc } from "../ui/shell.js";
-import { cityStyle, legend, PLACE_KEY, roadColour, VIEWS } from "../ui/citymap-style.js";
+import { buildingFilters, buildingKey, cityStyle, legend, PLACE_KEY, roadColour, TRIP_KEY, VIEWS } from "../ui/citymap-style.js";
+import { addFix, formatDuration, MODES, newTrip, summary, tripFeatures } from "../route/trip.js";
 import { areaLabel, loadAreas, searchAreas } from "../area-search.js";
 import { accuracyNote, formatDistance, watchLocation } from "../nearby.js";
 import { lightingText, loadMap, plan } from "../route/planner.js";
@@ -14,7 +16,7 @@ const $ = (s) => document.querySelector(s);
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const maplibregl = globalThis.maplibregl;
 
-const state = { view: "streets", walking: false, ends: [], fix: null, stop: null };
+const state = { view: "streets", walking: false, ends: [], fix: null, stop: null, threeD: false, heights: "all", mode: "walk", trip: newTrip(), tripStop: null, follow: true };
 const status = (id, text) => ($(`#status-${id}`).textContent = t(text));
 
 function drawKey() {
@@ -22,12 +24,14 @@ function drawKey() {
   const row = ([colour, words]) => `<li><span class="swatch" data-colour="${esc(colour)}"></span>${esc(t(words))}</li>`;
   $("#legend").innerHTML = legend(state.view).map(row).join("");
   $("#places-key").innerHTML = PLACE_KEY.map(row).join("");
+  $("#building-key").innerHTML = buildingKey(state.heights).map(row).join("");
+  $("#trip-key").innerHTML = TRIP_KEY.map(row).join("");
   for (const el of document.querySelectorAll(".citymap-legend .swatch")) el.style.background = el.dataset.colour;
 }
 
 let manifest;
 try {
-  const answer = await fetch("/models/citymap/manifest.json", { credentials: "same-origin" });
+  const answer = await fetch("/models/citymap/manifest.json", { credentials: "same-origin", cache: "no-cache" });
   if (!answer.ok) throw new Error(String(answer.status));
   manifest = await answer.json();
 } catch {
@@ -42,22 +46,20 @@ maplibregl.setWorkerUrl("/vendor/maplibre/maplibre-gl-csp-worker.js");
 const [west, south, east, north] = manifest.city.bounds;
 const bounds = [west, south, east, north];
 const pad = 0.08;
+const names = Object.keys(manifest.fonts?.stacks ?? {}).length > 0; // the build made letter files
 const map = new maplibregl.Map({
   container: "citymap",
-  style: cityStyle(location.origin, bounds, state.view),
+  style: cityStyle(location.origin, bounds, state.view, { names, threeD: state.threeD, heights: state.heights, version: manifest.built_at }),
   bounds: [[west, south], [east, north]],
   fitBoundsOptions: { padding: 16 },
   maxBounds: [[west - pad, south - pad], [east + pad, north + pad]],
   minZoom: 9,
   maxZoom: 19,
-  dragRotate: false,
-  pitchWithRotate: false,
-  touchPitch: false,
+  maxPitch: 70,
   attributionControl: { compact: true },
   fadeDuration: reduce() ? 0 : 300,
 });
-map.touchZoomRotate.disableRotation();
-map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
 map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
 
 const osmDate = (manifest.source.osm_data_until ?? "").slice(0, 10);
@@ -85,7 +87,36 @@ for (const button of document.querySelectorAll("[data-view]")) {
     drawKey();
   };
 }
-$("#whole").onclick = () => map.fitBounds([[west, south], [east, north]], { padding: 16, animate: !reduce() });
+$("#whole").onclick = () => map.fitBounds([[west, south], [east, north]], { padding: 16, animate: !reduce(), pitch: 0, bearing: 0 });
+
+// 3D: the map tilts and the buildings rise. Most buildings have no mapped height: the switch decides whether they
+// rise as low blocks (lighter) or stay flat.
+const built = manifest.buildings;
+if (built?.count) {
+  const share = Math.round((100 * built.height_mapped) / built.count);
+  $("#building-note").textContent = `${t("Buildings on the map")}: ${built.count.toLocaleString("en-IN")}. ${t("With a mapped height")}: ${share}%.`;
+}
+function drawBuildings() {
+  const { flat, raised } = buildingFilters(state.threeD, state.heights);
+  map.setFilter("building-flat", flat);
+  map.setFilter("building-3d", raised);
+  drawKey();
+}
+$("#tilt").onclick = () => {
+  state.threeD = !state.threeD;
+  $("#tilt").setAttribute("aria-pressed", String(state.threeD));
+  $("#heights-panel").hidden = !state.threeD;
+  drawBuildings();
+  const move = state.threeD ? { pitch: 60, bearing: -17, zoom: Math.max(map.getZoom(), 15.4) } : { pitch: 0, bearing: 0 };
+  map[reduce() ? "jumpTo" : "easeTo"]({ ...move, duration: 900 });
+};
+for (const button of document.querySelectorAll("[data-heights]")) {
+  button.onclick = () => {
+    state.heights = button.dataset.heights === "mapped" ? "mapped" : "all";
+    for (const b of document.querySelectorAll("[data-heights]")) b.setAttribute("aria-pressed", String(b === button));
+    drawBuildings();
+  };
+}
 
 // Names of places, from the map's own data. The text is set as text, never as markup.
 const KIND_WORDS = { hospital: "Hospital", clinic: "Clinic", police: "Police station", pharmacy: "Pharmacy", bus: "Bus stop", rail: "Railway station", metro: "Metro station" };
@@ -108,7 +139,7 @@ for (const layer of ["place", "transit"]) {
 }
 
 // Search: areas from the app's own list and the outlines of this map. Nothing typed leaves the page.
-const outlines = await fetch("/models/citymap/boundaries.geojson", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : { features: [] })).catch(() => ({ features: [] }));
+const outlines = await fetch(`/models/citymap/boundaries.geojson?v=${encodeURIComponent(manifest.built_at ?? "")}`, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : { features: [] })).catch(() => ({ features: [] }));
 const outlineAreas = outlines.features.filter((f) => f.properties.kind !== "city").map((f) => {
   const [w, s, e, n] = bbox(f.geometry);
   return { n: f.properties.name, kn: f.properties.name_kn, t: f.properties.kind, lat: (s + n) / 2, lon: (w + e) / 2, box: [w, s, e, n], label: wardLabel(f.properties), shape: f.geometry };
@@ -200,7 +231,69 @@ $("#locate").onclick = () => {
     },
   );
 };
-addEventListener("pagehide", () => state.stop?.());
+addEventListener("pagehide", () => {
+  state.stop?.();
+  state.tripStop?.();
+});
+
+// Your own trip. Each reading is added to the leg of the way you pressed; nothing is stored or sent.
+function drawTrip() {
+  map.getSource("trip")?.setData(tripFeatures(state.trip, state.mode));
+  const { byMode, metres, seconds, speed } = summary(state.trip);
+  const rows = [[t("Distance"), formatDistance(metres)], [t("Time"), formatDuration(seconds)]];
+  if (speed != null && state.tripStop) rows.push([t("Speed now"), `${Math.round(speed * 3.6)} km/h`]);
+  for (const [mode, m] of Object.entries(byMode)) if (m >= 10) rows.push([t(MODES[mode]), formatDistance(m)]);
+  $("#trip-facts").innerHTML = metres > 0 || seconds > 0 ? rows.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("") : "";
+}
+function stopTrip(words) {
+  state.tripStop?.();
+  state.tripStop = null;
+  $("#trip").setAttribute("aria-pressed", "false");
+  status("trip", words);
+  drawTrip();
+}
+$("#trip").onclick = () => {
+  if (state.tripStop) return stopTrip("Ended");
+  $("#trip-panel").hidden = false;
+  $("#trip").setAttribute("aria-pressed", "true");
+  status("trip", "Waiting for your position…");
+  let first = true;
+  state.tripStop = watchLocation(
+    (fix) => {
+      const why = addFix(state.trip, fix, state.mode);
+      status("trip", why === "rough" ? "Recording · position too rough to draw" : `Recording · ${accuracyNote(fix.accuracy).badge}`);
+      drawTrip();
+      if (why || !state.follow) return;
+      const camera = { center: [fix.lon, fix.lat], ...(first ? { zoom: Math.max(map.getZoom(), 16) } : {}), ...(state.threeD && fix.heading != null && (fix.speed ?? 0) > 1 ? { bearing: fix.heading } : {}) };
+      map[reduce() ? "jumpTo" : "easeTo"]({ ...camera, duration: 800 });
+      first = false;
+    },
+    (error) => {
+      stopTrip("Off");
+      $("#trip-text").textContent = error.message;
+    },
+  );
+};
+for (const button of document.querySelectorAll("[data-mode]")) {
+  button.onclick = () => {
+    state.mode = MODES[button.dataset.mode] ? button.dataset.mode : "walk";
+    for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b === button));
+    $("#trip-text").textContent = `${t("Travelling by")}: ${t(MODES[state.mode])}`;
+    drawTrip();
+  };
+}
+$("#follow").onclick = () => {
+  state.follow = !state.follow;
+  $("#follow").setAttribute("aria-pressed", String(state.follow));
+};
+$("#trip-end").onclick = () => stopTrip(state.trip.last ? "Ended" : "Off");
+$("#trip-clear").onclick = () => {
+  stopTrip("Off");
+  state.trip = newTrip();
+  drawTrip();
+  $("#trip-panel").hidden = true;
+  $("#trip-text").textContent = t("Press how you are travelling. Change it when you get on or off.");
+};
 
 // A walk between two taps, planned on this device with the app's walking map.
 function hint(text) {
