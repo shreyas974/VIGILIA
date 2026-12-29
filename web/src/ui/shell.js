@@ -30,6 +30,7 @@ const NAV = [
   ["insights", "/insights", "Insights", "insights"],
   ["activity", "/activity", "History", "activity"],
   ["nearby", "/nearby", "Nearby help", "nearby"],
+  ["citymap", "/map", "City map", "route"],
   ["research", "/research", "Research", "flask"],
   ["help", "/help", "Help", "help"],
   ["settings", "/settings", "Settings", "settings"],

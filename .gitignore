@@ -62,6 +62,7 @@ web/.vercel/
 # Local voice server environment
 .venv-voice/
 .venv-tts/
+.venv-map/
 
 # College reports, posters and exports stay on this computer, not in the public repository
 docs/report/

@@ -17,6 +17,7 @@
     "esbuild": "^0.28.2",
     "firebase": "^13.5.1",
     "leaflet": "^1.9.4",
+    "maplibre-gl": "^5.24.2",
     "playwright": "^1.66.1",
     "three": "^0.187.0"
   }

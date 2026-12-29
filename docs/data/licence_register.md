@@ -2,7 +2,7 @@
 
 Generated from `configs/datasets.yaml` by `python -m vigilia.registry.render`. Do not edit by hand.
 
-**26 entries; 8 still have terms or access to confirm; 4 are research-only (no commercial use).**
+**27 entries; 8 still have terms or access to confirm; 4 are research-only (no commercial use).**
 
 | Dataset | Owner | Licence | Access | Commercial use | Redistribution | Roles | Status | Terms checked |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,6 +27,7 @@ Generated from `configs/datasets.yaml` by `python -m vigilia.registry.render`. D
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | OpenStreetMap Foundation and contributors | [ODbL-1.0](https://opendatacommons.org/licenses/odbl/1-0/) | open | yes | yes | environment, route | registered | 2026-11-13 |
 | [OpenStreetMap help places, Bengaluru](https://www.openstreetmap.org/copyright) | OpenStreetMap Foundation and contributors | [ODbL-1.0](https://opendatacommons.org/licenses/odbl/1-0/) | open | yes | yes | india_context, environment | registered | 2026-12-08 |
 | [OpenStreetMap southern India extract](https://download.geofabrik.de/asia/india.html) | OpenStreetMap Foundation and contributors (extract by Geofabrik) | [ODbL-1.0](https://opendatacommons.org/licenses/odbl/1-0/) | open | yes | yes | india_context, route | registered | 2026-12-08 |
+| [OpenStreetMap southern India extract, dated 28 Dec 2026](https://download.geofabrik.de/asia/india/southern-zone/) | OpenStreetMap Foundation and contributors (extract by Geofabrik) | [ODbL-1.0](https://opendatacommons.org/licenses/odbl/1-0/) | open | yes | yes | india_context, route | registered | 2026-12-29 |
 | [Crime in India 2023](https://www.ncrb.gov.in/) | National Crime Records Bureau, Government of India | Government-publication | open | to confirm | to confirm | india_context | terms to confirm | 2026-11-13 |
 | [Bengaluru Crime Data 2023](https://data.opencity.in/dataset/bengaluru-crime-data-2023) | Bengaluru City Police, published via OpenCity | Public-Domain-as-listed | open | yes | yes | india_context | registered | 2026-11-13 |
 | [Karnataka Crime Data 2022-2025](https://data.opencity.in/dataset/karnataka-crime-data-2024) | Karnataka State Police, published via OpenCity | Public-Domain-as-listed | open | yes | yes | india_context | registered | 2026-11-13 |
@@ -68,6 +69,7 @@ Generated from `configs/datasets.yaml` by `python -m vigilia.registry.render`. D
 - **OpenStreetMap**: Share-alike applies to derived databases that are published.
 - **OpenStreetMap help places, Bengaluru**: One Overpass API query (12.80-13.20 N, 77.40-77.85 E) for police stations, hospitals, clinics, pharmacies, fuel stations, metro and railway stations and bus stops; the app's nearby-help list. Share-alike applies to the published derived file.
 - **OpenStreetMap southern India extract**: Southern zone of India (includes Karnataka), for a future Bengaluru road network; not used by the app yet.
+- **OpenStreetMap southern India extract, dated 28 Dec 2026**: The city map (vigilia.data.citymap). The GBA area, its five City Corporations and 369 wards as mapped in OpenStreetMap, not checked against the GBA notifications. Attribution "© OpenStreetMap contributors" on the map.
 - **Crime in India 2023**: Yearly aggregate tables; 448,211 crimes against women registered in 2023 (as reported by the press).
 - **Bengaluru Crime Data 2023**: City totals by crime type, 2021-2023; no location or time of day.
 - **Karnataka Crime Data 2022-2025**: District-wise tables; totals only.

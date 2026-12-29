@@ -336,6 +336,21 @@ datasets:
     verified_on: 2026-12-08
     notes: Southern zone of India (includes Karnataka), for a future Bengaluru road network; not used by the app yet.
 
+  - id: osm_india_southern_2026_12_28
+    name: OpenStreetMap southern India extract, dated 28 Dec 2026
+    owner: OpenStreetMap Foundation and contributors (extract by Geofabrik)
+    url: https://download.geofabrik.de/asia/india/southern-zone/
+    access: open
+    licence: ODbL-1.0
+    licence_url: https://opendatacommons.org/licenses/odbl/1-0/
+    commercial_use: true
+    redistribution: true
+    roles: [india_context, route]
+    tiers: [context]
+    status: registered
+    verified_on: 2026-12-29
+    notes: The city map (vigilia.data.citymap). The GBA area, its five City Corporations and 369 wards as mapped in OpenStreetMap, not checked against the GBA notifications. Attribution "© OpenStreetMap contributors" on the map.
+
   - id: ncrb_crime_in_india_2023
     name: Crime in India 2023
     owner: National Crime Records Bureau, Government of India

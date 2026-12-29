@@ -7,7 +7,7 @@
 //   vigilia.data.bengaluru). Neither folder is committed;
 // - each page's modulepreload list, and the version of the offline page in sw.js.
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -67,6 +67,16 @@ writeFileSync(join(leafletOut, "leaflet.js"), readFileSync(join(leafletSrc, "lea
 copyFileSync(join(leafletSrc, "leaflet.css"), join(leafletOut, "leaflet.css"));
 writeFileSync(join(leafletOut, "VERSION"), `${JSON.parse(readFileSync(join(leafletSrc, "..", "package.json"), "utf8")).version}\n`);
 
+// MapLibre for the city map (npm "maplibre-gl", BSD-3-Clause): the build for strict security headers, with its
+// worker as a file of this site. The map pieces are VIGILIA's own (vigilia.data.citymap), copied below.
+const maplibreSrc = join(web, "node_modules", "maplibre-gl", "dist");
+const maplibreOut = join(web, "vendor", "maplibre");
+mkdirSync(maplibreOut, { recursive: true });
+for (const name of ["maplibre-gl-csp.js", "maplibre-gl-csp-worker.js"]) writeFileSync(join(maplibreOut, name), readFileSync(join(maplibreSrc, name), "utf8").replace(/\n\/\/# sourceMappingURL=.*$/m, ""));
+copyFileSync(join(maplibreSrc, "maplibre-gl.css"), join(maplibreOut, "maplibre-gl.css"));
+copyFileSync(join(maplibreSrc, "LICENSE.txt"), join(maplibreOut, "LICENSE.txt"));
+writeFileSync(join(maplibreOut, "VERSION"), `${JSON.parse(readFileSync(join(maplibreSrc, "..", "package.json"), "utf8")).version}\n`);
+
 const models = join(web, "models");
 mkdirSync(models, { recursive: true });
 const missing = [];
@@ -78,6 +88,14 @@ for (const name of MODELS) {
 copyFileSync(join(repo, "docs", "models", "engine_v1.json"), join(models, "engine_v1.json")); // engine settings
 const small = join(repo, "docs", "models", "browser"); // movement, short forecasts and the concern rules
 for (const name of readdirSync(small)) copyFileSync(join(small, name), join(models, name));
+const citymapSrc = join(dataRoot, "processed", "web_models", "citymap");
+const citymapOut = join(models, "citymap");
+rmSync(citymapOut, { recursive: true, force: true }); // written only by this script
+if (existsSync(join(citymapSrc, "manifest.json"))) {
+  cpSync(citymapSrc, citymapOut, { recursive: true });
+  const about = JSON.parse(readFileSync(join(citymapSrc, "manifest.json"), "utf8"));
+  console.log(`city map: ${about.tiles.count} tiles, OpenStreetMap data until ${about.source.osm_data_until}`);
+} else console.log("city map: not built (python -m vigilia.data.citymap); the City map page says so");
 console.log(`vendored Firebase ${version}; models copied: ${MODELS.length - missing.length}/${MODELS.length} (+ engine and forecast settings)`);
 if (missing.length) console.log(`missing (the app runs without them, with those features off): ${missing.join(", ")}`);
 
