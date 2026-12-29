@@ -204,6 +204,9 @@ test("long conversations: the tour, a named destination, the second one, and tru
   assert.equal(recognise("Is Bengaluru dangerous?"), "place_safety");
   assert.equal(recognise("Which area of Bangalore is dangerous?"), "place_safety");
   assert.equal(recognise("It's funny, the same bike has gone past me three times now"), "help");
+  // Someone feared waiting near the person, and a touch nobody asked for (written here, not taken from the sentence sets).
+  for (const say of ["My ex is outside my hostel again", "My ex-husband keeps waiting near my office", "My ex showed up at the bus stop", "A stranger put his hand on my shoulder", "Some man touched my waist in the bus", "This uncle keeps resting his hand on my knee"]) assert.equal(recognise(say), "help", say);
+  for (const say of ["My ex sent me a birthday wish", "Can you explain this example?", "My friend is waiting near my college", "I put my hand on my shoulder to stretch"]) assert.notEqual(recognise(say), "help", say);
   for (const plain of ["This website can help keep your data private.", "I read about safety rules."]) assert.ok(!soundsWorried(plain), plain);
   assert.ok(soundsWorried("Are you being followed?"));
 });
