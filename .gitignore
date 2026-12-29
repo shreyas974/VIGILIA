@@ -63,6 +63,7 @@ web/.vercel/
 .venv-voice/
 .venv-tts/
 .venv-map/
+.venv-train/
 
 # College reports, posters and exports stay on this computer, not in the public repository
 docs/report/
@@ -75,3 +76,5 @@ assets/exports/
 assets/textures/
 *.blend1
 voice/gemini-key.txt
+voice/train/out/
+voice/train/data/examples.jsonl

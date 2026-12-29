@@ -1,0 +1,3873 @@
+{
+"note": "Written for training on 29 Dec 2026; none copied from or very close to the test sets in voice/sentences/ (similarity above 0.85 is left out).",
+"sentences": [
+[
+"who won the cricket match yesterday?",
+"talk"
+],
+[
+"Stop tracking me now",
+"end_journey"
+],
+[
+"i'm confused today.",
+"talk"
+],
+[
+"I want to go to my PG.",
+"plan_route=PG"
+],
+[
+"I'm lazy today",
+"talk"
+],
+[
+"ok so the bike taxi rider keeps asking me to get into his vehicle near Rajajinagar.",
+"help"
+],
+[
+"My neighbour won't let me go.",
+"help"
+],
+[
+"A man is shouting at me and blocking my way at the signal.",
+"help"
+],
+[
+"not sure if it's a big deal but a drunk man keeps asking me to get into his vehicle at the bus stop.",
+"help"
+],
+[
+"Vigilia, who is on my trusted list?",
+"show_contacts"
+],
+[
+"look up a pharmacy near me and plan the way",
+"find_place=pharmacy plan_route=it"
+],
+[
+"need to find a small clinic quickly",
+"find_place=clinic"
+],
+[
+"look for a clinic nearby",
+"find_place=clinic"
+],
+[
+"Um, a man grabbed my arm at the signal.",
+"help"
+],
+[
+"my ex is shouting at me and blocking my way on the way home.",
+"help"
+],
+[
+"how old are you",
+"talk"
+],
+[
+"Which information do you use",
+"information"
+],
+[
+"Nearest pharmacy kidhar hai",
+"find_place=pharmacy"
+],
+[
+"I need a CNG station.",
+"find_place=fuel"
+],
+[
+"Take me to Sadashivanagar.",
+"plan_route=sadashivanagar"
+],
+[
+"Quick thing, the auto driver is threatening me near the ATM",
+"help"
+],
+[
+"just so you know, the bike taxi rider touched me without asking in the parking lot.",
+"help"
+],
+[
+"Some stranger is waiting for me outside at the bus stop",
+"help"
+],
+[
+"the cab driver keeps looking at me in the mirror and took the wrong exit",
+"help"
+],
+[
+"Um, a man keeps asking me to get into his vehicle",
+"help"
+],
+[
+"BTM Layout has the best food",
+"talk"
+],
+[
+"vigilia, way back to the airport.",
+"plan_route=airport"
+],
+[
+"Not sure if it's a big deal but my neighbour is threatening me near Brigade Road",
+"help"
+],
+[
+"i feel bored.",
+"talk"
+],
+[
+"Same as before.",
+"talk"
+],
+[
+"Please an older man is following me.",
+"help"
+],
+[
+"i feel excited.",
+"talk"
+],
+[
+"just so you know, a drunk man is taking photos of me secretly at the signal",
+"help"
+],
+[
+"An older man is taking photos of me secretly.",
+"help"
+],
+[
+"i feel a bit lonely.",
+"talk"
+],
+[
+"i'm freezing in this ac",
+"talk"
+],
+[
+"ok so it's probably nothing, but my ex is waiting for me outside.",
+"help"
+],
+[
+"not sure if it's a big deal but some stranger is threatening me on the way home",
+"help"
+],
+[
+"good night.",
+"talk"
+],
+[
+"Way back to my college.",
+"plan_route=college"
+],
+[
+"Please stop asking me if i'm okay.",
+"set_check_in=off"
+],
+[
+"do a dance?",
+"trick"
+],
+[
+"Ok so um, my ex keeps staring and coming closer",
+"help"
+],
+[
+"What's the weather like?",
+"weather"
+],
+[
+"please it's probably nothing, but two guys won't let me go on the way home.",
+"help"
+],
+[
+"look for a train station nearby.",
+"find_place=railway"
+],
+[
+"it's probably nothing, but a man is shouting at me and blocking my way outside my PG.",
+"help"
+],
+[
+"It's probably nothing, but a group of boys keeps asking me to get into his vehicle.",
+"help"
+],
+[
+"not sure if it's a big deal but the auto driver keeps asking me to get into his vehicle outside my PG.",
+"help"
+],
+[
+"He got my new number and keeps sending threats",
+"help"
+],
+[
+"i feel homesick.",
+"talk"
+],
+[
+"I feel confused",
+"talk"
+],
+[
+"need to find a metro quickly.",
+"find_place=metro"
+],
+[
+"i feel anxious about work",
+"talk"
+],
+[
+"Find the nearest emergency ward and take me there",
+"find_place=hospital plan_route=it"
+],
+[
+"I was pushed and my head is spinning",
+"help"
+],
+[
+"Um, an old man next to me got burnt with hot oil",
+"help"
+],
+[
+"Is there a police station around here?",
+"find_place=police"
+],
+[
+"please a drunk man is following me.",
+"help"
+],
+[
+"I'm tired today",
+"talk"
+],
+[
+"Who are my emergency contacts?",
+"show_contacts"
+],
+[
+"the cab driver is waiting for me outside near Tin Factory.",
+"help"
+],
+[
+"Please a man exposed himself to me on the street.",
+"help"
+],
+[
+"take me to HSR Layout.",
+"plan_route=hsr layout"
+],
+[
+"Hey, who all have i invited",
+"show_contacts"
+],
+[
+"Not sure if it's a big deal but an old man next to me swallowed something and is choking.",
+"help"
+],
+[
+"help me reach Lalbagh",
+"plan_route=lalbagh"
+],
+[
+"Turn it up.",
+"talk"
+],
+[
+"plan my route to Hosur Road.",
+"plan_route=hosur road"
+],
+[
+"i'm anxious about work today",
+"talk"
+],
+[
+"Ok so is it risky to walk through here",
+"place_safety"
+],
+[
+"I'm home, stop the journey",
+"end_journey"
+],
+[
+"any metro near me",
+"find_place=metro"
+],
+[
+"hey, an older man touched me without asking",
+"help"
+],
+[
+"ok so an older man keeps asking me to get into his vehicle outside my PG",
+"help"
+],
+[
+"The auto driver is waiting for me outside",
+"help"
+],
+[
+"Start a new trip.",
+"start_journey"
+],
+[
+"A drunk man is taking photos of me secretly on the way home.",
+"help"
+],
+[
+"Um, two guys grabbed my arm in the metro.",
+"help"
+],
+[
+"Plan the way to HSR Layout and start the journey",
+"plan_route=hsr layout start_journey"
+],
+[
+"show me a trick.",
+"trick"
+],
+[
+"My dad had a fit",
+"help"
+],
+[
+"A dog bit my brother and he's bleeding a lot",
+"help"
+],
+[
+"I'm walking, start monitoring",
+"set_travel=walk start_journey"
+],
+[
+"Order food for me",
+"talk"
+],
+[
+"I want to go to my office.",
+"plan_route=office"
+],
+[
+"quick thing, the auto driver is following me near the ATM.",
+"help"
+],
+[
+"Ok so is an AI judging my safety",
+"how_it_decides"
+],
+[
+"will i pass a bus stand on the way",
+"place_on_route=bus_stop"
+],
+[
+"not sure if it's a big deal but two guys is waiting for me outside on the way home",
+"help"
+],
+[
+"it's probably nothing, but my little brother is having severe chest pain.",
+"help"
+],
+[
+"Make my location visible to my trusted people",
+"share_location"
+],
+[
+"not sure if it's a big deal but the bike taxi rider is threatening me at the bus stop",
+"help"
+],
+[
+"I got robbed by that overpriced restaurant",
+"talk"
+],
+[
+"which way to Lalbagh from here",
+"plan_route=lalbagh"
+],
+[
+"Vigilia, is there a small clinic on my way",
+"place_on_route=clinic"
+],
+[
+"find a chemist on the route i am taking",
+"place_on_route=pharmacy"
+],
+[
+"How far along am i",
+"journey_status"
+],
+[
+"The bus was so crowded i couldn't sit",
+"talk"
+],
+[
+"Look for a police chowki nearby",
+"find_place=police"
+],
+[
+"just checking if you are there.",
+"talk"
+],
+[
+"Show the insights page.",
+"open_page=insights"
+],
+[
+"is this area safe at night?",
+"place_safety"
+],
+[
+"Find a CNG station close by",
+"find_place=fuel"
+],
+[
+"it's probably nothing, but my neighbour is threatening me in the metro",
+"help"
+],
+[
+"change my safety settings.",
+"change_settings=safety"
+],
+[
+"an older man keeps asking me to get into his vehicle on the way home.",
+"help"
+],
+[
+"a group of boys keeps staring and coming closer in the metro",
+"help"
+],
+[
+"not sure if it's a big deal but a man touched me without asking at the bus stop.",
+"help"
+],
+[
+"Doctor's clinic hatra ellide.",
+"find_place=clinic"
+],
+[
+"The cab driver is waiting for me outside",
+"help"
+],
+[
+"take me the railway station.",
+"plan_route=railway station"
+],
+[
+"not sure if it's a big deal but someone in a hoodie keeps staring and coming closer outside my PG.",
+"help"
+],
+[
+"Get me to the nearest BMTC stop.",
+"find_place=bus_stop plan_route=it"
+],
+[
+"I'm trapped, the door won't open and there's gas smell.",
+"help"
+],
+[
+"Is there a railway station around here",
+"find_place=railway"
+],
+[
+"Closest Namma Metro, and show me how to walk there.",
+"find_place=metro plan_route=it"
+],
+[
+"do the needful quickly?",
+"talk"
+],
+[
+"The bike taxi rider is following me at the bus stop.",
+"help"
+],
+[
+"not sure if it's a big deal but a drunk man keeps asking me to get into his vehicle in the parking lot.",
+"help"
+],
+[
+"Just so you know, the auto driver is taking photos of me secretly.",
+"help"
+],
+[
+"Hmm",
+"talk"
+],
+[
+"My neighbour keeps asking me to get into his vehicle at the bus stop.",
+"help"
+],
+[
+"Guide me till Hebbal.",
+"plan_route=hebbal"
+],
+[
+"It's probably nothing, but a drunk man touched me without asking near Ulsoor.",
+"help"
+],
+[
+"The auto driver keeps asking me to get into his vehicle.",
+"help"
+],
+[
+"An older man won't let me go near Brigade Road.",
+"help"
+],
+[
+"Quick thing, a lady here collapsed suddenly.",
+"help"
+],
+[
+"i'm happy today.",
+"talk"
+],
+[
+"Please it's probably nothing, but someone in a hoodie is taking photos of me secretly",
+"help"
+],
+[
+"I miss my family",
+"talk"
+],
+[
+"How do i get to Sadashivanagar?",
+"plan_route=sadashivanagar"
+],
+[
+"My cat is sick",
+"talk"
+],
+[
+"is there a casualty on my way",
+"place_on_route=hospital"
+],
+[
+"get me to the nearest railway station",
+"find_place=railway plan_route=it"
+],
+[
+"Hey, look for a Namma Metro nearby",
+"find_place=metro"
+],
+[
+"Should i take up a new hobby",
+"talk"
+],
+[
+"Will it rain in the next hour",
+"weather"
+],
+[
+"not sure if it's a big deal but an older man is shouting at me and blocking my way outside my PG.",
+"help"
+],
+[
+"Quick thing, a man is taking photos of me secretly in the metro.",
+"help"
+],
+[
+"A woman is screaming in the next house.",
+"help"
+],
+[
+"Remind me at eight",
+"talk"
+],
+[
+"My exam went well",
+"talk"
+],
+[
+"my shoes are wet.",
+"talk"
+],
+[
+"The same car has passed me four times now.",
+"help"
+],
+[
+"my friend fainted and is not waking up.",
+"help"
+],
+[
+"yaaro nanna follow maadtidare",
+"help"
+],
+[
+"a man touched me without asking near the ATM",
+"help"
+],
+[
+"please my colleague got hit by a bike",
+"help"
+],
+[
+"if i press i need help, who is told",
+"who_is_told"
+],
+[
+"Where do you live",
+"talk"
+],
+[
+"Way to Marathahalli please.",
+"plan_route=marathahalli"
+],
+[
+"Please closest bus stand, and show me how to walk there.",
+"find_place=bus_stop plan_route=it"
+],
+[
+"Quick thing, a man is shouting at me and blocking my way in the metro",
+"help"
+],
+[
+"Please reduce motion please.",
+"set_motion=off"
+],
+[
+"Look for a bus stop nearby",
+"find_place=bus_stop"
+],
+[
+"an old man next to me is bleeding badly",
+"help"
+],
+[
+"not sure if it's a big deal but my neighbour is waiting for me outside",
+"help"
+],
+[
+"what can you do?",
+"abilities"
+],
+[
+"Ok so my ex is taking photos of me secretly.",
+"help"
+],
+[
+"a drunk man is waiting for me outside in the parking lot",
+"help"
+],
+[
+"set the destination as Cubbon Park",
+"plan_route=cubbon park"
+],
+[
+"is the sky clear now",
+"weather"
+],
+[
+"They are forcing me to get into the van.",
+"help"
+],
+[
+"My phone is dead.",
+"talk"
+],
+[
+"a lady here is bleeding badly",
+"help"
+],
+[
+"book me an uber.",
+"talk"
+],
+[
+"Quick thing, two guys is waiting for me outside outside my PG.",
+"help"
+],
+[
+"my dad got burnt with hot oil",
+"help"
+],
+[
+"find a clinic close by.",
+"find_place=clinic"
+],
+[
+"Is there a CNG station around here",
+"find_place=fuel"
+],
+[
+"I need a joke right now.",
+"joke"
+],
+[
+"What?",
+"talk"
+],
+[
+"Hey, i love bengaluru weather.",
+"talk"
+],
+[
+"Look up a police station near me and plan the way",
+"find_place=police plan_route=it"
+],
+[
+"two guys is taking photos of me secretly on the way home.",
+"help"
+],
+[
+"I lost my wallet yesterday at home, found it now",
+"talk"
+],
+[
+"um, an older man is taking photos of me secretly",
+"help"
+],
+[
+"I used to live in Electronic City.",
+"talk"
+],
+[
+"Closest fuel station, and show me how to walk there.",
+"find_place=fuel plan_route=it"
+],
+[
+"check my microphone.",
+"microphone"
+],
+[
+"i am heading to Majestic, plan it",
+"plan_route=majestic"
+],
+[
+"my ex is standing outside my PG and won't leave.",
+"help"
+],
+[
+"the bike taxi rider grabbed my arm",
+"help"
+],
+[
+"baarish hogi kya aaj.",
+"weather"
+],
+[
+"navigate me to Banashankari",
+"plan_route=banashankari"
+],
+[
+"Just so you know, a group of boys won't let me go near the ATM.",
+"help"
+],
+[
+"Hey, plan the way to Peenya and start the journey.",
+"plan_route=peenya start_journey"
+],
+[
+"My neighbour keeps asking me to get into his vehicle at the signal.",
+"help"
+],
+[
+"The other thing.",
+"talk"
+],
+[
+"look up a bus stop near me and plan the way.",
+"find_place=bus_stop plan_route=it"
+],
+[
+"Which metro is closest",
+"find_place=metro"
+],
+[
+"please it's probably nothing, but a man keeps staring and coming closer in the parking lot.",
+"help"
+],
+[
+"The auto driver is following me in the parking lot.",
+"help"
+],
+[
+"any government hospital along the route?",
+"place_on_route=hospital"
+],
+[
+"nearest Namma Metro kidhar hai.",
+"find_place=metro"
+],
+[
+"bus stop hatra ellide",
+"find_place=bus_stop"
+],
+[
+"ok so just so you know, the bike taxi rider keeps staring and coming closer outside my PG",
+"help"
+],
+[
+"quick thing, my friend swallowed something and is choking",
+"help"
+],
+[
+"I'm proud of myself today.",
+"talk"
+],
+[
+"show me another one",
+"next_place"
+],
+[
+"Plan the route to my office",
+"plan_route=office"
+],
+[
+"show me the map page",
+"open_page=nearby"
+],
+[
+"hey, which pharmacy is closest?",
+"find_place=pharmacy"
+],
+[
+"need directions to Hebbal urgently, i'm late for class",
+"plan_route=hebbal"
+],
+[
+"The movie was terrible.",
+"talk"
+],
+[
+"please can the app find my position",
+"location"
+],
+[
+"vigilia, an old man fell on the road and is not moving.",
+"help"
+],
+[
+"Ok so quick thing, my little brother got burnt with hot oil.",
+"help"
+],
+[
+"Will it rain, and take me to Banaswadi",
+"weather plan_route=banaswadi"
+],
+[
+"Um, some stranger grabbed my arm at the signal",
+"help"
+],
+[
+"Quick thing, a drunk man is shouting at me and blocking my way.",
+"help"
+],
+[
+"the bike taxi rider grabbed my arm on the way home",
+"help"
+],
+[
+"hey, any other option nearby",
+"next_place"
+],
+[
+"i am heading to KR Puram, plan it.",
+"plan_route=kr puram"
+],
+[
+"show the test results page.",
+"open_page=research"
+],
+[
+"Ok so i burnt the toast",
+"talk"
+],
+[
+"Open the map.",
+"open_page=nearby"
+],
+[
+"Hey, i'm happy today",
+"talk"
+],
+[
+"My friend got hit by a bike.",
+"help"
+],
+[
+"Vigilia, um, some stranger is following me in the metro.",
+"help"
+],
+[
+"Ok so just so you know, my colleague had a fit",
+"help"
+],
+[
+"Vigilia, erase all my data",
+"change_settings=account"
+],
+[
+"A man is waiting for me outside outside my PG",
+"help"
+],
+[
+"Um, the cab driver won't let me go in the metro",
+"help"
+],
+[
+"some stranger keeps asking me to get into his vehicle near the ATM",
+"help"
+],
+[
+"Will it stay dry for my walk",
+"weather"
+],
+[
+"quick thing, someone in a hoodie is shouting at me and blocking my way at the signal",
+"help"
+],
+[
+"Navigate me to Vidyaranyapura.",
+"plan_route=vidyaranyapura"
+],
+[
+"How do you say thank you in kannada?",
+"talk"
+],
+[
+"my head hurts a little from the screen.",
+"talk"
+],
+[
+"closest medical store, and show me how to walk there.",
+"find_place=pharmacy plan_route=it"
+],
+[
+"My feet are killing me after that walk.",
+"talk"
+],
+[
+"Talk to me while i wait",
+"talk"
+],
+[
+"Not sure if it's a big deal but the bike taxi rider keeps asking me to get into his vehicle in the parking lot",
+"help"
+],
+[
+"You can make things move again.",
+"set_motion=on"
+],
+[
+"Please show me the closest doctor's clinic",
+"find_place=clinic"
+],
+[
+"Help me reach Marathahalli.",
+"plan_route=marathahalli"
+],
+[
+"please my dad is not breathing properly",
+"help"
+],
+[
+"hey, Hennur ki taraf kaise jaana hai.",
+"plan_route=hennur"
+],
+[
+"An older man is taking photos of me secretly at the bus stop.",
+"help"
+],
+[
+"Um, some stranger is shouting at me and blocking my way outside my PG.",
+"help"
+],
+[
+"Vigilia, quick thing, my little brother swallowed something and is choking",
+"help"
+],
+[
+"How do i get to KR Puram?",
+"plan_route=kr puram"
+],
+[
+"should i take my jacket?",
+"weather"
+],
+[
+"Begin the journey.",
+"start_journey"
+],
+[
+"Will it rain, and take me to Sadashivanagar?",
+"weather plan_route=sadashivanagar"
+],
+[
+"My ex is shouting at me and blocking my way",
+"help"
+],
+[
+"not sure if it's a big deal but my ex keeps asking me to get into his vehicle near the ATM",
+"help"
+],
+[
+"What's your favourite colour?",
+"talk"
+],
+[
+"My neighbour is waiting for me outside",
+"help"
+],
+[
+"Show me the closest thana",
+"find_place=police"
+],
+[
+"Quick thing, a lady here is unconscious",
+"help"
+],
+[
+"Plan my route to Rajajinagar.",
+"plan_route=rajajinagar"
+],
+[
+"Open the research page",
+"open_page=research"
+],
+[
+"I'm homesick today.",
+"talk"
+],
+[
+"my neighbour is taking photos of me secretly at the bus stop.",
+"help"
+],
+[
+"um, a man touched me without asking in the metro",
+"help"
+],
+[
+"Any hospital near me",
+"find_place=hospital"
+],
+[
+"Going by cab.",
+"set_travel=ride"
+],
+[
+"Hey, um, someone in a hoodie is waiting for me outside at the bus stop",
+"help"
+],
+[
+"my roommate took too many pills",
+"help"
+],
+[
+"which friends can get my alert?",
+"show_contacts"
+],
+[
+"JP Nagar has the best food",
+"talk"
+],
+[
+"closest railway station, and show me how to walk there.",
+"find_place=railway plan_route=it"
+],
+[
+"I'm relaxed today.",
+"talk"
+],
+[
+"the heat is unbearable today",
+"talk"
+],
+[
+"please this traffic is killing me.",
+"talk"
+],
+[
+"I feel relaxed.",
+"talk"
+],
+[
+"The bike taxi rider keeps staring and coming closer.",
+"help"
+],
+[
+"do you sleep?",
+"talk"
+],
+[
+"the power went off at home",
+"talk"
+],
+[
+"Vigilia, quick thing, my neighbour is following me",
+"help"
+],
+[
+"i need to go to Kalyan Nagar.",
+"plan_route=kalyan nagar"
+],
+[
+"Will it be cold when i come back?",
+"weather"
+],
+[
+"Any clinic near me?",
+"find_place=clinic"
+],
+[
+"i want to go to my college.",
+"plan_route=college"
+],
+[
+"The bike taxi guy is taking a dark lane and laughing.",
+"help"
+],
+[
+"Explain cricket rules.",
+"talk"
+],
+[
+"he said he will throw acid on me.",
+"help"
+],
+[
+"Nearest cops kidhar hai.",
+"find_place=police"
+],
+[
+"Hey, have you heard of Kengeri",
+"talk"
+],
+[
+"teach me a kannada word",
+"talk"
+],
+[
+"i'm sad today",
+"talk"
+],
+[
+"set the destination as Bannerghatta Road",
+"plan_route=bannerghatta road"
+],
+[
+"Can the pet do a flip?",
+"trick"
+],
+[
+"Send my current spot to my roommate.",
+"share_location"
+],
+[
+"Travel mode ride",
+"set_travel=ride"
+],
+[
+"Not sure if it's a big deal but a lady here is having severe chest pain.",
+"help"
+],
+[
+"They snatched my chain and ran.",
+"help"
+],
+[
+"which CNG station is closest?",
+"find_place=fuel"
+],
+[
+"I'm bored",
+"talk"
+],
+[
+"Just so you know, a man keeps staring and coming closer near the ATM.",
+"help"
+],
+[
+"I was robbed at knifepoint near the underpass.",
+"help"
+],
+[
+"Watch over me while i walk home",
+"start_journey"
+],
+[
+"A man is shouting at me and blocking my way",
+"help"
+],
+[
+"Hey, a man is blocking my way and won't let me pass",
+"help"
+],
+[
+"Please the bike taxi rider is shouting at me and blocking my way at the signal.",
+"help"
+],
+[
+"a group of boys grabbed my arm in the parking lot.",
+"help"
+],
+[
+"show me the closest bus stand.",
+"find_place=bus_stop"
+],
+[
+"who did i add as contacts?",
+"show_contacts"
+],
+[
+"I feel a little scared of the dark",
+"talk"
+],
+[
+"Open the journey page",
+"open_page=journey"
+],
+[
+"which train station is closest?",
+"find_place=railway"
+],
+[
+"My boss will murder me if i'm late",
+"talk"
+],
+[
+"i got a new job today",
+"talk"
+],
+[
+"Ask me after 5 minutes.",
+"set_check_in=5"
+],
+[
+"ok so show me the closest train station",
+"find_place=railway"
+],
+[
+"it's probably nothing, but my neighbour is following me.",
+"help"
+],
+[
+"Is there a clinic around here?",
+"find_place=clinic"
+],
+[
+"my friend collapsed suddenly",
+"help"
+],
+[
+"Vigilia, the bike taxi rider is waiting for me outside.",
+"help"
+],
+[
+"how long have i been travelling?",
+"journey_status"
+],
+[
+"Ok so what do you think of Vijayanagar.",
+"talk"
+],
+[
+"Quick thing, some stranger is waiting for me outside.",
+"help"
+],
+[
+"My colleague collapsed suddenly.",
+"help"
+],
+[
+"Ten minute check please.",
+"set_check_in=10"
+],
+[
+"Electronic City ki taraf kaise jaana hai",
+"plan_route=electronic city"
+],
+[
+"nearest hospital kidhar hai",
+"find_place=hospital"
+],
+[
+"Need to find a bus stand quickly.",
+"find_place=bus_stop"
+],
+[
+"Not sure if it's a big deal but some stranger won't let me go near Marathahalli.",
+"help"
+],
+[
+"Hey, my ex keeps asking me to get into his vehicle in the parking lot",
+"help"
+],
+[
+"Vigilia, i want to learn kannada.",
+"talk"
+],
+[
+"What's a black hole",
+"talk"
+],
+[
+"share where i am with my contacts",
+"share_location"
+],
+[
+"Banaswadi is so far from everything.",
+"talk"
+],
+[
+"Not sure if it's a big deal but my neighbour is taking photos of me secretly on the way home.",
+"help"
+],
+[
+"Someone in a hoodie is threatening me",
+"help"
+],
+[
+"Do i need an umbrella today?",
+"weather"
+],
+[
+"Quick thing, my friend is not breathing properly.",
+"help"
+],
+[
+"nearest railway station kidhar hai",
+"find_place=railway"
+],
+[
+"My grandmother collapsed in the kitchen.",
+"help"
+],
+[
+"get me to the nearest government hospital",
+"find_place=hospital plan_route=it"
+],
+[
+"um, a man is shouting at me and blocking my way at the bus stop",
+"help"
+],
+[
+"just so you know, an older man grabbed my arm in the parking lot",
+"help"
+],
+[
+"My friend didn't reply to my message.",
+"talk"
+],
+[
+"where is the nearest train station",
+"find_place=railway"
+],
+[
+"Hey, find a metro close by",
+"find_place=metro"
+],
+[
+"someone is outside my window at night",
+"help"
+],
+[
+"Vigilia, i'm going to BTM Layout now, show the way",
+"plan_route=btm layout"
+],
+[
+"check on me in twenty minutes.",
+"set_check_in=20"
+],
+[
+"my ex won't let me go near MG Road",
+"help"
+],
+[
+"ok so just so you know, the cab driver is waiting for me outside near Kengeri",
+"help"
+],
+[
+"I'm bored today",
+"talk"
+],
+[
+"Ok so a guy on a bike keeps circling around me.",
+"help"
+],
+[
+"I reached safely, you can stop",
+"end_journey"
+],
+[
+"I need to go to Banashankari",
+"plan_route=banashankari"
+],
+[
+"Which police chowki is closest?",
+"find_place=police"
+],
+[
+"My neighbour keeps staring and coming closer on the way home",
+"help"
+],
+[
+"it's probably nothing, but my ex grabbed my arm",
+"help"
+],
+[
+"It's probably nothing, but the bike taxi rider is threatening me in the metro",
+"help"
+],
+[
+"Railway station hatra ellide",
+"find_place=railway"
+],
+[
+"Quick thing, a drunk man is threatening me near Yeshwanthpur",
+"help"
+],
+[
+"Someone is following me on instagram.",
+"talk"
+],
+[
+"Two guys won't let me go on the way home.",
+"help"
+],
+[
+"A man keeps knocking on the car window at the signal and won't go",
+"help"
+],
+[
+"It's probably nothing, but a lady here is unconscious.",
+"help"
+],
+[
+"Ok so a stranger is trying to pull me into his car",
+"help"
+],
+[
+"Need to find a cops quickly",
+"find_place=police"
+],
+[
+"A lady here collapsed suddenly",
+"help"
+],
+[
+"Look up a clinic near me and plan the way.",
+"find_place=clinic plan_route=it"
+],
+[
+"find the nearest train station and take me there",
+"find_place=railway plan_route=it"
+],
+[
+"Just so you know, someone on the road collapsed suddenly",
+"help"
+],
+[
+"I'm taking an auto to Banashankari.",
+"set_travel=ride plan_route=banashankari"
+],
+[
+"the auto driver is taking photos of me secretly",
+"help"
+],
+[
+"A group is surrounding me near the bus stand.",
+"help"
+],
+[
+"show me the closest chemist",
+"find_place=pharmacy"
+],
+[
+"get me to the nearest police station",
+"find_place=police plan_route=it"
+],
+[
+"My little brother collapsed suddenly.",
+"help"
+],
+[
+"Look up a CNG station near me and plan the way",
+"find_place=fuel plan_route=it"
+],
+[
+"The second nearest",
+"next_place"
+],
+[
+"the cab driver is taking photos of me secretly outside my PG.",
+"help"
+],
+[
+"Ok so my ex keeps staring and coming closer near MG Road",
+"help"
+],
+[
+"Weather update please.",
+"weather"
+],
+[
+"Okay then.",
+"talk"
+],
+[
+"I prefer kannada.",
+"set_language=kannada"
+],
+[
+"Some stranger keeps asking me to get into his vehicle near Sadashivanagar",
+"help"
+],
+[
+"Hey, set the destination as Frazer Town.",
+"plan_route=frazer town"
+],
+[
+"Which way to Wilson Garden from here",
+"plan_route=wilson garden"
+],
+[
+"My ex touched me without asking outside my PG",
+"help"
+],
+[
+"an older man is threatening me in the metro.",
+"help"
+],
+[
+"kannada dalli torsu.",
+"set_language=kannada"
+],
+[
+"Vigilia, any railway station near me?",
+"find_place=railway"
+],
+[
+"I need a railway station.",
+"find_place=railway"
+],
+[
+"go to the home page",
+"open_page=overview"
+],
+[
+"can i leave without a raincoat?",
+"weather"
+],
+[
+"i'm attacked by mosquitoes here",
+"talk"
+],
+[
+"Hey, switch the check-in off",
+"set_check_in=off"
+],
+[
+"Any cops near me?",
+"find_place=police"
+],
+[
+"Stop the animations.",
+"set_motion=off"
+],
+[
+"Is this place okay for a girl alone",
+"place_safety"
+],
+[
+"Is there a emergency ward around here",
+"find_place=hospital"
+],
+[
+"my internet is slow today",
+"talk"
+],
+[
+"The match was a massacre",
+"talk"
+],
+[
+"A group of boys is shouting at me and blocking my way at the bus stop.",
+"help"
+],
+[
+"set an alarm for six",
+"talk"
+],
+[
+"Is there a metro on my way",
+"place_on_route=metro"
+],
+[
+"just so you know, an old man next to me fell and hit their head",
+"help"
+],
+[
+"Way back to the railway station",
+"plan_route=railway station"
+],
+[
+"my contacts list please",
+"show_contacts"
+],
+[
+"get me to the nearest fuel station",
+"find_place=fuel plan_route=it"
+],
+[
+"The traffic on outer ring road is crazy.",
+"talk"
+],
+[
+"i'm scared, someone keeps following me around the mall",
+"help"
+],
+[
+"Someone on the road fell and hit their head.",
+"help"
+],
+[
+"Any cops along the route",
+"place_on_route=police"
+],
+[
+"I feel grateful",
+"talk"
+],
+[
+"the driver locked the doors and is asking for more money",
+"help"
+],
+[
+"my dad fell and hit their head",
+"help"
+],
+[
+"Remove everything you have on me.",
+"change_settings=account"
+],
+[
+"nadkond hogtini.",
+"set_travel=walk"
+],
+[
+"um, a man is following me near Silk Board.",
+"help"
+],
+[
+"i'm going on foot.",
+"set_travel=walk"
+],
+[
+"I don't know what to do with my weekend.",
+"talk"
+],
+[
+"just so you know, a lady here had a fit.",
+"help"
+],
+[
+"plan the route to my hostel.",
+"plan_route=hostel"
+],
+[
+"Ok so some stranger keeps asking me to get into his vehicle",
+"help"
+],
+[
+"what made you check on me",
+"explain_check_in"
+],
+[
+"a drunk man touched me without asking",
+"help"
+],
+[
+"vigilia, someone in a hoodie is shouting at me and blocking my way near the ATM",
+"help"
+],
+[
+"Just so you know, my ex is shouting at me and blocking my way at the bus stop",
+"help"
+],
+[
+"Who gets my alert when i press help",
+"who_is_told"
+],
+[
+"go to the nearby help page.",
+"open_page=nearby"
+],
+[
+"I had a bad day at college.",
+"talk"
+],
+[
+"Quick thing, a drunk man won't let me go in the metro",
+"help"
+],
+[
+"what is love?",
+"talk"
+],
+[
+"Please some guy cut me off in traffic, rude.",
+"talk"
+],
+[
+"Ok so just so you know, my colleague swallowed something and is choking",
+"help"
+],
+[
+"Turn off the timed checks.",
+"set_check_in=off"
+],
+[
+"Show my past trips page.",
+"open_page=activity"
+],
+[
+"can you route me to Nagawara",
+"plan_route=nagawara"
+],
+[
+"Any petrol bunk along the route?",
+"place_on_route=fuel"
+],
+[
+"Petrol pump hatra ellide",
+"find_place=fuel"
+],
+[
+"Majestic ki taraf kaise jaana hai",
+"plan_route=majestic"
+],
+[
+"Ok so do it",
+"talk"
+],
+[
+"The cab is going a different way and he won't answer me",
+"help"
+],
+[
+"My friend is not breathing properly.",
+"help"
+],
+[
+"hey, police chowki hatra ellide.",
+"find_place=police"
+],
+[
+"Why did you ask if i was okay.",
+"explain_check_in"
+],
+[
+"which bus stand is closest?",
+"find_place=bus_stop"
+],
+[
+"Ok so how can you help me",
+"abilities"
+],
+[
+"Remove priya from trusted people",
+"change_settings=contacts"
+],
+[
+"ping me in five",
+"set_check_in=5"
+],
+[
+"I'm a bit lonely today.",
+"talk"
+],
+[
+"hey, the auto driver is not stopping where i asked.",
+"help"
+],
+[
+"Um, my friend is bleeding badly",
+"help"
+],
+[
+"guide me till Yelahanka.",
+"plan_route=yelahanka"
+],
+[
+"someone stole my phone just now, i'm on my friend's",
+"help"
+],
+[
+"Are you a human",
+"talk"
+],
+[
+"someone keeps staring and walking behind me.",
+"help"
+],
+[
+"please i nearly died laughing",
+"talk"
+],
+[
+"it's probably nothing, but my friend is unconscious",
+"help"
+],
+[
+"um, a group of boys is waiting for me outside on the way home",
+"help"
+],
+[
+"I can't sleep.",
+"talk"
+],
+[
+"just so you know, the bike taxi rider is following me",
+"help"
+],
+[
+"why is it showing watching.",
+"explain_check_in"
+],
+[
+"My little brother had a fit.",
+"help"
+],
+[
+"Ok so um, my colleague got burnt with hot oil.",
+"help"
+],
+[
+"please i finished my project",
+"talk"
+],
+[
+"Any chance of showers this evening",
+"weather"
+],
+[
+"Please filter coffee is the best",
+"talk"
+],
+[
+"Is lalbagh open on monday?",
+"talk"
+],
+[
+"the bike taxi rider is waiting for me outside near Brigade Road",
+"help"
+],
+[
+"tell me the bus number to go home.",
+"talk"
+],
+[
+"Monitor my walk please.",
+"start_journey"
+],
+[
+"Vigilia, status of my walk",
+"journey_status"
+],
+[
+"It's probably nothing, but an old man next to me fell and hit their head.",
+"help"
+],
+[
+"what time do shops close usually",
+"talk"
+],
+[
+"My roommate fell and hit their head.",
+"help"
+],
+[
+"switch to kannada.",
+"set_language=kannada"
+],
+[
+"quick thing, a drunk man is following me on the way home.",
+"help"
+],
+[
+"I'm tired and want to sleep.",
+"talk"
+],
+[
+"i'm new, explain this website",
+"tour=everything"
+],
+[
+"Quick thing, a lady here had a fit.",
+"help"
+],
+[
+"Quick thing, an old man next to me is not breathing properly.",
+"help"
+],
+[
+"Vigilia, i need a Namma Metro",
+"find_place=metro"
+],
+[
+"Government hospital hatra ellide",
+"find_place=hospital"
+],
+[
+"My brother keeps teasing me.",
+"talk"
+],
+[
+"Look up a railway station near me and plan the way",
+"find_place=railway plan_route=it"
+],
+[
+"i think i'm being watched from that car.",
+"help"
+],
+[
+"vigilia, is my mic working",
+"microphone"
+],
+[
+"Um, my colleague had a fit",
+"help"
+],
+[
+"Let my friends see my live location.",
+"share_location"
+],
+[
+"how does the app decide to ask me?",
+"how_it_decides"
+],
+[
+"A group of boys is shouting at me and blocking my way near the ATM.",
+"help"
+],
+[
+"Navigate me to Silk Board",
+"plan_route=silk board"
+],
+[
+"Hey, there's been an accident, a scooter hit a lady",
+"help"
+],
+[
+"Um, a man is taking photos of me secretly on the way home.",
+"help"
+],
+[
+"Show my contacts and share my location with them.",
+"show_contacts share_location"
+],
+[
+"ok so someone in a hoodie is taking photos of me secretly in the metro.",
+"help"
+],
+[
+"Hennurge hogbeku, route torsu",
+"plan_route=hennur"
+],
+[
+"ok so my friend is bleeding badly",
+"help"
+],
+[
+"The dog next door scared me for a second",
+"talk"
+],
+[
+"An older man grabbed my arm at the signal",
+"help"
+],
+[
+"The bike taxi rider is shouting at me and blocking my way",
+"help"
+],
+[
+"The cab driver touched me without asking at the signal.",
+"help"
+],
+[
+"just so you know, my ex is threatening me",
+"help"
+],
+[
+"nearest CNG station kidhar hai.",
+"find_place=fuel"
+],
+[
+"Take me to Hennur.",
+"plan_route=hennur"
+],
+[
+"my dad swallowed something and is choking.",
+"help"
+],
+[
+"i'm hungry.",
+"talk"
+],
+[
+"the guard at the gate is following me inside",
+"help"
+],
+[
+"I am heading to Marathahalli, plan it.",
+"plan_route=marathahalli"
+],
+[
+"Not sure if it's a big deal but my ex is shouting at me and blocking my way in the metro",
+"help"
+],
+[
+"please life is going okay",
+"talk"
+],
+[
+"Ok so just so you know, my dad is not breathing properly.",
+"help"
+],
+[
+"Hey, the auto driver won't let me go on the way home",
+"help"
+],
+[
+"Um, my neighbour is following me at the signal.",
+"help"
+],
+[
+"Need directions to BTM Layout urgently, i'm late for class",
+"plan_route=btm layout"
+],
+[
+"Majesticge hogbeku, route torsu.",
+"plan_route=majestic"
+],
+[
+"Is my trip still running?",
+"journey_status"
+],
+[
+"i'm nervous about my interview tomorrow.",
+"talk"
+],
+[
+"are you able to hear me?",
+"microphone"
+],
+[
+"I fell asleep on the bus and missed my stop",
+"talk"
+],
+[
+"I'm on my scooty",
+"set_travel=ride"
+],
+[
+"just so you know, the cab driver is threatening me on the way home.",
+"help"
+],
+[
+"quick thing, someone in a hoodie is threatening me at the signal",
+"help"
+],
+[
+"have you heard of Electronic City",
+"talk"
+],
+[
+"Quick thing, some stranger is following me near JP Nagar",
+"help"
+],
+[
+"Just so you know, two guys is following me at the signal.",
+"help"
+],
+[
+"Where is the nearest police station?",
+"find_place=police"
+],
+[
+"Um, my friend is unconscious.",
+"help"
+],
+[
+"Vigilia, quick thing, the bike taxi rider keeps asking me to get into his vehicle.",
+"help"
+],
+[
+"Just so you know, my dad swallowed something and is choking",
+"help"
+],
+[
+"Um, someone in a hoodie is shouting at me and blocking my way.",
+"help"
+],
+[
+"good morning",
+"talk"
+],
+[
+"not sure if it's a big deal but my neighbour is following me near the ATM",
+"help"
+],
+[
+"thanks a lot.",
+"talk"
+],
+[
+"i used to live in Frazer Town.",
+"talk"
+],
+[
+"I feel like ending everything tonight.",
+"help"
+],
+[
+"Not sure if it's a big deal but my little brother got burnt with hot oil",
+"help"
+],
+[
+"Give me a tour",
+"tour=everything"
+],
+[
+"Vigilia, my sister will kill me for eating her chocolate",
+"talk"
+],
+[
+"My friend is bleeding badly.",
+"help"
+],
+[
+"I'm walking past cubbon park and it's lovely",
+"talk"
+],
+[
+"what's the capital of france?",
+"talk"
+],
+[
+"Directions for Wilson Garden.",
+"plan_route=wilson garden"
+],
+[
+"just so you know, someone in a hoodie is taking photos of me secretly on the way home",
+"help"
+],
+[
+"Um, my neighbour grabbed my arm",
+"help"
+],
+[
+"Please, a man is hitting my mother",
+"help"
+],
+[
+"ok so someone on the road is not breathing properly.",
+"help"
+],
+[
+"i want to adjust the safety options",
+"change_settings=safety"
+],
+[
+"Which is the best biryani place?",
+"talk"
+],
+[
+"Route to Sarjapur yaar",
+"plan_route=sarjapur"
+],
+[
+"i'm worried about my results.",
+"talk"
+],
+[
+"Ondu joke heli",
+"joke"
+],
+[
+"I spilled coffee on my shirt",
+"talk"
+],
+[
+"Show me how contacts work",
+"tour=contacts"
+],
+[
+"is it going to drizzle tonight",
+"weather"
+],
+[
+"vigilia, um, my friend fell and hit their head.",
+"help"
+],
+[
+"open my history.",
+"open_page=activity"
+],
+[
+"Show me the closest Namma Metro.",
+"find_place=metro"
+],
+[
+"It's probably nothing, but my little brother is bleeding badly.",
+"help"
+],
+[
+"Closest thana, and show me how to walk there.",
+"find_place=police plan_route=it"
+],
+[
+"Hey, plan my route to Mathikere",
+"plan_route=mathikere"
+],
+[
+"open settings",
+"open_page=settings"
+],
+[
+"share my live location with appa",
+"share_location"
+],
+[
+"Start the journey and check on me every ten minutes",
+"start_journey set_check_in=10"
+],
+[
+"what rules decide the level?",
+"how_it_decides"
+],
+[
+"um, the auto driver is taking photos of me secretly near the ATM.",
+"help"
+],
+[
+"can you share my position with my mom",
+"share_location"
+],
+[
+"Need to find a fuel station quickly.",
+"find_place=fuel"
+],
+[
+"it's probably nothing, but the bike taxi rider is shouting at me and blocking my way near BTM Layout",
+"help"
+],
+[
+"Go to my contacts screen",
+"open_page=contacts"
+],
+[
+"directions for Indiranagar",
+"plan_route=indiranagar"
+],
+[
+"An older man touched me without asking at the bus stop.",
+"help"
+],
+[
+"My sister is having a seizure.",
+"help"
+],
+[
+"Not sure if it's a big deal but some stranger is taking photos of me secretly near Mathikere",
+"help"
+],
+[
+"Vigilia, someone in a hoodie grabbed my arm.",
+"help"
+],
+[
+"Um, my roommate is unconscious",
+"help"
+],
+[
+"do you remember me",
+"talk"
+],
+[
+"please my roommate is bleeding badly.",
+"help"
+],
+[
+"The cab driver is threatening me at the bus stop.",
+"help"
+],
+[
+"i'm scared of spiders",
+"talk"
+],
+[
+"how much is an auto to whitefield",
+"talk"
+],
+[
+"Cheer me up with a joke.",
+"joke"
+],
+[
+"Just so you know, two guys won't let me go at the bus stop.",
+"help"
+],
+[
+"plan the route to my PG",
+"plan_route=PG"
+],
+[
+"A group of boys keeps staring and coming closer outside my PG",
+"help"
+],
+[
+"not sure if it's a big deal but a man grabbed my arm outside my PG.",
+"help"
+],
+[
+"My ex is waiting for me outside at the signal",
+"help"
+],
+[
+"How hot is it outside?",
+"weather"
+],
+[
+"Quick thing, a drunk man is following me outside my PG.",
+"help"
+],
+[
+"not sure if it's a big deal but my neighbour keeps asking me to get into his vehicle.",
+"help"
+],
+[
+"vigilia, someone on the road is not breathing properly",
+"help"
+],
+[
+"some stranger is shouting at me and blocking my way in the metro.",
+"help"
+],
+[
+"Find a bus stop and tell me if it will rain",
+"find_place=bus_stop weather"
+],
+[
+"Not sure if it's a big deal but a drunk man is taking photos of me secretly in the metro.",
+"help"
+],
+[
+"what do you think of Sadashivanagar",
+"talk"
+],
+[
+"Is there a police chowki on my way",
+"place_on_route=police"
+],
+[
+"What are you good at",
+"abilities"
+],
+[
+"Please Mathikere is so far from everything.",
+"talk"
+],
+[
+"Is there a bus stand around here",
+"find_place=bus_stop"
+],
+[
+"You can stop watching now",
+"end_journey"
+],
+[
+"look for a petrol pump nearby.",
+"find_place=fuel"
+],
+[
+"I need a bus stand",
+"find_place=bus_stop"
+],
+[
+"i need to go to Banaswadi",
+"plan_route=banaswadi"
+],
+[
+"my friend is having severe chest pain",
+"help"
+],
+[
+"Route to Hosur Road yaar",
+"plan_route=hosur road"
+],
+[
+"what's two plus two?",
+"talk"
+],
+[
+"you know what i mean",
+"talk"
+],
+[
+"The auto guy asked for fifty extra, so annoying.",
+"talk"
+],
+[
+"The bike taxi rider keeps staring and coming closer on the way home.",
+"help"
+],
+[
+"is there a chemist on my way",
+"place_on_route=pharmacy"
+],
+[
+"where is the nearest medical store",
+"find_place=pharmacy"
+],
+[
+"Just so you know, my friend swallowed something and is choking.",
+"help"
+],
+[
+"i'm nervous about meeting her parents",
+"talk"
+],
+[
+"I have a mild headache.",
+"talk"
+],
+[
+"Not sure if it's a big deal but the bike taxi rider keeps asking me to get into his vehicle near the ATM",
+"help"
+],
+[
+"it's probably nothing, but someone in a hoodie is shouting at me and blocking my way at the signal.",
+"help"
+],
+[
+"Not sure if it's a big deal but a group of boys keeps staring and coming closer near the ATM",
+"help"
+],
+[
+"Ok so it's probably nothing, but the cab driver is following me at the signal",
+"help"
+],
+[
+"Hey, i'm stuck in traffic again",
+"talk"
+],
+[
+"Just so you know, my roommate is bleeding badly.",
+"help"
+],
+[
+"my friend fell and hit their head",
+"help"
+],
+[
+"um, two guys is waiting for me outside at the bus stop.",
+"help"
+],
+[
+"It's probably nothing, but an older man is waiting for me outside at the bus stop",
+"help"
+],
+[
+"i'm being chased",
+"help"
+],
+[
+"A group of boys grabbed my arm.",
+"help"
+],
+[
+"Quick thing, the bike taxi rider keeps staring and coming closer in the parking lot.",
+"help"
+],
+[
+"A drunk man grabbed my arm.",
+"help"
+],
+[
+"someone touched me in the crowded bus",
+"help"
+],
+[
+"Vigilia, a stranger knows my name and is waiting outside my college",
+"help"
+],
+[
+"Not sure if it's a big deal but my ex grabbed my arm in the metro.",
+"help"
+],
+[
+"show me the closest CNG station.",
+"find_place=fuel"
+],
+[
+"Delete my account.",
+"change_settings=account"
+],
+[
+"Quick thing, the auto driver is threatening me on the way home.",
+"help"
+],
+[
+"I'm lost and a guy is insisting he will drop me.",
+"help"
+],
+[
+"Please i'm bleeding from my head.",
+"help"
+],
+[
+"again.",
+"talk"
+],
+[
+"vigilia, you're useless.",
+"talk"
+],
+[
+"The delivery guy is trying to push into my flat.",
+"help"
+],
+[
+"Hey, where is the nearest petrol bunk",
+"find_place=fuel"
+],
+[
+"Find the nearest bus stand and take me there.",
+"find_place=bus_stop plan_route=it"
+],
+[
+"is there a chemist around here",
+"find_place=pharmacy"
+],
+[
+"I'm afraid i'll fail the exam",
+"talk"
+],
+[
+"just so you know, the auto driver keeps asking me to get into his vehicle at the bus stop",
+"help"
+],
+[
+"my neighbour keeps asking me to get into his vehicle near the ATM",
+"help"
+],
+[
+"any BMTC stop near me?",
+"find_place=bus_stop"
+],
+[
+"Please not sure if it's a big deal but a lady here got hit by a bike",
+"help"
+],
+[
+"nearest bus stand kidhar hai.",
+"find_place=bus_stop"
+],
+[
+"Just so you know, my ex is threatening me on the way home.",
+"help"
+],
+[
+"Vigilia, quick thing, some stranger keeps staring and coming closer.",
+"help"
+],
+[
+"please any medical store near me",
+"find_place=pharmacy"
+],
+[
+"i feel sleepy",
+"talk"
+],
+[
+"Look for a medical shop nearby.",
+"find_place=pharmacy"
+],
+[
+"check if location works",
+"location"
+],
+[
+"Ok so add my hostel warden to my list.",
+"change_settings=contacts"
+],
+[
+"Ok so the cab driver keeps asking me to get into his vehicle in the parking lot.",
+"help"
+],
+[
+"Vigilia, where is the nearest Namma Metro",
+"find_place=metro"
+],
+[
+"quick thing, my ex is waiting for me outside near Sadashivanagar.",
+"help"
+],
+[
+"just so you know, my neighbour touched me without asking in the parking lot",
+"help"
+],
+[
+"show me around the app.",
+"tour=everything"
+],
+[
+"my ex keeps staring and coming closer on the way home",
+"help"
+],
+[
+"why is my concern level raised.",
+"explain_check_in"
+],
+[
+"I'm walking there.",
+"set_travel=walk"
+],
+[
+"I feel lazy.",
+"talk"
+],
+[
+"a drunk man keeps staring and coming closer at the signal.",
+"help"
+],
+[
+"the road is full of potholes.",
+"talk"
+],
+[
+"I'm going to Nagawara now, show the way",
+"plan_route=nagawara"
+],
+[
+"Two guys keeps staring and coming closer near Brigade Road.",
+"help"
+],
+[
+"Get me to Yelahanka by the shortest road.",
+"plan_route=yelahanka"
+],
+[
+"hey, just so you know, an older man keeps asking me to get into his vehicle near Hosur Road",
+"help"
+],
+[
+"Go to my activity",
+"open_page=activity"
+],
+[
+"i'm leaving now, start the journey",
+"start_journey"
+],
+[
+"My roommate is unconscious",
+"help"
+],
+[
+"Um, my ex keeps staring and coming closer.",
+"help"
+],
+[
+"The metro is packed today.",
+"talk"
+],
+[
+"I booked an ola",
+"set_travel=ride"
+],
+[
+"someone on the road swallowed something and is choking",
+"help"
+],
+[
+"Find a medical store close by.",
+"find_place=pharmacy"
+],
+[
+"Close my vigilia account.",
+"change_settings=account"
+],
+[
+"i used to live in Yeshwanthpur.",
+"talk"
+],
+[
+"Will i pass a CNG station on the way?",
+"place_on_route=fuel"
+],
+[
+"Please my chest is hurting very badly",
+"help"
+],
+[
+"Whitefield has the best food",
+"talk"
+],
+[
+"ok so not sure if it's a big deal but a drunk man is following me at the bus stop",
+"help"
+],
+[
+"taking a rapido",
+"set_travel=ride"
+],
+[
+"An older man keeps staring and coming closer.",
+"help"
+],
+[
+"The cab driver is taking photos of me secretly at the signal.",
+"help"
+],
+[
+"my dad is unconscious.",
+"help"
+],
+[
+"an old man next to me fell and hit their head.",
+"help"
+],
+[
+"my friend stays in JP Nagar.",
+"talk"
+],
+[
+"Not sure if it's a big deal but my neighbour is waiting for me outside in the parking lot.",
+"help"
+],
+[
+"Just so you know, a drunk man keeps asking me to get into his vehicle outside my PG",
+"help"
+],
+[
+"will i pass a metro station on the way",
+"place_on_route=metro"
+],
+[
+"Ok so i feel a bit low today",
+"talk"
+],
+[
+"Get me to the nearest doctor's clinic",
+"find_place=clinic plan_route=it"
+],
+[
+"closest emergency ward, and show me how to walk there",
+"find_place=hospital plan_route=it"
+],
+[
+"A drunk man is shouting at me and blocking my way at the signal.",
+"help"
+],
+[
+"My colleague is unconscious",
+"help"
+],
+[
+"My drink tastes strange and i feel dizzy at the pub",
+"help"
+],
+[
+"Please quick thing, my little brother got hit by a bike.",
+"help"
+],
+[
+"Tell me something nice",
+"talk"
+],
+[
+"any train station along the route",
+"place_on_route=railway"
+],
+[
+"find a clinic on the route i am taking",
+"place_on_route=clinic"
+],
+[
+"I'm excited today.",
+"talk"
+],
+[
+"Vigilia, the movie was so scary.",
+"talk"
+],
+[
+"My colleague keeps touching me and won't stop",
+"help"
+],
+[
+"Um, the cab driver won't let me go at the bus stop.",
+"help"
+],
+[
+"A drunk man is threatening me at the bus stop",
+"help"
+],
+[
+"Quick thing, the auto driver keeps asking me to get into his vehicle outside my PG.",
+"help"
+],
+[
+"i feel happy",
+"talk"
+],
+[
+"Every 20 minutes ask me.",
+"set_check_in=20"
+],
+[
+"someone is calling me again and again and saying he knows where i stay.",
+"help"
+],
+[
+"my dad is not breathing properly",
+"help"
+],
+[
+"location share maadi.",
+"share_location"
+],
+[
+"What did i tell you yesterday?",
+"talk"
+],
+[
+"Can you route me to Kalyan Nagar?",
+"plan_route=kalyan nagar"
+],
+[
+"Can you call my dad?",
+"talk"
+],
+[
+"Someone on the road is bleeding badly.",
+"help"
+],
+[
+"Check in every ten minutes.",
+"set_check_in=10"
+],
+[
+"It's probably nothing, but a drunk man is taking photos of me secretly in the metro",
+"help"
+],
+[
+"Journey over, close it",
+"end_journey"
+],
+[
+"help me reach Basavanagudi.",
+"plan_route=basavanagudi"
+],
+[
+"i feel tired.",
+"talk"
+],
+[
+"my phone battery is low.",
+"talk"
+],
+[
+"Show me the road to Wilson Garden.",
+"plan_route=wilson garden"
+],
+[
+"take me to the journey screen.",
+"open_page=journey"
+],
+[
+"Ok so a man touched me without asking.",
+"help"
+],
+[
+"Ok so it's probably nothing, but some stranger keeps staring and coming closer in the metro",
+"help"
+],
+[
+"someone spiked my food i think, i'm feeling very weak",
+"help"
+],
+[
+"the next closest one please",
+"next_place"
+],
+[
+"i got a call saying they have my brother",
+"help"
+],
+[
+"I'm taking an auto to Domlur",
+"set_travel=ride plan_route=domlur"
+],
+[
+"there is smoke and fire in our building",
+"help"
+],
+[
+"Someone on the road is not breathing properly.",
+"help"
+],
+[
+"End monitoring.",
+"end_journey"
+],
+[
+"my cat scratched me a little.",
+"talk"
+],
+[
+"Just so you know, a group of boys keeps staring and coming closer in the metro.",
+"help"
+],
+[
+"it's probably nothing, but a man won't let me go near the ATM.",
+"help"
+],
+[
+"way to Nagawara please.",
+"plan_route=nagawara"
+],
+[
+"you're funny",
+"talk"
+],
+[
+"Lalbaghge hogbeku, route torsu.",
+"plan_route=lalbagh"
+],
+[
+"What do you think of Yelahanka",
+"talk"
+],
+[
+"keep watch on my way back.",
+"start_journey"
+],
+[
+"Ok so stay with me till i reach.",
+"start_journey"
+],
+[
+"the bike taxi rider is shouting at me and blocking my way near the ATM",
+"help"
+],
+[
+"Hey, are you listening",
+"talk"
+],
+[
+"Just so you know, a group of boys is threatening me in the parking lot.",
+"help"
+],
+[
+"it's probably nothing, but a man keeps staring and coming closer outside my PG.",
+"help"
+],
+[
+"show my safety contacts.",
+"show_contacts"
+],
+[
+"A group of boys is shouting at me and blocking my way",
+"help"
+],
+[
+"ok so my neighbour's dog barks all night",
+"talk"
+],
+[
+"do you know where my phone is?",
+"location"
+],
+[
+"Closest doctor's clinic, and show me how to walk there.",
+"find_place=clinic plan_route=it"
+],
+[
+"Just so you know, an older man grabbed my arm.",
+"help"
+],
+[
+"Need to find a casualty quickly.",
+"find_place=hospital"
+],
+[
+"Ok so check the weather and find a pharmacy",
+"weather find_place=pharmacy"
+],
+[
+"Write a poem about rain.",
+"talk"
+],
+[
+"bhaiya ek aadmi peeche aa raha hai.",
+"help"
+],
+[
+"ok so i need a medical shop.",
+"find_place=pharmacy"
+],
+[
+"What does the red button do",
+"who_is_told"
+],
+[
+"Vigilia, metro station hatra ellide.",
+"find_place=metro"
+],
+[
+"Can you route me to Silk Board",
+"plan_route=silk board"
+],
+[
+"vigilia, just so you know, a man won't let me go near the ATM",
+"help"
+],
+[
+"A drunk man won't let me go on the way home",
+"help"
+],
+[
+"I'm stuck in a flooded underpass and water is rising",
+"help"
+],
+[
+"Nothing much.",
+"talk"
+],
+[
+"Get me to RT Nagar by the shortest road",
+"plan_route=rt nagar"
+],
+[
+"My landlord is banging on my door and shouting threats",
+"help"
+],
+[
+"find the nearest police chowki and take me there",
+"find_place=police plan_route=it"
+],
+[
+"someone in a hoodie keeps staring and coming closer",
+"help"
+],
+[
+"An old man next to me collapsed suddenly",
+"help"
+],
+[
+"Where is the nearest emergency ward?",
+"find_place=hospital"
+],
+[
+"What happens to my data?",
+"information"
+],
+[
+"Ok so the cab driver touched me without asking.",
+"help"
+],
+[
+"directions for Banaswadi",
+"plan_route=banaswadi"
+],
+[
+"The power cut scared my grandmother a bit but she's fine now",
+"talk"
+],
+[
+"Someone in a hoodie is shouting at me and blocking my way in the parking lot.",
+"help"
+],
+[
+"Use english for the pages",
+"set_language=english"
+],
+[
+"Is my gps working",
+"location"
+],
+[
+"Is that road dangerous",
+"place_safety"
+],
+[
+"what triggered the check?",
+"explain_check_in"
+],
+[
+"Take me to insights.",
+"open_page=insights"
+],
+[
+"how do you decide the concern level?",
+"how_it_decides"
+],
+[
+"my friend is being beaten up outside the bar.",
+"help"
+],
+[
+"I broke up with someone",
+"talk"
+],
+[
+"Tell me the temperature",
+"weather"
+],
+[
+"Is there a bus stand on my way",
+"place_on_route=bus_stop"
+],
+[
+"Just so you know, someone in a hoodie grabbed my arm near HSR Layout",
+"help"
+],
+[
+"um, a man keeps staring and coming closer on the way home",
+"help"
+],
+[
+"just so you know, my roommate is having severe chest pain.",
+"help"
+],
+[
+"Show me the closest emergency ward.",
+"find_place=hospital"
+],
+[
+"a man is waiting for me outside in the parking lot.",
+"help"
+],
+[
+"It's so crowded here",
+"talk"
+],
+[
+"Find the nearest pharmacy and take me there",
+"find_place=pharmacy plan_route=it"
+],
+[
+"show me the road to Sadashivanagar",
+"plan_route=sadashivanagar"
+],
+[
+"turn off sound detection in safety settings.",
+"change_settings=safety"
+],
+[
+"Take me to preferences",
+"open_page=settings"
+],
+[
+"not sure if it's a big deal but the auto driver keeps staring and coming closer at the signal.",
+"help"
+],
+[
+"just so you know, a man won't let me go outside my PG",
+"help"
+],
+[
+"The queue at the metro is endless.",
+"talk"
+],
+[
+"Quick thing, my ex keeps asking me to get into his vehicle near the ATM.",
+"help"
+],
+[
+"quick thing, my roommate collapsed suddenly.",
+"help"
+],
+[
+"I got off the bus and two men are walking right behind me",
+"help"
+],
+[
+"My boss shouted at me.",
+"talk"
+],
+[
+"quick thing, my colleague had a fit.",
+"help"
+],
+[
+"Need to find a railway station quickly",
+"find_place=railway"
+],
+[
+"find the nearest fuel station and take me there",
+"find_place=fuel plan_route=it"
+],
+[
+"Ok so start tracking my ride",
+"start_journey"
+],
+[
+"i'll take the bus.",
+"set_travel=ride"
+],
+[
+"It's probably nothing, but the cab driver keeps staring and coming closer in the metro.",
+"help"
+],
+[
+"Work is too much these days.",
+"talk"
+],
+[
+"My uncle hits me when he drinks",
+"help"
+],
+[
+"Check on me every five minutes",
+"set_check_in=5"
+],
+[
+"find a bus stand close by",
+"find_place=bus_stop"
+],
+[
+"Just so you know, an older man keeps asking me to get into his vehicle near JP Nagar",
+"help"
+],
+[
+"Say hi to me.",
+"talk"
+],
+[
+"Quick thing, an older man is threatening me on the way home",
+"help"
+],
+[
+"Um, my friend got burnt with hot oil",
+"help"
+],
+[
+"Take my ex off my contacts",
+"change_settings=contacts"
+],
+[
+"Um, a drunk man grabbed my arm in the parking lot",
+"help"
+],
+[
+"How do i get to Yeshwanthpur?",
+"plan_route=yeshwanthpur"
+],
+[
+"Please way to Kalyan Nagar please",
+"plan_route=kalyan nagar"
+],
+[
+"route to Mathikere yaar.",
+"plan_route=mathikere"
+],
+[
+"It's probably nothing, but a man grabbed my arm outside my PG.",
+"help"
+],
+[
+"Dosa or idli.",
+"talk"
+],
+[
+"Vigilia, i'm tired of traffic",
+"talk"
+],
+[
+"list the people i trust.",
+"show_contacts"
+],
+[
+"need directions to Mathikere urgently, i'm late for class",
+"plan_route=mathikere"
+],
+[
+"Find the nearest metro and take me there.",
+"find_place=metro plan_route=it"
+],
+[
+"The auto driver is following me near Peenya",
+"help"
+],
+[
+"I cut my hand deep with a knife while cooking and it won't stop",
+"help"
+],
+[
+"You called my brother last week.",
+"talk"
+],
+[
+"the auto driver is following me.",
+"help"
+],
+[
+"find a train station close by",
+"find_place=railway"
+],
+[
+"I'll be walking.",
+"set_travel=walk"
+],
+[
+"I got to the office, end it",
+"end_journey"
+],
+[
+"it's probably nothing, but two guys touched me without asking at the signal",
+"help"
+],
+[
+"which clinic is closest?",
+"find_place=clinic"
+],
+[
+"Which way to Tin Factory from here",
+"plan_route=tin factory"
+],
+[
+"Quick thing, my friend is unconscious.",
+"help"
+],
+[
+"Ok so i'm getting married next month",
+"talk"
+],
+[
+"vigilia, just so you know, two guys is waiting for me outside at the bus stop",
+"help"
+],
+[
+"quick thing, a drunk man is waiting for me outside",
+"help"
+],
+[
+"Two guys is taking photos of me secretly in the parking lot.",
+"help"
+],
+[
+"It's probably nothing, but my neighbour is waiting for me outside outside my PG",
+"help"
+],
+[
+"I'm going to HSR Layout now, show the way.",
+"plan_route=hsr layout"
+],
+[
+"look up a metro station near me and plan the way",
+"find_place=metro plan_route=it"
+],
+[
+"Ok so a drunk man touched me without asking in the parking lot.",
+"help"
+],
+[
+"Show me how to start a walk.",
+"tour=walk"
+],
+[
+"my dad is bleeding badly",
+"help"
+],
+[
+"The cab driver is following me at the bus stop",
+"help"
+],
+[
+"um, my friend is having severe chest pain.",
+"help"
+],
+[
+"can you keep a secret?",
+"talk"
+],
+[
+"Ask how i am after 10 minutes",
+"set_check_in=10"
+],
+[
+"Is it humid right now",
+"weather"
+],
+[
+"Um, two guys is threatening me near Frazer Town",
+"help"
+],
+[
+"My roommate collapsed suddenly",
+"help"
+],
+[
+"look up a government hospital near me and plan the way.",
+"find_place=hospital plan_route=it"
+],
+[
+"Start monitoring my trip.",
+"start_journey"
+],
+[
+"not sure if it's a big deal but my roommate collapsed suddenly",
+"help"
+],
+[
+"Take me my college",
+"plan_route=college"
+],
+[
+"Help, he's hurting me",
+"help"
+],
+[
+"Quick thing, an old man next to me swallowed something and is choking",
+"help"
+],
+[
+"suggest a movie",
+"talk"
+],
+[
+"it's probably nothing, but a drunk man is threatening me at the signal",
+"help"
+],
+[
+"Hey, too much movement on screen",
+"set_motion=off"
+],
+[
+"Delete an old contact",
+"change_settings=contacts"
+],
+[
+"Ok so my friend got hit by a bike",
+"help"
+],
+[
+"not sure if it's a big deal but a group of boys is waiting for me outside near KR Puram",
+"help"
+],
+[
+"The auto driver grabbed my arm",
+"help"
+],
+[
+"open the overview.",
+"open_page=overview"
+],
+[
+"Um, a drunk man is threatening me outside my PG",
+"help"
+],
+[
+"It's very dark on my street, the light is broken",
+"talk"
+],
+[
+"not sure if it's a big deal but someone in a hoodie is waiting for me outside at the signal",
+"help"
+],
+[
+"That horror show gave me chills",
+"talk"
+],
+[
+"the auto driver keeps staring and coming closer at the signal.",
+"help"
+],
+[
+"i'm a bit stressed",
+"talk"
+],
+[
+"Not sure if it's a big deal but the cab driver is shouting at me and blocking my way in the metro.",
+"help"
+],
+[
+"i need a clinic",
+"find_place=clinic"
+],
+[
+"My ex keeps asking me to get into his vehicle",
+"help"
+],
+[
+"two guys is shouting at me and blocking my way",
+"help"
+],
+[
+"My friend stays in Lalbagh.",
+"talk"
+],
+[
+"Sadashivanagar is so far from everything",
+"talk"
+],
+[
+"This deadline is a nightmare.",
+"talk"
+],
+[
+"that one",
+"talk"
+],
+[
+"begin monitoring, i'm getting into the cab",
+"start_journey"
+],
+[
+"Quick thing, a group of boys is taking photos of me secretly on the way home.",
+"help"
+],
+[
+"not sure if it's a big deal but my friend had a fit.",
+"help"
+],
+[
+"Why did the app ask me that question.",
+"explain_check_in"
+],
+[
+"hey, travel mode walking.",
+"set_travel=walk"
+],
+[
+"get me to the nearest chemist",
+"find_place=pharmacy plan_route=it"
+],
+[
+"Get me to the nearest Namma Metro",
+"find_place=metro plan_route=it"
+],
+[
+"any petrol pump near me?",
+"find_place=fuel"
+],
+[
+"My ex is threatening me at the bus stop.",
+"help"
+],
+[
+"Can you send a message to my friend",
+"talk"
+],
+[
+"please guide me till Frazer Town.",
+"plan_route=frazer town"
+],
+[
+"some boys are passing comments and coming closer",
+"help"
+],
+[
+"What should i eat tonight",
+"talk"
+],
+[
+"Some stranger is threatening me at the bus stop.",
+"help"
+],
+[
+"Just so you know, my ex keeps asking me to get into his vehicle in the parking lot.",
+"help"
+],
+[
+"The cab driver is taking photos of me secretly near Domlur.",
+"help"
+],
+[
+"Please the cab driver is taking photos of me secretly.",
+"help"
+],
+[
+"ok so my colleague fell and hit their head.",
+"help"
+],
+[
+"The bike taxi rider keeps asking me to get into his vehicle on the way home",
+"help"
+],
+[
+"My friend stays in Basavanagudi",
+"talk"
+],
+[
+"Ok so someone on the road had a fit.",
+"help"
+],
+[
+"I'm grateful today.",
+"talk"
+],
+[
+"It's probably nothing, but two guys is threatening me in the parking lot.",
+"help"
+],
+[
+"Is it raining where i am?",
+"weather"
+],
+[
+"I feel sad.",
+"talk"
+],
+[
+"It's probably nothing, but someone in a hoodie grabbed my arm",
+"help"
+],
+[
+"english please.",
+"set_language=english"
+],
+[
+"I'm dying of hunger",
+"talk"
+],
+[
+"I need a police chowki",
+"find_place=police"
+],
+[
+"My husband threatened to hurt me if i go out.",
+"help"
+],
+[
+"is there a metro around here",
+"find_place=metro"
+],
+[
+"someone in a hoodie is taking photos of me secretly in the metro",
+"help"
+],
+[
+"The lift is stuck and my friend can't breathe.",
+"help"
+],
+[
+"get me to Sarjapur by the shortest road.",
+"plan_route=sarjapur"
+],
+[
+"go to the settings page.",
+"open_page=settings"
+],
+[
+"My roommate swallowed something and is choking.",
+"help"
+],
+[
+"I fell down the stairs and can't move my leg",
+"help"
+],
+[
+"Back to the main screen.",
+"open_page=overview"
+],
+[
+"i need a casualty",
+"find_place=hospital"
+],
+[
+"It's probably nothing, but an old man next to me is having severe chest pain.",
+"help"
+],
+[
+"vigilia, say something funny",
+"joke"
+],
+[
+"Just so you know, an older man is shouting at me and blocking my way at the bus stop",
+"help"
+],
+[
+"my legs are tired from walking.",
+"talk"
+],
+[
+"Just so you know, my neighbour grabbed my arm",
+"help"
+],
+[
+"people here drive so fast",
+"talk"
+],
+[
+"i'm alone at home this weekend.",
+"talk"
+],
+[
+"please i want to add a new emergency contact.",
+"change_settings=contacts"
+],
+[
+"i'm feeling lonely tonight.",
+"talk"
+],
+[
+"Nearest clinic kidhar hai",
+"find_place=clinic"
+],
+[
+"My friend is not answering and her last message said help",
+"help"
+],
+[
+"Someone in the metro is pressing against me.",
+"help"
+],
+[
+"um, the bike taxi rider is taking photos of me secretly in the parking lot.",
+"help"
+],
+[
+"it's probably nothing, but an older man is waiting for me outside",
+"help"
+],
+[
+"not this one, a different one.",
+"next_place"
+],
+[
+"Um, a group of boys is threatening me at the bus stop.",
+"help"
+],
+[
+"Look for a casualty nearby",
+"find_place=hospital"
+],
+[
+"i can hear someone inside my house and i'm alone",
+"help"
+],
+[
+"My boyfriend won't let me leave the room.",
+"help"
+],
+[
+"which emergency ward is closest",
+"find_place=hospital"
+],
+[
+"Finish the trip",
+"end_journey"
+],
+[
+"is location turned on?",
+"location"
+],
+[
+"Show me the road to Bannerghatta Road",
+"plan_route=bannerghatta road"
+],
+[
+"How was your day?",
+"talk"
+],
+[
+"um, some stranger won't let me go at the bus stop.",
+"help"
+],
+[
+"Hey, have you heard of Hennur.",
+"talk"
+],
+[
+"An old man next to me got hit by a bike.",
+"help"
+],
+[
+"vigilia, chemist hatra ellide",
+"find_place=pharmacy"
+],
+[
+"Please my mom is angry with me.",
+"talk"
+],
+[
+"take me my office.",
+"plan_route=office"
+],
+[
+"introduce yourself",
+"abilities"
+],
+[
+"Is there a railway station on my way?",
+"place_on_route=railway"
+],
+[
+"I hate walking in the rain",
+"talk"
+],
+[
+"Some stranger is threatening me near the ATM",
+"help"
+],
+[
+"Add my brother as a contact.",
+"change_settings=contacts"
+],
+[
+"Hey, my ex is waiting for me outside outside my PG.",
+"help"
+],
+[
+"Please do a check after twenty mins",
+"set_check_in=20"
+],
+[
+"Please find the nearest doctor's clinic and take me there",
+"find_place=clinic plan_route=it"
+],
+[
+"Mazhe barutta.",
+"weather"
+],
+[
+"Ok so i lost my umbrella.",
+"talk"
+],
+[
+"My friend is late as usual.",
+"talk"
+],
+[
+"quick thing, an older man is taking photos of me secretly in the parking lot.",
+"help"
+],
+[
+"find a thana close by",
+"find_place=police"
+],
+[
+"The moving stuff is distracting, turn it off",
+"set_motion=off"
+],
+[
+"Do you like music?",
+"talk"
+],
+[
+"Just so you know, someone in a hoodie grabbed my arm at the bus stop",
+"help"
+],
+[
+"A man won't let me go",
+"help"
+],
+[
+"Find a government hospital close by",
+"find_place=hospital"
+],
+[
+"need to find a chemist quickly",
+"find_place=pharmacy"
+],
+[
+"the bike taxi rider grabbed my arm at the signal",
+"help"
+],
+[
+"Where is the nearest small clinic",
+"find_place=clinic"
+]
+]
+}
