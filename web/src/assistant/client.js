@@ -205,10 +205,10 @@ export class VoiceClient extends EventTarget {
   }
 
   /** Close the microphone; a sentence in progress is still answered. */
-  rest() {
+  rest(more = {}) {
     if (!this.stream) return;
     this.closeMicrophone();
-    this.send("release");
+    this.send("release", more);
   }
 
   /** Stop speaking and thinking at once. */

@@ -82,6 +82,44 @@ release-to-final text, final-to-first audio. Missing: consented recordings with 
 intents, separated by speaker. Installed today: `faster-whisper small.en` (English only) and Kokoro (English only).
 There is no Kannada speech recognition or speech output that has been checked.
 
+### Voice software built and checked on 29 Dec (not a quality measure)
+
+- **Talk and Dictate** are two modes of the same talk button. Dictated text is only written down: the service never
+  plans or answers it (checked through the running service), and the page can only put it in the text box.
+- **A held button keeps the sentence through pauses**, until the release, with a 60-second limit that the page
+  announces. Before this, about 0.6 s of silence ended a held sentence early. Tested with a fake detector
+  (`voice/test_dictation.py`) and through the service: a sentence with a 1.5 s pause came back whole.
+- **Cancel** (Escape or the Cancel button) closes the microphone. A cancelled recording returned nothing, and a late
+  result of an older recording is ignored (`web/test/dictate.test.js`).
+- **Provisional text** about once a second while dictating, marked with "…"; the final text comes from the whole
+  recording. Two provisional texts came before the final one. This is repeated batch decoding, not native streaming.
+- **Tidy-up** by qwen3:4b at temperature 0, checked by fixed rules: the raw words are kept if a word is added, a number
+  changes, a "no" or "not" goes, or Kannada words change. "Um meet me at Indiranagar, sorry, Jayanagar at six" became
+  "Meet me at Jayanagar at six."; "uh I am not okay" kept its "not". Raw and tidy are shown side by side, with Undo.
+- **Names to listen for** (places, contacts) are kept on the device and given to the recogniser as hot words.
+  Whether they improve recognition is **not measured**.
+- **Speech language**: Auto and Kannada are shown but switched off, with the reason: the installed recogniser
+  (`faster-whisper small.en`) knows English only. Spoken replies in Kannada are not available; they are shown as text.
+
+Fixed-rule reading of key phrases (`decide.js`, 29 Dec; behaviour of the rules, not a measured accuracy; Kannada not
+reviewed by a fluent speaker):
+
+| Said | During a check-in | Otherwise |
+| --- | --- | --- |
+| I am okay | answer: okay | okay |
+| I am not okay | help options | to the model |
+| Don't call anyone | asks again | to the model |
+| I need help but don't call | help options (the refusal is **not** shown back) | help options |
+| ಅಪಾಯದಲ್ಲಿದ್ದೇನೆ | help options | help options |
+| ನಾನು ಸುರಕ್ಷಿತವಾಗಿದ್ದೇನೆ | asks again (not understood; no false reassurance) | to the model |
+| ನನಗೆ ಸಹಾಯ ಬೇಕು | help options | help options |
+| She said "I need help" in the movie | help options (quoted speech is not told apart) | help options |
+
+Help options never send anything without a press.
+
+Evidence: [dictate_check.json](results/evidence/2026-12-29/dictate_check.json): one computer voice, a quiet line, three
+cleanup sentences. Release-to-text was 2.04 s for one 4-second sentence on this laptop; that is one sample, not a p50.
+
 ## Engineering
 
 | Check | Result | Evidence |

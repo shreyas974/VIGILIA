@@ -41,6 +41,8 @@ from faster_whisper.tokenizer import Tokenizer
 from faster_whisper.utils import get_assets_path
 from speaker import RATE, Speaker
 
+import dictation
+
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("VIGILIA_VOICE_PORT", "5160"))
 OLLAMA = "http://127.0.0.1:11434"
@@ -51,6 +53,9 @@ ORIGINS = frozenset(
 )
 HOSTS = {f"{HOST}:{PORT}", f"localhost:{PORT}"}
 WINDOW = 512  # 32 ms at 16 kHz
+HELD_S = 60  # the longest turn while a button is held
+HELD_WINDOWS = HELD_S * 16000 // WINDOW
+PARTIAL_EVERY = 31  # windows: about a second between provisional texts in dictation
 LANGUAGES = {"en": "English", "kn": "Kannada", "hi": "Hindi"}
 SESSION_S = 4 * 3600  # longer than the longest journey, which hands-free may accompany
 FOLLOW_S = 8  # after an answer, no phrase is needed for this long
@@ -101,6 +106,8 @@ class Gate:
         self.active = self.dropped = False
         self.count = 0  # sentences begun
         self.need = 3  # windows of speech in a row that begin a sentence
+        self.hold = False  # a button is held: pauses do not end the sentence, only the release or the limit does
+        self.limited = False  # the last sentence ended at the limit, not by itself
 
     def drop(self) -> None:
         """This sentence is not for VIGILIA: forget it and keep nothing more of it."""
@@ -127,8 +134,10 @@ class Gate:
         if not self.dropped:
             self.windows.append(chunk)
         self.low = self.low + 1 if score < 0.38 else 0
-        if self.low < 18 and len(self.windows) < 470:
+        limit = HELD_WINDOWS if self.hold else 470
+        if (self.hold or self.low < 18) and len(self.windows) < limit:
             return False, None
+        self.limited = len(self.windows) >= limit
         return False, self.finish()
 
     def finish(self) -> np.ndarray | None:
@@ -146,13 +155,15 @@ class Words(NamedTuple):
     guess: bool = False  # most likely no words at all
 
 
-def write_down(model: Any, sound: np.ndarray, language: str, *, command: bool = False) -> Words:
-    """The words in the sound. In a sentence meant for VIGILIA its own name may well occur."""
+def write_down(model: Any, sound: np.ndarray, language: str | None, *, command: bool = False, names: tuple[str, ...] = ()) -> Words:
+    """The words in the sound. In a sentence meant for VIGILIA its own name may well occur; so may the names the person
+    listed (places, contacts). language None: the recogniser decides (multilingual models only)."""
+    hot = " ".join((["Vigilia"] if command and language == "en" else []) + list(names))
     parts, _ = model.transcribe(
         sound,
         language=language,
-        beam_size=5 if command else 1,
-        hotwords="Vigilia" if command and language == "en" else None,
+        beam_size=5 if command or names else 1,
+        hotwords=hot or None,
         temperature=0,
         condition_on_previous_text=False,
         without_timestamps=True,
@@ -298,6 +309,10 @@ class Talk:
         self.turn: asyncio.Task[None] | None = None
         self.stamp = 0
         self.language = "en"
+        self.hearing = ""  # the language of speech, when the person chose one: "en", "kn" or "auto"
+        self.dictate = False  # dictation mode: speech is only written down for review
+        self.partial: asyncio.Task[None] | None = None
+        self.names: tuple[str, ...] = ()  # the person's own list of place and contact names, for the recogniser
         self.facts = "The person is not on a journey."
         self.history: deque[dict[str, str]] = deque(maxlen=6)  # in memory, gone with the page
         self.lock = asyncio.Lock()
@@ -357,7 +372,8 @@ class Talk:
         def work() -> Words:
             if quick:
                 return Words(hear(lambda model: glance(model, sound)))
-            return hear(lambda model: write_down(model, sound, self.language, command=command))
+            spoken = self.hearing or self.language
+            return hear(lambda model: write_down(model, sound, None if spoken == "auto" else spoken, command=command, names=self.names))
 
         async with app.state.recognising:
             return await asyncio.get_running_loop().run_in_executor(app.state.pool, work)
@@ -392,7 +408,14 @@ class Talk:
         """32 ms from the microphone."""
         before = self.gate.active
         self.gate.need = 4 if self.speaking and self.handsfree else 3  # a cough does not end an answer
+        self.gate.hold = not self.handsfree  # without hands-free, the microphone is open only while the button is held
         began, sentence = self.gate.feed(chunk)
+        if sentence is not None and self.gate.limited:
+            self.gate.limited = False
+            await self.emit("limit", seconds=HELD_S)
+        if self.dictate and self.gate.hold and self.gate.active and len(self.gate.windows) % PARTIAL_EVERY == 0:
+            if not self.partial or self.partial.done():
+                self.partial = asyncio.create_task(self.provisional(np.concatenate(self.gate.windows), self.stamp))
         if before and not self.gate.active and sentence is None and self.command_open:
             await self.rest()  # too short to be a word
         if began and self.speaking and self.own.made(np.concatenate(self.gate.windows), time.monotonic()):
@@ -426,6 +449,8 @@ class Talk:
         elif sentence is not None:
             if self.handsfree and not self.command_open:
                 self.begin(lambda stamp: self.unasked(sentence, stamp))
+            elif self.dictate and not self.handsfree:
+                self.begin(lambda stamp: self.dictated(sentence, stamp))
             else:
                 self.begin(lambda stamp: self.heard(sentence, stamp))
 
@@ -491,6 +516,43 @@ class Talk:
                 await self.emit("state", state="ready")
             return
         await self.answer(text, stamp, started, round((time.monotonic() - started) * 1000))
+
+    async def dictated(self, sentence: np.ndarray, stamp: int) -> None:
+        """Dictation: only written down, for the person to review. Nothing is planned, answered or carried out."""
+        await self.emit("state", state="thinking")
+        text, sure, guess = await self.write_down(sentence)
+        if stamp != self.stamp:
+            return  # cancelled, or a newer turn: this one may change nothing
+        await self.emit("dictated", id=stamp, raw="" if guess else text, sure=sure and not guess)
+        await self.emit("state", state="ready")
+
+    async def provisional(self, sound: np.ndarray, stamp: int) -> None:
+        """Words so far while dictating, marked provisional; the final text comes from the whole recording."""
+        with suppress(RuntimeError, ValueError, OSError):
+            text, _, guess = await self.write_down(sound[-30 * 16000:])
+            if stamp == self.stamp and self.gate.active and not guess:
+                await self.emit("partial", text=text, provisional=True)
+
+    async def clean(self, raw: str, asked: int, stamp: int) -> None:
+        """A tidy copy of dictated words, kept only if it adds nothing and keeps every number and negation."""
+        qwen: Qwen = app.state.qwen
+        if qwen.problem is not None:
+            await self.emit("cleaned", id=asked, raw=raw, clean=raw, kept_raw=True, reason="model-off")
+            return
+        await self.emit("state", state="thinking")
+        reply = await qwen._ask(
+            dictation.asked(raw),
+            dictation.CLEAN_SCHEMA, temperature=0.0, num_predict=300,
+        )
+        if stamp != self.stamp:
+            return
+        try:
+            clean = str(json.loads(reply)["clean"]).strip()
+        except (ValueError, KeyError, TypeError):
+            clean = ""
+        good, reason = dictation.faithful(raw, clean)
+        await self.emit("cleaned", id=asked, raw=raw, clean=clean if good else raw, kept_raw=not good, reason=reason)
+        await self.emit("state", state="ready")
 
     async def answer(self, text: str, stamp: int, started: float, heard_ms: int | None = None) -> None:
         """A recognised request goes to the page; everything else is conversation."""
@@ -614,7 +676,9 @@ class Talk:
             self.begin(lambda stamp: self.plan(message, words[:350], stamp))
         elif kind == "release":  # a push-to-talk button was let go
             sentence = self.gate.finish() if self.gate.active else None
-            if sentence is not None:
+            if sentence is not None and (message.get("dictate") is True or self.dictate):
+                self.begin(lambda stamp: self.dictated(sentence, stamp))
+            elif sentence is not None:
                 self.begin(lambda stamp: self.heard(sentence, stamp))
             elif not self.turn or self.turn.done():
                 await self.rest()
@@ -631,6 +695,15 @@ class Talk:
             self.language = message["language"]
         elif kind == "checkin" and isinstance(message.get("on"), bool):
             self.checkin = message["on"]
+        elif kind == "clean" and words and isinstance(message.get("id"), int):
+            await self.interrupt()
+            self.begin(lambda stamp: self.clean(words[:600], message["id"], stamp))
+        elif kind == "mode" and isinstance(message.get("dictate"), bool):
+            self.dictate = message["dictate"]
+        elif kind == "vocabulary":
+            self.names = tuple(dictation.vocabulary(message.get("names")))
+        elif kind == "hearing" and message.get("language") in hearing_languages():
+            self.hearing = message["language"]
         elif kind == "forget":
             self.history.clear()
         else:
@@ -701,11 +774,17 @@ async def health() -> dict[str, Any]:
         "speech": f"faster-whisper {app.state.hears}",
         "voice": app.state.speaker.name,
         "sampleRate": RATE,
+        "dictate": True,  # speech written down for review only
+        "hearing": hearing_languages(),  # what the speech recogniser can take: an .en model knows English only
         "checkIn": True,  # it can write down the answer to a check-in without judging it
         "handsFree": True,  # it can wait for "Hey Vigilia", and propose tools from the list
         "loadMs": qwen.load_ms,
         "local": True,
     }
+
+
+def hearing_languages() -> list[str]:
+    return ["en"] if str(app.state.hears).endswith(".en") else ["auto", "en", "kn"]
 
 
 @app.websocket("/ws/voice")

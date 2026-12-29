@@ -446,6 +446,8 @@ export class Companion extends EventTarget {
     try {
       if (!this.status) await this.check();
       await this.connect();
+      this.setup?.(); // the mode, names and speech language of the panel (./dictate.js)
+      this.emit("recording");
       if (this.holding && !this.client.open) await this.client.listen();
       if (!this.holding && !this.client.open) this.client.rest();
       else if (this.client.open) this.client.send("attend"); // hands-free is on: no phrase needed while the button is held
@@ -459,8 +461,18 @@ export class Companion extends EventTarget {
     if (!this.holding) return;
     this.holding = false;
     if (this.client.open) this.client.send("release");
-    else this.client.rest();
+    else this.client.rest({ dictate: this.mode === "dictate" });
     this.changed();
+  }
+
+  /** Escape or Cancel while recording: the microphone closes, and nothing of the sentence is kept or carried out. */
+  cancel() {
+    if (!this.holding && !this.client.listening) return false;
+    this.holding = false;
+    if (!this.client.open) this.client.closeMicrophone();
+    this.quiet(); // the service forgets the sentence; a late answer to it is dropped
+    this.emit("cancelled");
+    return true;
   }
 
   /** Stop speaking and thinking at once. */

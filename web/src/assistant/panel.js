@@ -6,6 +6,7 @@
 
 import { icon } from "../ui/icons.js";
 import { PROBLEMS } from "./core.js";
+import { mountDictation } from "./dictate.js";
 import { STATES, entryView, spans } from "./view.js";
 
 const IDEAS = ["Find a pharmacy and take me there", "Will it rain?", "What is my monitoring status?", "Is my microphone working?"];
@@ -36,6 +37,11 @@ export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
   const log = $(".va-log"), talk = $(".va-talk"), hush = $(".va-stop"), wave = $(".va-wave"), hands = $(".va-hands input"), doing = $(".va-now");
   const { client } = companion;
   const levels = new Float32Array(BARS);
+  companion.mode ??= "talk";
+  const dictation = mountDictation(host, companion);
+  host.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && companion.cancel()) event.preventDefault(); // Escape cancels a recording
+  });
 
   function put(entry) {
     const item = entryView(entry, (action) => companion.press(action));
@@ -106,6 +112,7 @@ export function mountAssistant(host, companion, { ideas = IDEAS } = {}) {
     talk.disabled = !talks;
     hands.disabled = !detail.handsFree;
     host.dataset.service = talks ? "on" : "off";
+    dictation.status(detail);
     $(".va-hands").hidden = !talks || companion.visitor;
     $(".va-where").textContent = talks ? (detail.ready ? "Running on this computer" : "Running on this computer, without the language model") : "Typed requests only";
     $(".va-problem").replaceChildren(...spans(PROBLEMS[detail.problem] ?? ""));

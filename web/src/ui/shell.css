@@ -95,6 +95,20 @@ body:not([data-dock-corner]) .drawer { bottom: 20px; max-height: calc(100dvh - 1
 .va-wave { display: block; width: 100%; height: 56px; order: 1; } /* below the button, which must not move while it is held */
 .va:not([data-state="listening"], [data-state="speaking"]) .va-wave { display: none; }
 .va-talk-row { display: flex; gap: 8px; }
+/* Talk and Dictate (../assistant/dictate.js): a small glass card under the talk button */
+.va-dictate { display: grid; gap: 8px; }
+.va-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.va-modes label { flex: 1 1 160px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: var(--radius-s); border: 1px solid var(--hairline); background: var(--glass-bg); cursor: pointer; }
+.va-modes label:has(:checked) { border-color: var(--teal); }
+.va-modes label:has(:disabled) { opacity: 0.55; cursor: not-allowed; }
+.va-partial { font-style: italic; }
+.va-review { display: grid; gap: 8px; padding: 12px; border-radius: var(--radius-s); background: var(--glass-bg-strong); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border: 1px solid var(--glass-border); }
+.va-review textarea, .va-words textarea { width: 100%; resize: vertical; font: inherit; padding: 8px 12px; border-radius: var(--radius-s); border: 1px solid var(--hairline); background: var(--solid); color: var(--ink); }
+.va-review-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.va-words { display: grid; gap: 8px; }
+.va-words[open] { gap: 8px; }
+.va-words select { margin-inline-start: 8px; }
+.va[data-service="off"] .va-dictate { display: none; }
 .va-talk { flex: 1; min-height: 52px; touch-action: none; -webkit-touch-callout: none; }
 .va-talk:disabled { cursor: not-allowed; background: var(--surface-raised); border-color: var(--hairline); color: var(--ink-2); }
 .va[data-state="listening"] .va-talk { background: var(--surface-raised); border-color: var(--teal); color: var(--ink); }

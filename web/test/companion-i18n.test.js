@@ -10,10 +10,10 @@ import { KN, KN_PATTERNS } from "../src/i18n-kn.js";
 const sentences = (text) => text.split(/(?<=[.!?”]|\w \S[^.!?:]*:)(?<!\b(?:St|Dr|Sri|Smt|Mr|Mrs|[A-Z])\.)\s+(?=[“A-Z])/).filter(Boolean); // as in ../src/assistant/view.js
 
 const known = (text) => text in KN || KN_PATTERNS.some(([p]) => p.test(text));
-const FILES = ["tools.js", "core.js", "ahead.js", "panel.js", "strip.js", "view.js", "answers.js", "manner.js"];
+const FILES = ["tools.js", "core.js", "ahead.js", "panel.js", "strip.js", "view.js", "answers.js", "manner.js", "dictate.js"];
 const WALK = { timeS: 300, concern: { state: "routine", signs: [], sensors: { sound: true, location: false }, reliability: "limited", trend: { is: "steady", why: null }, confidence: { level: "medium", why: [{ what: "missing", sensor: "location" }] } }, sensors: {}, lastCheck: null };
 /** Said to code, never to a person. */
-const INNER = /^(?:NotAllowedError|Enter|The person is not on a journey, and nothing is being monitored\.|The device is (?:on|off)line\.|The trusted contacts are not known\.)$/;
+const INNER = /^(?:NotAllowedError|Enter|Escape|The person is not on a journey, and nothing is being monitored\.|The device is (?:on|off)line\.|The trusted contacts are not known\.)$/;
 
 /** Every text in a file; `${…}` stands as "7", which the patterns must take as a number or a name. */
 function texts(file) {

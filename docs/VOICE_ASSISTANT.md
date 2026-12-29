@@ -19,6 +19,15 @@ Qwen3 4B in Ollama → the computer's voice → playback. It can be interrupted 
 - The service listens on `127.0.0.1` and accepts only pages of the local copy, two at a time. The website on the
   internet cannot reach it and says so. Typed requests work there with fixed patterns, without Qwen.
 
+## Talk and Dictate (29 Dec 2026)
+
+Two modes of the same button. **Talk**: the companion answers. **Dictate**: only written down; the text can be edited,
+tidied (raw words kept if the tidy copy adds a word or changes a number, a "not" or Kannada), compared with the raw words,
+undone, and put in the text box. It never runs a command. A held button keeps the sentence through pauses until the
+release, at most 60 seconds; Escape cancels. Names to listen for and the speech language are kept on the device. Auto and
+Kannada need a multilingual recogniser, which is not installed. Code: `web/src/assistant/dictate.js`, `voice/dictation.py`;
+check: `voice/dictate_check.py`.
+
 ## The companion's behaviour
 
 | Part | How it works | Code |

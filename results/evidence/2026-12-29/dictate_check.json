@@ -1,0 +1,34 @@
+{
+ "about": "computer voice, quiet line: software behaviour only, not recognition quality",
+ "held_pause": {
+  "text": "Meet me at Jayanagar At 6 in the evening",
+  "kept_both_parts": true,
+  "provisional_texts": 2,
+  "answered_or_planned": false,
+  "release_to_text_s": 2.04
+ },
+ "cancelled_returns_nothing": true,
+ "clean": [
+  {
+   "raw": "Um meet me at Indiranagar, sorry, Jayanagar at six",
+   "clean": "Meet me at Jayanagar at six.",
+   "kept_raw": false,
+   "reason": "",
+   "as_expected": true
+  },
+  {
+   "raw": "uh I am not okay",
+   "clean": "I am not okay.",
+   "kept_raw": false,
+   "reason": "",
+   "as_expected": null
+  },
+  {
+   "raw": "don't call anyone I need help but don't call",
+   "clean": "Don't call anyone. I need help, but don't call.",
+   "kept_raw": false,
+   "reason": "",
+   "as_expected": null
+  }
+ ]
+}
