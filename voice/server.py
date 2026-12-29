@@ -784,7 +784,10 @@ async def health() -> dict[str, Any]:
 
 
 def hearing_languages() -> list[str]:
-    return ["en"] if str(app.state.hears).endswith(".en") else ["auto", "en", "kn"]
+    """Only languages that were measured to work. On 29 Dec 2026 faster-whisper small (multilingual) turned three Kannada
+    sentences into repeated nonsense, and with Auto it heard "ನನಗೆ ಸಹಾಯ ಬೇಕು" as an English sentence nobody said
+    (results/evidence/2026-12-29/speech_models.json). So Kannada and Auto stay off, whatever model is loaded."""
+    return ["en"]
 
 
 @app.websocket("/ws/voice")

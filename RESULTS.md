@@ -80,7 +80,7 @@ Every voice measure is **not measured**: word error rate (English, Indian Englis
 code-switching, place names, negation, intent from speech, cleanup errors, time to first partial text,
 release-to-final text, final-to-first audio. Missing: consented recordings with independent reference transcripts and
 intents, separated by speaker. Installed today: `faster-whisper small.en` (English only) and Kokoro (English only).
-There is no Kannada speech recognition or speech output that has been checked.
+Kannada speech recognition was tried on 29 Dec and does not work with the small model (below); Kannada speech output exists (espeak-ng) but is not yet judged by a fluent speaker.
 
 ### Voice software built and checked on 29 Dec (not a quality measure)
 
@@ -100,6 +100,26 @@ There is no Kannada speech recognition or speech output that has been checked.
   Whether they improve recognition is **not measured**.
 - **Speech language**: Auto and Kannada are shown but switched off, with the reason: the installed recogniser
   (`faster-whisper small.en`) knows English only. Spoken replies in Kannada are not available; they are shown as text.
+
+### Speech models compared on 29 Dec (computer voices; behaviour, not quality for people)
+
+`faster-whisper small.en` against `small` (multilingual, MIT, 464 MB), CPU int8, 4 threads, on this laptop:
+
+| | small.en | small |
+| --- | --- | --- |
+| English, 6 sentences, warm, beam 1 | 0.92–1.07 s each | 0.87–0.98 s each |
+| Place names on the names list, 7 in 4 sentences | 4/7 plain, **7/7** with the list | 4/7 plain, **7/7** with the list |
+| "not" and "don't" kept | all | all |
+| Kannada, 3 sentences (espeak-ng voice) | cannot | **repeated nonsense** in all 3 (2.7 s each) |
+| Auto on the Kannada sentences | — | **wrong language and invented English**: "ನನಗೆ ಸಹಾಯ ಬೇಕು" became "I'm not gonna get that high up" |
+
+Decision: `small.en` stays. Kannada and Auto stay switched off in the service, whatever model is loaded, until a
+recogniser is measured to work on real Kannada speech. The names list helps the names on it; general place-name
+accuracy is not measured. Evidence: [speech_models.json](results/evidence/2026-12-29/speech_models.json).
+
+**Kannada speech output:** espeak-ng 1.50 (Ubuntu package, GPL-3.0, unpacked in the home folder, no system change)
+has a Kannada voice and reads Kannada script with the right sounds (for example "n'anage s'aha:ja b'e:ku"). It is
+robotic, and no fluent speaker has listened to it yet, so the app still shows Kannada replies as text only.
 
 Fixed-rule reading of key phrases (`decide.js`, 29 Dec; behaviour of the rules, not a measured accuracy; Kannada not
 reviewed by a fluent speaker):

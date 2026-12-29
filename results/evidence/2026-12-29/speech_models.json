@@ -1,0 +1,162 @@
+{
+ "about": "29 Dec 2026, this laptop, CPU int8 4 threads, beam 1 (names: beam 5). Computer voices (Kokoro English, espeak-ng Kannada): software and model behaviour, not quality for real people.",
+ "models": {
+  "small.en": {
+   "load_s": 0.7,
+   "rows": [
+    {
+     "text": "Take me to Beno Shankari from Majestic",
+     "ms": 1018,
+     "lang": "en",
+     "said": "Take me to Banashankari from Majestic."
+    },
+    {
+     "text": "I am not okay, please don't call anyone.",
+     "ms": 1059,
+     "lang": "en",
+     "said": "I am not okay, please don't call anyone."
+    },
+    {
+     "text": "Is there a pharmacy near K.R. Pram?",
+     "ms": 1072,
+     "lang": "en",
+     "said": "Is there a pharmacy near KR Puram?"
+    },
+    {
+     "text": "Meet me at JU Niagara at 6 in the evening.",
+     "ms": 1033,
+     "lang": "en",
+     "said": "Meet me at Jayanagar at six in the evening."
+    },
+    {
+     "text": "How far is Whitefield by Metro?",
+     "ms": 1002,
+     "lang": "en",
+     "said": "How far is Whitefield by metro?"
+    },
+    {
+     "text": "I need help",
+     "ms": 915,
+     "lang": "en",
+     "said": "I need help."
+    }
+   ]
+  },
+  "small": {
+   "load_s": 0.5,
+   "rows": [
+    {
+     "text": "Take me to Benashankari from Majestic.",
+     "ms": 977,
+     "lang": "en",
+     "said": "Take me to Banashankari from Majestic."
+    },
+    {
+     "text": "I am not okay, please don't call anyone.",
+     "ms": 969,
+     "lang": "en",
+     "said": "I am not okay, please don't call anyone."
+    },
+    {
+     "text": "Is there a pharmacy near KR Prem?",
+     "ms": 937,
+     "lang": "en",
+     "said": "Is there a pharmacy near KR Puram?"
+    },
+    {
+     "text": "Meet me at J. Unigar at 6 in the evening.",
+     "ms": 977,
+     "lang": "en",
+     "said": "Meet me at Jayanagar at six in the evening."
+    },
+    {
+     "text": "How far is White field by metro?",
+     "ms": 927,
+     "lang": "en",
+     "said": "How far is Whitefield by metro?"
+    },
+    {
+     "text": "I need help.",
+     "ms": 872,
+     "lang": "en",
+     "said": "I need help."
+    },
+    {
+     "text": "ಸಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾ",
+     "ms": 2715,
+     "lang": "kn",
+     "said": "ನನಗೆ ಸಹಾಯ ಬೇಕು",
+     "asked": "kn"
+    },
+    {
+     "text": "ಸಿರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಾಕಾಕಾಕಾಕಾಕಾಕಾಾಕಾ",
+     "ms": 2749,
+     "lang": "kn",
+     "said": "ನಾನು ಸುರಕ್ಷಿತವಾಗಿದ್ದೇನೆ",
+     "asked": "kn"
+    },
+    {
+     "text": "ಸಿರಿಕಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾರಿಕಾಕಾರಿಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಕಾಾಕಾಕ",
+     "ms": 2731,
+     "lang": "kn",
+     "said": "ಜಯನಗರಕ್ಕೆ ದಾರಿ ತೋರಿಸು",
+     "asked": "kn"
+    },
+    {
+     "text": "I'm not gonna get that high up a-",
+     "ms": 1762,
+     "lang": "en",
+     "said": "ನನಗೆ ಸಹಾಯ ಬೇಕು",
+     "asked": "auto"
+    },
+    {
+     "text": "non sono solo una vita magica",
+     "ms": 1791,
+     "lang": "it",
+     "said": "ನಾನು ಸುರಕ್ಷಿತವಾಗಿದ್ದೇನೆ",
+     "asked": "auto"
+    },
+    {
+     "text": "I am a rockhead are you for this one?",
+     "ms": 1790,
+     "lang": "en",
+     "said": "ಜಯನಗರಕ್ಕೆ ದಾರಿ ತೋರಿಸು",
+     "asked": "auto"
+    },
+    {
+     "text": "Take me to Benashankari from Majestic.",
+     "ms": 1807,
+     "lang": "en",
+     "said": "Take me to Banashankari from Majestic.",
+     "asked": "auto"
+    },
+    {
+     "text": "I am not okay, please don't call anyone.",
+     "ms": 1815,
+     "lang": "en",
+     "said": "I am not okay, please don't call anyone.",
+     "asked": "auto"
+    },
+    {
+     "text": "Is there a pharmacy near KR Prem?",
+     "ms": 1779,
+     "lang": "en",
+     "said": "Is there a pharmacy near KR Puram?",
+     "asked": "auto"
+    }
+   ]
+  }
+ },
+ "place_names_on_the_list": {
+  "plain": {
+   "small.en": "4/7",
+   "small": "4/7"
+  },
+  "with_names_list": {
+   "small.en": "7/7",
+   "small": "7/7"
+  }
+ },
+ "place_names_note": "7 names in 4 sentences; the same names were on the list, so this shows the list works for listed names, not general place-name accuracy",
+ "decision": "keep small.en; Kannada and Auto stay off"
+}
