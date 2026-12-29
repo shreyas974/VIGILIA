@@ -1,0 +1,210 @@
+{
+ "at": "2026-12-29T16:44:00.496Z",
+ "base": "http://127.0.0.1:5050",
+ "parts": {
+  "account": {
+   "steps": [
+    {
+     "step": "the front page leads to the log-in when nobody is signed in"
+    },
+    {
+     "step": "sign-up, the verification email and the way to the first steps"
+    },
+    {
+     "step": "the first steps end at the Overview, which knows the name"
+    },
+    {
+     "step": "Kannada stays from page to page, and English comes back"
+    },
+    {
+     "step": "after signing out, Back does not show the account again"
+    }
+   ],
+   "problems": []
+  },
+  "journey": {
+   "steps": [
+    {
+     "step": "a destination gives a walking route worked out on the device"
+    },
+    {
+     "step": "four questions, one at a time; the last page repeats the answers, and nothing starts without agreement"
+    },
+    {
+     "step": "the level rises from Routine to Monitor to a check-in, with both reasons",
+     "askedAfterS": 100
+    },
+    {
+     "step": "the answer is kept, the journey ends and is saved without any position"
+    },
+    {
+     "step": "Insights shows the signals of that journey, and History its check-in"
+    },
+    {
+     "step": "leaving the page ends the journey, and the next page says so"
+    }
+   ],
+   "problems": []
+  },
+  "decision": {
+   "steps": [
+    {
+     "step": "trend, confidence and reasons are on the page; 'catching a bus' quiets the run and the detour, not a cry"
+    },
+    {
+     "step": "'someone is following me' only opens the options; one press sends; unseen for two minutes brings 112 forward"
+    },
+    {
+     "step": "no answer with lasting signs: help is offered and nothing sent; without signs: asked once more, then observed"
+    },
+    {
+     "step": "a cancelled countdown sends nothing"
+    },
+    {
+     "step": "offline, a request is shown as failed and the 112 step comes first"
+    }
+   ],
+   "problems": []
+  },
+  "spoken": {
+   "steps": [
+    {
+     "step": "SKIPPED: needs a voice service that knows check-ins, and --voicefile"
+    }
+   ],
+   "problems": []
+  },
+  "research": {
+   "steps": [
+    {
+     "step": "off at first; it needs an adult's agreement"
+    },
+    {
+     "step": "a journey is kept when asked, and the file holds no position, name or danger label",
+     "rows": 14
+    },
+    {
+     "step": "everything can be deleted and switched off"
+    }
+   ],
+   "problems": []
+  },
+  "help": {
+   "steps": [
+    {
+     "step": "without a contact nothing can be sent; an invitation is accepted by the invited person"
+    },
+    {
+     "step": "without a connection it says that nothing was sent; one press later exactly one request arrives"
+    },
+    {
+     "step": "the contact sees the request and marks it as seen"
+    },
+    {
+     "step": "the person withdraws the request, and it leaves the contact's app"
+    },
+    {
+     "step": "permission can be taken back: the contact is removed"
+    }
+   ],
+   "problems": []
+  },
+  "pages": {
+   "steps": [
+    {
+     "step": "ten pages at 768 px in English"
+    },
+    {
+     "step": "ten pages at 360 px in Kannada"
+    },
+    {
+     "step": "ten pages at 1440 px in English"
+    },
+    {
+     "step": "the phone menu reaches the other pages"
+    },
+    {
+     "step": "nearby help opens at the kind that was asked for"
+    },
+    {
+     "step": "the automatic request is off unless the person switches it on"
+    }
+   ],
+   "problems": []
+  },
+  "tour": {
+   "steps": [
+    {
+     "step": "without a contact the pet offers that first; the whole tour goes over seven pages and covers no help button"
+    },
+    {
+     "step": "it tells a joke, stops joking when somebody had enough, and answers a press on its nose"
+    },
+    {
+     "step": "Escape ends a tour, and neither the pet nor its tour comes to a journey or to Help"
+    }
+   ],
+   "problems": [],
+   "error": "stop 0 on /contacts at 390: {\"shown\":1,\"focus\":true,\"wide\":false}"
+  },
+  "pet": {
+   "steps": [
+    {
+     "step": "the pet, its name and collar are chosen in Settings and follow to the other pages"
+    },
+    {
+     "step": "with 3D switched off the pictures are drawn ones, and three.js is not fetched"
+    },
+    {
+     "step": "a press opens the assistant; a drag moves the pet, and it stays there"
+    },
+    {
+     "step": "on the Overview the companion stands beside its conversation, as a picture: this computer was too busy"
+    },
+    {
+     "step": "on a journey and in Help there is a plain button instead"
+    },
+    {
+     "step": "on its own page its name stands behind it, and the arrow keys choose another pet"
+    }
+   ],
+   "problems": [],
+   "error": "the pet showed only: thinking"
+  },
+  "companion": {
+   "steps": [
+    {
+     "step": "a request goes on over two pages, with what was remembered"
+    },
+    {
+     "step": "what ends a journey waits for a press, also after a yes; no pet there, and nothing covers the help buttons"
+    },
+    {
+     "step": "Settings shows what is remembered and deletes it, and keeps how much it says"
+    }
+   ],
+   "problems": []
+  },
+  "handsfree": {
+   "steps": [
+    {
+     "step": "SKIPPED: needs a voice service that knows Hey Vigilia, and --voicefile"
+    }
+   ],
+   "problems": []
+  },
+  "voice": {
+   "steps": [
+    {
+     "step": "fixed requests get answers made from the state of the page",
+     "model": "qwen3:4b"
+    },
+    {
+     "step": "an open question is answered by the local language model"
+    }
+   ],
+   "problems": []
+  }
+ },
+ "browser": "Chrome 159.0.8154.112"
+}

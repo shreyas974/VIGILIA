@@ -1,0 +1,24 @@
+{
+ "at": "2026-12-29T16:46:38.912Z",
+ "base": "http://127.0.0.1:5050",
+ "parts": {
+  "tour": {
+   "steps": [
+    {
+     "step": "on a phone, in Kannada and with reduced motion, the pet simply stands at each stop"
+    },
+    {
+     "step": "without a contact the pet offers that first; the whole tour goes over seven pages and covers no help button"
+    },
+    {
+     "step": "it tells a joke, stops joking when somebody had enough, and answers a press on its nose"
+    },
+    {
+     "step": "Escape ends a tour, and neither the pet nor its tour comes to a journey or to Help"
+    }
+   ],
+   "problems": []
+  }
+ },
+ "browser": "Chrome 159.0.8154.112"
+}

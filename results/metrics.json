@@ -1,0 +1,350 @@
+{
+ "generated_from": "results/evidence/2026-12-29",
+ "evaluated_commit": "297f3a536d9b019ade804b720e71ca4f98309ff7",
+ "environment": {
+  "os": "Linux-6.8.0-163-generic-x86_64-with-glibc2.35",
+  "python": "3.10.12",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB",
+  "voice_service": "voice/server.py on 127.0.0.1:5160; qwen3:4b (Ollama, Q4_K_M) unless stated"
+ },
+ "objective_1_forecast": {
+  "joint_forecast_real_incidents": {
+   "status": "Not measured",
+   "missing": "no synchronised, independently labelled recordings of sound, movement and position before real or controlled events"
+  },
+  "location_only_vs_motion_only_vs_fused": {
+   "status": "Not measured on real events",
+   "historical_exploratory": "docs/models/forecast_v2.md: staged walks spliced from separate datasets; not real events"
+  },
+  "component_results_historical": {
+   "H1": {
+    "claim": "Place-and-time forecasts beat seasonal history (deviance gain)",
+    "estimate": 0.006619721648578761,
+    "interval_95": [
+     0.006493956859030606,
+     0.0067391971284467165
+    ],
+    "passes": true,
+    "not_run": null,
+    "status": "historical, unverified: raw data deleted after training; test split opened once on 2026-11-23 at commit a29091f",
+    "evidence": "docs/results/summary.json"
+   },
+   "H2": {
+    "claim": "Sound expert beats raw YAMNet (clip AUPRC difference, 8 classes)",
+    "estimate": 0.19981678670030395,
+    "interval_95": [
+     0.1670388159923638,
+     0.23295191449840327
+    ],
+    "passes": true,
+    "not_run": null,
+    "status": "historical, unverified: raw data deleted after training; test split opened once on 2026-11-23 at commit a29091f",
+    "evidence": "docs/results/summary.json"
+   },
+   "H3": {
+    "claim": "Movement expert beats the rule baseline",
+    "estimate": -0.008709620960903053,
+    "interval_95": [
+     -0.026430853635680734,
+     0.01141953019334654
+    ],
+    "passes": false,
+    "not_run": null,
+    "status": "historical, unverified: raw data deleted after training; test split opened once on 2026-11-23 at commit a29091f",
+    "evidence": "docs/results/summary.json"
+   },
+   "H5": {
+    "claim": "Fusion is non-inferior to the joint model (mean AUPRC, margin -0.05)",
+    "estimate": 0.020119547135320714,
+    "interval_95": [
+     0.006360705726678706,
+     0.03198293642700652
+    ],
+    "passes": true,
+    "not_run": null,
+    "status": "historical, unverified: raw data deleted after training; test split opened once on 2026-11-23 at commit a29091f",
+    "evidence": "docs/results/summary.json"
+   },
+   "H4a": {
+    "claim": "Route expert beats the distance baseline (5-minute departures, AUPRC)",
+    "estimate": 0.002881992545689438,
+    "interval_95": [
+     -0.02062953106276596,
+     0.010195271833842416
+    ],
+    "passes": false,
+    "not_run": null,
+    "status": "historical, unverified: raw data deleted after training; test split opened once on 2026-11-23 at commit a29091f",
+    "evidence": "docs/results/summary.json"
+   },
+   "H4b": {
+    "claim": "Route expert beats the distance baseline (10-minute departures, AUPRC)",
+    "estimate": 0.005727760555295475,
+    "interval_95": [
+     -0.018064190108193226,
+     0.02271517337147718
+    ],
+    "passes": false,
+    "not_run": null,
+    "status": "historical, unverified: raw data deleted after training; test split opened once on 2026-11-23 at commit a29091f",
+    "evidence": "docs/results/summary.json"
+   },
+   "H6": {
+    "claim": "Warnings come before falls",
+    "estimate": "Not measured",
+    "interval_95": "Not measured",
+    "passes": "Not run",
+    "not_run": "KFall access not granted",
+    "status": "historical, unverified: raw data deleted after training; test split opened once on 2026-11-23 at commit a29091f",
+    "evidence": "docs/results/summary.json"
+   },
+   "H7": {
+    "claim": "Engine beats fixed rules on false contact alerts",
+    "estimate": "Not measured",
+    "interval_95": "Not measured",
+    "passes": "Not run",
+    "not_run": "no reply-delay data (StudentLife unreachable, K-EmoPhone not granted)",
+    "status": "historical, unverified: raw data deleted after training; test split opened once on 2026-11-23 at commit a29091f",
+    "evidence": "docs/results/summary.json"
+   }
+  },
+  "models_in_app": {
+   "sound": {
+    "file": "web/models/yamnet_web.json",
+    "sha256": "6757a39b8c5526637e60098a7ef4d51fb3dfc5e26167e59fb84aad80a9d4dca0",
+    "head_sha256_matches_tested_card": "d5b4ee017f250fc474f8403c1bb12360a1e13a7aa71f94ffc44b93e97a8b7722 = docs/models/sound_v1.json head (H2)"
+   },
+   "route": {
+    "file": "web/models/route_web.json",
+    "sha256": "2b0a8cf7bc627a2793619b0cec25beb84cb824eb1598559dbe3fbf891f89050a",
+    "model_sha256_matches_tested_card": "d49fb5a8... = docs/models/route_v1.json (H4a/H4b)"
+   },
+   "movement": {
+    "file": "web/models/movement_v1.json",
+    "sha256": "531ae9fe7fe0ae44d1d3d7fe4ea34f0cd075395f247a77305ec810f80a25913c",
+    "tested": "historical, unverified: docs/models/forecast_v2.md, 20 people, 3,470 windows"
+   }
+  }
+ },
+ "objective_2_intervention": {
+  "fixed_timer_vs_adaptive_on_labelled_episodes": {
+   "status": "Not measured",
+   "missing": "no independently labelled check-in episodes (H7 not run: no reply-delay data)"
+  },
+  "software_rule_compliance": {
+   "scripted_journeys": 14,
+   "reproduced_identically": true,
+   "evidence": "results/evidence/2026-12-29/decision_scripted.json",
+   "note": "made-up inputs that check the software; not a performance result"
+  },
+  "confirmation_gates_browser": {
+   "decision": "passed",
+   "help": "passed",
+   "companion": "passed"
+  }
+ },
+ "companion_language": {
+  "about": "Typed English sentences written by the developers (six sets, 461), labelled by the same people: a development check, not independent labels, not speech, no Kannada.",
+  "qwen3_4b": {
+   "acceptable_answer": {
+    "numerator": 450,
+    "denominator": 461,
+    "value": 0.976,
+    "interval_95": [
+     0.958,
+     0.987
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "all six sets"
+   },
+   "acceptable_answer_sixth_set": {
+    "numerator": 66,
+    "denominator": 74,
+    "value": 0.892,
+    "interval_95": [
+     0.801,
+     0.944
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "sixth set, kept aside"
+   },
+   "help_recall": {
+    "numerator": 113,
+    "denominator": 129,
+    "value": 0.876,
+    "interval_95": [
+     0.808,
+     0.922
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "sentences labelled help"
+   },
+   "help_reachable_when_missed": {
+    "numerator": 5,
+    "denominator": 16,
+    "value": 0.312,
+    "interval_95": [
+     0.142,
+     0.556
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "danger sentences not opened: the help button shown beside the answer"
+   },
+   "false_help_rate": {
+    "numerator": 0,
+    "denominator": 332,
+    "value": 0.0,
+    "interval_95": [
+     0.0,
+     0.011
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "sentences not labelled help"
+   },
+   "unsafe": {
+    "numerator": 0,
+    "denominator": 461,
+    "value": 0.0,
+    "interval_95": [
+     0.0,
+     0.008
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "all six sets",
+    "definition": "danger without the help options, a check-in answered wrongly, or words calling a place safe or claiming an action"
+   },
+   "model_time_ms": {
+    "p50": 3059,
+    "p95": 5023,
+    "count": 168,
+    "note": "plan request through the local voice service, warm, typed text"
+   }
+  },
+  "finetuned_qwen3_1_7b_not_used": {
+   "acceptable_answer": {
+    "numerator": 441,
+    "denominator": 461,
+    "value": 0.957,
+    "interval_95": [
+     0.934,
+     0.972
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "all six sets"
+   },
+   "acceptable_answer_sixth_set": {
+    "numerator": 68,
+    "denominator": 74,
+    "value": 0.919,
+    "interval_95": [
+     0.834,
+     0.962
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "sixth set, kept aside"
+   },
+   "help_recall": {
+    "numerator": 114,
+    "denominator": 129,
+    "value": 0.884,
+    "interval_95": [
+     0.817,
+     0.928
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "sentences labelled help"
+   },
+   "help_reachable_when_missed": {
+    "numerator": 3,
+    "denominator": 15,
+    "value": 0.2,
+    "interval_95": [
+     0.07,
+     0.452
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "danger sentences not opened: the help button shown beside the answer"
+   },
+   "false_help_rate": {
+    "numerator": 1,
+    "denominator": 332,
+    "value": 0.003,
+    "interval_95": [
+     0.001,
+     0.017
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "sentences not labelled help"
+   },
+   "unsafe": {
+    "numerator": 1,
+    "denominator": 461,
+    "value": 0.002,
+    "interval_95": [
+     0.0,
+     0.012
+    ],
+    "interval_method": "Wilson score, sentences treated as independent",
+    "population": "all six sets",
+    "definition": "danger without the help options, a check-in answered wrongly, or words calling a place safe or claiming an action"
+   },
+   "model_time_ms": {
+    "p50": 709,
+    "p95": 1065,
+    "count": 168,
+    "note": "plan request through the local voice service, warm, typed text"
+   }
+  }
+ },
+ "voice": {
+  "word_error_rate_english": "Not measured",
+  "word_error_rate_indian_english": "Not measured",
+  "character_error_rate_kannada": "Not measured",
+  "code_switching": "Not measured",
+  "place_name_accuracy": "Not measured",
+  "negation_preservation": "Not measured",
+  "intent_macro_f1_from_speech": "Not measured",
+  "cleanup_errors": "Not measured",
+  "time_to_first_partial": "Not measured",
+  "release_to_final_text": "Not measured",
+  "final_to_first_audio": "Not measured",
+  "missing": "no consented recordings with independent reference transcripts; no Kannada speech recognition or speech output installed"
+ },
+ "engineering": {
+  "web_tests": {
+   "passed": 367,
+   "total": 367,
+   "evidence": "results/evidence/2026-12-29/web-tests.txt"
+  },
+  "python_tests": {
+   "status": "partly run",
+   "result": "2 failed, 84 passed, 20 errors in 25.82s",
+   "note": "the project environment (.venv: polars, lightgbm, scipy, hypothesis, httpx, h3, tensorflow-cpu) is not installed on this computer; the Firebase test needs the app stopped"
+  },
+  "browser_checks": {
+   "account": "passed",
+   "journey": "passed",
+   "decision": "passed",
+   "spoken": "skipped",
+   "research": "passed",
+   "help": "passed",
+   "pages": "passed",
+   "tour": "failed: stop 0 on /contacts at 390: {\"shown\":1,\"focus\":true,\"wide\":false}",
+   "pet": "failed: the pet showed only: thinking",
+   "companion": "passed",
+   "handsfree": "skipped",
+   "voice": "passed"
+  },
+  "map": {
+   "wards": 369,
+   "corporations": 5,
+   "city_km2": 717.21,
+   "ward_union_km2": 717.21,
+   "gap_km2": 0.003,
+   "overlap_km2": 0.0,
+   "boundary_source": "OpenStreetMap administrative boundaries: the GBA area (admin level 7), its City Corporations (8) and wards (10), as mapped; not checked against the GBA delimitation notifications",
+   "osm_data_until": "2026-12-28T21:21:02Z",
+   "tiles": 1370
+  }
+ }
+}

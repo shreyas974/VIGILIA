@@ -1,0 +1,22 @@
+{
+ "at": "2026-12-29T16:46:14.906Z",
+ "base": "http://127.0.0.1:5050",
+ "parts": {
+  "pet": {
+   "steps": [
+    {
+     "step": "the pet, its name and collar are chosen in Settings and follow to the other pages"
+    },
+    {
+     "step": "a press opens the assistant; a drag moves the pet, and it stays there"
+    },
+    {
+     "step": "with 3D switched off the pictures are drawn ones, and three.js is not fetched"
+    }
+   ],
+   "problems": [],
+   "error": "page.waitForFunction: Timeout 20000ms exceeded."
+  }
+ },
+ "browser": "Chrome 159.0.8154.112"
+}
