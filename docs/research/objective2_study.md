@@ -26,7 +26,7 @@ result for Objective 2 is "Not measured".
 
 ## Journeys
 
-- **Ordinary:** daily travel, with nothing staged. This is the only kind the page can keep today.
+- **Ordinary:** daily travel, with nothing staged.
 - **Rehearsal:** one safe, staged sign from a fixed list. The options are:
   - a short run, for example to a bus;
   - a planned stop;
@@ -36,14 +36,17 @@ result for Objective 2 is "Not measured".
   The rule for rehearsals:
   - The sign and its minute are written down **before** the journey starts (`plan()`), and cannot be changed later.
   - A rehearsal never involves real danger or another person, and no request goes to a real contact during one.
-  - Choosing a rehearsal before the start needs a new screen, in English and Kannada. **This screen is not built yet.**
+  - **The rehearsal screen** is in Settings → Research (built 30 Dec 2026, English and Kannada). A plan counts only
+    for a journey that started after it was written, and only once (`collect.js` `nextPlan`, tested).
 
 ## Ground truth comes from people, not from VIGILIA
 
 1. **Blinding:** `blind(record)` removes everything VIGILIA decided: levels, check-ins, signs, states and the
    check-in answers.
 2. **Labelling:** two annotators (codes `a-01`, `a-02`, never names) each label every journey as `none`,
-   `check` or `offer`, giving the time and a reason.
+   `check` or `offer`, giving the time and a reason. They do this on the annotation page (`/annotate`), which
+   opens only blinded files. The same page records sign onsets for Objective 1. Blinded copies are made with
+   `python -m vigilia.forecast.onset_study --journeys DOWNLOADS --blind-to BLINDED`.
 3. **Agreement:** `agree()` reports Cohen's kappa. Only journeys where both annotators agree are scored, and
    disagreements are reported separately.
 4. **Scoring:** `score()` gives macro-F1, accuracy, missed assistance, unnecessary escalation and unneeded checks.
@@ -60,8 +63,25 @@ result for Objective 2 is "Not measured".
 
 - **What a real record can score directly:** only the system that ran on that journey.
 - **What replaying would need:** scoring the other three systems needs the sensor rows replayed through each of them.
-- **Replay status:** the replay is not built yet. The made-up journeys of `web/scripts/decision-eval.mjs` are
-  scored separately and are never pooled with real records.
+- **Replay (built 30 Dec 2026):** `node web/scripts/replay-score.mjs --journeys DIR --annotations DIR`.
+  - It replays all four systems (and the candidate below) over the kept sensor rows.
+  - It scores them against the agreed blind labels, next to "live": what the app really did.
+  - It compares nothing before **20 agreed journeys**.
+  - **Limit:** a replayed question was never really asked, so the replay treats it as unanswered. Only "live"
+    has the person's real answers.
+- The made-up journeys of `web/scripts/decision-eval.mjs` are scored separately and are never pooled with real
+  records.
+
+## Frozen benchmark and the candidate
+
+- **Frozen:** the 0.925 macro-F1 on the 31 held-out made-up journeys is the **historical** benchmark. Nothing is
+  tuned against those 31 journeys, and the candidate below is **not scored on them**.
+- **Candidate `response-episodes`:** after "I'm okay", a sign that was already going on is not asked about again
+  while it lasts, even after 10 minutes.
+  - Built from the development half only. It is scored on the development half only (`decision-eval.mjs`,
+    `candidatesDevelopmentOnly`).
+  - Its real test is the replay on new, independently labelled journeys.
+  - The app keeps the response-aware system until that test is done.
 
 ## Safety during the study
 

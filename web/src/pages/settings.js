@@ -6,7 +6,7 @@ import { LOCAL, account, authMessage, call, checkConnection, saveProfile } from 
 import { onSubmit } from "../ui/forms.js";
 import { appShell, icon, initials, toast } from "../ui/shell.js";
 import { setTheme, theme } from "../ui/theme.js";
-import { consent, records } from "../session/collect.js";
+import { consent, nextPlan, records } from "../session/collect.js";
 import { WAIT, replyTimes } from "../session/decision.js";
 import { graphicsOn, motionPaused, setGraphics, setMotionPaused } from "../ui/graphics.js";
 import { COLLARS, COLLAR_NAMES, NAME_MAX, companion, mountPetTiles, petPicture, saveCompanion } from "../ui/pets.js";
@@ -202,6 +202,7 @@ async function showResearch() {
   $("#research-off").hidden = !given;
   $("#research-state").textContent = `${given ? `On since ${new Date(given.agreedAt).toLocaleDateString()}. After each journey you decide whether to keep it.` : "Off."} ${kept.length} journey${kept.length === 1 ? "" : "s"} kept in this browser.`;
   $("#research-get").hidden = $("#research-clear").hidden = !kept.length;
+  showRehearsal();
 }
 $("#research-adult").onchange = (event) => ($("#research-on").disabled = !event.target.checked);
 $("#research-on").onclick = () => {
@@ -217,6 +218,27 @@ $("#research-off").onclick = () => {
   $("#research-adult").checked = false;
   $("#research-on").disabled = true;
   showResearch();
+};
+// A rehearsal for the next journey, written before it starts (collect.js nextPlan).
+function showRehearsal() {
+  const pending = nextPlan.read();
+  $("#rehearsal").hidden = !consent.read();
+  $("#rehearsal-cancel").hidden = !pending;
+  $("#rehearsal-state").textContent = pending
+    ? `${t("Planned for your next journey")}: ${t($(`#rehearsal-kind option[value="${pending.rehearsal}"]`)?.textContent ?? pending.rehearsal)}, ${t("about minute")} ${pending.atMinute}.`
+    : t("No rehearsal planned. Your next journey will be an ordinary one.");
+}
+$("#rehearsal-save").onclick = () => {
+  try {
+    nextPlan.write({ rehearsal: $("#rehearsal-kind").value, atMinute: Number($("#rehearsal-minute").value) });
+  } catch {
+    toast("This browser blocks storage, so the plan cannot be kept.");
+  }
+  showRehearsal();
+};
+$("#rehearsal-cancel").onclick = () => {
+  nextPlan.cancel();
+  showRehearsal();
 };
 $("#research-get").onclick = async () => save(`vigilia-journeys-${new Date().toISOString().slice(0, 10)}.json`, await records.all());
 $("#research-clear").onclick = async () => {

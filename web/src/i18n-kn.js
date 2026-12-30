@@ -1277,6 +1277,31 @@ export const KN = {
   "stop": "ನಿಲುಗಡೆ",
   "detour": "ಬೇರೆ ದಾರಿ",
   "silence": "ಉತ್ತರವಿಲ್ಲ",
+  // Rehearsal plan in Settings, Research (30 Dec 2026, not reviewed by a native speaker)
+  "Plan a rehearsal for your next journey": "ನಿಮ್ಮ ಮುಂದಿನ ಪ್ರಯಾಣಕ್ಕೆ ಒಂದು ಅಭ್ಯಾಸವನ್ನು ಯೋಜಿಸಿ",
+  "A rehearsal is one safe, ordinary action that you decide on before you leave, so the study knows when it happened. Write it down here before you start; it cannot be changed after the start.": "ಅಭ್ಯಾಸ ಎಂದರೆ ಹೊರಡುವ ಮೊದಲೇ ನೀವು ನಿರ್ಧರಿಸುವ ಒಂದು ಸುರಕ್ಷಿತ, ಸಾಮಾನ್ಯ ಕೆಲಸ; ಅದು ಯಾವಾಗ ನಡೆಯಿತು ಎಂದು ಅಧ್ಯಯನಕ್ಕೆ ತಿಳಿಯುತ್ತದೆ. ಶುರು ಮಾಡುವ ಮೊದಲು ಇಲ್ಲಿ ಬರೆಯಿರಿ; ಶುರುವಾದ ಮೇಲೆ ಬದಲಿಸಲಾಗದು.",
+  "Only safe actions on a journey you make anyway. Never real danger, never anyone else taking part.": "ನೀವು ಹೇಗೂ ಮಾಡುವ ಪ್ರಯಾಣದಲ್ಲಿ ಸುರಕ್ಷಿತ ಕೆಲಸಗಳು ಮಾತ್ರ. ಎಂದಿಗೂ ನಿಜವಾದ ಅಪಾಯವಿಲ್ಲ, ಬೇರೆ ಯಾರೂ ಭಾಗವಹಿಸುವುದಿಲ್ಲ.",
+  "Do not press for help or send anything to your contacts because of a rehearsal.": "ಅಭ್ಯಾಸದ ಕಾರಣಕ್ಕೆ ಸಹಾಯ ಒತ್ತಬೇಡಿ ಅಥವಾ ನಿಮ್ಮ ಸಂಪರ್ಕಗಳಿಗೆ ಏನನ್ನೂ ಕಳುಹಿಸಬೇಡಿ.",
+  "What you will do": "ನೀವು ಏನು ಮಾಡುತ್ತೀರಿ",
+  "A short run (for example to catch a bus)": "ಸ್ವಲ್ಪ ಓಟ (ಉದಾಹರಣೆಗೆ ಬಸ್ ಹಿಡಿಯಲು)",
+  "A planned stop of a few minutes": "ಕೆಲವು ನಿಮಿಷಗಳ ಯೋಜಿತ ನಿಲುಗಡೆ",
+  "A planned detour from the route": "ಮಾರ್ಗದಿಂದ ಯೋಜಿತ ಬೇರೆ ದಾರಿ",
+  "Not answering a check-in for a while (the phone stays with me)": "ಸ್ವಲ್ಪ ಹೊತ್ತು ವಿಚಾರಣೆಗೆ ಉತ್ತರಿಸದಿರುವುದು (ಫೋನ್ ನನ್ನ ಬಳಿಯೇ ಇರುತ್ತದೆ)",
+  "About which minute of the journey": "ಪ್ರಯಾಣದ ಸುಮಾರು ಯಾವ ನಿಮಿಷದಲ್ಲಿ",
+  "Plan it for my next journey": "ನನ್ನ ಮುಂದಿನ ಪ್ರಯಾಣಕ್ಕೆ ಯೋಜಿಸಿ",
+  "Cancel the plan": "ಯೋಜನೆಯನ್ನು ರದ್ದುಮಾಡಿ",
+  "Planned for your next journey": "ನಿಮ್ಮ ಮುಂದಿನ ಪ್ರಯಾಣಕ್ಕೆ ಯೋಜಿಸಲಾಗಿದೆ",
+  "about minute": "ಸುಮಾರು ನಿಮಿಷ",
+  "No rehearsal planned. Your next journey will be an ordinary one.": "ಯಾವ ಅಭ್ಯಾಸವನ್ನೂ ಯೋಜಿಸಿಲ್ಲ. ನಿಮ್ಮ ಮುಂದಿನ ಪ್ರಯಾಣ ಸಾಮಾನ್ಯವಾಗಿರುತ್ತದೆ.",
+  "This browser blocks storage, so the plan cannot be kept.": "ಈ ಬ್ರೌಸರ್ ಸಂಗ್ರಹಣೆಯನ್ನು ತಡೆಯುತ್ತದೆ, ಆದ್ದರಿಂದ ಯೋಜನೆಯನ್ನು ಉಳಿಸಲಾಗದು.",
+  // What should have happened (Objective 2 annotation)
+  "What should VIGILIA have done?": "VIGILIA ಏನು ಮಾಡಬೇಕಿತ್ತು?",
+  "Judge from the signals and the plan only. You do not see what VIGILIA did.": "ಸಂಕೇತಗಳು ಮತ್ತು ಯೋಜನೆಯಿಂದ ಮಾತ್ರ ನಿರ್ಧರಿಸಿ. VIGILIA ಏನು ಮಾಡಿತು ಎಂದು ನಿಮಗೆ ಕಾಣುವುದಿಲ್ಲ.",
+  "Nothing: keep quiet": "ಏನೂ ಇಲ್ಲ: ಸುಮ್ಮನಿರಬೇಕು",
+  "Ask once whether all is well": "ಎಲ್ಲಾ ಸರಿಯೇ ಎಂದು ಒಮ್ಮೆ ಕೇಳಬೇಕು",
+  "Offer help (send nothing without a press)": "ಸಹಾಯ ನೀಡಲು ಮುಂದಾಗಬೇಕು (ಒತ್ತದೆ ಏನನ್ನೂ ಕಳುಹಿಸಬಾರದು)",
+  "From about which minute": "ಸುಮಾರು ಯಾವ ನಿಮಿಷದಿಂದ",
+  "Why (optional, no names)": "ಏಕೆ (ಬೇಕಿದ್ದರೆ, ಹೆಸರುಗಳಿಲ್ಲದೆ)",
 };
 
 /** The Kannada for a piece of a longer line (the piece itself when it has none). */

@@ -7,7 +7,7 @@ import { ConcernMonitorV2, rulesV2FromJson } from "../src/forecast/concern-v2.js
 import { SessionController, UPDATE_S } from "../src/session/controller.js";
 import { Decision, worthAsking } from "../src/session/decision.js";
 import { FixedThreshold, fixedWorth } from "../src/session/fixed-threshold.js";
-import { ResponseAware } from "../src/session/response-aware.js";
+import { ResponseAware, ResponseAwareEpisodes } from "../src/session/response-aware.js";
 import { Hints } from "../src/session/hints.js";
 import { Intervention } from "../src/session/intervention.js";
 import { configFromJson } from "../src/types.js";
@@ -47,6 +47,8 @@ export const JOURNEYS = [
  * the response-aware variant.
  */
 export const SYSTEMS = ["threshold", "old", "new", "response"];
+/** Candidates built after the held-out half was opened: scored on the development half only (decision-eval). */
+export const CANDIDATES = ["response-episodes"];
 
 /** One journey under one system: what was asked, offered, hinted and sent, and when. */
 export function play(journey, which = "new") {
@@ -54,19 +56,20 @@ export function play(journey, which = "new") {
   let now = quiet;
   const motion = { update: () => (now.body ? { available: true, ...now.body } : { available: false }) };
   const pace = { update: () => (now.speed === null ? { available: false } : { available: true, speed: now.speed }) };
-  if (!SYSTEMS.includes(which)) throw new Error(`unknown system ${which}`);
+  if (!SYSTEMS.includes(which) && !CANDIDATES.includes(which)) throw new Error(`unknown system ${which}`);
+  const aware = which === "response" || which === "response-episodes";
   const fresh = which !== "old", Monitor = fresh ? ConcernMonitorV2 : ConcernMonitor;
   let steps = null;
-  const worth = { new: worthAsking, threshold: fixedWorth, response: (c) => steps.worth(c, controller.lastTimeS) }[which];
+  const worth = aware ? (c) => steps.worth(c, controller.lastTimeS) : { new: worthAsking, threshold: fixedWorth }[which];
   const controller = new SessionController({
     config: { ...engine, experts: ["sound"] },
     experts: { sound: { update: () => ({ available: now.sound !== null, llr: now.sound ?? 0 }) } },
     forecast: new Monitor({ rules: fresh ? v2 : v1, motion, pace, routeM: () => now.metres, dark: () => dark }),
     contacts: () => [{ id: "c1", accepted: true }],
     ...(worth ? { worth } : {}),
-    ...(which === "response" ? { alsoAsk: (c) => steps.alsoAsk(c) } : {}),
+    ...(aware ? { alsoAsk: (c) => steps.alsoAsk(c) } : {}),
   });
-  steps = { old: () => new Intervention({ countdown }), new: () => new Decision({ countdown }), threshold: () => new FixedThreshold({ countdown }), response: () => new ResponseAware({ countdown }) }[which]();
+  steps = { old: () => new Intervention({ countdown }), new: () => new Decision({ countdown }), threshold: () => new FixedThreshold({ countdown }), response: () => new ResponseAware({ countdown }), "response-episodes": () => new ResponseAwareEpisodes({ countdown }) }[which]();
   const hints = new Hints({ lighting: () => journey.street?.(controller.lastTimeS) ?? null });
   const log = { asked: [], repeated: [], offered: [], hints: [], sent: [], lapsed: [], levels: [], concerns: [], trends: [] };
   let answerAt = null, offeredAt = null;

@@ -110,7 +110,53 @@ asks about "a film scream heard once" twice, where one question is expected.
 **Real-world comparison:** Not measured. The study tools are built: consent, the record with check-in delivery
 and response times, blinded annotation and agreement. The protocol is in `docs/research/objective2_study.md`.
 
-The journey page now uses the response-aware system. All 385 web tests pass.
+The journey page now uses the response-aware system.
+
+## Fewer questions: development-half analysis (30 Dec 2026, evening)
+
+**The held-out 0.925 is frozen as the historical benchmark.** Everything below uses the **development half
+only** (31 made-up journeys, 7.75 simulated hours). Evidence: `results/evidence/2026-12-30/decision_eval.json`
+(`candidatesDevelopmentOnly`).
+
+**Where the response-aware system's 22 questions go (development half):**
+- **18 are needed:** one for each journey that should get a check (13) or an offer (5).
+- **2 repeat a question that got no answer,** 2 minutes later. Kept: silence is how a check-in can go wrong,
+  and these are the only reminder.
+- **1 asks about a long stop** that became a sign only after the person had answered about other signs. Kept:
+  it is a new kind of sign.
+- **1 asks again about a route change** that the person had answered "okay" to 10 minutes earlier, and that
+  never stopped. **This one is removed by the candidate.**
+
+**One wrong escalation, kept on purpose:** in "run, distress sound, stop / okay, slowly" help is offered 30 s
+after the question, before the slow "okay". At that moment the journey looks exactly like "…/ no answer", which
+should get an offer. Waiting longer would delay real help.
+
+| Development half (31) | Response-aware | Candidate `response-episodes` |
+| --- | --- | --- |
+| Macro-F1 | 0.956 | 0.956 |
+| Missed assistance | 0 / 5 | 0 / 5 |
+| Unnecessary escalation | 0.038 | 0.038 |
+| Questions | 22 (2.84 per hour) | **21 (2.71 per hour)** |
+| Needless questions per hour | 0.52 | **0.39** |
+| Mean delay to an offer | 90 s | 90 s |
+| Sent without a press | 0 | 0 |
+
+- **What this means:** one question fewer, with no decision changed and no help missed, on journeys I wrote
+  myself.
+- **Is 95% reached?** Not claimed. The candidate is not scored on the held-out half, which stays frozen. It
+  needs new, independently labelled observations (the replay below).
+
+## Study tools built (30 Dec 2026)
+
+| Tool | Where |
+| --- | --- |
+| Volunteer consent | Settings → Research (since 26 Dec) |
+| Rehearsal screen | Settings → Research: a plan written before the journey, used once |
+| Blind annotation | `/annotate`: sign onsets (Objective 1) and "what should have happened" (Objective 2) |
+| Replay scorer | `web/scripts/replay-score.mjs`: all systems on kept journeys, against agreed blind labels |
+| Evaluation dashboard | `results/dashboard.html` (Objective 2 section) |
+
+**Real-world comparison:** still **Not measured**. No volunteer journeys or annotations exist yet.
 
 ## Human confirmation and emergency services
 

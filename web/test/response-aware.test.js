@@ -31,3 +31,24 @@ test("after an answer the same signs are not asked about again for a while; a ne
   assert.equal(steps.worth({ ...bus, timeS: 110 + REMEMBER_S + 5 }), true);
   assert.equal(steps.worth(concern([sign("running", 200), sign("sound")], { timeS: 200 })), true);
 });
+
+test("candidate: an answered sign is not asked about again while it lasts; a new kind still is", async () => {
+  const { ResponseAwareEpisodes } = await import("../src/session/response-aware.js");
+  const steps = new ResponseAwareEpisodes();
+  steps.seen = { signs: [{ kind: "route", forS: 200 }] };
+  steps.answered = null;
+  steps.okay(300);
+  assert.equal(steps.covered({ signs: [{ kind: "route", forS: 900 }] }, 1000), true, "the same route change, 700 s later");
+  assert.equal(steps.covered({ signs: [{ kind: "route", forS: 30 }] }, 1000), false, "it stopped and started again");
+  assert.equal(steps.covered({ signs: [{ kind: "route", forS: 900 }, { kind: "stop", forS: 200 }] }, 1000), false, "a new kind");
+});
+
+test("candidate, development half only: fewer questions, the same decisions, no help missed", async () => {
+  const { score, grid } = await import("../scripts/decision-eval.mjs");
+  const was = score("response", grid("development")), now = score("response-episodes", grid("development"));
+  const asked = (s) => s.rows.reduce((t, r) => t + r.questions, 0);
+  assert.ok(asked(now) < asked(was));
+  assert.deepEqual(now.rows.map((r) => r.got), was.rows.map((r) => r.got));
+  assert.ok(now.missedInterventionRate <= was.missedInterventionRate);
+  assert.equal(now.sentWithoutPress, 0);
+});

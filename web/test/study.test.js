@@ -85,3 +85,16 @@ test("the annotation page opens only blinded files", () => {
   assert.match(readBlinded(JSON.stringify({ schema: "vigilia-journey-2-blind", session: "s", rows: [] })).error, /no rows/);
   assert.equal(readBlinded(JSON.stringify({ schema: "vigilia-journey-2-blind", session: "s", rows: [{ t: 0, speed: 1 }] })).journey.session, "s");
 });
+
+test("a rehearsal counts only when written before the journey started, and only once", async () => {
+  const { nextPlan } = await import("../src/session/collect.js");
+  const box = new Map(), storage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k) };
+  nextPlan.write({ rehearsal: "stop", atMinute: 6 }, storage, new Date("2026-12-30T10:00:00Z"));
+  assert.equal(nextPlan.read(storage).rehearsal, "stop");
+  const used = nextPlan.take("2026-12-30T10:05:00Z", storage);
+  assert.deepEqual([used.kind, used.rehearsal, used.atMinute], ["rehearsal", "stop", 6]);
+  assert.equal(nextPlan.take("2026-12-30T11:00:00Z", storage).kind, "ordinary", "used once");
+  nextPlan.write({ rehearsal: "run", atMinute: 3 }, storage, new Date("2026-12-30T12:10:00Z"));
+  assert.equal(nextPlan.take("2026-12-30T12:00:00Z", storage).kind, "ordinary", "written after the start: not a rehearsal");
+  assert.throws(() => nextPlan.write({ rehearsal: "danger", atMinute: 3 }, storage));
+});

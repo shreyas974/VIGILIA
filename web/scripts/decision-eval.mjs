@@ -7,7 +7,7 @@
 import { writeFileSync } from "node:fs";
 import { EXPECTED } from "../test/scripted-expected.js";
 import { SCENARIOS } from "../test/scenarios.js";
-import { JOURNEYS, SYSTEMS, play } from "../test/scripted.js";
+import { CANDIDATES, JOURNEYS, SYSTEMS, play } from "../test/scripted.js";
 
 const CLASSES = ["none", "check", "offer"];
 
@@ -95,13 +95,23 @@ if (process.argv[1]?.endsWith("decision-eval.mjs")) {
     missedInterventionRate: better(old.missedInterventionRate, now.missedInterventionRate, true),
     meanDelayS: better(old.meanDelayS, now.meanDelayS, true),
   };
+  // Candidates were built after the held-out half was opened, so they are scored on the development half only:
+  // the held-out half stays frozen as the historical benchmark. Their real test is new, independently labelled
+  // observations (docs/research/objective2_study.md).
+  const candidates = Object.fromEntries(CANDIDATES.map((which) => {
+    const { rows, ...rest } = score(which, grid("development"));
+    return [which, { ...rest, questions: rows.reduce((t, r) => t + r.questions, 0), rows: rows.map(({ name, want, got, questions, delayS }) => ({ name, want, got, questions, delayS })) }];
+  }));
+  console.log("\ncandidates, development half only (held-out frozen)");
+  for (const [which, c] of Object.entries(candidates)) console.log(`${which.padEnd(28)} macroF1 ${fmt(c.macroF1)}  missed ${fmt(c.missedInterventionRate)}  unneeded q/h ${fmt(c.unneededQuestionsPerHour)}  questions ${c.questions}`);
   const result = {
     about: "Controlled made-up journeys (web/test/scripted.js) scored against the author's written expectations (web/test/scripted-expected.js). Checks behaviour; not a real-world result, not real people, not real danger.",
     baseline: "conventional: fixed rule thresholds (concern.js) with a fixed 60 s timer (intervention.js)",
     adaptive: "concern-v2.js with decision.js",
     old, new: now, improvementPercent: compare,
     systems,
-    systemNames: { threshold: "fixed thresholds, no timer (fixed-threshold.js)", old: "fixed rule thresholds + fixed 60 s timer (intervention.js)", new: "adaptive (decision.js)", response: "response-aware (response-aware.js)" },
+    candidatesDevelopmentOnly: candidates,
+    systemNames: { threshold: "fixed thresholds, no timer (fixed-threshold.js)", old: "fixed rule thresholds + fixed 60 s timer (intervention.js)", new: "adaptive (decision.js)", response: "response-aware (response-aware.js)", "response-episodes": "candidate: response-aware, an answered sign is not asked about again while it lasts (ResponseAwareEpisodes)" },
     sets: { original: "14 hand-written journeys, 13 scored (test/scripted.js, test/scripted-expected.js)", development: "even grid journeys (test/scenarios.js), used to build the response-aware system", heldOut: "odd grid journeys, reported" },
   };
   for (const [k, v] of Object.entries(compare)) console.log(`${k.padEnd(28)} old ${fmt(old[k])}  new ${fmt(now[k])}  change ${v === null ? "n/a" : `${v.toFixed(0)}%`}`);

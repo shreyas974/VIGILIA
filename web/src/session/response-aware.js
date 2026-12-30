@@ -61,3 +61,28 @@ export class ResponseAware extends Decision {
     return !(evidence(concern) === "one" && !signs.some(DIRECT));
   }
 }
+
+/**
+ * A candidate (30 Dec 2026), not used by the app: built on the development half only, and not yet scored on the
+ * held-out half, which stays frozen as the historical benchmark. It changes one thing. After "I'm okay", a sign
+ * that was already going on is not asked about again while it lasts (the same episode), even after REMEMBER_S.
+ * A sign that stops and starts again, or a new kind of sign, is asked about as before.
+ *
+ * Why: on the development half, two of the 22 questions were asked about a route change or a stop that the person
+ * had answered "okay" to ten minutes earlier and that never stopped. No decision changed (results/evidence).
+ */
+export class ResponseAwareEpisodes extends ResponseAware {
+  okay(timeS) {
+    const took = super.okay(timeS);
+    this.answered.began = new Map((this.seen?.signs ?? []).map((s) => [s.kind, timeS - (s.forS ?? 0)]));
+    return took;
+  }
+
+  covered(concern, timeS) {
+    if (super.covered(concern, timeS)) return true;
+    const signs = concern?.signs ?? [], began = this.answered?.began;
+    if (!began || !signs.length) return false;
+    // the same episode: each sign was answered about, and has been going on since before that answer
+    return signs.every((s) => began.has(s.kind) && timeS - (s.forS ?? 0) <= began.get(s.kind) + 5);
+  }
+}

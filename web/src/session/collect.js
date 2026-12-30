@@ -13,7 +13,7 @@
 import { plan, studyRecord } from "../research/study.js";
 import { esc, icon } from "../ui/icons.js";
 
-const DB = "vigiliaResearch", STORE = "journeys", KEY = "vigiliaResearch";
+const DB = "vigiliaResearch", STORE = "journeys", KEY = "vigiliaResearch", NEXT = "vigiliaNextRehearsal";
 export const TRAVEL = Object.freeze({ walk: "Walking", bus: "Bus", metro: "Metro", cab: "Cab or auto", other: "Something else" });
 
 /** The volunteer's agreement: { id, agreedAt, version } or null. The id is random and says nothing about them. */
@@ -33,6 +33,36 @@ export const consent = {
   },
   withdraw(storage = globalThis.localStorage) {
     storage.removeItem(KEY);
+  },
+};
+
+/**
+ * A rehearsal planned for the next journey (Settings, Research). It counts only for a journey that started after
+ * it was written, and only once: a plan cannot be written or changed after the start.
+ */
+export const nextPlan = {
+  read(storage = globalThis.localStorage) {
+    try {
+      const found = JSON.parse(storage.getItem(NEXT));
+      return found?.kind === "rehearsal" ? found : null;
+    } catch {
+      return null;
+    }
+  },
+  write({ rehearsal, atMinute }, storage = globalThis.localStorage, now = new Date()) {
+    const made = plan({ kind: "rehearsal", rehearsal, atMinute, writtenAt: now });
+    storage.setItem(NEXT, JSON.stringify(made));
+    return made;
+  },
+  cancel(storage = globalThis.localStorage) {
+    storage.removeItem(NEXT);
+  },
+  /** The plan for a journey that started at `startedAt`, used up; an ordinary plan when none was written before. */
+  take(startedAt, storage = globalThis.localStorage) {
+    const found = this.read(storage);
+    this.cancel(storage);
+    if (found && new Date(found.writtenAt) < new Date(startedAt)) return found;
+    return plan({ kind: "ordinary", writtenAt: startedAt });
   },
 };
 
@@ -118,8 +148,8 @@ export function offerFeedback(home, { session, trace, startedAt }) {
     const answers = { travel: form.travel.value, checkInUseful: asked ? form.useful.value : null };
     try {
       const base = record({ agreement, sessionId: session.id, startedAt, trace, answers });
-      // Every journey kept from this page is ordinary: rehearsals need a plan chosen before the start (not built yet).
-      const studyPlan = plan({ kind: "ordinary", writtenAt: startedAt });
+      // A rehearsal only when it was planned in Settings before this journey started; otherwise ordinary.
+      const studyPlan = nextPlan.take(startedAt);
       await records.add(studyRecord(base, { studyPlan, events: session.events, trace, stepMs: session.controller?.stepMs ?? [] }));
       done("Kept in this browser. Download or delete it under Settings, Research.");
     } catch {

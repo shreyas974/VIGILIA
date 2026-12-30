@@ -170,6 +170,23 @@
    <div class="row-actions"><button type="button" class="primary" id="research-on" disabled>Start keeping journeys</button><button type="button" id="research-off" hidden>Stop keeping journeys</button></div>
    <p class="small" id="research-state" role="status"></p>
    <div class="row-actions"><button type="button" id="research-get" hidden><span data-icon="share"></span>Download as a file</button><button type="button" class="danger-soft" id="research-clear" hidden>Delete all recordings</button></div>
+   <fieldset class="plain-set stack" id="rehearsal" hidden>
+    <legend>Plan a rehearsal for your next journey</legend>
+    <p class="small">A rehearsal is one safe, ordinary action that you decide on before you leave, so the study knows when it happened. Write it down here before you start; it cannot be changed after the start.</p>
+    <ul class="plain-list small">
+     <li>Only safe actions on a journey you make anyway. Never real danger, never anyone else taking part.</li>
+     <li>Do not press for help or send anything to your contacts because of a rehearsal.</li>
+    </ul>
+    <label class="field">What you will do<span class="input"><select id="rehearsal-kind">
+     <option value="run">A short run (for example to catch a bus)</option>
+     <option value="stop">A planned stop of a few minutes</option>
+     <option value="detour">A planned detour from the route</option>
+     <option value="silence">Not answering a check-in for a while (the phone stays with me)</option>
+    </select></span></label>
+    <label class="field narrow">About which minute of the journey<span class="input"><input id="rehearsal-minute" type="number" min="1" max="120" value="5" inputmode="numeric"></span></label>
+    <div class="row-actions"><button type="button" class="primary" id="rehearsal-save">Plan it for my next journey</button><button type="button" id="rehearsal-cancel" hidden>Cancel the plan</button></div>
+    <p class="small" id="rehearsal-state" role="status"></p>
+   </fieldset>
   </section>
 
   <section class="panel stack" data-panel="connection" aria-labelledby="connection-title" hidden>

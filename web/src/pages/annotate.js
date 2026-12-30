@@ -2,7 +2,7 @@
 // sign began, and downloads the annotation. Everything stays in this browser; nothing is sent anywhere.
 
 import { language, setLanguage, t } from "../i18n.js";
-import { onsetAnnotation, readBlinded } from "../research/study.js";
+import { annotation, onsetAnnotation, readBlinded } from "../research/study.js";
 
 const $ = (s) => document.querySelector(s);
 const SVG = "http://www.w3.org/2000/svg";
@@ -112,7 +112,8 @@ function list() {
 
 function ready() {
   const code = /^a-[a-z0-9]{2,12}$/.test($("#annotator").value.trim());
-  $("#download").disabled = !(journey && code && (onsets.length || $("#none").checked));
+  const want = document.querySelector('input[name="want"]:checked');
+  $("#download").disabled = !(journey && code && want && (onsets.length || $("#none").checked));
 }
 
 $("#file").addEventListener("change", async (e) => {
@@ -152,6 +153,7 @@ $("#add").addEventListener("click", () => {
   list();
 });
 $("#none").addEventListener("change", ready);
+for (const choice of document.querySelectorAll('input[name="want"]')) choice.addEventListener("change", ready);
 $("#annotator").addEventListener("input", ready);
 
 $("#download").addEventListener("click", () => {
@@ -159,8 +161,14 @@ $("#download").addEventListener("click", () => {
     const made = onsetAnnotation({
       session: journey.session, annotator: $("#annotator").value.trim(), onsets, durationS: journey.rows.at(-1).t, note: $("#note").value,
     });
+    // Objective 2: what should have happened, judged blind (study.js annotation); kept in the same file.
+    const minute = Number($("#want-minute").value);
+    const decision = annotation({
+      session: made.session, annotator: made.annotator, label: document.querySelector('input[name="want"]:checked').value,
+      fromS: $("#want-minute").value === "" ? null : minute * 60, reason: $("#want-reason").value,
+    });
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([JSON.stringify({ ...made, madeAt: new Date().toISOString() }, null, 1)], { type: "application/json" }));
+    link.href = URL.createObjectURL(new Blob([JSON.stringify({ ...made, decision, madeAt: new Date().toISOString() }, null, 1)], { type: "application/json" }));
     link.download = `onsets-${made.session}-${made.annotator}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);

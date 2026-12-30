@@ -57,6 +57,15 @@
    </div>
    <ul class="annot-list" id="onsets"></ul>
    <label class="check"><input type="checkbox" id="none">No sign in this journey</label>
+   <fieldset class="plain-set stack" id="decision">
+    <legend>What should VIGILIA have done?</legend>
+    <p class="small muted">Judge from the signals and the plan only. You do not see what VIGILIA did.</p>
+    <label class="check"><input type="radio" name="want" value="none">Nothing: keep quiet</label>
+    <label class="check"><input type="radio" name="want" value="check">Ask once whether all is well</label>
+    <label class="check"><input type="radio" name="want" value="offer">Offer help (send nothing without a press)</label>
+    <label class="field narrow">From about which minute<span class="input"><input id="want-minute" type="number" min="0" max="180" inputmode="numeric"></span></label>
+    <label class="field">Why (optional, no names)<span class="input"><input id="want-reason" maxlength="300" autocomplete="off"></span></label>
+   </fieldset>
    <label class="field">Note (optional, no names)<span class="input"><input id="note" maxlength="300" autocomplete="off"></span></label>
    <button class="primary lg wide" id="download" type="button" disabled>Download my annotation</button>
    <p class="small" id="download-status" role="status"></p>
