@@ -25,7 +25,8 @@ before the raw data was deleted), **Simulated** (made-up journeys or computer vo
   readings per second with gyroscope; GPS ±8 m; the sound model loads and runs on the phone; the screen can be kept
   on. The whole site works on the phone: sign-up and local verification, setup, assistant (Qwen3 on the laptop),
   journey planning, a live practice journey, Insights, the map and the connection check. Found: the first GPS fixes
-  jumped (6.5 km/h, 40 m) while the phone lay still; a question typed in Kannada was answered in English while the
+  jumped (6.5 km/h, 40 m) while the phone lay still (fixed the same day: GPS wobble is no longer movement; rechecked on
+  the phone, 0 km/h and no metres over 100 s); a question typed in Kannada was answered in English while the
   interface was in English; "the next minute" still needed positions after 90 s standing still; no walking route
   when the start is outside the city map. The sound level could not be measured because a phone call held the
   microphone.
