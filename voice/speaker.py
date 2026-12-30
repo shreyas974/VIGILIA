@@ -61,9 +61,17 @@ class Speaker:
         self.name = "none"
         self.kokoro: Any = None
         self.espeak = os.environ.get("VIGILIA_ESPEAK") or shutil.which("espeak-ng")
+        self.mms: Any = None  # the clearer Kannada voice, only with VIGILIA_KN_VOICE=mms (see start)
 
     async def start(self) -> None:
         """Load Kokoro when it was chosen (it is prettier but slower); otherwise open the Windows voice, at most three tries; keep Flite in reserve."""
+        if os.environ.get("VIGILIA_KN_VOICE", "espeak") == "mms":
+            try:
+                from kannada_voice import MmsKannada
+
+                self.mms = await asyncio.to_thread(MmsKannada)
+            except Exception as error:  # missing file or library: espeak-ng speaks Kannada
+                log.warning("the MMS Kannada voice did not start, so espeak-ng speaks Kannada: %r", error)
         if os.environ.get("VIGILIA_VOICE", "windows") == "kokoro" and await self._load():
             return
         await self._plain()
@@ -131,12 +139,26 @@ class Speaker:
     @property
     def kannada(self) -> bool:
         """Whether Kannada can be spoken here."""
-        return bool(self.espeak)
+        return bool(self.mms or self.espeak)
+
+    @property
+    def kannada_name(self) -> str:
+        return "mms-tts-kan" if self.mms else "espeak-ng" if self.espeak else "none"
 
     async def say_kannada(self, text: str) -> bytes:
         """One Kannada sentence as sound at RATE, from espeak-ng. The text goes through a pipe, never a command line."""
         words = spoken(text).replace("one one two", "ಒಂದು ಒಂದು ಎರಡು")
-        if not words or not self.espeak:
+        if not words:
+            return b""
+        if self.mms is not None:
+            try:
+                async with self.lock:
+                    sound = await asyncio.wait_for(asyncio.shield(asyncio.to_thread(self.mms.say, words)), 15)
+                return from_float(sound, 16000)
+            except Exception as error:
+                log.warning("the MMS Kannada voice failed, so espeak-ng speaks: %r", error)
+                self.mms = None
+        if not self.espeak:
             return b""
         process = await asyncio.create_subprocess_exec(
             self.espeak, "-v", "kn", "-s", "150", "--stdin", "--stdout",
@@ -205,6 +227,14 @@ class Speaker:
             if process.returncode or not sound:
                 raise RuntimeError("Flite failed")
             return sound
+
+
+def from_float(sound: np.ndarray, rate: int) -> bytes:
+    """Float samples (-1..1) at ``rate`` as 16-bit mono samples at RATE."""
+    if not len(sound):
+        return b""
+    places = np.arange(0, len(sound) - 1, rate / RATE)
+    return (np.clip(np.interp(places, np.arange(len(sound)), sound), -1, 1) * 32767).astype("<i2").tobytes()
 
 
 def at_rate(made: bytes) -> bytes:

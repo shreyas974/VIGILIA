@@ -895,7 +895,8 @@ async def health() -> dict[str, Any]:
         "speech": f"faster-whisper {app.state.hears}",
         "kannadaSpeech": "vasista22/whisper-kannada-small, int8, experimental" if app.state.kannada is not None else None,
         "voice": app.state.speaker.name,
-        "spoken": ["en", *(["kn"] if app.state.speaker.kannada else [])],  # Kannada: espeak-ng, a robotic voice
+        "spoken": ["en", *(["kn"] if app.state.speaker.kannada else [])],
+        "kannadaVoice": app.state.speaker.kannada_name,  # espeak-ng (robotic) unless VIGILIA_KN_VOICE=mms
         "sampleRate": RATE,
         "dictate": True,  # speech written down for review only
         "hearing": hearing_languages(),  # what the speech recogniser can take: an .en model knows English only

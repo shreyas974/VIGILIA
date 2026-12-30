@@ -14,7 +14,7 @@ and models behave. **They are not accuracy for real people**, Indian accents or 
 | Kannada recognition | `vasista22/whisper-kannada-small` (converted, int8) | Apache-2.0 | **on, experimental** since 30 Dec (your yes): chosen by the person only; spoken Kannada answers never close a check-in without a press |
 | Understanding and replies | qwen3:4b in Ollama, temperature 0 for plans | Apache-2.0 | in use; fixed rules decide safety |
 | English speech | Kokoro, full-precision ONNX file (int8 file kept as fallback) | Apache-2.0 | in use |
-| Kannada speech | espeak-ng 1.50 | GPL-3.0 | in use since 29 Dec (robotic; approved by you after listening) |
+| Kannada speech | espeak-ng 1.50; MMS-TTS Kannada (ONNX) ready | GPL-3.0; CC-BY-NC-4.0 | espeak-ng in use (robotic). MMS is far clearer, **off until you listen** (`VIGILIA_KN_VOICE=mms`) |
 | Fallbacks | Flite, then text only | | kept |
 
 ## Measured
@@ -123,6 +123,41 @@ Evidence: `results/evidence/2026-12-30/voice_latency_after.json` (same script, s
 **Why spoken questions still miss 2 s**
 - The final text takes ~1.0–1.2 s on the CPU, then the answer needs ~1.6 s.
 - Reaching < 1 s final needs the GPU, and that costs Qwen speed on a 4 GB card.
+
+## Kannada voices compared (30 Dec 2026)
+
+Evidence: `results/evidence/2026-12-30/kannada_tts.json`, made by `voice/bench_kannada_tts.py`. 12 short app
+sentences written for this test (no FLEURS text), including the emergency number and four negations.
+
+**Clarity is judged by a machine**, the Kannada recogniser in use (vasista22). This is not a listener's judgement:
+you still need to listen. Samples: `data/models/listening-kannada/` (`espeak_NN.wav`, `mms_NN.wav`; not in git).
+
+| Voice | Licence | Time to make a sentence, p50 / p95 | Recogniser's character error | 112 heard as ಒಂದು ಒಂದು ಎರಡು | Negations heard |
+| --- | --- | --- | --- | --- | --- |
+| espeak-ng 1.50 (in use) | GPL-3.0 | 9 / 11 ms | **71.7%** | no | 1 of 4 (near spelling); the rest lost or replaced by invented words |
+| MMS-TTS Kannada (`facebook/mms-tts-kan`), PyTorch | **CC-BY-NC-4.0** (non-commercial) | 891 / 1078 ms | **5.6%** | yes | 4 of 4 (one with a near spelling) |
+| the same, converted to ONNX (in the voice service) | CC-BY-NC-4.0 | 561 / 708 ms (0.13× real time) | (same model) | | |
+
+- **MMS is far clearer** to the machine judge, and it keeps the emergency number and every negation.
+- **It is small:** 114 MB file, about 290 MB of memory, CPU only. The GPU stays free for Qwen.
+- **It is in the service, but off.** `VIGILIA_KN_VOICE=mms` turns it on; espeak-ng stays the default and the
+  fallback. It waits for you to listen, and for the licence: CC-BY-NC is fine for a student project, but not for
+  commercial use.
+- **No new library in the app.** It was converted once to ONNX by `scripts/export_mms_kannada.py` (the `onnx`
+  package was added to `.venv-train` only). The letters-to-numbers step was rewritten without `transformers`, and it
+  gives the same numbers on all 16 test sentences.
+
+**Indic Parler-TTS (`ai4bharat/indic-parler-tts`, Apache-2.0, gated)**
+- Not downloaded: it needs your own Hugging Face sign-in.
+- It is 0.9 billion parameters, 3.76 GB of files.
+- **Not practical on this laptop for live replies (reasoned, not measured):**
+  - In half precision it needs about 1.9 GB of GPU memory. The card has 3.1 GB usable, and Qwen already takes 2.6 GB
+    (and still spills 7 of its 37 layers to the CPU).
+  - On the CPU it writes sound step by step with a 0.9B model, which is expected to be several times slower than
+    real time.
+  - It would also need the `parler-tts` library, which is not installed.
+- **Where it could still help:** making the fixed Kannada sentences (help, check-in, 112) once, ahead of time, as
+  recorded files, with a native speaker checking them. That needs your sign-in and your yes for the library.
 
 ## Voice speed before the changes (30 Dec 2026, computer voices sent in real time)
 

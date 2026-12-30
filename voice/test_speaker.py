@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).parent))
 import speaker
 
@@ -88,6 +90,45 @@ class Kannada(unittest.IsolatedAsyncioTestCase):
         one = speaker.Speaker()
         one.espeak = None
         self.assertFalse(one.kannada)
+
+
+class ClearerKannada(unittest.IsolatedAsyncioTestCase):
+    """The MMS voice, when chosen: 112 in Kannada words, and espeak-ng takes over if it fails."""
+
+    async def test_112_reaches_the_voice_in_kannada_words(self):
+        one = speaker.Speaker()
+        heard = []
+
+        class Voice:
+            def say(self, text):
+                heard.append(text)
+                return np.zeros(16000, dtype=np.float32)
+
+        one.mms = Voice()
+        sound = await one.say_kannada("112 ಗೆ ಕರೆ ಮಾಡಿ")
+        self.assertEqual(heard, ["ಒಂದು ಒಂದು ಎರಡು ಗೆ ಕರೆ ಮಾಡಿ"])
+        self.assertEqual(len(sound) // 2, speaker.RATE - 1)  # one second, at the voice's rate
+        self.assertEqual(one.kannada_name, "mms-tts-kan")
+
+    async def test_a_failure_falls_back_to_espeak(self):
+        one = speaker.Speaker()
+
+        class Broken:
+            def say(self, text):
+                raise RuntimeError("broken")
+
+        one.mms, one.espeak = Broken(), None
+        self.assertEqual(await one.say_kannada("ಸಹಾಯ ಬೇಕು"), b"")
+        self.assertIsNone(one.mms)
+
+    def test_the_letters_match_the_mms_tokenizer(self):
+        from kannada_voice import FOLDER, Letters
+
+        if not (FOLDER / "vocab.json").exists():
+            self.skipTest("the MMS voice is not converted here")
+        ids = Letters()("ಸಹಾಯ")
+        self.assertEqual(len(ids), 2 * 4 + 1)  # four letters, a blank around each
+        self.assertEqual(ids[0], ids[2])
 
 
 if __name__ == "__main__":
