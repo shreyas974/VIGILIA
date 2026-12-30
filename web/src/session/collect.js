@@ -10,6 +10,7 @@
  * - These are ordinary journeys. No record is a danger event, and none may be labelled as one.
  */
 
+import { plan, studyRecord } from "../research/study.js";
 import { esc, icon } from "../ui/icons.js";
 
 const DB = "vigiliaResearch", STORE = "journeys", KEY = "vigiliaResearch";
@@ -101,7 +102,10 @@ export function offerFeedback(home, { session, trace, startedAt }) {
     event.preventDefault();
     const answers = { travel: form.travel.value, checkInUseful: asked ? form.useful.value : null };
     try {
-      await records.add(record({ agreement, sessionId: session.id, startedAt, trace, answers }));
+      const base = record({ agreement, sessionId: session.id, startedAt, trace, answers });
+      // Every journey kept from this page is ordinary: rehearsals need a plan chosen before the start (not built yet).
+      const studyPlan = plan({ kind: "ordinary", writtenAt: startedAt });
+      await records.add(studyRecord(base, { studyPlan, events: session.events, trace, stepMs: session.controller?.stepMs ?? [] }));
       done("Kept in this browser. Download or delete it under Settings, Research.");
     } catch {
       done("This browser could not keep the journey.");

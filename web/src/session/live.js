@@ -44,9 +44,10 @@ export class LiveSession {
    */
   constructor({
     config, rules, routeModel = null, movementModel = null, shortModel = null, corridor = null, mode = "walk",
-    contacts = [], listen = true, motion = null, onFix = () => {},
+    contacts = [], listen = true, motion = null, onFix = () => {}, policy = () => null,
   }) {
-    Object.assign(this, { config, rules, routeModel, movementModel, shortModel, corridor, mode, contacts, listen, onFix });
+    // `policy()`: the page's decision object (../session/response-aware.js), asked whether a question is worth it.
+    Object.assign(this, { config, rules, routeModel, movementModel, shortModel, corridor, mode, contacts, listen, onFix, policy });
     this.live = true;
     this.motionAllowed = motion;
     this.timeS = 0;
@@ -124,7 +125,8 @@ export class LiveSession {
         mode: this.mode,
         rough: () => Boolean(this.location) && Boolean(this.rough ?? this.lastFix),
       }),
-      worth: worthAsking,
+      worth: (c) => this.policy()?.worth?.(c) ?? worthAsking(c),
+      alsoAsk: (c) => this.policy()?.alsoAsk?.(c) ?? false,
       place: () => 1, // no Indian data supports a forecast by place
       contacts: () => this.contacts,
       onDecision: (d) => this.note(d),

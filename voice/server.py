@@ -238,7 +238,7 @@ class Qwen:
         return {
             "model": MODEL,
             "think": False,
-            "keep_alive": "30m",
+            "keep_alive": -1,  # loaded while this service runs; freed when it stops (lifespan)
             "messages": messages,
             "options": settings,
         }
@@ -743,6 +743,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
     loading.cancel()
     await app.state.speaker.stop()
+    with suppress(httpx.HTTPError):  # free the graphics card: the model was kept loaded only for this service
+        await app.state.qwen.http.post("/api/generate", json={"model": MODEL, "keep_alive": 0}, timeout=5)
     await app.state.qwen.http.aclose()
     app.state.pool.shutdown(wait=False, cancel_futures=True)
 

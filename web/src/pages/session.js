@@ -9,7 +9,8 @@ import { shortFromJson } from "../forecast/short.js";
 import { MotionSensor } from "../forecast/movement.js";
 import { UPDATE_S } from "../session/controller.js";
 import { LIVE_MAX_S, LiveSession } from "../session/live.js";
-import { Decision, replyTimes } from "../session/decision.js";
+import { replyTimes } from "../session/decision.js";
+import { ResponseAware } from "../session/response-aware.js";
 import { Hints } from "../session/hints.js";
 import { SpokenCheck, speaks } from "../session/spoken-check.js";
 import { mountPlan } from "../session/plan.js";
@@ -203,7 +204,7 @@ $("#start").onclick = async () => {
     if (!accepted) toast("Your contacts could not be loaded. VIGILIA will look again when you ask for help.");
     button.lastChild.textContent = "Starting… answer your browser's questions";
     const { mode, corridor, destination } = plan.read();
-    const next = new LiveSession({ ...models, corridor, mode, motion, listen: $("#listen-on").checked, contacts: accepted ?? [] });
+    const next = new LiveSession({ ...models, corridor, mode, motion, listen: $("#listen-on").checked, contacts: accepted ?? [], policy: () => steps });
     session = next;
     try {
       await next.start();
@@ -226,7 +227,7 @@ $("#start").onclick = async () => {
 function begin(destination) {
   session.contacts = accepted ?? []; // they may have arrived while the sensors were starting
   if (session.notes.length) toast(session.notes.join(" "));
-  steps = new Decision({ usual: replyTimes.wait() });
+  steps = new ResponseAware({ usual: replyTimes.wait() }); // Objective 2: see OBJECTIVE_2_RESULTS.md
   hints = new Hints({ lighting: streetLighting, openPlace });
   hint = null;
   allowCountdown();

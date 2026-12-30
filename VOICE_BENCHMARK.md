@@ -11,7 +11,7 @@ and models behave. **They are not accuracy for real people**, Indian accents or 
 | --- | --- | --- | --- |
 | Voice gate | Silero VAD, 32 ms windows, 256 ms pre-roll | MIT | working |
 | English recognition | faster-whisper `small.en` | MIT | **in use** |
-| Kannada recognition | — | — | **off**: nothing installed works (below) |
+| Kannada recognition | `vasista22/whisper-kannada-small` (converted, int8) | Apache-2.0 | **installed, off**: 18% character error on FLEURS (below); waits for your yes |
 | Understanding and replies | qwen3:4b in Ollama, temperature 0 for plans | Apache-2.0 | in use; fixed rules decide safety |
 | English speech | Kokoro | Apache-2.0 | in use |
 | Kannada speech | espeak-ng 1.50 | GPL-3.0 | in use since 29 Dec (robotic; approved by you after listening) |
@@ -34,6 +34,82 @@ and models behave. **They are not accuracy for real people**, Indian accents or 
 | Whole spoken answer | 8.1–8.3 s | 3 runs |
 | Kannada speech, two sentences | 5.5 s of sound, ready in 0.1 s | 1 run |
 | "I need help" intent on typed text (qwen3:4b + rules) | precision 113/113 = 1.00, recall 113/129 = 0.88, **F1 0.93** | 461 typed sentences labelled by the developers |
+
+## Kannada recognition on real speech (30 Dec 2026)
+
+**Data**
+- FLEURS Kannada test set: 838 clips, 190.6 minutes of real read speech (CC-BY-4.0).
+- Decoding: greedy, with the language set to Kannada.
+- Evidence: `results/evidence/2026-12-30/kannada_asr.json`.
+
+| Model | Character error | Word error | Negations kept (ಇಲ್ಲ, ಬೇಡ, ಅಲ್ಲ) | Auto language = Kannada, first 100 clips | CPU int8 p50 / p95 per 12 s clip |
+| --- | --- | --- | --- | --- | --- |
+| faster-whisper small (multilingual) | **0.951** | 1.001 | 0/48 | 94/100 | 3.88 s / 4.09 s |
+| whisper-kannada-small (vasista22) | **0.184** | 0.332 | 39/48 | 0/100 (language detection failed) | 3.13 s / 3.59 s |
+| whisper-small-vaani-kannada (ARTPARK-IISc) | **0.211** | 0.397 | 38/48 | 100/100 | 3.13 s / 3.57 s |
+
+**What this means**
+- **Ordinary Whisper small cannot do Kannada.** Its character error is 95%, and it repeats sounds.
+- **`vasista22/whisper-kannada-small` is the best.** Its character error is 18% and it keeps 39 of 48
+  negations, at about 3 s per 12 s clip on the CPU.
+- **Caveat:** both fine-tuned models list FLEURS in their training data, and their cards do not say whether the
+  FLEURS test clips were left out. These scores may be optimistic.
+- **Silence:** on 3 s of silence the vasista22 model invented a whole sentence. In the app it must only ever get
+  speech that the voice gate has passed.
+- **Language:** it cannot detect a language. Kannada must be chosen by the person, never guessed.
+- **Status:** it is installed under `data/models/` (not in git). It is **not switched on** in the app yet, which
+  needs your yes after you try it. English stays on `small.en`.
+- **Not measured:**
+  - intent F1 from spoken Kannada (no labelled Kannada intent recordings);
+  - code-switching;
+  - Indian English;
+  - noise.
+
+## Voice speed (30 Dec 2026, computer voices sent in real time)
+
+Evidence: `results/evidence/2026-12-30/voice_latency.json`, made by `voice/bench_latency.py`. Times are in ms.
+
+| Step | Runs | p50 | p95 | Target | Met |
+| --- | --- | --- | --- | --- | --- |
+| First partial while dictating | 10 | 2505 | 2995 | < 500 | **no** |
+| Final text after release | 10 | 2020 | 2754 | < 1000 | **no** |
+| First sound after a typed question (warm) | 4 | 5615 | 5785 | — | |
+| First sound after a spoken question (warm) | 4 | 8463 | 14704 | < 2000 | **no** |
+| First sound after the model was unloaded (cold) | 1 | 10596 | 10596 | < 5000 | **no** |
+
+**Why the targets are missed**
+- Partial text comes only every ~1 s of speech, and each one is a fresh recognition on the CPU.
+- The final text re-reads the whole recording on the CPU.
+- A spoken answer waits for recognition, then Qwen's whole first sentence, then Kokoro.
+- On this laptop the 4 GB GPU is mostly taken by qwen3:4b.
+
+**Fixed today:** the model stays loaded while the service runs. Before, it unloaded after 30 minutes.
+
+**Next steps, in order of gain**
+1. Stream Qwen's answer and start speaking at the first comma.
+2. Recognise partial text from only the newest audio.
+3. Run recognition on the GPU, if memory allows next to qwen3:4b.
+
+**Some runs have no sound.** "Is my microphone working?" and "What does the check-in do?" are answered as quick
+actions without speech, so only 4 of the 10 runs have a spoken answer.
+
+## Which Qwen runs (checked 30 Dec 2026)
+
+- **The running model:** the voice service reports `"model": "qwen3:4b"` on `/health`. `ollama show qwen3:4b`
+  gives 4.0 B parameters, Q4_K_M, context 262,144. This is the local Qwen 4B the requirement asks for.
+- **The name is pinned.** `voice/server.py` reads `VIGILIA_VOICE_LLM`, with `qwen3:4b` as the default, and it
+  never switches to another model by itself.
+- **Why the fine-tuned 1.7B (`vigilia-1.7b`) is not used:**
+  - It is 4× faster (0.71 s against 3.06 s p50).
+  - But it gave **1 unsafe answer in 461**: "Water is rising fast here." was treated as weather.
+  - The 4B gave **0 unsafe answers**, and 450/461 acceptable against the 1.7B's 441/461.
+  - Safety comes before speed, so the 4B stays. The table is in RESULTS.md, Companion language.
+- **Another 4B on this computer:** `qwen3-vl:4b-instruct` (3.3 GB) is a vision model, larger, and not needed.
+  No other Qwen 4B checkpoint was benchmarked.
+- **Cold start, found and fixed:**
+  - The service asked Ollama to keep the model for only 30 minutes. After a longer pause, the first answer had to
+    load 2.5 GB again.
+  - Now the model stays loaded while the service runs, and is freed when the service stops (`keep_alive`).
 
 ## Not measured
 

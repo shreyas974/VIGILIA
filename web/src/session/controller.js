@@ -25,9 +25,10 @@ export class SessionController {
    * { available, llr }; `place(timeS)` returns the place relative risk; `contacts()` returns
    * [{ id, accepted }]. `forecast` is the early forecast (../forecast/session.js), if there is one:
    * it sees the same readings and says whether to ask now. With `worth(ahead)` a question needs both: the
-   * engine alone, which one loud sound can move, then puts none.
+   * engine alone, which one loud sound can move, then puts none. `alsoAsk(ahead)` may propose a question the
+   * forecast's rules would not (./response-aware.js); `worth` still has the last word, then the engine.
    */
-  constructor({ config, experts, place = () => 1, contacts = () => [], onDecision = () => {}, forecast = null, worth = null }) {
+  constructor({ config, experts, place = () => 1, contacts = () => [], onDecision = () => {}, forecast = null, worth = null, alsoAsk = null }) {
     const unknown = Object.keys(experts).filter((name) => !config.experts.includes(name));
     if (unknown.length) throw new Error(`unknown experts: ${unknown.join(", ")}`);
     this.config = config;
@@ -37,6 +38,7 @@ export class SessionController {
     this.onDecision = onDecision;
     this.forecast = forecast;
     this.worth = worth;
+    this.alsoAsk = alsoAsk;
     this.answeredAt = null; // the last answer, or the question that was left
     this.calmSince = false; // whether nothing was worth asking at some time after that
     this.state = initialState();
@@ -89,7 +91,7 @@ export class SessionController {
     }
     const ahead = this.forecast?.update(timeS, experts) ?? null;
     this.reopen(timeS, ahead);
-    const may = Boolean(ahead?.ask) && (this.worth?.(ahead) ?? true);
+    const may = (Boolean(ahead?.ask) || Boolean(ahead && this.alsoAsk?.(ahead))) && (this.worth?.(ahead) ?? true);
     const update = {
       timeS,
       experts,

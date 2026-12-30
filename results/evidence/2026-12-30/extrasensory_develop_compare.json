@@ -1,0 +1,5 @@
+{
+ "summary": "ExtraSensory (60 people) re-downloaded and checked against its lock; all 50 expert models rebuilt with `python -m vigilia.movement.run develop` (validation people only; the frozen test folds were not reopened). All 70 validation AUPRC means equal the committed card exactly (largest difference 0.000000), and the stacking gain is the same (-0.0062 bits). The lock digest differs only by the download date written into the lock.",
+ "validation_auprc_means_compared": 70,
+ "largest_difference": 0.0
+}

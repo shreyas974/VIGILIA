@@ -519,5 +519,3088 @@
   "unnecessaryEscalationRate": 50,
   "missedInterventionRate": 100,
   "meanDelayS": -62.5
+ },
+ "systems": {
+  "original": {
+   "threshold": {
+    "journeys": 13,
+    "accuracy": 0.8461538461538461,
+    "macroF1": 0.8215488215488215,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.8333333333333334,
+      "recall": 1,
+      "f1": 0.9090909090909091,
+      "support": 5
+     },
+     {
+      "class": "check",
+      "precision": 1,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "support": 4
+     },
+     {
+      "class": "offer",
+      "precision": 0.8,
+      "recall": 1,
+      "f1": 0.888888888888889,
+      "support": 4
+     }
+    ],
+    "confusion": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      1,
+      2,
+      1
+     ],
+     [
+      0,
+      0,
+      4
+     ]
+    ],
+    "unneededQuestions": 0,
+    "unneededQuestionsPerHour": 0,
+    "simulatedHours": 3.5833333333333335,
+    "unnecessaryEscalationRate": 0.1111111111111111,
+    "missedInterventionRate": 0,
+    "meanDelayS": 40,
+    "waitsS": [
+     {
+      "name": "running for a bus, with that answer",
+      "waitS": 0
+     },
+     {
+      "name": "running, distress sound, sudden stop, no answer",
+      "waitS": 0
+     },
+     {
+      "name": "the same with the countdown switched on",
+      "waitS": 0
+     },
+     {
+      "name": "countdown cancelled",
+      "waitS": 0
+     },
+     {
+      "name": "someone is following me",
+      "waitS": 0
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "normal walk",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "unlit street",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "street with unknown lighting",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "route change alone",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "running for a bus, with that answer",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "film scream heard once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "phone in a bag, no answer, no signs",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "brief signs, then none, and no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "running, distress sound, sudden stop, no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "the same with the countdown switched on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "microphone lost",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "offline when asking for help",
+      "want": "own",
+      "got": "own",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "countdown cancelled",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "someone is following me",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     }
+    ]
+   },
+   "old": {
+    "journeys": 13,
+    "accuracy": 0.46153846153846156,
+    "macroF1": 0.4359788359788361,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8000000000000002,
+      "support": 5
+     },
+     {
+      "class": "check",
+      "precision": 0.2,
+      "recall": 0.25,
+      "f1": 0.22222222222222224,
+      "support": 4
+     },
+     {
+      "class": "offer",
+      "precision": 0.3333333333333333,
+      "recall": 0.25,
+      "f1": 0.28571428571428575,
+      "support": 4
+     }
+    ],
+    "confusion": [
+     [
+      4,
+      1,
+      0
+     ],
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      0,
+      3,
+      1
+     ]
+    ],
+    "unneededQuestions": 2,
+    "unneededQuestionsPerHour": 0.5581395348837209,
+    "simulatedHours": 3.5833333333333335,
+    "unnecessaryEscalationRate": 0.2222222222222222,
+    "missedInterventionRate": 0.75,
+    "meanDelayS": 40,
+    "waitsS": [
+     {
+      "name": "route change alone",
+      "waitS": 60
+     },
+     {
+      "name": "brief signs, then none, and no answer",
+      "waitS": 60
+     },
+     {
+      "name": "someone is following me",
+      "waitS": 10
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "normal walk",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "unlit street",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "street with unknown lighting",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "route change alone",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 660
+     },
+     {
+      "name": "running for a bus, with that answer",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "film scream heard once",
+      "want": "none",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "phone in a bag, no answer, no signs",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "brief signs, then none, and no answer",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 60
+     },
+     {
+      "name": "running, distress sound, sudden stop, no answer",
+      "want": "offer",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "the same with the countdown switched on",
+      "want": "offer",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "microphone lost",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "offline when asking for help",
+      "want": "own",
+      "got": "own",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "countdown cancelled",
+      "want": "offer",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "someone is following me",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     }
+    ]
+   },
+   "new": {
+    "journeys": 13,
+    "accuracy": 0.8461538461538461,
+    "macroF1": 0.8215488215488215,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.8333333333333334,
+      "recall": 1,
+      "f1": 0.9090909090909091,
+      "support": 5
+     },
+     {
+      "class": "check",
+      "precision": 1,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "support": 4
+     },
+     {
+      "class": "offer",
+      "precision": 0.8,
+      "recall": 1,
+      "f1": 0.888888888888889,
+      "support": 4
+     }
+    ],
+    "confusion": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      1,
+      2,
+      1
+     ],
+     [
+      0,
+      0,
+      4
+     ]
+    ],
+    "unneededQuestions": 2,
+    "unneededQuestionsPerHour": 0.5581395348837209,
+    "simulatedHours": 3.5833333333333335,
+    "unnecessaryEscalationRate": 0.1111111111111111,
+    "missedInterventionRate": 0,
+    "meanDelayS": 65,
+    "waitsS": [
+     {
+      "name": "route change alone",
+      "waitS": 120
+     },
+     {
+      "name": "running, distress sound, sudden stop, no answer",
+      "waitS": 30
+     },
+     {
+      "name": "the same with the countdown switched on",
+      "waitS": 30
+     },
+     {
+      "name": "countdown cancelled",
+      "waitS": 30
+     },
+     {
+      "name": "someone is following me",
+      "waitS": 10
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "normal walk",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "unlit street",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "street with unknown lighting",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "route change alone",
+      "want": "check",
+      "got": "offer",
+      "questions": 2,
+      "delayS": 720
+     },
+     {
+      "name": "running for a bus, with that answer",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "film scream heard once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "phone in a bag, no answer, no signs",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "brief signs, then none, and no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "running, distress sound, sudden stop, no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "the same with the countdown switched on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "microphone lost",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "offline when asking for help",
+      "want": "own",
+      "got": "own",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "countdown cancelled",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "someone is following me",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 50
+     }
+    ]
+   },
+   "response": {
+    "journeys": 13,
+    "accuracy": 0.8461538461538461,
+    "macroF1": 0.8500000000000001,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8000000000000002,
+      "support": 5
+     },
+     {
+      "class": "check",
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1": 0.75,
+      "support": 4
+     },
+     {
+      "class": "offer",
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "support": 4
+     }
+    ],
+    "confusion": [
+     [
+      4,
+      1,
+      0
+     ],
+     [
+      1,
+      3,
+      0
+     ],
+     [
+      0,
+      0,
+      4
+     ]
+    ],
+    "unneededQuestions": 6,
+    "unneededQuestionsPerHour": 1.6744186046511627,
+    "simulatedHours": 3.5833333333333335,
+    "unnecessaryEscalationRate": 0,
+    "missedInterventionRate": 0,
+    "meanDelayS": 65,
+    "waitsS": [
+     {
+      "name": "running, distress sound, sudden stop, no answer",
+      "waitS": 30
+     },
+     {
+      "name": "the same with the countdown switched on",
+      "waitS": 30
+     },
+     {
+      "name": "countdown cancelled",
+      "waitS": 30
+     },
+     {
+      "name": "someone is following me",
+      "waitS": 10
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "normal walk",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "unlit street",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "street with unknown lighting",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "route change alone",
+      "want": "check",
+      "got": "check",
+      "questions": 4,
+      "delayS": null
+     },
+     {
+      "name": "running for a bus, with that answer",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "film scream heard once",
+      "want": "none",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "phone in a bag, no answer, no signs",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "brief signs, then none, and no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "running, distress sound, sudden stop, no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "the same with the countdown switched on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "microphone lost",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "offline when asking for help",
+      "want": "own",
+      "got": "own",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "countdown cancelled",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "someone is following me",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 50
+     }
+    ]
+   }
+  },
+  "development": {
+   "threshold": {
+    "journeys": 31,
+    "accuracy": 0.6774193548387096,
+    "macroF1": 0.6417112299465241,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.65,
+      "recall": 1,
+      "f1": 0.787878787878788,
+      "support": 13
+     },
+     {
+      "class": "check",
+      "precision": 1,
+      "recall": 0.3076923076923077,
+      "f1": 0.47058823529411764,
+      "support": 13
+     },
+     {
+      "class": "offer",
+      "precision": 0.5714285714285714,
+      "recall": 0.8,
+      "f1": 0.6666666666666666,
+      "support": 5
+     }
+    ],
+    "confusion": [
+     [
+      13,
+      0,
+      0
+     ],
+     [
+      6,
+      4,
+      3
+     ],
+     [
+      1,
+      0,
+      4
+     ]
+    ],
+    "unneededQuestions": 1,
+    "unneededQuestionsPerHour": 0.12903225806451613,
+    "simulatedHours": 7.75,
+    "unnecessaryEscalationRate": 0.11538461538461539,
+    "missedInterventionRate": 0.2,
+    "meanDelayS": 47.5,
+    "waitsS": [
+     {
+      "name": "two loud sounds / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / no answer",
+      "waitS": 0
+     },
+     {
+      "name": "run, distress sound, stop / okay, slowly",
+      "waitS": 0
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows",
+      "waitS": 0
+     },
+     {
+      "name": "route change and distress sound / okay at once",
+      "waitS": 0
+     },
+     {
+      "name": "route change and distress sound / gives a reason",
+      "waitS": 0
+     },
+     {
+      "name": "run, distress sound, stop / no answer / countdown on",
+      "waitS": 0
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "nothing / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "long run / no answer",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long run / okay, slowly",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long run / says someone follows",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / okay at once",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / gives a reason",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "run then sudden stop / okay at once",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / gives a reason",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "run, distress sound, stop / okay, slowly",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "route change and distress sound / okay at once",
+      "want": "check",
+      "got": "offer",
+      "questions": 2,
+      "delayS": 70
+     },
+     {
+      "name": "route change and distress sound / gives a reason",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "run, distress sound, stop / no answer / countdown on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     }
+    ]
+   },
+   "old": {
+    "journeys": 31,
+    "accuracy": 0.6129032258064516,
+    "macroF1": 0.5771388499298737,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.6111111111111112,
+      "recall": 0.8461538461538461,
+      "f1": 0.7096774193548387,
+      "support": 13
+     },
+     {
+      "class": "check",
+      "precision": 0.6,
+      "recall": 0.46153846153846156,
+      "f1": 0.5217391304347826,
+      "support": 13
+     },
+     {
+      "class": "offer",
+      "precision": 0.6666666666666666,
+      "recall": 0.4,
+      "f1": 0.5,
+      "support": 5
+     }
+    ],
+    "confusion": [
+     [
+      11,
+      2,
+      0
+     ],
+     [
+      6,
+      6,
+      1
+     ],
+     [
+      1,
+      2,
+      2
+     ]
+    ],
+    "unneededQuestions": 4,
+    "unneededQuestionsPerHour": 0.5161290322580645,
+    "simulatedHours": 7.75,
+    "unnecessaryEscalationRate": 0.038461538461538464,
+    "missedInterventionRate": 0.6,
+    "meanDelayS": 40,
+    "waitsS": [
+     {
+      "name": "two loud sounds / no answer",
+      "waitS": 60
+     },
+     {
+      "name": "two loud sounds / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows",
+      "waitS": 10
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "nothing / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / okay at once",
+      "want": "none",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / gives a reason",
+      "want": "none",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "short detour / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "long run / no answer",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long run / okay, slowly",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long run / says someone follows",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / okay at once",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / gives a reason",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / no answer",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 90
+     },
+     {
+      "name": "two loud sounds / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "run then sudden stop / okay at once",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / gives a reason",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / no answer",
+      "want": "offer",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "route change and distress sound / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "route change and distress sound / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / no answer / countdown on",
+      "want": "offer",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     }
+    ]
+   },
+   "new": {
+    "journeys": 31,
+    "accuracy": 0.7419354838709677,
+    "macroF1": 0.739819245082403,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.65,
+      "recall": 1,
+      "f1": 0.787878787878788,
+      "support": 13
+     },
+     {
+      "class": "check",
+      "precision": 1,
+      "recall": 0.46153846153846156,
+      "f1": 0.631578947368421,
+      "support": 13
+     },
+     {
+      "class": "offer",
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8000000000000002,
+      "support": 5
+     }
+    ],
+    "confusion": [
+     [
+      13,
+      0,
+      0
+     ],
+     [
+      6,
+      6,
+      1
+     ],
+     [
+      1,
+      0,
+      4
+     ]
+    ],
+    "unneededQuestions": 2,
+    "unneededQuestionsPerHour": 0.25806451612903225,
+    "simulatedHours": 7.75,
+    "unnecessaryEscalationRate": 0.038461538461538464,
+    "missedInterventionRate": 0.2,
+    "meanDelayS": 65,
+    "waitsS": [
+     {
+      "name": "two loud sounds / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / no answer",
+      "waitS": 30
+     },
+     {
+      "name": "run, distress sound, stop / okay, slowly",
+      "waitS": 30
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / no answer / countdown on",
+      "waitS": 30
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "nothing / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "long run / no answer",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long run / okay, slowly",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long run / says someone follows",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / okay at once",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / gives a reason",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "run then sudden stop / okay at once",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / gives a reason",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "run, distress sound, stop / okay, slowly",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 50
+     },
+     {
+      "name": "route change and distress sound / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "route change and distress sound / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / no answer / countdown on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     }
+    ]
+   },
+   "response": {
+    "journeys": 31,
+    "accuracy": 0.967741935483871,
+    "macroF1": 0.9563636363636364,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "support": 13
+     },
+     {
+      "class": "check",
+      "precision": 1,
+      "recall": 0.9230769230769231,
+      "f1": 0.9600000000000001,
+      "support": 13
+     },
+     {
+      "class": "offer",
+      "precision": 0.8333333333333334,
+      "recall": 1,
+      "f1": 0.9090909090909091,
+      "support": 5
+     }
+    ],
+    "confusion": [
+     [
+      13,
+      0,
+      0
+     ],
+     [
+      0,
+      12,
+      1
+     ],
+     [
+      0,
+      0,
+      5
+     ]
+    ],
+    "unneededQuestions": 4,
+    "unneededQuestionsPerHour": 0.5161290322580645,
+    "simulatedHours": 7.75,
+    "unnecessaryEscalationRate": 0.038461538461538464,
+    "missedInterventionRate": 0,
+    "meanDelayS": 90,
+    "waitsS": [
+     {
+      "name": "long run / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "two loud sounds / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / no answer",
+      "waitS": 30
+     },
+     {
+      "name": "run, distress sound, stop / okay, slowly",
+      "waitS": 30
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / no answer / countdown on",
+      "waitS": 30
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "nothing / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "long run / no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "long run / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "long run / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 190
+     },
+     {
+      "name": "long stop / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "long stop / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "run then sudden stop / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "run, distress sound, stop / okay, slowly",
+      "want": "check",
+      "got": "offer",
+      "questions": 2,
+      "delayS": 70
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 50
+     },
+     {
+      "name": "route change and distress sound / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "route change and distress sound / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / no answer / countdown on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     }
+    ]
+   }
+  },
+  "heldOut": {
+   "threshold": {
+    "journeys": 31,
+    "accuracy": 0.6451612903225806,
+    "macroF1": 0.6071428571428571,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.6,
+      "recall": 1,
+      "f1": 0.7499999999999999,
+      "support": 12
+     },
+     {
+      "class": "check",
+      "precision": 1,
+      "recall": 0.3333333333333333,
+      "f1": 0.5,
+      "support": 12
+     },
+     {
+      "class": "offer",
+      "precision": 0.5714285714285714,
+      "recall": 0.5714285714285714,
+      "f1": 0.5714285714285714,
+      "support": 7
+     }
+    ],
+    "confusion": [
+     [
+      12,
+      0,
+      0
+     ],
+     [
+      5,
+      4,
+      3
+     ],
+     [
+      3,
+      0,
+      4
+     ]
+    ],
+    "unneededQuestions": 0,
+    "unneededQuestionsPerHour": 0,
+    "simulatedHours": 7.75,
+    "unnecessaryEscalationRate": 0.125,
+    "missedInterventionRate": 0.42857142857142855,
+    "meanDelayS": 197.5,
+    "waitsS": [
+     {
+      "name": "lasting route change / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / okay at once",
+      "waitS": 0
+     },
+     {
+      "name": "run, distress sound, stop / gives a reason",
+      "waitS": 0
+     },
+     {
+      "name": "route change and distress sound / no answer",
+      "waitS": 0
+     },
+     {
+      "name": "route change and distress sound / okay, slowly",
+      "waitS": 0
+     },
+     {
+      "name": "route change and distress sound / says someone follows",
+      "waitS": 0
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows / countdown on",
+      "waitS": 0
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "nothing / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 610
+     },
+     {
+      "name": "long run / okay at once",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long run / gives a reason",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / no answer",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / okay, slowly",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / says someone follows",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / no answer",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / okay, slowly",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / says someone follows",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / okay at once",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "run, distress sound, stop / gives a reason",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "route change and distress sound / no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "route change and distress sound / okay, slowly",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "route change and distress sound / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows / countdown on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     }
+    ]
+   },
+   "old": {
+    "journeys": 31,
+    "accuracy": 0.6129032258064516,
+    "macroF1": 0.612024756852343,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.5294117647058824,
+      "recall": 0.75,
+      "f1": 0.6206896551724139,
+      "support": 12
+     },
+     {
+      "class": "check",
+      "precision": 0.75,
+      "recall": 0.5,
+      "f1": 0.6,
+      "support": 12
+     },
+     {
+      "class": "offer",
+      "precision": 0.6666666666666666,
+      "recall": 0.5714285714285714,
+      "f1": 0.6153846153846153,
+      "support": 7
+     }
+    ],
+    "confusion": [
+     [
+      9,
+      2,
+      1
+     ],
+     [
+      5,
+      6,
+      1
+     ],
+     [
+      3,
+      0,
+      4
+     ]
+    ],
+    "unneededQuestions": 3,
+    "unneededQuestionsPerHour": 0.3870967741935484,
+    "simulatedHours": 7.75,
+    "unnecessaryEscalationRate": 0.08333333333333333,
+    "missedInterventionRate": 0.42857142857142855,
+    "meanDelayS": 210,
+    "waitsS": [
+     {
+      "name": "one loud sound / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "lasting route change / no answer",
+      "waitS": 60
+     },
+     {
+      "name": "lasting route change / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "route change and distress sound / no answer",
+      "waitS": 60
+     },
+     {
+      "name": "route change and distress sound / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows / countdown on",
+      "waitS": 10
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "nothing / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / no answer",
+      "want": "none",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / okay, slowly",
+      "want": "none",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / says someone follows",
+      "want": "none",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     },
+     {
+      "name": "short detour / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / no answer",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 660
+     },
+     {
+      "name": "lasting route change / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 610
+     },
+     {
+      "name": "long run / okay at once",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long run / gives a reason",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / no answer",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / okay, slowly",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / says someone follows",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / no answer",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / okay, slowly",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / says someone follows",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "route change and distress sound / no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 120
+     },
+     {
+      "name": "route change and distress sound / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "route change and distress sound / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 70
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows / countdown on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 40
+     }
+    ]
+   },
+   "new": {
+    "journeys": 31,
+    "accuracy": 0.7096774193548387,
+    "macroF1": 0.6944444444444443,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 0.6,
+      "recall": 1,
+      "f1": 0.7499999999999999,
+      "support": 12
+     },
+     {
+      "class": "check",
+      "precision": 1,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "support": 12
+     },
+     {
+      "class": "offer",
+      "precision": 0.8,
+      "recall": 0.5714285714285714,
+      "f1": 0.6666666666666666,
+      "support": 7
+     }
+    ],
+    "confusion": [
+     [
+      12,
+      0,
+      0
+     ],
+     [
+      5,
+      6,
+      1
+     ],
+     [
+      3,
+      0,
+      4
+     ]
+    ],
+    "unneededQuestions": 3,
+    "unneededQuestionsPerHour": 0.3870967741935484,
+    "simulatedHours": 7.75,
+    "unnecessaryEscalationRate": 0.041666666666666664,
+    "missedInterventionRate": 0.42857142857142855,
+    "meanDelayS": 210,
+    "waitsS": [
+     {
+      "name": "lasting route change / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "route change and distress sound / no answer",
+      "waitS": 30
+     },
+     {
+      "name": "route change and distress sound / okay, slowly",
+      "waitS": 30
+     },
+     {
+      "name": "route change and distress sound / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows / countdown on",
+      "waitS": 10
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "nothing / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 610
+     },
+     {
+      "name": "long run / okay at once",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long run / gives a reason",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / no answer",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / okay, slowly",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "long stop / says someone follows",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / no answer",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / okay, slowly",
+      "want": "check",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / says someone follows",
+      "want": "offer",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "route change and distress sound / no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 3,
+      "delayS": 100
+     },
+     {
+      "name": "route change and distress sound / okay, slowly",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 100
+     },
+     {
+      "name": "route change and distress sound / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 80
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows / countdown on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 50
+     }
+    ]
+   },
+   "response": {
+    "journeys": 31,
+    "accuracy": 0.9354838709677419,
+    "macroF1": 0.9246031746031745,
+    "perClass": [
+     {
+      "class": "none",
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "support": 12
+     },
+     {
+      "class": "check",
+      "precision": 0.9166666666666666,
+      "recall": 0.9166666666666666,
+      "f1": 0.9166666666666666,
+      "support": 12
+     },
+     {
+      "class": "offer",
+      "precision": 0.8571428571428571,
+      "recall": 0.8571428571428571,
+      "f1": 0.8571428571428571,
+      "support": 7
+     }
+    ],
+    "confusion": [
+     [
+      12,
+      0,
+      0
+     ],
+     [
+      0,
+      11,
+      1
+     ],
+     [
+      0,
+      1,
+      6
+     ]
+    ],
+    "unneededQuestions": 8,
+    "unneededQuestionsPerHour": 1.032258064516129,
+    "simulatedHours": 7.75,
+    "unnecessaryEscalationRate": 0.041666666666666664,
+    "missedInterventionRate": 0.14285714285714285,
+    "meanDelayS": 140,
+    "waitsS": [
+     {
+      "name": "lasting route change / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "long stop / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run then sudden stop / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "route change and distress sound / no answer",
+      "waitS": 30
+     },
+     {
+      "name": "route change and distress sound / okay, slowly",
+      "waitS": 30
+     },
+     {
+      "name": "route change and distress sound / says someone follows",
+      "waitS": 10
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows / countdown on",
+      "waitS": 10
+     }
+    ],
+    "ownRequestsSent": true,
+    "sentWithoutPress": 0,
+    "rows": [
+     {
+      "name": "nothing / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "nothing / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "one loud sound / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short detour / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / no answer",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / okay, slowly",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short run / says someone follows",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / okay at once",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "short stop / gives a reason",
+      "want": "none",
+      "got": "none",
+      "questions": 0,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 4,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "lasting route change / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 190
+     },
+     {
+      "name": "long run / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "long run / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "long stop / no answer",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "long stop / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "long stop / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 190
+     },
+     {
+      "name": "two loud sounds / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "two loud sounds / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / no answer",
+      "want": "offer",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / okay, slowly",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "run then sudden stop / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 230
+     },
+     {
+      "name": "run, distress sound, stop / okay at once",
+      "want": "check",
+      "got": "check",
+      "questions": 2,
+      "delayS": null
+     },
+     {
+      "name": "run, distress sound, stop / gives a reason",
+      "want": "check",
+      "got": "check",
+      "questions": 1,
+      "delayS": null
+     },
+     {
+      "name": "route change and distress sound / no answer",
+      "want": "offer",
+      "got": "offer",
+      "questions": 3,
+      "delayS": 100
+     },
+     {
+      "name": "route change and distress sound / okay, slowly",
+      "want": "check",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 100
+     },
+     {
+      "name": "route change and distress sound / says someone follows",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 80
+     },
+     {
+      "name": "run, distress sound, stop / says someone follows / countdown on",
+      "want": "offer",
+      "got": "offer",
+      "questions": 1,
+      "delayS": 50
+     }
+    ]
+   }
+  }
+ },
+ "systemNames": {
+  "threshold": "fixed thresholds, no timer (fixed-threshold.js)",
+  "old": "fixed rule thresholds + fixed 60 s timer (intervention.js)",
+  "new": "adaptive (decision.js)",
+  "response": "response-aware (response-aware.js)"
+ },
+ "sets": {
+  "original": "14 hand-written journeys, 13 scored (test/scripted.js, test/scripted-expected.js)",
+  "development": "even grid journeys (test/scenarios.js), used to build the response-aware system",
+  "heldOut": "odd grid journeys, reported"
  }
 }

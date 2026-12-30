@@ -213,7 +213,7 @@ export class Decision {
       return;
     }
     if (timeS - this.askedAt < waitFor(concern, this.usual)) return;
-    if (there && !easing(concern) && choose(concern, this.repeated ? 2 : 1) === "offer") {
+    if (there && !easing(concern) && this.mayOffer(concern) && choose(concern, this.repeated ? 2 : 1) === "offer") {
       this.go(3, timeS, "no-answer");
       if (this.countdown && !this.cancelled) this.endsAt = timeS + COUNTDOWN_S;
     } else if (!this.repeated) {
@@ -226,6 +226,11 @@ export class Decision {
       out.lapsed = true;
       this.go(0, timeS, "lapsed");
     }
+  }
+
+  /** Whether an unanswered question may turn into an offer of help. Always here; see ./response-aware.js. */
+  mayOffer() {
+    return true;
   }
 
   /** What this moment rests on, for the page to put into words. */

@@ -71,3 +71,14 @@ A mapped hospital or police station is a place on the map, not a verified open s
 | Live crowd or lighting | **No** | Never invented |
 
 Missing, as recorded by the build: The GBA's own notified boundary files (OpenCity asks for a human check: download by hand), to check the mapped ones; Streetlight inventory with working status; Crowd or live lighting data (never invented).
+
+## Official Bengaluru sources checked on 30 December 2026
+
+| Source | What it has | Status |
+| --- | --- | --- |
+| [OpenCity: Bengaluru zone-wise streetlights](https://data.opencity.in/dataset/bengaluru-zone-wise-streetlights) | BBMP streetlight maps (KML) and lists by zone, 2024; public domain per OpenCity | **Not downloaded**: the site asks "Verify you are human", which only you can answer. Not all eight zones confirmed. No working status, so a mapped light still does not mean lit tonight |
+| [OpenCity: Bengaluru streetlights by ward](https://data.opencity.in/dataset/bengaluru-streetlights) | Streetlight count per (old BBMP) ward | Not downloaded (same check); "No licence provided"; old 198/243-ward numbering, not the 369 GBA wards |
+| [OpenCity: Bengaluru crime data 2023](https://data.opencity.in/dataset/bengaluru-crime-data-2023) | City-wide totals by crime type, 2021–2023 (Bengaluru City Police) | Not downloaded. City totals only: **cannot** be turned into ward or street incidents, and will not be |
+| [OpenCity: Bengaluru City Police](https://data.opencity.in/dataset?organization=bengaluru-city-police) | Police station locations; Karnataka district crime tables 2022–2025 | Not downloaded; station locations could be compared with the 133 mapped in OpenStreetMap |
+
+The ward-by-ward table of what is mapped is in `BENGALURU_WARDS.md`.

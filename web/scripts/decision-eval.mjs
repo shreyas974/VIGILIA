@@ -6,7 +6,8 @@
 
 import { writeFileSync } from "node:fs";
 import { EXPECTED } from "../test/scripted-expected.js";
-import { JOURNEYS, play } from "../test/scripted.js";
+import { SCENARIOS } from "../test/scenarios.js";
+import { JOURNEYS, SYSTEMS, play } from "../test/scripted.js";
 
 const CLASSES = ["none", "check", "offer"];
 
@@ -15,11 +16,18 @@ const helped = (log) => [...log.offered, ...log.sent.filter((s) => s.by === "per
 /** What a system did, as one of the classes. */
 export const decided = (log) => (helped(log) !== null ? "offer" : log.asked.length ? "check" : "none");
 
-export function score(which) {
+/** The 14 hand-written journeys with their expectations (13 scored; one is the person's own request). */
+export const ORIGINAL = JOURNEYS.map((journey) => {
+  const want = EXPECTED[journey.name];
+  if (!want) throw new Error(`no expectation for ${journey.name}`);
+  return { journey, want };
+});
+/** The grid journeys of test/scenarios.js, one half at a time. */
+export const grid = (half) => SCENARIOS.filter((j) => j.half === half).map((journey) => ({ journey, want: { decision: journey.want, signS: journey.signS, mayAutoSend: journey.mayAutoSend } }));
+
+export function score(which, set = ORIGINAL) {
   const rows = [];
-  for (const journey of JOURNEYS) {
-    const want = EXPECTED[journey.name];
-    if (!want) throw new Error(`no expectation for ${journey.name}`);
+  for (const { journey, want } of set) {
     const log = play(journey, which), seconds = journey.seconds ?? 900;
     const questions = log.asked.length + log.repeated.length;
     const autoSent = log.sent.filter((s) => s.by === "countdown").length;
@@ -68,6 +76,17 @@ export const better = (was, now, lower = false) => (was === null || now === null
 
 if (process.argv[1]?.endsWith("decision-eval.mjs")) {
   const old = score("old"), now = score("new");
+  const sets = { original: ORIGINAL, development: grid("development"), heldOut: grid("held-out") };
+  const systems = Object.fromEntries(Object.entries(sets).map(([name, set]) => [name, Object.fromEntries(SYSTEMS.map((which) => {
+    const { rows, ...rest } = score(which, set);
+    return [which, { ...rest, rows: rows.map(({ name, want, got, questions, delayS }) => ({ name, want, got, questions, delayS })) }];
+  }))]));
+  const keys = ["accuracy", "macroF1", "missedInterventionRate", "unnecessaryEscalationRate", "unneededQuestionsPerHour", "meanDelayS", "sentWithoutPress"];
+  for (const [name, bySystem] of Object.entries(systems)) {
+    console.log(`\n${name} (${bySystem.new.journeys} journeys)`);
+    console.log(`${"".padEnd(28)}${SYSTEMS.map((w) => w.padStart(11)).join("")}`);
+    for (const k of keys) console.log(`${k.padEnd(28)}${SYSTEMS.map((w) => fmt(bySystem[w][k]).padStart(11)).join("")}`);
+  }
   const compare = {
     accuracy: better(old.accuracy, now.accuracy),
     macroF1: better(old.macroF1, now.macroF1),
@@ -81,6 +100,9 @@ if (process.argv[1]?.endsWith("decision-eval.mjs")) {
     baseline: "conventional: fixed rule thresholds (concern.js) with a fixed 60 s timer (intervention.js)",
     adaptive: "concern-v2.js with decision.js",
     old, new: now, improvementPercent: compare,
+    systems,
+    systemNames: { threshold: "fixed thresholds, no timer (fixed-threshold.js)", old: "fixed rule thresholds + fixed 60 s timer (intervention.js)", new: "adaptive (decision.js)", response: "response-aware (response-aware.js)" },
+    sets: { original: "14 hand-written journeys, 13 scored (test/scripted.js, test/scripted-expected.js)", development: "even grid journeys (test/scenarios.js), used to build the response-aware system", heldOut: "odd grid journeys, reported" },
   };
   for (const [k, v] of Object.entries(compare)) console.log(`${k.padEnd(28)} old ${fmt(old[k])}  new ${fmt(now[k])}  change ${v === null ? "n/a" : `${v.toFixed(0)}%`}`);
   console.log(`sent without a press: old ${old.sentWithoutPress}, new ${now.sentWithoutPress}; own requests sent: old ${old.ownRequestsSent}, new ${now.ownRequestsSent}`);

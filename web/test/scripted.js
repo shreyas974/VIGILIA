@@ -6,6 +6,8 @@ import { ConcernMonitor, rulesFromJson } from "../src/forecast/concern.js";
 import { ConcernMonitorV2, rulesV2FromJson } from "../src/forecast/concern-v2.js";
 import { SessionController, UPDATE_S } from "../src/session/controller.js";
 import { Decision, worthAsking } from "../src/session/decision.js";
+import { FixedThreshold, fixedWorth } from "../src/session/fixed-threshold.js";
+import { ResponseAware } from "../src/session/response-aware.js";
 import { Hints } from "../src/session/hints.js";
 import { Intervention } from "../src/session/intervention.js";
 import { configFromJson } from "../src/types.js";
@@ -39,21 +41,32 @@ export const JOURNEYS = [
   { name: "someone is following me", at: (t) => ({ ...stopped(t, 200), sound: t === 230 ? 5 : -3 }), countdown: true, answer: { afterS: 8, says: "following" } },
 ];
 
-/** One journey under "new" or "old" rules: what was asked, offered, hinted and sent, and when. */
+/**
+ * The systems compared for Objective 2. "old": fixed rule thresholds with a fixed 60 s timer (the earlier
+ * VIGILIA); "threshold": a fixed-threshold system with no timer; "new": the adaptive decision; "response":
+ * the response-aware variant.
+ */
+export const SYSTEMS = ["threshold", "old", "new", "response"];
+
+/** One journey under one system: what was asked, offered, hinted and sent, and when. */
 export function play(journey, which = "new") {
   const { at, seconds = 900, dark = false, answer = null, countdown = false } = journey;
   let now = quiet;
   const motion = { update: () => (now.body ? { available: true, ...now.body } : { available: false }) };
   const pace = { update: () => (now.speed === null ? { available: false } : { available: true, speed: now.speed }) };
-  const fresh = which === "new", Monitor = fresh ? ConcernMonitorV2 : ConcernMonitor;
+  if (!SYSTEMS.includes(which)) throw new Error(`unknown system ${which}`);
+  const fresh = which !== "old", Monitor = fresh ? ConcernMonitorV2 : ConcernMonitor;
+  let steps = null;
+  const worth = { new: worthAsking, threshold: fixedWorth, response: (c) => steps.worth(c, controller.lastTimeS) }[which];
   const controller = new SessionController({
     config: { ...engine, experts: ["sound"] },
     experts: { sound: { update: () => ({ available: now.sound !== null, llr: now.sound ?? 0 }) } },
     forecast: new Monitor({ rules: fresh ? v2 : v1, motion, pace, routeM: () => now.metres, dark: () => dark }),
     contacts: () => [{ id: "c1", accepted: true }],
-    ...(fresh ? { worth: worthAsking } : {}),
+    ...(worth ? { worth } : {}),
+    ...(which === "response" ? { alsoAsk: (c) => steps.alsoAsk(c) } : {}),
   });
-  const steps = fresh ? new Decision({ countdown }) : new Intervention({ countdown });
+  steps = { old: () => new Intervention({ countdown }), new: () => new Decision({ countdown }), threshold: () => new FixedThreshold({ countdown }), response: () => new ResponseAware({ countdown }) }[which]();
   const hints = new Hints({ lighting: () => journey.street?.(controller.lastTimeS) ?? null });
   const log = { asked: [], repeated: [], offered: [], hints: [], sent: [], lapsed: [], levels: [], concerns: [], trends: [] };
   let answerAt = null, offeredAt = null;

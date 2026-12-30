@@ -40,6 +40,69 @@ mostly in airports (7.3/h) and metro stations (3.6/h), none in buses, streets or
 - H1 was measured in **San Francisco**, not Bengaluru. **There is no Bengaluru geographical risk model**:
   no street-level incident data for Bengaluru is public, and VIGILIA never spreads city totals over streets.
 
+## New comparisons, 30 December 2026 (cross-validated by person; not confirmatory)
+
+### Reproduction of the ExtraSensory movement experts (H3 and H5 data)
+
+**What was rerun**
+- ExtraSensory (60 people) was re-downloaded and checked against its lock.
+- All 50 expert models were rebuilt on the validation people only. The frozen test folds were **not** reopened.
+
+**Result: exact reproduction.**
+- All 70 validation AUPRC values equal the committed card (largest difference 0).
+- The stacking gain is also the same.
+- Evidence: `results/evidence/2026-12-30/extrasensory_develop_compare.json` and the rebuilt card beside it.
+
+### Movement: still, walking or running from 5 s of the phone accelerometer
+
+**Set-up**
+- **Data:** WISDM 2019, 51 people. The download was checked against its lock (SHA-256).
+- **Split:** the committed 5 folds by person, so every person is a test person exactly once.
+- **Early stopping:** the networks stop on 8 training people of each fold, never on the fold's test people.
+- **Reuse:** WISDM people were used before, so this is a comparison, not a new confirmatory test.
+- **Evidence:** `results/evidence/2026-12-30/har_compare.json`, made by `src/vigilia/forecast/har_compare.py`.
+
+| Model | Parameters | Macro-F1 | Accuracy | Calibration error | Other activities called "running" | CPU ms per window |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Logistic on 17 features (in the app)** | 54 | **0.987** | **0.989** | 0.004 | 1.1% | <0.1 |
+| 1D CNN | 23,427 | 0.983 | 0.985 | 0.002 | 0.5% | 0.7 |
+| CNN-LSTM | 44,163 | 0.984 | 0.986 | 0.002 | 0.6% | 1.3 |
+| TCN | 63,075 | 0.983 | 0.984 | 0.002 | **0.5%** | 4.4 |
+
+**Result**
+- The existing small model is the best on macro-F1, and it stays.
+- The networks are slightly better calibrated.
+- The networks halve false "running" on the 13 other WISDM activities (kicking, eating and so on).
+- Every model is above 95% macro-F1 on this narrow three-class task. This task is not H3: H3 is 8 labels on
+  ExtraSensory, in-the-wild minutes, with macro-F1 0.42.
+- No network was put in the app.
+
+### Route: will the person leave their usual corridor within 5 or 10 minutes?
+
+**Set-up**
+- **Data:** GeoLife: 33 training people (5-fold cross-validation grouped by person) and
+  9 validation people. The test people were never read.
+- **The Beijing road map** used for map matching was re-downloaded. BBBike rebuilds it every week, so it is newer than
+  in November.
+- **Reproduction:** the distance rule still gives exactly the historical validation AUPRC (0.238 and 0.262, as in
+  `docs/models/route_v2.md`).
+- **Evidence:** `results/evidence/2026-12-30/route_compare.json`, made by `src/vigilia/route/compare.py`.
+
+| Model | CV 5 min | CV 10 min | **Validation 5 min** | **Validation 10 min** |
+| --- | --- | --- | --- | --- |
+| **Distance rule (in the app)** | 0.213 | 0.290 | 0.238 | 0.262 |
+| Isolation Forest (unsupervised) | 0.234 | 0.312 | 0.161 | 0.188 |
+| Sequence: last minute of distance, speed, heading | 0.221 | 0.300 | 0.177 | 0.201 |
+
+Validation base rate: 0.113 at 5 min and 0.154 at 10 min.
+
+**Result**
+- Both new models beat the rule in cross-validation on the training people, but lose clearly on the new
+  validation people.
+- This is the same pattern as route v2.
+- With about 40 people's routines, "how far you are from your usual route" is still the best route signal, so the
+  rule stays.
+
 ## About the 95% F1 target
 
 It **cannot be claimed**, and it was not reached:

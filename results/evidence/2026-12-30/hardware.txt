@@ -1,0 +1,5 @@
+NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB, 595.112.07
+CUDA Version: 13.2
+Mem:            15Gi       5.7Gi       2.8Gi       720Mi       6.8Gi       8.6Gi
+/dev/nvme0n1p2  468G  244G  201G  55% /
+Model name:                              11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz

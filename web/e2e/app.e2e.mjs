@@ -501,7 +501,8 @@ const parts = {
     await who.says("#research-state", /1 journey kept/);
     const [file] = await Promise.all([page.waitForEvent("download"), page.click("#research-get")]);
     const text = readFileSync(await file.path(), "utf8"), [one] = JSON.parse(text);
-    check(one.schema === "vigilia-journey-1" && one.rows.length >= 12 && one.reported.travel === "walk", "the file is not a journey");
+    check(one.schema === "vigilia-journey-2" && one.rows.length >= 12 && one.reported.travel === "walk", "the file is not a journey");
+    check(one.plan?.kind === "ordinary" && Array.isArray(one.decisions?.checkIns) && one.decisions.updateMs.n > 0, "the study record is missing");
     check(one.rows.some((r) => r.speed > 0.5), "no speed was measured");
     check(!/latitude|longitude|"lat"|"lon"|12\.97|77\.59|example\.test|danger|incident/i.test(text), "a position, a person or a danger label is in the file");
     part.ok("a journey is kept when asked, and the file holds no position, name or danger label", { rows: one.rows.length });

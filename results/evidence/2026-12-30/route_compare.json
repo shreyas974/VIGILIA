@@ -1,0 +1,49 @@
+{
+ "task": "leaves the usual corridor within 5 or 10 minutes (GeoLife, development people only)",
+ "status": "exploratory; GeoLife test people not read; H4a and H4b unchanged",
+ "order": [
+  "user",
+  "trip",
+  "t"
+ ],
+ "people": {
+  "train": 33,
+  "validation": 9
+ },
+ "cross_validation_auprc": {
+  "distance": {
+   "departs_5min": 0.2132559134992022,
+   "departs_10min": 0.2899636835893605
+  },
+  "iforest": {
+   "departs_5min": 0.23449097563102397,
+   "departs_10min": 0.3120058467849208
+  },
+  "sequence": {
+   "departs_5min": 0.2207589458662425,
+   "departs_10min": 0.3003206263968938
+  }
+ },
+ "validation": {
+  "departs_5min": {
+   "rows": 2858,
+   "positives": 323,
+   "base_rate": 0.11301609517144856,
+   "auprc": {
+    "distance": 0.23824348009521173,
+    "iforest": 0.16094484855507307,
+    "sequence": 0.17729554475472536
+   }
+  },
+  "departs_10min": {
+   "rows": 2858,
+   "positives": 441,
+   "base_rate": 0.1543037088873338,
+   "auprc": {
+    "distance": 0.2620577424730078,
+    "iforest": 0.18815289766842513,
+    "sequence": 0.20141989250020426
+   }
+  }
+ }
+}

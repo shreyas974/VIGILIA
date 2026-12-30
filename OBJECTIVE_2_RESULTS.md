@@ -61,6 +61,57 @@ help choices, waiting for the person's press. In the other three help journeys, 
 ![false alarms](results/figures/false_alarms.svg)
 ![adaptive](results/figures/decision_confusion_adaptive.svg) ![fixed](results/figures/decision_confusion_fixed.svg)
 
+## Four systems, 30 December 2026 (controlled scenarios only)
+
+| System | File |
+| --- | --- |
+| 1. Fixed threshold | `fixed-threshold.js`: the rules' ask, offer at once on two kinds of sign |
+| 2. Fixed timer | `concern.js` + `intervention.js`: always 60 s (the old system above) |
+| 3. Existing adaptive | `concern-v2.js` + `decision.js` (above) |
+| 4. Response-aware adaptive | `response-aware.js`: details below |
+
+**What the response-aware system adds:**
+1. **It does not offer help on silence and one indirect sign.** Silence plus one route change, stop or run
+   leads to two questions, then it stops. A strong distress sound, or signs of different kinds together, still
+   lead to an offer.
+2. **It asks once about a sign that lasts 3 minutes.** This covers a long run or a long stop, even when the
+   rules alone would not ask.
+3. **It remembers an answer.** After "I'm okay" or a reason, the same signs are not asked about again for
+   10 minutes, unless a new kind of sign appears.
+
+**Data split.** A new grid of 62 made-up journeys: 12 kinds of sign × 5 answers, plus 2 countdown journeys
+(`web/test/scenarios.js`).
+- Every expected answer comes from one written rule, set before any scoring.
+- The grid was split by index into a development half and a held-out half.
+- I designed changes 1 and 2 by looking **only at the development half's** mistakes.
+- The held-out half was scored **once**, after the design was fixed.
+- I wrote both the journeys and the rule, so these are not independent labels.
+
+| Measure | Fixed threshold | Fixed timer | Adaptive | **Response-aware** |
+| --- | --- | --- | --- | --- |
+| Original 13: accuracy | 0.846 | 0.462 | 0.846 | 0.846 |
+| Original 13: macro-F1 | 0.822 | 0.436 | 0.822 | **0.850** |
+| Original 13: unnecessary escalation | 1/9 | 2/9 | 1/9 | **0/9** |
+| Original 13: needless questions per sim. hour | 0 | 0.56 | 0.56 | 1.67 (worse) |
+| Held-out 31: accuracy | 0.645 | 0.613 | 0.710 | **0.935** |
+| Held-out 31: macro-F1 | 0.607 | 0.612 | 0.694 | **0.925** |
+| Held-out 31: missed assistance | 0.43 | 0.43 | 0.43 | **0.14** |
+| Held-out 31: unnecessary escalation | 0.125 | 0.083 | 0.042 | 0.042 |
+| Held-out 31: needless questions per sim. hour | 0 | 0.39 | 0.39 | 1.03 (worse) |
+| Requests sent without the person's press | 0 | 0 | 0 | 0 |
+
+**The cost.** The response-aware system asks more questions: one about every lasting sign. On the original 13 it
+asks about "a film scream heard once" twice, where one question is expected.
+
+**Still wrong on the held-out half (2 of 31):**
+- "Run then sudden stop, no answer": it asks twice but does not offer help.
+- "Route change and distress sound, answered slowly": it offers help before the slow answer arrives.
+
+**Real-world comparison:** Not measured. The study tools are built: consent, the record with check-in delivery
+and response times, blinded annotation and agreement. The protocol is in `docs/research/objective2_study.md`.
+
+The journey page now uses the response-aware system. All 385 web tests pass.
+
 ## Human confirmation and emergency services
 
 - No request is ever sent without the person's press, except by the countdown the person switched on themselves.
