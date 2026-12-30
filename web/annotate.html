@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f1e5">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/shell.css">
+<link rel="stylesheet" href="/src/ui/companion.css">
+<link rel="stylesheet" href="/src/ui/pages.css">
+<script src="/src/ui/transitions.js"></script>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<script type="module" src="/src/pages/annotate.js"></script>
+</head>
+<body class="app">
+<main class="content" id="main">
+ <section class="stack" aria-labelledby="title">
+  <div class="page-head"><div><h1 id="title">Mark when signs began</h1><p class="sub">For study annotators. The file stays on this computer: nothing is uploaded.</p></div>
+   <label class="field narrow">Language<span class="input"><select id="language" translate="no"><option value="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select></span></label></div>
+  <section class="panel stack" aria-labelledby="how-title">
+   <h2 id="how-title">How to annotate</h2>
+   <ol class="small">
+    <li>Open one blinded journey file. It has no levels, check-ins or decisions of VIGILIA.</li>
+    <li>Look at the movement, speed, distance from the route and sound over time.</li>
+    <li>Click the time where a sign began, choose its kind and add it. If there was no sign, tick “No sign in this journey”.</li>
+    <li>Download your annotation and hand it to the study lead. Use your code (for example a-01), never your name.</li>
+   </ol>
+   <p class="small muted">A grey band means a sensor gave no reading. A gap is not a zero, and a missing reading is not a sign.</p>
+  </section>
+  <section class="panel stack" aria-labelledby="file-title">
+   <h2 id="file-title">Journey</h2>
+   <label class="field">Your annotator code<span class="input"><input id="annotator" maxlength="15" placeholder="a-01" autocomplete="off" spellcheck="false"></span></label>
+   <label class="field">Blinded journey file<span class="input"><input id="file" type="file" accept=".json,application/json"></span></label>
+   <p class="small" id="file-status" role="status"></p>
+   <dl class="small annot-plan" id="plan" hidden></dl>
+  </section>
+  <section class="panel stack" aria-labelledby="chart-title" id="chart-panel" hidden>
+   <h2 id="chart-title">Signals over time</h2>
+   <p class="small muted">Each signal has its own scale. Click a chart to choose a time.</p>
+   <div class="annot-chart" id="chart"></div>
+   <div class="annot-add">
+    <p class="small" id="chosen" role="status">No time chosen yet.</p>
+    <label class="field narrow">Kind of sign<span class="input"><select id="kind">
+     <option value="run">A short run</option><option value="stop">A stop</option><option value="detour">A detour from the route</option><option value="silence">No answer for a while</option><option value="other">Another sign</option>
+    </select></span></label>
+    <button class="primary" id="add" type="button" disabled>Add this onset</button>
+   </div>
+   <ul class="annot-list" id="onsets"></ul>
+   <label class="check"><input type="checkbox" id="none">No sign in this journey</label>
+   <label class="field">Note (optional, no names)<span class="input"><input id="note" maxlength="300" autocomplete="off"></span></label>
+   <button class="primary lg wide" id="download" type="button" disabled>Download my annotation</button>
+   <p class="small" id="download-status" role="status"></p>
+  </section>
+ </section>
+</main>
+</body>
+</html>

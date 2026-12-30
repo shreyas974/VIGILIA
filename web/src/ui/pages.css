@@ -141,3 +141,23 @@ html[lang="kn"] .peeking .page-head h1 { font-size: 1.625rem; letter-spacing: 0;
   .recent li { grid-template-columns: 1fr auto auto; padding: 8px 0; }
   .recent li .muted { grid-column: 1 / -1; }
 }
+
+/* annotate.html: the blinded signals, one scale each */
+.annot-chart svg { width: 100%; height: auto; cursor: crosshair; display: block; }
+.annot-chart .annot-label { font-size: 12px; fill: var(--ink, currentColor); dominant-baseline: middle; }
+.annot-chart .annot-axis { font-size: 11px; fill: var(--muted, currentColor); }
+.annot-chart .annot-axis.end { text-anchor: end; }
+.annot-chart .annot-line { fill: none; stroke: var(--blue, #2a5bd7); stroke-width: 2; }
+.annot-chart .annot-base { stroke: var(--line, #ccc); stroke-width: 1; }
+.annot-chart .annot-gap { fill: var(--line, #ccc); opacity: 0.45; }
+.annot-chart .annot-move { shape-rendering: crispEdges; }
+.annot-chart .annot-move.still { fill: #8a8f98; }
+.annot-chart .annot-move.walking { fill: #4f8a5b; }
+.annot-chart .annot-move.running { fill: #c4692a; }
+.annot-chart .annot-move.gap { fill: var(--line, #ccc); opacity: 0.45; }
+.annot-chart .annot-cursor { stroke: var(--ink, #222); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.annot-chart .annot-onset { stroke: #b3261e; stroke-width: 2; }
+.annot-add { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.annot-list { margin: 0; padding-left: 1.2em; }
+.annot-plan { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+.annot-plan dt { font-weight: 600; }

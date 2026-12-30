@@ -252,7 +252,7 @@ export function stepsHtml(state) {
 }
 
 /** Small records of a journey for the insights: numbers and states only, never a position. */
-export function traceRow(concern, level = null) {
+export function traceRow(concern, level = null, fix = null) {
   const round = (v, n = 2) => (Number.isFinite(v) ? Number(v.toFixed(n)) : null);
   const next = concern.short?.available ? concern.short.events[0] : null;
   return {
@@ -267,6 +267,8 @@ export function traceRow(concern, level = null) {
     trend: concern.trend?.is ?? null,
     confidence: concern.confidence?.level ?? null,
     level,
+    gpsM: fix && Number.isFinite(fix.accuracy) ? Math.round(fix.accuracy) : null, // how sure the location is, never where
+    dark: typeof concern.dark === "boolean" ? concern.dark : null,
     next: next ? { task: next.task, p: next.chances.map((c) => (c.checked ? round(c.p, 3) : null)) } : null,
   };
 }

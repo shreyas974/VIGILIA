@@ -118,7 +118,12 @@ test("a walking route starts and ends where it was asked to, and accounts for it
 test("a research record holds no position, no sound and no name", () => {
   const trace = [{ t: 5, state: "routine", signs: [], body: "walking", speed: 1.2, metres: 4, sound: -2, reliability: "good", next: null }, { t: 10, state: "check", signs: ["stop"], body: "still", speed: 0, metres: 4, sound: -2, reliability: "good", next: null }];
   const made = record({ agreement: { id: "p-1", version: 1, agreedAt: "2026-12-26T00:00:00Z" }, sessionId: "s", startedAt: 0, trace, answers: { travel: "walk", checkInUseful: "no" } });
-  assert.deepEqual(Object.keys(made.rows[0]).sort(), ["movement", "quality", "routeM", "sound", "speed", "t"]);
+  assert.deepEqual(Object.keys(made.rows[0]).sort(), ["dark", "gpsM", "missing", "movement", "quality", "routeM", "sound", "speed", "t"]);
   assert.deepEqual(made.checkIns, [{ t: 10, signs: ["stop"] }]);
+  // GPS precision is one number of metres and darkness a yes or no: neither can hold where the person was
+  assert.deepEqual([made.rows[0].gpsM, made.rows[0].dark, made.rows[0].missing], [null, null, []]);
+  const gaps = record({ agreement: { id: "p-1", version: 1, agreedAt: "2026-12-26T00:00:00Z" }, sessionId: "s", startedAt: 0, trace: [{ t: 5, body: null, speed: null, metres: null, sound: null, reliability: "none", gpsM: 31.4, dark: true }], answers: {} });
+  assert.deepEqual(gaps.rows[0].missing, ["motion", "location", "route", "sound"]);
+  assert.equal(gaps.rows[0].speed, null, "a gap is never filled with a zero");
   assert.doesNotMatch(JSON.stringify(made), /"(lat|lon|name|email|danger)"/);
 });

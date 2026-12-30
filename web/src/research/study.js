@@ -81,7 +81,9 @@ export function blind(record) {
     session: record.session,
     plan: record.plan ?? null,
     everyS: record.everyS,
-    rows: record.rows.map(({ t, movement, speed, routeM, sound, quality }) => ({ t, movement, speed, routeM, sound, quality })),
+    rows: record.rows.map(({ t, movement, speed, routeM, sound, quality, gpsM = null, dark = null, missing = [] }) => (
+      { t, movement, speed, routeM, sound, quality, gpsM, dark, missing })),
+    startedAt: record.startedAt ?? null, // the clock that the rows' t counts from, so other notes can be lined up
     reported: { travel: record.reported?.travel ?? null },
   };
 }
@@ -130,4 +132,60 @@ export function score(rows) {
     unnecessaryEscalation: notNeeded.length ? notNeeded.filter((r) => r.got === "offer").length / notNeeded.length : null,
     unneededChecks: rows.filter((r) => r.want === "none" && r.got !== "none").length,
   };
+}
+
+/**
+ * Objective 1: when did a sign begin? An annotator marks the onset of each sign they see in the blinded rows (and
+ * the written plan), in seconds since the start. The forecast is later scored on how long before these onsets it
+ * warned. Kinds are the planned rehearsal kinds, or "other" for a sign that was not planned.
+ */
+export const ONSET_SCHEMA = "vigilia-onsets-1";
+export const ONSET_KINDS = Object.freeze([...Object.keys(REHEARSALS), "other"]);
+
+export function onsetAnnotation({ session, annotator, onsets = [], durationS = Infinity, note = "" }) {
+  if (!/^a-[a-z0-9]{2,12}$/.test(annotator)) throw new Error("an annotator is a code like a-01, never a name");
+  if (typeof session !== "string" || !session) throw new Error("an annotation belongs to one journey");
+  const kept = onsets.map(({ t, kind }) => {
+    if (!ONSET_KINDS.includes(kind)) throw new Error(`a kind is one of ${ONSET_KINDS.join(", ")}`);
+    if (!Number.isFinite(t) || t < 0 || t > durationS) throw new Error("an onset lies within the journey");
+    return { t: Math.round(t), kind };
+  }).sort((a, b) => a.t - b.t);
+  return { schema: ONSET_SCHEMA, session, annotator, onsets: kept, none: kept.length === 0, note: String(note).slice(0, 300) };
+}
+
+/**
+ * Two annotators' onsets of one journey, matched when the same kind lies within `toleranceS` seconds. Agreed onsets
+ * are the mean of the two; the rest are counted as disagreements and left out of the ground truth.
+ */
+export function agreeOnsets(a, b, toleranceS = 15) {
+  if (a.session !== b.session) throw new Error("both annotations must be of the same journey");
+  const left = [...b.onsets], agreed = [];
+  let unmatched = 0;
+  for (const one of a.onsets) {
+    const at = left.findIndex((o) => o.kind === one.kind && Math.abs(o.t - one.t) <= toleranceS);
+    if (at < 0) {
+      unmatched += 1;
+      continue;
+    }
+    agreed.push({ t: Math.round((one.t + left[at].t) / 2), kind: one.kind, apartS: Math.abs(one.t - left[at].t) });
+    left.splice(at, 1);
+  }
+  unmatched += left.length;
+  return { session: a.session, agreed, unmatched, annotators: [a.annotator, b.annotator] };
+}
+
+/** A blinded file, or the reason it cannot be used. Pure. */
+export function readBlinded(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { error: "This is not a journey file." };
+  }
+  if (!String(data?.schema ?? "").endsWith("-blind")) return { error: "This file is not blinded. Ask the study lead for the blinded copy." };
+  if ("decisions" in data || "checkIns" in data || data.rows?.some((r) => "level" in r || "signs" in r || "state" in r)) {
+    return { error: "This file shows decisions of VIGILIA, so it cannot be annotated blind." };
+  }
+  if (!Array.isArray(data.rows) || !data.rows.length || typeof data.session !== "string") return { error: "This journey has no rows." };
+  return { journey: data };
 }

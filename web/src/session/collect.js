@@ -36,6 +36,16 @@ export const consent = {
   },
 };
 
+/** The sensors that gave nothing in a row. A missing reading is named, never filled in with a zero. */
+export function missingIn(row) {
+  const gone = [];
+  if (row.body == null) gone.push("motion");
+  if (row.speed == null) gone.push("location");
+  if (row.metres == null) gone.push("route");
+  if (row.sound == null) gone.push("sound");
+  return gone;
+}
+
 /** One journey as it is kept. Pure, so that a test can read exactly what is in it. */
 export function record({ agreement, sessionId, startedAt, trace, answers }) {
   return {
@@ -49,8 +59,13 @@ export function record({ agreement, sessionId, startedAt, trace, answers }) {
     fields: {
       t: "seconds since the start", movement: "still, walking or running, from the motion sensor model", speed: "metres per second, from location",
       routeM: "metres from the chosen route", sound: "score of the sound model (log likelihood ratio)", quality: "good, limited or none",
+      gpsM: "how precise the location was, in metres (never the location)", dark: "true after dark, from the time and sun",
+      missing: "sensors without a reading in this row: motion, location, route or sound (a gap, never a zero)",
     },
-    rows: trace.map((r) => ({ t: r.t, movement: r.body, speed: r.speed, routeM: r.metres, sound: r.sound, quality: r.reliability })),
+    rows: trace.map((r) => ({
+      t: r.t, movement: r.body, speed: r.speed, routeM: r.metres, sound: r.sound, quality: r.reliability,
+      gpsM: r.gpsM ?? null, dark: r.dark ?? null, missing: missingIn(r),
+    })),
     checkIns: trace.filter((r, i) => r.state === "check" && trace[i - 1]?.state !== "check").map((r) => ({ t: r.t, signs: r.signs })),
     reported: answers,
   };

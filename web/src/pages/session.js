@@ -284,7 +284,7 @@ function render(decision) {
   const concern = decision.ahead;
   giveHint(concern);
   const step = steps.update(session.timeS, concern);
-  if (!trace.length || trace.at(-1).t !== Math.round(concern.timeS)) trace.push(traceRow(concern, step.level));
+  if (!trace.length || trace.at(-1).t !== Math.round(concern.timeS)) trace.push(traceRow(concern, step.level, session.lastFix));
   carryOut(step, concern);
   $("#clock-text").textContent = clockText(session.timeS);
   const remainingS = Math.max(0, LIVE_MAX_S - session.timeS);

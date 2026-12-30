@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { agree, annotation, blind, decisions, outcome, plan, score, studyRecord } from "../src/research/study.js";
+import { agree, agreeOnsets, annotation, blind, decisions, onsetAnnotation, outcome, plan, readBlinded, score, studyRecord } from "../src/research/study.js";
 
 const trace = [
   { t: 0, state: "routine", signs: [], sound: -2, body: "walking", speed: 1.3, metres: 4, reliability: "good", confidence: "high", level: 0 },
@@ -49,4 +49,39 @@ test("annotators are codes, labels are fixed, and only agreed labels are scored"
   const s = score([{ want: "check", got: "check" }, { want: "offer", got: "check" }, { want: "none", got: "offer" }]);
   assert.equal(s.missedAssistance, 1);
   assert.equal(s.unnecessaryEscalation, 0.5);
+});
+
+test("onsets: a code, never a name; kinds from the plan; inside the journey", () => {
+  const made = onsetAnnotation({ session: "s-1", annotator: "a-01", onsets: [{ t: 300.4, kind: "run" }, { t: 120, kind: "stop" }], durationS: 900 });
+  assert.deepEqual(made.onsets, [{ t: 120, kind: "stop" }, { t: 300, kind: "run" }]);
+  assert.equal(made.none, false);
+  assert.equal(onsetAnnotation({ session: "s-1", annotator: "a-02" }).none, true, "no sign is an answer too");
+  assert.throws(() => onsetAnnotation({ session: "s-1", annotator: "Annotator A", onsets: [] }));
+  assert.throws(() => onsetAnnotation({ session: "s-1", annotator: "a-01", onsets: [{ t: 10, kind: "danger" }] }));
+  assert.throws(() => onsetAnnotation({ session: "s-1", annotator: "a-01", onsets: [{ t: 1000, kind: "run" }], durationS: 900 }));
+});
+
+test("onsets agree only when the same kind lies close; the rest is left out", () => {
+  const a = onsetAnnotation({ session: "s", annotator: "a-01", onsets: [{ t: 100, kind: "run" }, { t: 400, kind: "stop" }] });
+  const b = onsetAnnotation({ session: "s", annotator: "a-02", onsets: [{ t: 110, kind: "run" }, { t: 405, kind: "detour" }] });
+  const both = agreeOnsets(a, b);
+  assert.deepEqual(both.agreed, [{ t: 105, kind: "run", apartS: 10 }]);
+  assert.equal(both.unmatched, 2);
+  assert.throws(() => agreeOnsets(a, { ...b, session: "other" }));
+});
+
+test("the blinded copy keeps sensor gaps and the clock, and still no decision", () => {
+  const rows = [{ t: 5, movement: null, speed: null, routeM: null, sound: null, quality: "none", gpsM: 40, dark: true, missing: ["motion", "location", "route", "sound"] }];
+  const seen = blind({ schema: "vigilia-journey-2", session: "s", everyS: 5, startedAt: "2026-12-30T10:00:00.000Z", rows, checkIns: [{ t: 5 }], decisions: { levels: [] }, reported: {} });
+  assert.deepEqual(seen.rows, rows);
+  assert.equal(seen.startedAt, "2026-12-30T10:00:00.000Z");
+  assert.doesNotMatch(JSON.stringify(seen), /checkIns|decisions|level|signs/);
+});
+
+test("the annotation page opens only blinded files", () => {
+  assert.match(readBlinded("not json").error, /not a journey file/);
+  assert.match(readBlinded(JSON.stringify({ schema: "vigilia-journey-2", session: "s", rows: [{ t: 0 }] })).error, /not blinded/);
+  assert.match(readBlinded(JSON.stringify({ schema: "vigilia-journey-2-blind", session: "s", rows: [{ t: 0, level: 3 }] })).error, /decisions of VIGILIA/);
+  assert.match(readBlinded(JSON.stringify({ schema: "vigilia-journey-2-blind", session: "s", rows: [] })).error, /no rows/);
+  assert.equal(readBlinded(JSON.stringify({ schema: "vigilia-journey-2-blind", session: "s", rows: [{ t: 0, speed: 1 }] })).journey.session, "s");
 });
