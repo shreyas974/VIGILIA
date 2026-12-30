@@ -1,0 +1,60 @@
+# VIGILIA progress tracker
+
+Last updated 31 December 2026. Kinds of result: **Reproduced** (run again on this laptop), **Historical** (from
+before the raw data was deleted), **Simulated** (made-up journeys or computer voices), **Controlled rehearsal**,
+**Real-world** (real people in real use), **Not measured**.
+
+## Completed
+
+- The web app (journeys, help requests, contacts, 3D Bengaluru map with 369 wards, Kannada and English).
+- Local voice: Qwen3-4B, faster-whisper, vasista22 Kannada recogniser (experimental), Kokoro, espeak-ng, MMS Kannada (off).
+- Objective 1 components: sound, movement, route experts and their reproductions; the blind onset annotation page and
+  the onset study pipeline (`onset_study.py`), which refuses to train before enough real data exists.
+- Objective 2: four decision systems compared on 62 scripted journeys; the response-aware engine is in the app.
+- Bengaluru: OpenStreetMap coverage per ward, OpenCity importers (waiting for files), the results dashboard.
+- **31 Dec: Research Mode on the phone** (`/study`): information, consent, anonymous code, sensor checks, GPS
+  quality, journey plan with 12 activities and 20 rehearsal scenarios, recording with marks, pause and a stop bar,
+  randomised study check-ins with practice levels 3 and 4 (nothing sent), questionnaire, researcher review, export,
+  withdrawal. Positions encrypted on the phone and never exported.
+- **31 Dec: dataset importer** (`vigilia.data.fieldwork`): checks, exclusions, duplicates, 1-second alignment with
+  masks, past-only windows (10/20/30/60 s, horizons 5/10/15/30 s), participant-grouped splits, Parquet, manifest,
+  quality report, coverage matrix.
+- **31 Dec: study areas** checked against the GBA ward map (`docs/research/collection_plan.md`).
+
+## Current work
+
+- The mini-project report and presentation in the college templates (kept outside Git, in `deliverables/`).
+
+## Remaining work
+
+| Item | Waits for |
+| --- | --- |
+| Test `/study` on a physical Android phone (motion rate, GPS, sound model, screen-on behaviour) | You: a phone and USB cable |
+| Engineering pilot (5 to 10 volunteers) | College approval, volunteers |
+| Train logistic / LightGBM / GRU / TCN fusion on real journeys | 10 participants, 30 agreed onsets, 5 hours |
+| Objective 2 models on real check-in data (LR, LightGBM, survival, cost-sensitive) | Real check-ins from the pilot |
+| Movement 1D CNN / CNN-LSTM / TCN on WISDM | Done 30 Dec: logistic 0.987 stays (CNN 0.983, CNN-LSTM 0.984) |
+| PANNs / AST sound comparison | Your yes to download (PANNs CNN14 about 330 MB); AST needs more than 4 GB to train |
+| Optuna search | Your yes to install `optuna` (about 1 MB); useful only once real data exists |
+| Android companion app for background recording | Only if the phone test shows the browser is not enough |
+| OpenCity streetlights, crime totals, police stations | You: pass the human check and download the files |
+| Report and slides as PDF | Your yes to install LibreOffice (about 400 MB) |
+
+## Blocked dependencies
+
+- College research approval (human-subject data).
+- Indic Parler-TTS: your Hugging Face sign-in.
+- OpenCity files: a human check on the site.
+- Antigravity's agent runs on Google Gemini in the cloud, which the project rules forbid; Antigravity is used as an
+  editor only, and no project data is given to it.
+
+## Actions for you
+
+1. Ask the college (guide or HoD) for research approval and a reference number.
+2. Connect an Android phone by USB and try `/study` (steps in `docs/research/data_collection_guide.md`).
+3. Fill in the names, USNs, guide and department in the report and slides (placeholders are marked).
+4. Decide on the downloads above.
+
+## Actual experimental results
+
+See `deliverables/VIGILIA_Experimental_Results.md` (not in Git) and `RESULTS.md`. Nothing from real participants yet.

@@ -1,0 +1,21 @@
+region_in_plan,locality,osm_point,point_kind,corporation,ward,plan_matches_map
+North,Yelahanka,node/430143744,place=suburb,Bengaluru North City Corporation,3 Yelahanka Old Town,yes
+North,Hebbal,node/529277252,place=suburb,Bengaluru North City Corporation,56 Hebbal,yes
+North,Sahakara Nagar,,not a mapped place name,not found,not found,
+North,Jakkur,node/533588736,place=suburb,Bengaluru North City Corporation,17 Jakkur,yes
+South,Jayanagar,node/429853334,place=suburb,Bengaluru South City Corporation,8 Tilak Nagara,yes
+South,JP Nagar,node/429853335,place=suburb,Bengaluru South City Corporation,15 Shakambarinagara,yes
+South,Banashankari,node/12816045429,place=suburb,Bengaluru West City Corporation,96 Kathriguppe,no
+South,BTM Layout,node/447032046,place=suburb,Bengaluru South City Corporation,18 Viswamanava Kuvempu Ward,yes
+East,Whitefield,node/377219489,place=suburb,Bengaluru East City Corporation,38 Whitefield,yes
+East,KR Puram,node/442134548,place=suburb,Bengaluru East City Corporation,14 K.R Pura,yes
+East,Marathahalli,node/442068273,place=suburb,Bengaluru East City Corporation,45 Marathahalli,yes
+East,Indiranagar,node/448991617,place=suburb,Bengaluru Central City Corporation,23 Jogpalya,no
+West,Rajajinagar,node/429857523,place=suburb,Bengaluru West City Corporation,63 Rajajinagara,yes
+West,Vijayanagar,node/429857524,place=suburb,Bengaluru West City Corporation,77 Maruthi Mandira Ward,yes
+West,Nagarbhavi,node/1285911548,place=suburb,Bengaluru West City Corporation,25 Vinayaka Layout,yes
+West,Basaveshwaranagar,node/7257126382,place=suburb,Bengaluru West City Corporation,43 Kethamaranahalli,yes
+Central,MG Road,node/6400857554,metro station,Bengaluru Central City Corporation,25 Ashokanagar,yes
+Central,Cubbon Park surroundings,node/6400857555,metro station,Bengaluru Central City Corporation,3 Vasanth Nagar,yes
+Central,Majestic,node/2398074914,bus station,Bengaluru Central City Corporation,59 Nehru Nagar,yes
+Central,Shivajinagar,node/429303186,place=suburb,Bengaluru Central City Corporation,5 Shivajinagar,yes

@@ -82,3 +82,6 @@ results/listen/
 firebase.test.json
 # Converted speech models (downloaded and converted locally; never committed)
 data/models/
+
+# Report, slides and viva for the college: not public (names, USNs). Never commit.
+deliverables/

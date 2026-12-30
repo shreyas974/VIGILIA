@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f1e5">
+<title>Research Mode · VIGILIA</title>
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/src/ui/design.css">
+<link rel="stylesheet" href="/src/ui/motion.css">
+<link rel="stylesheet" href="/src/ui/layout.css">
+<link rel="stylesheet" href="/src/ui/shell.css">
+<link rel="stylesheet" href="/src/ui/companion.css">
+<link rel="stylesheet" href="/src/ui/pages.css">
+<script src="/src/ui/transitions.js"></script>
+<!-- modulepreload: written by web/scripts/build.mjs -->
+<link rel="modulepreload" href="/src/i18n-kn-companion.js">
+<link rel="modulepreload" href="/src/i18n-kn.js">
+<link rel="modulepreload" href="/src/i18n.js">
+<link rel="modulepreload" href="/src/research/fieldwork.js">
+<link rel="modulepreload" href="/src/session/sensors.js">
+<!-- /modulepreload -->
+<script type="module" src="/src/pages/study.js"></script>
+</head>
+<body class="app study">
+<main class="content" id="main">
+ <section class="stack" aria-labelledby="title">
+  <div class="page-head"><div><h1 id="title">Research Mode</h1><p class="sub">For consenting adult volunteers in the VIGILIA study. Everything stays on this phone until you export it.</p></div>
+   <label class="field narrow">Language<span class="input"><select id="language" translate="no"><option value="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option></select></span></label></div>
+  <p class="small"><a class="btn danger" href="tel:112">Call 112</a> In real danger, stop the study and call 112. This study never calls anyone for you.</p>
+  <ol class="study-steps small" id="steps">
+   <li data-step="info">Information</li><li data-step="consent">Consent</li><li data-step="checks">Checks</li><li data-step="plan">Journey</li><li data-step="record">Recording</li><li data-step="after">Questions</li>
+  </ol>
+
+  <section class="panel stack" id="info" aria-labelledby="info-title">
+   <h2 id="info-title">About this study</h2>
+   <p>VIGILIA is a student research project. It studies whether a phone can notice early signs that a walker may need help, and how to ask without disturbing people for no reason.</p>
+   <ul class="small">
+    <li>You walk ordinary routes you would walk anyway, in daylight or early evening.</li>
+    <li>Kept: how the phone moved (about 50 times a second), your speed and distance from your usual route, and the sound level and sound model score every half second.</li>
+    <li>Never kept: recorded sound, words, your name, or exported positions. Exact positions are encrypted on this phone and are never exported.</li>
+    <li>You will never be asked to face danger. Any unusual action is a safe, planned rehearsal, and nothing is sent to anyone.</li>
+    <li>Taking part is voluntary. You can stop any journey, skip any question, and withdraw and delete your data at any time.</li>
+    <li>The study runs only with the approval of the college. The researcher enters its reference before recording.</li>
+   </ul>
+   <button class="primary lg" id="to-consent" type="button">Continue</button>
+  </section>
+
+  <section class="panel stack" id="consent" aria-labelledby="consent-title" hidden>
+   <h2 id="consent-title">Consent</h2>
+   <label class="check"><input type="checkbox" class="agree">I am 18 or older.</label>
+   <label class="check"><input type="checkbox" class="agree">I read the information about this study.</label>
+   <label class="check"><input type="checkbox" class="agree">I take part of my own free will and may stop at any time.</label>
+   <label class="check"><input type="checkbox" class="agree">I will only make safe, planned rehearsals and never put myself or others at risk.</label>
+   <label class="check"><input type="checkbox" class="agree">I agree that movement, speed, route distance and sound levels are kept, but no recorded sound.</label>
+   <label class="field">Study approval reference (filled by the researcher)<span class="input"><input id="approval" maxlength="60" autocomplete="off" spellcheck="false" placeholder="for example SKIT-IEC-2027-01"></span></label>
+   <label class="check"><input type="checkbox" id="self-test">Developer self-test: not study data, never used in results</label>
+   <button class="primary lg" id="enrol" type="button" disabled>I agree: make my anonymous code</button>
+   <p class="small" id="enrol-status" role="status"></p>
+   <label class="field" id="pick-wrap" hidden>Or continue as<span class="input"><select id="participant"></select></span></label>
+  </section>
+
+  <section class="panel stack" id="checks" aria-labelledby="checks-title" hidden>
+   <h2 id="checks-title">Sensor checks</h2>
+   <p class="small muted" id="who"></p>
+   <p class="small">Keep the screen on during a journey. A browser stops the sensors when the screen is locked or another app is in front, and those minutes are marked as missing.</p>
+   <div class="study-check"><button id="check-motion" type="button">Check movement sensors</button><p class="small" id="motion-status" role="status">Put the phone flat on a table and press. It takes 10 seconds.</p></div>
+   <div class="study-check"><button id="check-gps" type="button">Check GPS</button><p class="small" id="gps-status" role="status">Stand outside and press. It takes up to 30 seconds.</p></div>
+   <div class="study-check"><button id="check-sound" type="button">Check sound</button><p class="small" id="sound-status" role="status">Loads the sound model and measures the level for 5 seconds. Nothing is recorded.</p></div>
+   <p class="small" id="wake-status" role="status"></p>
+   <button class="primary lg" id="to-plan" type="button">Plan a journey</button>
+  </section>
+
+  <section class="panel stack" id="plan" aria-labelledby="plan-title" hidden>
+   <h2 id="plan-title">Plan the journey</h2>
+   <label class="field">Study area<span class="input"><select id="area"></select></span></label>
+   <label class="field">Kind of place<span class="input"><select id="environment"></select></span></label>
+   <label class="field narrow">Planned length<span class="input"><select id="minutes"><option value="10">10 minutes</option><option value="15" selected>15 minutes</option></select></span></label>
+   <fieldset class="plain-set stack">
+    <legend>Activities planned for this journey</legend>
+    <p class="small muted">Choose them before you start. Only safe actions; each is marked when it starts and ends.</p>
+    <div id="activities" class="stack"></div>
+   </fieldset>
+   <label class="field">Rehearsal scenario (Objective 2, optional)<span class="input"><select id="scenario"></select></span></label>
+   <button class="ghost" id="suggest" type="button">Suggest the next scenario in my order</button>
+   <label class="field narrow">Study check-ins<span class="input"><select id="checkins"><option value="0">None</option><option value="1">One</option><option value="2" selected>Two</option><option value="3">Three</option></select></span></label>
+   <label class="check"><input type="checkbox" id="save-usual">This is my usual route: keep it, encrypted, to measure distance from it later</label>
+   <label class="check" id="use-usual-wrap" hidden><input type="checkbox" id="use-usual" checked>Measure distance from my saved usual route</label>
+   <p class="small" id="plan-status" role="status"></p>
+   <button class="primary lg" id="start" type="button">Start recording</button>
+  </section>
+
+  <section class="panel stack" id="record" aria-labelledby="record-title" hidden>
+   <h2 id="record-title">Recording</h2>
+   <p class="study-clock" id="clock" role="timer">00:00</p>
+   <dl class="small annot-plan" id="live"></dl>
+   <div class="stack" id="marks"></div>
+   <button class="danger-soft" id="uneasy" type="button">I feel uncomfortable (mark this moment)</button>
+   <button id="practice-help" type="button" hidden>Practice help request (nothing is sent)</button>
+   <button id="pause" type="button">Pause recording</button>
+  </section>
+
+  <section class="panel stack" id="after" aria-labelledby="after-title" hidden>
+   <h2 id="after-title">After the journey</h2>
+   <label class="field narrow">How comfortable did you feel? (1 = not at all, 5 = fully)<span class="input"><select id="q-comfort"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></span></label>
+   <label class="field">What happened on this journey?<span class="input"><select id="q-outcome">
+    <option value="">Choose</option><option value="ordinary">Only ordinary walking</option><option value="unusual-benign">Something unusual but harmless</option><option value="discomfort">I felt uncomfortable at some point</option><option value="rehearsal">A planned rehearsal</option><option value="unknown">I am not sure</option>
+   </select></span></label>
+   <label class="field">Were any check-ins unnecessary?<span class="input"><select id="q-unneeded"><option value="">Choose</option><option value="none">None</option><option value="some">Some</option><option value="all">All of them</option></select></span></label>
+   <label class="field narrow">How satisfied are you with how VIGILIA asked? (1 to 5)<span class="input"><select id="q-satisfaction"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></span></label>
+   <label class="field">Where was the phone?<span class="input"><select id="q-carried"><option value="">Choose</option><option value="hand">In my hand</option><option value="pocket">In a pocket</option><option value="bag">In a bag</option></select></span></label>
+   <label class="field">Note (optional, no names)<span class="input"><input id="q-note" maxlength="300" autocomplete="off"></span></label>
+   <button class="primary lg" id="save" type="button">Save this journey</button>
+   <button class="ghost" id="discard" type="button">Do not keep this journey</button>
+   <p class="small" id="after-status" role="status"></p>
+  </section>
+
+  <section class="panel stack" id="review" aria-labelledby="review-title">
+   <h2 id="review-title">Researcher review</h2>
+   <p class="small muted">Journeys on this phone. Export them to the study laptop by cable. A participant can withdraw at any time: that deletes every journey of their code on this phone.</p>
+   <div id="sessions" class="stack"></div>
+   <div class="study-row"><button id="export-all" type="button">Export all accepted journeys</button><button id="export-withdrawals" type="button">Export the withdrawal list</button></div>
+   <button class="danger-soft" id="withdraw" type="button" disabled>Withdraw this participant and delete their data</button>
+   <p class="small" id="review-status" role="status"></p>
+  </section>
+ </section>
+</main>
+<div class="study-stopbar" id="stopbar" hidden><button class="danger lg" id="stop" type="button">Stop recording</button></div>
+<dialog class="study-checkin" id="checkin" aria-labelledby="checkin-title">
+ <h2 id="checkin-title">Study check-in</h2>
+ <p id="checkin-text">Are you all right?</p>
+ <div class="stack" id="checkin-actions"></div>
+ <p class="small muted">Practice only. Nothing is sent to anyone.</p>
+</dialog>
+</body>
+</html>

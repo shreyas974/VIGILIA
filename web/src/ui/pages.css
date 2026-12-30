@@ -161,3 +161,23 @@ html[lang="kn"] .peeking .page-head h1 { font-size: 1.625rem; letter-spacing: 0;
 .annot-list { margin: 0; padding-left: 1.2em; }
 .annot-plan { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
 .annot-plan dt { font-weight: 600; }
+
+/* Research Mode (/study): the phone collection page */
+.study .study-steps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.study .study-steps li { counter-increment: step; color: var(--ink-2); }
+.study .study-steps li::before { content: counter(step) ". "; }
+.study .study-steps li[aria-current="step"] { color: var(--ink); font-weight: 700; }
+.study .study-check { display: grid; gap: 6px; }
+.study .study-check p { margin: 0; }
+.study .study-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.study .study-row > span { flex: 1 1 100%; }
+.study .study-session { display: grid; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.study .study-session p { margin: 0; }
+.study .study-clock { margin: 0; font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.study #main { padding-bottom: 120px; } /* room above the stop bar */
+.study-stopbar { position: fixed; inset: auto 0 0 0; z-index: 50; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--sky); border-top: 1px solid var(--line); }
+.study-stopbar .danger { width: 100%; min-height: 64px; font-size: 1.375rem; font-weight: 700; }
+.study-checkin { max-width: min(92vw, 440px); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 20px; background: var(--sky); color: var(--ink); }
+.study-checkin::backdrop { background: rgb(0 0 0 / 0.45); }
+.study-checkin h2 { margin: 0 0 8px; font-size: 1.125rem; }
+.study-checkin .stack > button { width: 100%; min-height: 52px; }
