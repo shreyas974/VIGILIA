@@ -76,5 +76,5 @@ test("the front page keeps its headline, its entry points and its limits", () =>
 test("the assistant's own files never reach the network, except the client on this computer", () => {
   for (const file of ["answers.js", "state.js", "panel.js"]) assert.doesNotMatch(read(`src/assistant/${file}`), /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|firebase|localStorage|indexedDB/i, file);
   const client = read("src/assistant/client.js");
-  assert.deepEqual([...new Set([...client.matchAll(/https?:\/\/[^\s"'`/]+/g)].map((m) => m[0]))], ["http://127.0.0.1:5160"]);
+  assert.deepEqual([...new Set([...client.matchAll(/https?:\/\/[^\s"'`/]+/g)].map((m) => m[0]))], ["http://127.0.0.1:5260", "http://127.0.0.1:5160"]);
 });

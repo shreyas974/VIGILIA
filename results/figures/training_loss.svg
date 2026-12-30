@@ -1,0 +1,29 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='620' height='380' viewBox='0 0 620 380'><rect width='100%' height='100%' fill='#ffffff'/>
+<text x='16.0' y='26.0' font-size='15' fill='#191919' text-anchor='start' font-weight='600' font-family='Inter, system-ui, sans-serif'>Qwen3-1.7B LoRA fine-tune: loss by step (29 Dec 2026)</text>
+<text x='16.0' y='44.0' font-size='11' fill='#666666' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>answer tokens only; y axis from 0 to 0.4, the first point (2.10 at step 10) is off the top</text>
+<rect x='16.0' y='53.0' width='10.0' height='10.0' rx='2' fill='#257de0'/>
+<text x='31.0' y='62.0' font-size='12' fill='#666666' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>training batch loss</text>
+<rect x='179.0' y='53.0' width='10.0' height='10.0' rx='2' fill='#f47230'/>
+<text x='194.0' y='62.0' font-size='12' fill='#666666' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>held-out loss</text>
+<line x1='60.0' y1='340.0' x2='580.0' y2='340.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='52.0' y='344.0' font-size='11' fill='#666666' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.0</text>
+<line x1='60.0' y1='275.0' x2='580.0' y2='275.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='52.0' y='279.0' font-size='11' fill='#666666' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.1</text>
+<line x1='60.0' y1='210.0' x2='580.0' y2='210.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='52.0' y='214.0' font-size='11' fill='#666666' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.2</text>
+<line x1='60.0' y1='145.0' x2='580.0' y2='145.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='52.0' y='149.0' font-size='11' fill='#666666' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.3</text>
+<line x1='60.0' y1='80.0' x2='580.0' y2='80.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='52.0' y='84.0' font-size='11' fill='#666666' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.4</text>
+<text x='60.0' y='360.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>0</text>
+<text x='173.0' y='360.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>100</text>
+<text x='286.1' y='360.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>200</text>
+<text x='399.1' y='360.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>300</text>
+<text x='512.2' y='360.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>400</text>
+<text x='580.0' y='360.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>460</text>
+<path d='M71.3,80.0 L82.6,203.8 L93.9,240.6 L105.2,274.1 L116.5,253.0 L127.8,293.9 L139.1,293.6 L150.4,290.9 L161.7,286.9 L173.0,303.3 L184.3,311.5 L195.7,266.2 L207.0,284.8 L218.3,305.0 L229.6,318.4 L240.9,287.7 L252.2,295.1 L263.5,317.4 L274.8,309.5 L286.1,291.8 L297.4,295.6 L308.7,313.9 L320.0,293.6 L331.3,295.0 L342.6,303.1 L353.9,298.0 L365.2,308.5 L376.5,306.1 L387.8,329.0 L399.1,320.4 L410.4,320.6 L421.7,319.0 L433.0,327.4 L444.3,326.9 L455.7,306.7 L467.0,312.9 L478.3,326.8 L489.6,331.3 L500.9,314.6 L512.2,323.5 L523.5,323.4 L534.8,327.3 L546.1,311.1 L557.4,319.7 L568.7,333.4 L580.0,316.0' fill='none' stroke='#257de0' stroke-width='2' stroke-linejoin='round'/>
+<circle cx='286.1' cy='293.7' r='5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<circle cx='512.2' cy='294.4' r='5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<circle cx='581.1' cy='294.3' r='5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<text x='575.1' y='282.3' font-size='11' fill='#191919' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>held-out 0.070</text>
+</svg>

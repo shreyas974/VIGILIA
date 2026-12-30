@@ -45,11 +45,12 @@ const LIVE_HOSTS = ["vigilia-skit-2026.web.app", "vigilia-skit-2026.firebaseapp.
 /** "emulator", "live-local", "live" or "hosted". */
 /**
  * The emulator ports for a page port. 5050 is the everyday app (npm start); 5150 is the test run
- * (firebase.test.json, made by web/scripts/test-config.mjs), so tests never meet a running app.
+ * (firebase.test.json, made by web/scripts/test-config.mjs), so tests never meet a running app or its
+ * voice service (5260 is served by nothing: the test pages see the voice service as off).
  */
 export const EMULATORS = Object.freeze({
-  5050: Object.freeze({ hosting: 5050, auth: 9099, firestore: 8080, hub: 4400, logging: 4500, websocket: 9150 }),
-  5150: Object.freeze({ hosting: 5150, auth: 9199, firestore: 8180, hub: 4410, logging: 4510, websocket: 9160 }),
+  5050: Object.freeze({ hosting: 5050, auth: 9099, firestore: 8080, hub: 4400, logging: 4500, websocket: 9150, voice: 5160 }),
+  5150: Object.freeze({ hosting: 5150, auth: 9199, firestore: 8180, hub: 4410, logging: 4510, websocket: 9160, voice: 5260 }),
 });
 export const emulatorPorts = (port) => EMULATORS[Number(port)] ?? EMULATORS[5050];
 

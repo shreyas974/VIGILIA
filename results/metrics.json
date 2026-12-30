@@ -1,6 +1,6 @@
 {
  "generated_from": "results/evidence/2026-12-29",
- "evaluated_commit": "297f3a536d9b019ade804b720e71ca4f98309ff7",
+ "evaluated_commit": "b935b44c2c663f002867c82e2fae7d5dcf99d1ca",
  "environment": {
   "os": "Linux-6.8.0-163-generic-x86_64-with-glibc2.35",
   "python": "3.10.12",
@@ -141,6 +141,40 @@
    "decision": "passed",
    "help": "passed",
    "companion": "passed"
+  },
+  "controlled_scenarios": {
+   "about": "Controlled made-up journeys (web/test/scripted.js) scored against the author's written expectations (web/test/scripted-expected.js). Checks behaviour; not a real-world result, not real people, not real danger.",
+   "journeys_scored": 13,
+   "baseline": "conventional: fixed rule thresholds (concern.js) with a fixed 60 s timer (intervention.js)",
+   "adaptive": "concern-v2.js with decision.js",
+   "fixed": {
+    "accuracy": 0.46153846153846156,
+    "macroF1": 0.4359788359788361,
+    "missedInterventionRate": 0.75,
+    "unnecessaryEscalationRate": 0.2222222222222222,
+    "unneededQuestionsPerHour": 0.5581395348837209,
+    "meanDelayS": 40,
+    "sentWithoutPress": 0
+   },
+   "adaptive_result": {
+    "accuracy": 0.8461538461538461,
+    "macroF1": 0.8215488215488215,
+    "missedInterventionRate": 0,
+    "unnecessaryEscalationRate": 0.1111111111111111,
+    "unneededQuestionsPerHour": 0.5581395348837209,
+    "meanDelayS": 65,
+    "sentWithoutPress": 0
+   },
+   "improvement_percent": {
+    "accuracy": 83.33333333333333,
+    "macroF1": 88.43777581641653,
+    "unneededQuestionsPerHour": 0,
+    "unnecessaryEscalationRate": 50,
+    "missedInterventionRate": 100,
+    "meanDelayS": -62.5
+   },
+   "evidence": "results/evidence/2026-12-30/decision_eval.json",
+   "real_world": "Not measured"
   }
  },
  "companion_language": {

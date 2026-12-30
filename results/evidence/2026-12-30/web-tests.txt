@@ -1,0 +1,12 @@
+✔ an answer that is already too old, a refusal, or no answer is no weather (0.471604ms)
+✔ the switch in Settings forgets what was kept (0.234367ms)
+✔ advice names what matters most first (0.627341ms)
+✔ every weather code has words and a sign (0.331928ms)
+ℹ tests 375
+ℹ suites 4
+ℹ pass 375
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20669.994919

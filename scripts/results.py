@@ -61,6 +61,18 @@ def companion(folder: Path) -> dict[str, object]:
     }
 
 
+def controlled(path: Path) -> dict[str, object]:
+    """Adaptive against fixed thresholds + 60 s on the made-up journeys (web/scripts/decision-eval.mjs)."""
+    if not path.is_file():
+        return {"status": NOT}
+    d = json.loads(path.read_text())
+    keys = ["accuracy", "macroF1", "missedInterventionRate", "unnecessaryEscalationRate", "unneededQuestionsPerHour", "meanDelayS", "sentWithoutPress"]
+    return {"about": d["about"], "journeys_scored": d["new"]["journeys"], "baseline": d["baseline"], "adaptive": d["adaptive"],
+            "fixed": {k: d["old"][k] for k in keys}, "adaptive_result": {k: d["new"][k] for k in keys},
+            "improvement_percent": d["improvementPercent"], "evidence": str(path.relative_to(ROOT)),
+            "real_world": NOT}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--evidence", default="results/evidence/2026-12-29")
@@ -103,6 +115,7 @@ def main() -> None:
                                          "evidence": str((ev / "decision_scripted.json").relative_to(ROOT)),
                                          "note": "made-up inputs that check the software; not a performance result"},
             "confirmation_gates_browser": {"decision": parts.get("decision"), "help": parts.get("help"), "companion": parts.get("companion")},
+            "controlled_scenarios": controlled(ROOT / "results/evidence/2026-12-30/decision_eval.json"),
         },
         "companion_language": {
             "about": "Typed English sentences written by the developers (six sets, 461), labelled by the same people: a development check, not independent labels, not speech, no Kannada.",

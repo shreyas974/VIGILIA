@@ -1,4 +1,11 @@
-# VIGILIA results — evidence as of 29 December 2026
+# VIGILIA results — evidence as of 30 December 2026
+
+**Detailed reports (30 Dec):** [OBJECTIVE_1_RESULTS.md](OBJECTIVE_1_RESULTS.md) (H1–H5, with every count),
+[OBJECTIVE_2_RESULTS.md](OBJECTIVE_2_RESULTS.md) (adaptive against fixed, controlled scenarios),
+[VOICE_BENCHMARK.md](VOICE_BENCHMARK.md), [BENGALURU_COVERAGE.md](BENGALURU_COVERAGE.md),
+[DATASET_INVENTORY.md](DATASET_INVENTORY.md), [MODEL_COMPARISON.md](MODEL_COMPARISON.md), graphs in
+[results/figures/](results/figures/) (`python3 scripts/figures.py`), today's evidence in
+[results/evidence/2026-12-30/](results/evidence/2026-12-30/).
 
 Evaluated commit `297f3a5`, on an Ubuntu 22.04 laptop with an RTX 3050 Laptop GPU (4 GB). Every number below
 says what it counts and where it comes from. Machine-readable: [results/metrics.json](results/metrics.json),
@@ -46,6 +53,12 @@ rechecked, and like every test it says nothing about prediction quality.
 
 ## Objective 2 — choosing a proportionate intervention
 
+- **New 30 Dec, controlled scenarios only:** on 13 made-up journeys, scored against expectations written before
+  scoring (by the developer, not independent), the adaptive decision was right on **11/13** against **6/13** for
+  fixed thresholds with a 60 s timer (macro-F1 0.82 against 0.44). It missed **0/4** journeys that needed help,
+  against 3/4, and made 1/9 needless offers of help, against 2/9. Neither sent anything without a press. In "someone is
+  following me" the old system acted 10 s sooner. Details: [OBJECTIVE_2_RESULTS.md](OBJECTIVE_2_RESULTS.md).
+  **No real-world result exists.**
 - **Fixed timer against the adaptive policy on labelled episodes: not measured.** There are no independently labelled
   check-in episodes. What exists is **software rule compliance only**:
   - 14 scripted journeys, old fixed 60-second rule against the current rules: reproduced exactly.
@@ -145,6 +158,19 @@ cleanup sentences. Release-to-text was 2.04 s for one 4-second sentence on this 
 
 ## Engineering
 
+**30 Dec 2026** (evidence in [results/evidence/2026-12-30/](results/evidence/2026-12-30/)):
+
+| Check | Result |
+| --- | --- |
+| Web unit tests | 375/375 passed |
+| Voice tests | 36/36 passed |
+| Python tests | 85 passed, 1 failed, 20 could not start: the libraries polars, lightgbm, scipy, scikit-learn, h3, httpx, hypothesis, pandera and tensorflow-cpu are not installed on this laptop (needs a download). The Firebase test **passes** now while the app runs: tests use their own ports (5150, 9199, 8180, voice 5260) |
+| Browser checks | full run cut off when the app was quit; rerun of the parts it hit: journey, decision, research, tour **passed**; pet passed 6 of 7 steps cold and **all steps on both warm runs**: the first spoken answer after a cold start of the voice service comes after more than 9 s |
+| Pet fix | headless Chrome has only a software graphics chip, so the pet stays a picture; the page now says so (`data-drawn`), and the test no longer waits forever |
+| Speech start | long sentences are voiced in parts: first sound 8.1 s → 4.6–5.9 s for the same question |
+
+**29 Dec 2026:**
+
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Web unit tests | 367/367 passed | [web-tests.txt](results/evidence/2026-12-29/web-tests.txt) |
@@ -157,6 +183,9 @@ cleanup sentences. Release-to-text was 2.04 s for one 4-second sentence on this 
 ## Reproduce
 
 ```bash
+node web/scripts/decision-eval.mjs --out results/evidence/2026-12-30/decision_eval.json   # Objective 2, controlled
+python3 scripts/coverage_report.py   # BENGALURU_COVERAGE.md
+python3 scripts/figures.py           # results/figures/*.svg
 cd web && npm test
 ```
 

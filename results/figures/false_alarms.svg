@@ -1,0 +1,28 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='680' height='232' viewBox='0 0 680 232'><rect width='100%' height='100%' fill='#ffffff'/>
+<text x='16.0' y='26.0' font-size='15' fill='#191919' text-anchor='start' font-weight='600' font-family='Inter, system-ui, sans-serif'>False alarms on the made-up journeys</text>
+<text x='16.0' y='44.0' font-size='11' fill='#666666' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>3.6 simulated hours; lower is better</text>
+<rect x='16.0' y='57.0' width='10.0' height='10.0' rx='2' fill='#257de0'/>
+<text x='31.0' y='66.0' font-size='12' fill='#666666' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>adaptive (decision.js)</text>
+<rect x='200.0' y='57.0' width='10.0' height='10.0' rx='2' fill='#f47230'/>
+<text x='215.0' y='66.0' font-size='12' fill='#666666' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>fixed thresholds + 60 s timer</text>
+<line x1='230.0' y1='80.0' x2='230.0' y2='204.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='230.0' y='220.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.00</text>
+<line x1='325.0' y1='80.0' x2='325.0' y2='204.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='325.0' y='220.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.25</text>
+<line x1='420.0' y1='80.0' x2='420.0' y2='204.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='420.0' y='220.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.50</text>
+<line x1='515.0' y1='80.0' x2='515.0' y2='204.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='515.0' y='220.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.75</text>
+<line x1='610.0' y1='80.0' x2='610.0' y2='204.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='610.0' y='220.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>1.00</text>
+<text x='220.0' y='115.0' font-size='12' fill='#191919' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>Needless questions per hour</text>
+<rect x='230.0' y='89.0' width='212.1' height='18.0' rx='4' fill='#257de0'/>
+<text x='448.1' y='102.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.56</text>
+<rect x='230.0' y='111.0' width='212.1' height='18.0' rx='4' fill='#f47230'/>
+<text x='448.1' y='124.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.56</text>
+<text x='220.0' y='177.0' font-size='12' fill='#191919' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>Requests sent without a press</text>
+<rect x='230.0' y='151.0' width='0.0' height='18.0' rx='4' fill='#257de0'/>
+<text x='236.0' y='164.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.00</text>
+<rect x='230.0' y='173.0' width='0.0' height='18.0' rx='4' fill='#f47230'/>
+<text x='236.0' y='186.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.00</text>
+</svg>

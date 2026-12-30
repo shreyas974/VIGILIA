@@ -44,10 +44,10 @@ const NO_SIGNAL = /ERR_INTERNET_DISCONNECTED|ERR_NETWORK_CHANGED|Could not reach
 /** A window of its own for one person. */
 /** Sends the assistant to a voice service of this version on another port; its page must skip the security header. */
 async function onPort(who, port) {
-  if (port === "5160") return;
+  if (port === String(ports.voice)) return;
   await who.context.route(/assistant\/client\.js/, async (route) => {
     const reply = await route.fetch();
-    await route.fulfill({ response: reply, body: (await reply.text()).replace(":5160", `:${port}`) });
+    await route.fulfill({ response: reply, body: (await reply.text()).replace(`:${ports.voice}"`, `:${port}"`) });
   });
 }
 
@@ -61,7 +61,7 @@ async function person(part, { width = 1280, height = 900, ...more } = {}) {
     // The emulator closes its long request when a page is left; Firebase then loads a test picture.
     if (/open-meteo|cleardot\.gif|Listen\/channel|transport errored/.test(text) || (who.cut && NO_SIGNAL.test(text))) return;
     // The browser notes that the optional voice service is off; the page has to say so in words (part "pages").
-    if (/ERR_CONNECTION_REFUSED http:\/\/127\.0\.0\.1:5160\/health/.test(text)) return;
+    if (text.includes(`ERR_CONNECTION_REFUSED http://127.0.0.1:${ports.voice}/health`)) return;
     // The service serves two pages at a time on purpose; here several people have a page open at once.
     if (/127\.0\.0\.1:\d+\/ws\/voice' failed: .*response code: 403/.test(text)) return;
     if (/Failed to load resource: (net::ERR_FAILED|the server responded with a status of 400)/.test(text)) return;
@@ -262,7 +262,7 @@ const parts = {
     const start = async (more = {}, { countdown = false, as = account } = {}) => {
       const who = await person(part, more), { page } = who;
       await page.clock.install();
-      await page.route(/127\.0\.0\.1:5160/, (route) => route.abort()); // the website has no voice service
+      await page.route(new RegExp(`127\\.0\\.0\\.1:${ports.voice}`), (route) => route.abort()); // the website has no voice service
       who.cut = true;
       await logIn(who, as);
       if (countdown) {
@@ -428,7 +428,7 @@ const parts = {
    * "okay", "help" or "unclear". --voice-port: a service of this version on another port.
    */
   async spoken(part) {
-    const port = args["voice-port"] ?? "5160", want = args.answer ?? "okay";
+    const port = args["voice-port"] ?? String(ports.voice), want = args.answer ?? "okay";
     const ready = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null);
     if (!ready?.checkIn || !args.voicefile) return part.ok("SKIPPED: needs a voice service that knows check-ins, and --voicefile");
     const who = await person(part, { bypassCSP: true }), { page } = who;
@@ -621,7 +621,7 @@ const parts = {
     await who.says("#places", /police/i);
     check((await page.locator('[data-kind="police"]').getAttribute("aria-pressed")) === "true", "?view=police is not followed");
     part.ok("nearby help opens at the kind that was asked for");
-    if (!(await fetch("http://127.0.0.1:5160/health").catch(() => null))) {
+    if (!(await fetch(`http://127.0.0.1:${ports.voice}/health`).catch(() => null))) {
       await who.go("/assistant");
       await who.says("main", /Typed requests only/);
       await who.says("main", /voice service is not running/);
@@ -723,11 +723,11 @@ const parts = {
     ]);
   },
   async pet(part) {
-    const account = await practiceAccount({ contacts: 1 }), shots = args.shots, port = args["voice-port"] ?? "5160";
+    const account = await practiceAccount({ contacts: 1 }), shots = args.shots, port = args["voice-port"] ?? String(ports.voice);
     const picture = (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null);
     await Promise.all([
       (async () => {
-        const who = await person(part, { bypassCSP: port !== "5160" }), { page } = who, drawn = (where) => page.locator(`${where} [data-pet]`).first().getAttribute("data-pet");
+        const who = await person(part, { bypassCSP: port !== String(ports.voice) }), { page } = who, drawn = (where) => page.locator(`${where} [data-pet]`).first().getAttribute("data-pet");
         await onPort(who, port);
         await logIn(who, account);
         await who.go("/settings#companion");
@@ -828,7 +828,7 @@ const parts = {
   /** The companion by typing: several steps over pages, what it keeps, what waits for a press, and where it is drawn. */
   async companion(part) {
     const who = await person(part, { width: 360, height: 780 }), { page } = who;
-    await page.route(/127\.0\.0\.1:5160/, (route) => route.abort()); // as on the website: typing only
+    await page.route(new RegExp(`127\\.0\\.0\\.1:${ports.voice}`), (route) => route.abort()); // as on the website: typing only
     await logIn(who, await practiceAccount({ contacts: 2 }));
     await who.go("/assistant");
     await who.says(".va", /Typed requests only/);
@@ -891,7 +891,7 @@ const parts = {
    * journey go on being judged while it waits, and one press switches the microphone off.
    */
   async handsfree(part) {
-    const port = args["voice-port"] ?? "5160";
+    const port = args["voice-port"] ?? String(ports.voice);
     const ready = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null);
     if (!ready?.handsFree || !args.voicefile) return part.ok("SKIPPED: needs a voice service that knows Hey Vigilia, and --voicefile");
     const who = await person(part, { bypassCSP: true }), { page } = who;
@@ -926,10 +926,10 @@ const parts = {
 
   /** The assistant in the page with the real local model: typed requests, buttons that wait for a press. */
   async voice(part) {
-    const port = args["voice-port"] ?? "5160";
+    const port = args["voice-port"] ?? String(ports.voice);
     const ready = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null);
     if (!ready?.handsFree) return part.ok("SKIPPED: no local voice service of this version is running");
-    const who = await person(part, { bypassCSP: port !== "5160" }), { page } = who;
+    const who = await person(part, { bypassCSP: port !== String(ports.voice) }), { page } = who;
     await onPort(who, port);
     await logIn(who, await practiceAccount({ contacts: 2 }));
     await who.go("/assistant");

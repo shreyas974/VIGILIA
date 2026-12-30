@@ -1,0 +1,38 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='680' height='356' viewBox='0 0 680 356'><rect width='100%' height='100%' fill='#ffffff'/>
+<text x='16.0' y='26.0' font-size='15' fill='#191919' text-anchor='start' font-weight='600' font-family='Inter, system-ui, sans-serif'>Objective 2: adaptive decision against the fixed baseline</text>
+<text x='16.0' y='44.0' font-size='11' fill='#666666' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>13 made-up journeys, author-written expectations; controlled scenarios, not real people</text>
+<rect x='16.0' y='57.0' width='10.0' height='10.0' rx='2' fill='#257de0'/>
+<text x='31.0' y='66.0' font-size='12' fill='#666666' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>adaptive (decision.js)</text>
+<rect x='200.0' y='57.0' width='10.0' height='10.0' rx='2' fill='#f47230'/>
+<text x='215.0' y='66.0' font-size='12' fill='#666666' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>fixed thresholds + 60 s timer</text>
+<line x1='230.0' y1='80.0' x2='230.0' y2='328.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='230.0' y='344.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.00</text>
+<line x1='325.0' y1='80.0' x2='325.0' y2='328.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='325.0' y='344.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.25</text>
+<line x1='420.0' y1='80.0' x2='420.0' y2='328.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='420.0' y='344.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.50</text>
+<line x1='515.0' y1='80.0' x2='515.0' y2='328.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='515.0' y='344.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.75</text>
+<line x1='610.0' y1='80.0' x2='610.0' y2='328.0' stroke='#e6e6e6' stroke-width='1'/>
+<text x='610.0' y='344.0' font-size='11' fill='#666666' text-anchor='middle' font-weight='400' font-family='Inter, system-ui, sans-serif'>1.00</text>
+<text x='220.0' y='115.0' font-size='12' fill='#191919' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>Accuracy</text>
+<rect x='230.0' y='89.0' width='321.5' height='18.0' rx='4' fill='#257de0'/>
+<text x='557.5' y='102.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.85</text>
+<rect x='230.0' y='111.0' width='175.4' height='18.0' rx='4' fill='#f47230'/>
+<text x='411.4' y='124.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.46</text>
+<text x='220.0' y='177.0' font-size='12' fill='#191919' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>Macro-F1</text>
+<rect x='230.0' y='151.0' width='312.2' height='18.0' rx='4' fill='#257de0'/>
+<text x='548.2' y='164.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.82</text>
+<rect x='230.0' y='173.0' width='165.7' height='18.0' rx='4' fill='#f47230'/>
+<text x='401.7' y='186.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.44</text>
+<text x='220.0' y='239.0' font-size='12' fill='#191919' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>Missed help, rate (lower better)</text>
+<rect x='230.0' y='213.0' width='0.0' height='18.0' rx='4' fill='#257de0'/>
+<text x='236.0' y='226.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.00</text>
+<rect x='230.0' y='235.0' width='285.0' height='18.0' rx='4' fill='#f47230'/>
+<text x='521.0' y='248.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.75</text>
+<text x='220.0' y='301.0' font-size='12' fill='#191919' text-anchor='end' font-weight='400' font-family='Inter, system-ui, sans-serif'>Needless help offers (lower better)</text>
+<rect x='230.0' y='275.0' width='42.2' height='18.0' rx='4' fill='#257de0'/>
+<text x='278.2' y='288.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.11</text>
+<rect x='230.0' y='297.0' width='84.4' height='18.0' rx='4' fill='#f47230'/>
+<text x='320.4' y='310.0' font-size='11' fill='#191919' text-anchor='start' font-weight='400' font-family='Inter, system-ui, sans-serif'>0.22</text>
+</svg>

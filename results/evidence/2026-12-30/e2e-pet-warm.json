@@ -1,0 +1,33 @@
+{
+ "at": "2026-12-30T13:02:05.584Z",
+ "base": "http://127.0.0.1:5050",
+ "parts": {
+  "pet": {
+   "steps": [
+    {
+     "step": "the pet, its name and collar are chosen in Settings and follow to the other pages"
+    },
+    {
+     "step": "a press opens the assistant; a drag moves the pet, and it stays there"
+    },
+    {
+     "step": "with 3D switched off the pictures are drawn ones, and three.js is not fetched"
+    },
+    {
+     "step": "on the Overview the companion stands beside its conversation, as a picture: no graphics chip, or this computer was too busy"
+    },
+    {
+     "step": "on a journey and in Help there is a plain button instead"
+    },
+    {
+     "step": "on its own page its name stands behind it, and the arrow keys choose another pet"
+    },
+    {
+     "step": "the pet thinks and speaks together with the local assistant"
+    }
+   ],
+   "problems": []
+  }
+ },
+ "browser": "Chrome 159.0.8154.112"
+}

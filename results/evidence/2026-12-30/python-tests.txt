@@ -1,0 +1,30 @@
+    
+    import numpy as np
+    import numpy.typing as npt
+>   import polars as pl
+E   ModuleNotFoundError: No module named 'polars'
+
+src/vigilia/replay/validation.py:42: ModuleNotFoundError
+=========================== short test summary info ============================
+ERROR tests/test_data_files.py
+ERROR tests/test_data_http.py
+ERROR tests/test_engine_properties.py
+ERROR tests/test_evaluation.py
+ERROR tests/test_explore_sf.py
+ERROR tests/test_extrasensory_pipeline.py
+ERROR tests/test_forecast.py
+ERROR tests/test_labels.py
+ERROR tests/test_movement.py
+ERROR tests/test_periods_guard.py
+ERROR tests/test_place.py
+ERROR tests/test_recorder.py
+ERROR tests/test_route.py
+ERROR tests/test_sf_dispatch.py
+ERROR tests/test_short_forecast.py
+ERROR tests/test_socrata.py
+ERROR tests/test_sound.py
+ERROR tests/test_sound_head.py
+ERROR tests/test_temporal.py
+ERROR tests/test_validators.py
+FAILED tests/test_replay.py::test_frames_to_updates_and_splicing - ModuleNotF...
+1 failed, 85 passed, 20 errors in 140.50s (0:02:20)

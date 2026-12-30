@@ -31,9 +31,10 @@ export function testConfig(config) {
   for (const rule of copy.hosting.headers) {
     for (const header of rule.headers) {
       if (header.key !== "Content-Security-Policy") continue;
-      header.value = header.value.replace(/(https?|wss?):\/\/127\.0\.0\.1:(9099|8080)\b/g, (_, scheme, port) => {
+      const to = { [app.auth]: test.auth, [app.firestore]: test.firestore, [app.voice]: test.voice };
+      header.value = header.value.replace(/(https?|wss?):\/\/127\.0\.0\.1:(9099|8080|5160)\b/g, (_, scheme, port) => {
         changed += 1;
-        return `${scheme}://127.0.0.1:${port === "9099" ? test.auth : test.firestore}`;
+        return `${scheme}://127.0.0.1:${to[port]}`;
       });
     }
   }

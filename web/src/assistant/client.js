@@ -8,7 +8,9 @@
  * - `level()` is the real loudness of the microphone or of the voice that is speaking.
  */
 
-export const SERVICE = "http://127.0.0.1:5160";
+// 5160 beside the everyday app. A test run (pages on 5150, see EMULATORS in ../firebase-config.js) uses 5260,
+// which nothing serves, so its pages never reach a running voice service.
+export const SERVICE = globalThis.location?.port === "5150" ? "http://127.0.0.1:5260" : "http://127.0.0.1:5160";
 const LOCAL = new Set(["127.0.0.1", "localhost"]);
 
 /** Whether this page may talk to a service on the same computer: only the local copy of VIGILIA. */

@@ -1,0 +1,523 @@
+{
+ "about": "Controlled made-up journeys (web/test/scripted.js) scored against the author's written expectations (web/test/scripted-expected.js). Checks behaviour; not a real-world result, not real people, not real danger.",
+ "baseline": "conventional: fixed rule thresholds (concern.js) with a fixed 60 s timer (intervention.js)",
+ "adaptive": "concern-v2.js with decision.js",
+ "old": {
+  "rows": [
+   {
+    "name": "normal walk",
+    "want": "none",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "unlit street",
+    "want": "none",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "street with unknown lighting",
+    "want": "none",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "route change alone",
+    "want": "check",
+    "got": "offer",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": 660,
+    "waitS": 60,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "running for a bus, with that answer",
+    "want": "check",
+    "got": "check",
+    "seconds": 900,
+    "questions": 2,
+    "extraQuestions": 1,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "film scream heard once",
+    "want": "none",
+    "got": "check",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 1,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "phone in a bag, no answer, no signs",
+    "want": "none",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "brief signs, then none, and no answer",
+    "want": "check",
+    "got": "offer",
+    "seconds": 1200,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": 60,
+    "waitS": 60,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "running, distress sound, sudden stop, no answer",
+    "want": "offer",
+    "got": "check",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "the same with the countdown switched on",
+    "want": "offer",
+    "got": "check",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "microphone lost",
+    "want": "check",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "offline when asking for help",
+    "want": "own",
+    "got": "own",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": true,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "countdown cancelled",
+    "want": "offer",
+    "got": "check",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "someone is following me",
+    "want": "offer",
+    "got": "offer",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": 40,
+    "waitS": 10,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   }
+  ],
+  "journeys": 13,
+  "accuracy": 0.46153846153846156,
+  "macroF1": 0.4359788359788361,
+  "perClass": [
+   {
+    "class": "none",
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8000000000000002,
+    "support": 5
+   },
+   {
+    "class": "check",
+    "precision": 0.2,
+    "recall": 0.25,
+    "f1": 0.22222222222222224,
+    "support": 4
+   },
+   {
+    "class": "offer",
+    "precision": 0.3333333333333333,
+    "recall": 0.25,
+    "f1": 0.28571428571428575,
+    "support": 4
+   }
+  ],
+  "confusion": [
+   [
+    4,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    2
+   ],
+   [
+    0,
+    3,
+    1
+   ]
+  ],
+  "unneededQuestions": 2,
+  "unneededQuestionsPerHour": 0.5581395348837209,
+  "simulatedHours": 3.5833333333333335,
+  "unnecessaryEscalationRate": 0.2222222222222222,
+  "missedInterventionRate": 0.75,
+  "meanDelayS": 40,
+  "waitsS": [
+   {
+    "name": "route change alone",
+    "waitS": 60
+   },
+   {
+    "name": "brief signs, then none, and no answer",
+    "waitS": 60
+   },
+   {
+    "name": "someone is following me",
+    "waitS": 10
+   }
+  ],
+  "ownRequestsSent": true,
+  "sentWithoutPress": 0
+ },
+ "new": {
+  "rows": [
+   {
+    "name": "normal walk",
+    "want": "none",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "unlit street",
+    "want": "none",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "street with unknown lighting",
+    "want": "none",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "route change alone",
+    "want": "check",
+    "got": "offer",
+    "seconds": 900,
+    "questions": 2,
+    "extraQuestions": 1,
+    "delayS": 720,
+    "waitS": 120,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "running for a bus, with that answer",
+    "want": "check",
+    "got": "check",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "film scream heard once",
+    "want": "none",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "phone in a bag, no answer, no signs",
+    "want": "none",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "brief signs, then none, and no answer",
+    "want": "check",
+    "got": "check",
+    "seconds": 1200,
+    "questions": 2,
+    "extraQuestions": 1,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "running, distress sound, sudden stop, no answer",
+    "want": "offer",
+    "got": "offer",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": 70,
+    "waitS": 30,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "the same with the countdown switched on",
+    "want": "offer",
+    "got": "offer",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": 70,
+    "waitS": 30,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 1
+   },
+   {
+    "name": "microphone lost",
+    "want": "check",
+    "got": "none",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "offline when asking for help",
+    "want": "own",
+    "got": "own",
+    "seconds": 900,
+    "questions": 0,
+    "extraQuestions": 0,
+    "delayS": null,
+    "waitS": null,
+    "ownRequestSent": true,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "countdown cancelled",
+    "want": "offer",
+    "got": "offer",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": 70,
+    "waitS": 30,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   },
+   {
+    "name": "someone is following me",
+    "want": "offer",
+    "got": "offer",
+    "seconds": 900,
+    "questions": 1,
+    "extraQuestions": 0,
+    "delayS": 50,
+    "waitS": 10,
+    "ownRequestSent": null,
+    "sentWithoutPress": 0,
+    "autoSent": 0
+   }
+  ],
+  "journeys": 13,
+  "accuracy": 0.8461538461538461,
+  "macroF1": 0.8215488215488215,
+  "perClass": [
+   {
+    "class": "none",
+    "precision": 0.8333333333333334,
+    "recall": 1,
+    "f1": 0.9090909090909091,
+    "support": 5
+   },
+   {
+    "class": "check",
+    "precision": 1,
+    "recall": 0.5,
+    "f1": 0.6666666666666666,
+    "support": 4
+   },
+   {
+    "class": "offer",
+    "precision": 0.8,
+    "recall": 1,
+    "f1": 0.888888888888889,
+    "support": 4
+   }
+  ],
+  "confusion": [
+   [
+    5,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    0,
+    0,
+    4
+   ]
+  ],
+  "unneededQuestions": 2,
+  "unneededQuestionsPerHour": 0.5581395348837209,
+  "simulatedHours": 3.5833333333333335,
+  "unnecessaryEscalationRate": 0.1111111111111111,
+  "missedInterventionRate": 0,
+  "meanDelayS": 65,
+  "waitsS": [
+   {
+    "name": "route change alone",
+    "waitS": 120
+   },
+   {
+    "name": "running, distress sound, sudden stop, no answer",
+    "waitS": 30
+   },
+   {
+    "name": "the same with the countdown switched on",
+    "waitS": 30
+   },
+   {
+    "name": "countdown cancelled",
+    "waitS": 30
+   },
+   {
+    "name": "someone is following me",
+    "waitS": 10
+   }
+  ],
+  "ownRequestsSent": true,
+  "sentWithoutPress": 0
+ },
+ "improvementPercent": {
+  "accuracy": 83.33333333333333,
+  "macroF1": 88.43777581641653,
+  "unneededQuestionsPerHour": 0,
+  "unnecessaryEscalationRate": 50,
+  "missedInterventionRate": 100,
+  "meanDelayS": -62.5
+ }
+}
