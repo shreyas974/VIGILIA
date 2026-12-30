@@ -23,7 +23,8 @@ before the raw data was deleted), **Simulated** (made-up journeys or computer vo
 
 ## Current work
 
-- The mini-project report and presentation in the college templates (kept outside Git, in `deliverables/`).
+- Done 31 Dec: the mini-project report and the 12-slide presentation in the college templates, as PPTX/DOCX and PDF
+  (kept outside Git, in `deliverables/`; no LibreOffice needed).
 
 ## Remaining work
 
@@ -38,7 +39,6 @@ before the raw data was deleted), **Simulated** (made-up journeys or computer vo
 | Optuna search | Your yes to install `optuna` (about 1 MB); useful only once real data exists |
 | Android companion app for background recording | Only if the phone test shows the browser is not enough |
 | OpenCity streetlights, crime totals, police stations | You: pass the human check and download the files |
-| Report and slides as PDF | Your yes to install LibreOffice (about 400 MB) |
 
 ## Blocked dependencies
 
