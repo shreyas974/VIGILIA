@@ -23,14 +23,17 @@ const {
   disableNetwork, enableNetwork, setDoc, terminate, updateDoc, where, writeBatch,
 } = firestore;
 const PROJECT = "demo-vigilia";
-const FIRESTORE = "http://127.0.0.1:8080";
+// emulators:exec names the hosts it started (firebase.json, or firebase.test.json for the Python test run).
+const FIRESTORE_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8080";
+const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? "127.0.0.1:9099";
+const FIRESTORE = `http://${FIRESTORE_HOST}`;
 
 function person(name) {
   const app = initializeApp({ projectId: PROJECT, apiKey: "demo-key", authDomain: `${PROJECT}.firebaseapp.com` }, name);
   const auth = getAuth(app);
-  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  connectAuthEmulator(auth, `http://${AUTH_HOST}`, { disableWarnings: true });
   const db = getFirestore(app);
-  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  connectFirestoreEmulator(db, FIRESTORE_HOST.split(":")[0], Number(FIRESTORE_HOST.split(":")[1]));
   const api = backend(firestore, db, auth);
   const call = (fn, data) => api[fn](data);
   return { name, app, auth, db, call, uid: () => auth.currentUser.uid };

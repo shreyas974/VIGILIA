@@ -96,3 +96,19 @@ class Held(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VoicedInParts(unittest.TestCase):
+    """A long sentence is voiced in parts at commas, so the first sound comes sooner; no word is lost."""
+
+    def test_parts(self):
+        from server import parts
+
+        self.assertEqual(parts("I need help."), ["I need help."])
+        self.assertEqual(parts(""), [])
+        long = "You can use the app to check your surroundings safely, stay in a lit place near other people, and tell someone you trust where you are."
+        cut = parts(long)
+        self.assertGreater(len(cut), 1)
+        self.assertEqual(" ".join(cut), long)
+        self.assertTrue(all(len(p) <= 70 for p in cut))
+        self.assertEqual(parts("Call 1,234 people, or 112, now; then wait.", most=10), ["Call 1,234 people,", "or 112,", "now;", "then wait."])

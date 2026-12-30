@@ -10,10 +10,11 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defaultChrome } from "./chrome.mjs";
+import { emulatorPorts } from "../src/firebase-config.js";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((p, v, i, a) => (v.startsWith("--") ? [...p, [v.slice(2), a[i + 1]]] : p), []));
 const base = args.base ?? "http://127.0.0.1:5050";
-const AUTH = "http://127.0.0.1:9099/emulator/v1/projects/demo-vigilia";
+const AUTH = `http://127.0.0.1:${emulatorPorts(new URL(base).port).auth}/emulator/v1/projects/demo-vigilia`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const WIDTHS = args.widths ? args.widths.split(",").map(Number) : [360, 768, 1024, 1280, 1440];
 const LANGS = args.langs ? args.langs.split(",") : ["en", "kn"];

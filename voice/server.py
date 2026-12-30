@@ -631,19 +631,20 @@ class Talk:
         kannada = bool(KANNADA.search(text))
         if re.search(r"[\u0900-\u097f]", text) or (kannada and not speaker.kannada) or (not kannada and speaker.name == "none"):
             return
-        sound = await (speaker.say_kannada(text) if kannada else speaker.say(text))
-        if not sound:
-            return
-        if stamp != self.stamp:
-            return
-        self.speaking = True
-        if first:
-            took = round((time.monotonic() - started) * 1000)
-            await self.emit("timing", heardMs=heard_ms, firstSoundMs=took)
-            await self.emit("state", state="speaking")
-        self.own.add(sound, RATE, text, time.monotonic())
-        async with self.lock:
-            await self.socket.send_bytes(sound)
+        say = speaker.say_kannada if kannada else speaker.say
+        # A long sentence is voiced in parts, so the first sound comes after one part, not the whole sentence.
+        for number, part in enumerate(parts(text)):
+            sound = await say(part)
+            if not sound or stamp != self.stamp:
+                return
+            self.speaking = True
+            if first and number == 0:
+                took = round((time.monotonic() - started) * 1000)
+                await self.emit("timing", heardMs=heard_ms, firstSoundMs=took)
+                await self.emit("state", state="speaking")
+            self.own.add(sound, RATE, part, time.monotonic())
+            async with self.lock:
+                await self.socket.send_bytes(sound)
 
     async def command(self, raw: str) -> bool:
         """A message from the page; False when it is not one of the known ones."""
@@ -785,6 +786,27 @@ async def health() -> dict[str, Any]:
         "loadMs": qwen.load_ms,
         "local": True,
     }
+
+
+PART_CHARACTERS = 70
+
+
+def parts(text: str, most: int = PART_CHARACTERS) -> list[str]:
+    """A sentence in the pieces it is voiced in: cut after a comma, semicolon or colon once a piece is long
+    enough, never inside a number or a word, so each piece still sounds natural. Short sentences stay whole."""
+    text = text.strip()
+    if len(text) <= most:
+        return [text] if text else []
+    pieces, now = [], ""
+    for chunk in re.split(r"(?<=[,;:])\s+", text):
+        if now and len(now) + 1 + len(chunk) > most:
+            pieces.append(now)
+            now = chunk
+        else:
+            now = f"{now} {chunk}".strip()
+    if now:
+        pieces.append(now)
+    return pieces
 
 
 def hearing_languages() -> list[str]:

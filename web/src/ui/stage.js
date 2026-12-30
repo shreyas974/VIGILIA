@@ -50,6 +50,7 @@ export function mountStage(host, { page, liveNode = null } = {}) {
     live?.pose(next);
   } });
   enliven({ host, page, actor: () => live ?? picture, pet: () => companion().pet });
+  // data-drawn says what was decided: "live" (3D) or "picture" (no graphics chip, motion off, too slow, or 3D failed).
   wants3d().then(async (yes) => {
     if (!yes) return;
     const { mountCompanion } = await import("../three/companion.js"), { pet, collar } = companion();
@@ -57,5 +58,6 @@ export function mountStage(host, { page, liveNode = null } = {}) {
     live?.pose(pose);
     const now = companion();
     if (now.pet !== pet || now.collar !== collar) live?.pet(now.pet, now.collar); // chosen meanwhile
-  }).catch(() => {}); // the picture stays
+  }).catch(() => {}) // the picture stays
+    .finally(() => (host.dataset.drawn = live ? "live" : "picture"));
 }

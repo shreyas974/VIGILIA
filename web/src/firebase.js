@@ -54,7 +54,7 @@ import {
 import { BackendError, backend as makeBackend } from "./backend.js";
 import { askAgain, connection, heartbeat, isKnown, watchBrowser } from "./connection.js";
 import { timed } from "./log.js";
-import { APP_CHECK_SITE_KEY, DEMO_PROJECT, LIVE_PROJECT, appCheckEnabled, backend, usesEmulators } from "./firebase-config.js";
+import { APP_CHECK_SITE_KEY, DEMO_PROJECT, LIVE_PROJECT, appCheckEnabled, backend, emulatorPorts, usesEmulators } from "./firebase-config.js";
 
 const MODE = backend();
 /** True when talking to the local emulators (no real email, no real data). */
@@ -82,8 +82,9 @@ export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistenc
 export const db = getFirestore(app);
 // The emulators only at 127.0.0.1 and only for a demo- project, never for the real one.
 if (usesEmulators(MODE, config)) {
-  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  const ports = emulatorPorts(location.port);
+  connectAuthEmulator(auth, `http://127.0.0.1:${ports.auth}`, { disableWarnings: true });
+  connectFirestoreEmulator(db, "127.0.0.1", ports.firestore);
 }
 const server = makeBackend(firestore, db, auth);
 

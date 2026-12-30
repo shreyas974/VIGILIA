@@ -1,8 +1,16 @@
 // A throwaway account on the Firebase emulators (demo-vigilia only), with trusted contacts and, if asked
 // for, one open help request. Never talks to the real project: both addresses are this computer.
 
-const AUTH = "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1";
-const DOCS = "http://127.0.0.1:8080/v1/projects/demo-vigilia/databases/(default)/documents";
+import { emulatorPorts } from "../src/firebase-config.js";
+
+let AUTH, DOCS;
+/** The emulators that serve the pages at `base` (5050 for the app, 5150 for a test run). */
+export function practiceOn(base) {
+  const ports = emulatorPorts(new URL(base).port);
+  AUTH = `http://127.0.0.1:${ports.auth}/identitytoolkit.googleapis.com/v1`;
+  DOCS = `http://127.0.0.1:${ports.firestore}/v1/projects/demo-vigilia/databases/(default)/documents`;
+}
+practiceOn("http://127.0.0.1:5050");
 const OWNER = { "content-type": "application/json", authorization: "Bearer owner" };
 const NAMES = ["Meera Rao", "Imran Khan", "Divya S", "Kiran N", "Leela T", "Ravi P", "Sana B", "Tara J"];
 let made = 0;

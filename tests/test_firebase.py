@@ -59,16 +59,23 @@ def test_backend_and_app_on_emulators(tmp_path: Path) -> None:
         [NODE, "web/scripts/build.mjs"], cwd=repo, capture_output=True, text=True, check=False
     )
     assert build.returncode == 0, build.stderr
+    # Its own ports (5150, 9199, 8180), so a running app (npm start) does not block the test.
+    made = subprocess.run(  # noqa: S603 - the repository's own script
+        [NODE, "web/scripts/test-config.mjs"], cwd=repo, capture_output=True, text=True, check=False
+    )
+    assert made.returncode == 0, made.stderr
     out = tmp_path / "app.json"
     script = (
         "node --test --test-timeout=120000 web/test-backend/backend.test.mjs && "
-        f'node web/e2e/app.e2e.mjs --out "{out}" --only {",".join(PARTS)}'
+        f'node web/e2e/app.e2e.mjs --base http://127.0.0.1:5150 --out "{out}" --only {",".join(PARTS)}'
     )
     result = subprocess.run(  # noqa: S603 - the Firebase CLI on the demo project only
         [
             FIREBASE,
             "--project",
             "demo-vigilia",
+            "--config",
+            "firebase.test.json",
             "emulators:exec",
             "--only",
             "auth,firestore,hosting",

@@ -11,8 +11,9 @@
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { practiceAccount } from "./account.mjs";
+import { practiceAccount, practiceOn } from "./account.mjs";
 import { defaultChrome } from "./chrome.mjs";
+import { emulatorPorts } from "../src/firebase-config.js";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((p, v, i, a) => (v.startsWith("--") ? [...p, [v.slice(2), a[i + 1]?.startsWith("--") ? true : (a[i + 1] ?? true)]] : p), []));
 if (!args.out) {
@@ -20,8 +21,10 @@ if (!args.out) {
   process.exit(2);
 }
 const base = args.base ?? "http://127.0.0.1:5050";
-const AUTH = "http://127.0.0.1:9099/emulator/v1/projects/demo-vigilia";
-const DOCS = "http://127.0.0.1:8080/v1/projects/demo-vigilia/databases/(default)/documents";
+const ports = emulatorPorts(new URL(base).port);
+practiceOn(base);
+const AUTH = `http://127.0.0.1:${ports.auth}/emulator/v1/projects/demo-vigilia`;
+const DOCS = `http://127.0.0.1:${ports.firestore}/v1/projects/demo-vigilia/databases/(default)/documents`;
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const HOME = { latitude: 12.9716, longitude: 77.5946, accuracy: 9 };
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
@@ -759,12 +762,13 @@ const parts = {
 
         await who.go("/app");
         check(!(await page.locator(".pet-dock").count()) && (await drawn("#pet")) === "owl", "the Overview should show the chosen pet once");
-        // A page that cannot keep up keeps the picture on purpose (graphics.js); either way exactly one is there.
-        await page.waitForFunction(() => document.querySelector('#pet[data-rendered="true"] canvas') || sessionStorage.getItem("vigiliaEffects") === "still", null, { timeout: 20000 });
+        // A page that cannot keep up, or has no graphics chip (headless Chrome's software one), keeps the
+        // picture on purpose (graphics.js); either way exactly one is there.
+        await page.waitForFunction(() => document.querySelector('#pet[data-drawn="picture"]') || document.querySelector('#pet[data-rendered="true"] canvas') || sessionStorage.getItem("vigiliaEffects") === "still", null, { timeout: 20000 });
         const alive = (await page.locator('#pet[data-rendered="true"]').count()) === 1;
         await page.waitForTimeout(400);
         check((await page.locator("#pet .stage-still").isVisible()) === !alive, "two pets, or none");
-        part.ok(`on the Overview the companion stands beside its conversation, ${alive ? "live in 3D" : "as a picture: this computer was too busy"}`);
+        part.ok(`on the Overview the companion stands beside its conversation, ${alive ? "live in 3D" : "as a picture: no graphics chip, or this computer was too busy"}`);
         for (const path of ["/session", "/help"]) {
           await who.go(path);
           check(!(await page.locator(".pet-dock").count()), `a pet in the corner of ${path}`);
@@ -781,7 +785,9 @@ const parts = {
         check((await page.evaluate(() => document.activeElement.dataset.pet)) === "dog" && (await drawn("#pet")) === "dog", "the arrow keys do not choose the next pet");
         await page.keyboard.press("ArrowLeft");
         part.ok("on its own page its name stands behind it, and the arrow keys choose another pet");
-        const shown = page.evaluate(() => new Promise((done) => {
+        // Watched only with the voice service on: a watch nobody waits for would outlive the page and end the run.
+        const voiced = (await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null))?.handsFree;
+        const shown = voiced && page.evaluate(() => new Promise((done) => {
           const stage = document.querySelector("#stage"), seen = new Set();
           new MutationObserver(() => seen.add(stage.dataset.state)).observe(stage, { attributeFilter: ["data-state"] });
           setTimeout(() => done([...seen]), 9000);
@@ -789,7 +795,7 @@ const parts = {
         await page.fill("#va-text", "What can I do while waiting for a late bus?");
         await page.press("#va-text", "Enter");
         await picture(page, "pet-page");
-        if ((await fetch(`http://127.0.0.1:${port}/health`, { headers: { Origin: base } }).then((r) => r.json()).catch(() => null))?.handsFree) {
+        if (voiced) {
           const seen = await shown;
           check(seen.includes("thinking") && seen.includes("speaking"), `the pet showed only: ${seen}`);
           part.ok("the pet thinks and speaks together with the local assistant");

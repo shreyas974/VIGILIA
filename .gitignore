@@ -79,3 +79,4 @@ voice/gemini-key.txt
 voice/train/out/
 voice/train/data/examples.jsonl
 results/listen/
+firebase.test.json
