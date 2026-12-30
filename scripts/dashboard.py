@@ -99,6 +99,36 @@ def bars(
     return "".join(parts) + "</svg>"
 
 
+def paired(title: str, rows: list[tuple[str, float, float, float | None]], unit: str = "ms") -> str:
+    """Before (grey) and after (blue) per step, with the target as a dark tick; one scale, values written."""
+    w, row, left = 640, 46, 280
+    top = max(max(b, a, t or 0) for _, b, a, t in rows) * 1.08
+    h = row * len(rows) + 52
+    span = w - left - 70
+    parts = [f'<svg role="img" aria-label="{e(title)}" viewBox="0 0 {w} {h}" width="100%" style="max-width:{w}px">']
+    for i, (name, before, after, target) in enumerate(rows):
+        y = 8 + i * row
+        parts.append(f'<text x="{left - 8}" y="{y + 20}" font-size="12" fill="{INK}" text-anchor="end">{e(name)}</text>')
+        tick = left + span * target / top if target else None
+        for j, (v, colour, label) in enumerate(((before, GREY, "before"), (after, BLUE, "after"))):
+            length = max(2, span * v / top)
+            yy = y + 2 + j * 18
+            at = left + length + 6
+            if tick is not None and at - 8 <= tick <= at + 34:
+                at = tick + 6  # never written over the target tick
+            parts.append(f'<rect x="{left}" y="{yy}" width="{length:.1f}" height="14" rx="3" fill="{colour}"><title>{e(name)}, {label}: {v:.0f} {unit}</title></rect>')
+            parts.append(f'<text x="{at:.1f}" y="{yy + 11}" font-size="11.5" fill="{INK}">{v:.0f}</text>')
+        if target:
+            x = left + span * target / top
+            parts.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{y}" y2="{y + 38}" stroke="{INK}" stroke-width="2"><title>target {target:.0f} {unit}</title></line>')
+    ly = h - 16
+    lx = 120
+    parts.append(f'<rect x="{lx}" y="{ly - 10}" width="12" height="12" rx="2" fill="{GREY}"/><text x="{lx + 16}" y="{ly}" font-size="12" fill="{INK}">before (30 Dec morning)</text>')
+    parts.append(f'<rect x="{lx + 190}" y="{ly - 10}" width="12" height="12" rx="2" fill="{BLUE}"/><text x="{lx + 206}" y="{ly}" font-size="12" fill="{INK}">after (30 Dec evening)</text>')
+    parts.append(f'<line x1="{lx + 370}" x2="{lx + 370}" y1="{ly - 11}" y2="{ly + 2}" stroke="{INK}" stroke-width="2"/><text x="{lx + 376}" y="{ly}" font-size="12" fill="{INK}">target</text>')
+    return "".join(parts) + "</svg>"
+
+
 def confusion(title: str, labels: list[str], m: list[list[int]]) -> str:
     cell, left, topm = 64, 80, 40
     n = len(labels)
@@ -332,6 +362,26 @@ def objective1() -> str:
             "<p>The historical runs saved AUPRC values, not the curves; the raw test data was deleted. Not redrawn.</p>",
         )
     )
+    out.append(
+        card(
+            "Warning before a sign begins: the real-journey study",
+            "none",
+            "<p>Built: journey rows with GPS precision (never the position), darkness and missing sensors; blind onset marking by two "
+            "annotators; <code>onset_study.py</code> (features from the past only, splits by participant, lead time, event F1, false alarms per hour, "
+            "AUPRC, calibration). It trains logistic, LightGBM, GRU or temporal CNN only after 10 participants, 30 agreed onsets and 5 hours. "
+            "Today: 0 participants. Protocol: <code>docs/research/objective1_study.md</code>.</p>",
+        )
+    )
+    out.append(
+        card(
+            "What the forecasting cannot say",
+            "none",
+            "<ul><li>The 98.7% movement result is about what someone is doing now, not what happens next.</li>"
+            "<li>All movement, route and sound data came from outside India.</li>"
+            "<li>No public data has sound, movement and position together around labelled incidents.</li>"
+            "<li>No forecast gives a danger percentage, or calls a person or a place safe or dangerous.</li></ul>",
+        )
+    )
     return "".join(out)
 
 
@@ -430,12 +480,28 @@ def objective2() -> str:
                 "results/evidence/2026-12-30/decision_eval.json",
             )
         )
+    if d and d.get("candidatesDevelopmentOnly"):
+        dev = d["systems"]["development"]["response"]
+        rows = []
+        for name, c in (("response-aware", dev), *d["candidatesDevelopmentOnly"].items()):
+            asked = c.get("questions", sum(r["questions"] for r in c["rows"]))
+            rows.append([name, f3(c["macroF1"]), f3(c["missedInterventionRate"]), f3(c["unnecessaryEscalationRate"]), asked,
+                         f"{asked / c['simulatedHours']:.2f}", f"{c['unneededQuestionsPerHour']:.2f}", c["sentWithoutPress"]])
+        out.append(card(
+            "Fewer questions: development half only (held-out frozen)",
+            "simulation",
+            "<p>The held-out 0.925 is the frozen historical benchmark; the candidate is not scored on it. One question fewer, "
+            "with the same decisions and no help missed. Not a claim of 95%.</p>"
+            + table(["System", "Macro-F1", "Missed help", "Unneeded offers", "Questions", "Per hour", "Needless per hour", "Sent without a press"], rows),
+            "results/evidence/2026-12-30/decision_eval.json → candidatesDevelopmentOnly",
+        ))
     out.append(
         card(
             "Real journeys with consenting volunteers",
             "none",
-            "<p>The study tools are built (consent, check-in delivery and response times, blinded annotation, agreement), "
-            "but no real journey has been recorded. Protocol: <code>docs/research/objective2_study.md</code>.</p>",
+            "<p>Built: consent, the rehearsal screen (Settings), blind labels on <code>/annotate</code>, and the replay scorer "
+            "(<code>web/scripts/replay-score.mjs</code>), which compares nothing before 20 agreed journeys. "
+            "No real journey has been recorded yet. Protocol: <code>docs/research/objective2_study.md</code>.</p>",
         )
     )
     return "".join(out)
@@ -499,6 +565,64 @@ def voice() -> str:
                 "results/evidence/2026-12-30/voice_latency.json",
             )
         )
+    after = load("voice_latency_after.json")
+    if lat and after:
+        steps = (
+            ("partial", "First partial while dictating", 500),
+            ("final", "Final text after release", 1000),
+            ("typed", "First sound, typed question", 2000),
+            ("spoken", "First sound, spoken question", 2000),
+            ("cold", "First sound, Qwen unloaded", 5000),
+        )
+        pairs = [(n, lat["ms"][k]["p95"], after["ms"][k]["p95"], t) for k, n, t in steps if lat["ms"][k].get("p95") and after["ms"][k].get("p95")]
+        rows = [[n, lat["ms"][k].get("p50", "—"), lat["ms"][k].get("p95", "—"), after["ms"][k].get("p50", "—"), after["ms"][k].get("p95", "—"), after["ms"][k].get("n"), t,
+                 "yes" if after["ms"][k].get("p95", 9e9) < t else "no"] for k, n, t in steps]
+        out.append(card(
+            "Voice speed: before and after the changes (p95)",
+            "simulation",
+            "<p>Same script and questions. Changes: Kokoro full-precision file, streamed Qwen sentences, a 4,096-token window, "
+            "tiny.en for live partials. No filler speech. The typed target is met; the spoken one is not (the final text takes ~1.2 s on the CPU).</p>"
+            + paired("Voice speed p95, ms", pairs)
+            + table(["Step", "Before p50", "Before p95", "After p50", "After p95", "Runs", "Target", "Met"], rows),
+            "results/evidence/2026-12-30/voice_latency.json, voice_latency_after.json",
+        ))
+    neg = load("kannada_negations_words.json")
+    if neg:
+        rows = [[k, f"{m['kept_exactly']}/{m['negations']}", f"{m['kept_as_negative']}/{m['negations']}", m["clips_with_negation"]] for k, m in neg["models"].items()]
+        out.append(card(
+            "Kannada negations, every lost one checked",
+            "reproduced",
+            "<p>The first count (39/48) matched ಅಲ್ಲ inside ಅಲ್ಲಿ “there”; recounted as whole negative words. About one in five is lost, "
+            "so a spoken Kannada answer never closes a check-in without a press.</p>"
+            + table(["Model", "Same word", "Still negative", "Clips"], rows),
+            "results/evidence/2026-12-30/kannada_negations_words.json",
+        ))
+    tts = load("kannada_tts.json")
+    if tts:
+        rows = [[k, f3(v["judge_cer"]), v["make_ms"]["p50"], v["make_ms"]["p95"], v["real_time_factor_p50"]] for k, v in tts["voices"].items()]
+        out.append(card(
+            "Kannada voices: how well a recogniser understands them",
+            "simulation",
+            f"<p>{tts['sentences']} app sentences; judged by the Kannada recogniser (a machine, not a listener). MMS is ready but off "
+            "until you listen (VIGILIA_KN_VOICE=mms); CC-BY-NC-4.0. Indic Parler-TTS: not downloaded (gated), judged impractical on a 4 GB card next to Qwen.</p>"
+            + bars("Recogniser's character error on each voice (lower is better)", [(k.split(" (")[0], v["judge_cer"]) for k, v in tts["voices"].items()],
+                   min(tts["voices"], key=lambda k: tts["voices"][k]["judge_cer"]).split(" (")[0])
+            + table(["Voice", "Character error", "Make p50 ms", "Make p95 ms", "Real-time factor"], rows),
+            "results/evidence/2026-12-30/kannada_tts.json",
+        ))
+    prof = load("voice_profile.json")
+    if prof:
+        g = prof["gpu_sharing"]
+        rows = [
+            ["Graphics card", "RTX 3050, 4,096 MB; about 3.1 GB usable by Ollama"],
+            ["qwen3:4b (Q4_K_M)", f"{prof['hardware']['qwen_vram_mb']} MB on the card; 30 of 37 layers there, the rest on the CPU"],
+            ["Speech recognition", "small.en and tiny.en on the CPU (int8); vasista22 Kannada on the CPU"],
+            ["Voices", "Kokoro and MMS Kannada on the CPU (ONNX); espeak-ng"],
+            ["Recognition on the card instead", f"talk {g['small.en on processor']['talk_p50_ms']} → {g['small.en on card']['talk_p50_ms']} ms, "
+             f"plan {g['small.en on processor']['plan_p50_ms']} → {g['small.en on card']['plan_p50_ms']} ms: not used"],
+            ["Voice service process", f"peak {prof['hardware']['process_peak_rss_mb']} MB of memory"],
+        ]
+        out.append(card("Hardware use on this laptop", "simulation", table(["Part", "Measured"], rows), "results/evidence/2026-12-30/voice_profile.json"))
     metrics = json.loads((ROOT / "results/metrics.json").read_text())
     q = metrics["companion_language"]["qwen3_4b"]
     rows = [
@@ -594,6 +718,12 @@ def coverage() -> str:
         "none",
         "<p>No open street- or ward-level incident data exists; city crime totals are never spread over streets. "
         "BBMP streetlight lists on OpenCity were found but not downloaded: the site asks for a human check.</p>",
+    ) + card(
+        "OpenCity files: importers ready, coverage not measured",
+        "none",
+        "<p><code>python -m vigilia.data.opencity</code> checks files downloaded by hand into <code>data/raw/opencity/</code>: streetlight "
+        "maps counted per ward of the 369 GBA wards (a ward with none is never called dark), crime totals kept city-wide, "
+        "old-ward counts never mapped onto the new wards. No file has been downloaded yet.</p>",
     )
 
 
@@ -623,10 +753,10 @@ def main() -> None:
 <title>VIGILIA results</title><style>{STYLE}</style></head><body><main>
 <h1>VIGILIA results</h1><p class="note">Generated by <code>scripts/dashboard.py</code> from the evidence files. Every result carries one kind; kinds are never mixed in one table or chart.</p>
 <div class="legend">{legend}</div>
-<nav><a href="#o1">Objective 1</a><a href="#o2">Objective 2</a><a href="#voice">Voice</a><a href="#data">Datasets</a><a href="#map">Bengaluru</a></nav>
+<nav><a href="#o1">Objective 1</a><a href="#o2">Objective 2</a><a href="#voice">Voice and hardware</a><a href="#data">Datasets</a><a href="#map">Bengaluru</a></nav>
 <h2 id="o1">Objective 1: forecasting</h2>{objective1()}
 <h2 id="o2">Objective 2: adaptive intervention</h2>{objective2()}
-<h2 id="voice">Voice</h2>{voice()}
+<h2 id="voice">Voice and hardware</h2>{voice()}
 <h2 id="data">Datasets</h2>{datasets()}
 <h2 id="map">Bengaluru coverage</h2>{coverage()}
 </main></body></html>
