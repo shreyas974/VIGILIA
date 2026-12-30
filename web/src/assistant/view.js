@@ -40,6 +40,7 @@ export function entryView({ who, text, card, actions = [] }, press) {
     item.append(make("div", { className: "row-actions" }, ...actions.map((action) => {
       const el = make(action.href ? "a" : "button", { className: `btn ${action.kind ?? ""}`, textContent: action.label });
       if (action.href) el.href = action.href;
+      if (action.leave) el.dataset.leaves = "ok"; // already asked: the journey page does not ask again
       else Object.assign(el, { type: "button", onclick: () => press(action) });
       return named(el, action.named);
     })));

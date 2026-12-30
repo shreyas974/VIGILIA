@@ -21,6 +21,7 @@ import { HelpDelivery, backgroundAlert, explicitAlert } from "../session/help-re
 import { HelpStatus } from "../session/help-status.js";
 import { SharedAlerts } from "../session/shared-alerts.js";
 import { rememberLeft } from "../session/left-walk.js";
+import { guardLeaving } from "../session/leave-guard.js";
 import { mountWalkCompanion } from "../session/walk-companion.js";
 import { LocationSharing } from "../session/location-share.js";
 import { offerFeedback } from "../session/collect.js";
@@ -781,6 +782,7 @@ $("#dial-confirm").onclick = () => {
   render(session.confirm()); // it opens the dialler and sends nothing: asking contacts is a press of its own
   $("#call-ready").hidden = false;
   session.record("dialler_opened");
+  leaving.pass(); // the dialler is not leaving the journey
   location.href = "tel:112"; // the person confirmed: open the phone's dialler
 };
 $("#real-call").onclick = () => session.record("dialler_opened");
@@ -909,6 +911,9 @@ document.addEventListener("visibilitychange", () => {
     if (running()) session.wakeLock = lock;
   }).catch(() => {});
 });
+
+// A link that would leave the page asks first while a journey runs (../session/leave-guard.js).
+const leaving = guardLeaving({ running: () => running() });
 
 // Leaving the page ends monitoring and sharing at once. Clearing the shared location is only
 // attempted: the browser may close the page before the request leaves.

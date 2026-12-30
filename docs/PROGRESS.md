@@ -28,7 +28,8 @@ before the raw data was deleted), **Simulated** (made-up journeys or computer vo
   jumped (6.5 km/h, 40 m) while the phone lay still (fixed the same day: GPS wobble is no longer movement; rechecked on
   the phone, 0 km/h and no metres over 100 s); a question typed in Kannada was answered in English while the
   interface was in English; "the next minute" still needed positions after 90 s standing still; no walking route
-  when the start is outside the city map. The sound level could not be measured because a phone call held the
+  when the start is outside the city map; a tap on a top-bar link ended a journey without asking (fixed the same day:
+  while a journey runs, a link that would leave the page asks first, and Back gets the browser's "Leave site?"). The sound level could not be measured because a phone call held the
   microphone.
 
 ## Current work

@@ -8,6 +8,12 @@ import { COMPANION, COMPANION_PATTERNS, withParts } from "./i18n-kn-companion.js
 
 export const KN = {
   ...COMPANION,
+  // Leaving a running journey (./session/leave-guard.js), 31 Dec 2026
+  "Leaving this page ends your journey.": "ಈ ಪುಟದಿಂದ ಹೊರಟರೆ ನಿಮ್ಮ ಪ್ರಯಾಣ ಮುಗಿಯುತ್ತದೆ.",
+  "VIGILIA stops watching your sensors and will not ask how you are. I need help and Call 112 stay below.":
+    "VIGILIA ನಿಮ್ಮ ಸಂವೇದಕಗಳನ್ನು ಗಮನಿಸುವುದನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ ಮತ್ತು ನೀವು ಹೇಗಿದ್ದೀರಿ ಎಂದು ಕೇಳುವುದಿಲ್ಲ. ‘ನನಗೆ ಸಹಾಯ ಬೇಕು’ ಮತ್ತು ‘112 ಕರೆ ಮಾಡಿ’ ಕೆಳಗೆ ಇರುತ್ತವೆ.",
+  "Stay on the journey": "ಪ್ರಯಾಣದಲ್ಲೇ ಇರಿ",
+  "Leave and end the journey": "ಹೊರಟು ಪ್ರಯಾಣ ಮುಗಿಸಿ",
   "Right now": "ಈಗ",
   "Help near you": "ಹತ್ತಿರದ ಸಹಾಯ",
   "Start a walk": "ನಡಿಗೆ ಆರಂಭಿಸಿ",

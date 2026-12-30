@@ -104,7 +104,7 @@ export function makeTools(app) {
   const hooks = () => app.situation().tools ?? {};
   /** Another page, unless that would end a running journey. */
   const go = (href, say, steps = null) => (journey()
-    ? { state: "held", say: ["Leaving this page would end your journey, so I stay here. Press if you want to leave it."], actions: [{ label: "Leave the journey page", href, kind: "danger-soft" }] }
+    ? { state: "held", say: ["Leaving this page would end your journey, so I stay here. Press if you want to leave it."], actions: [{ label: "Leave the journey page", href, kind: "danger-soft", leave: true }] }
     : done(say, { go: { href, steps } }));
 
   function placeCard(place, metres, away) {
