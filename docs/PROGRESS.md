@@ -21,6 +21,15 @@ before the raw data was deleted), **Simulated** (made-up journeys or computer vo
   quality report, coverage matrix.
 - **31 Dec: study areas** checked against the GBA ward map (`docs/research/collection_plan.md`).
 
+- **31 Dec: first phone test** (vivo V2415, Android 17, Chrome 159, over USB with `adb reverse`): movement 60
+  readings per second with gyroscope; GPS ±8 m; the sound model loads and runs on the phone; the screen can be kept
+  on. The whole site works on the phone: sign-up and local verification, setup, assistant (Qwen3 on the laptop),
+  journey planning, a live practice journey, Insights, the map and the connection check. Found: the first GPS fixes
+  jumped (6.5 km/h, 40 m) while the phone lay still; a question typed in Kannada was answered in English while the
+  interface was in English; "the next minute" still needed positions after 90 s standing still; no walking route
+  when the start is outside the city map. The sound level could not be measured because a phone call held the
+  microphone.
+
 ## Current work
 
 - Done 31 Dec: the mini-project report and the 12-slide presentation in the college templates, as PPTX/DOCX and PDF
@@ -30,7 +39,7 @@ before the raw data was deleted), **Simulated** (made-up journeys or computer vo
 
 | Item | Waits for |
 | --- | --- |
-| Test `/study` on a physical Android phone (motion rate, GPS, sound model, screen-on behaviour) | You: a phone and USB cable |
+| Repeat the `/study` sound check and walk a real journey outdoors | You: a phone that is not on a call, a short walk |
 | Engineering pilot (5 to 10 volunteers) | College approval, volunteers |
 | Train logistic / LightGBM / GRU / TCN fusion on real journeys | 10 participants, 30 agreed onsets, 5 hours |
 | Objective 2 models on real check-in data (LR, LightGBM, survival, cost-sensitive) | Real check-ins from the pilot |
