@@ -64,6 +64,9 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF"]
 # Objective 1 study pipeline: its docstrings explain the study rules in full sentences.
 "src/vigilia/forecast/onset_*.py" = ["E501"]
 "tests/test_onset_study.py" = ["E501"]
+# OpenCity importers: the rules about what a file may become are written out in full.
+"src/vigilia/data/opencity.py" = ["E501"]
+"tests/test_opencity.py" = ["E501"]
 # Report builder: inline HTML, CSS and Word XML lines read better unbroken.
 "docs/report/build_report.py" = ["E501"]
 # Results dashboard and ward table builders: inline HTML and Markdown lines read better unbroken.

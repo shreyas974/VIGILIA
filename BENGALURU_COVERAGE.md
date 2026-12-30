@@ -82,3 +82,27 @@ Missing, as recorded by the build: The GBA's own notified boundary files (OpenCi
 | [OpenCity: Bengaluru City Police](https://data.opencity.in/dataset?organization=bengaluru-city-police) | Police station locations; Karnataka district crime tables 2022–2025 | Not downloaded; station locations could be compared with the 133 mapped in OpenStreetMap |
 
 The ward-by-ward table of what is mapped is in `BENGALURU_WARDS.md`.
+
+## Importers ready for the OpenCity files (30 Dec 2026)
+
+The pages were opened in the browser for you to pass the human check. Nothing went around it.
+
+**Steps:**
+1. Download the files by hand into `data/raw/opencity/` (not in git). Keep the words "streetlight", "crime" or
+   "police" in the file names.
+2. Check them: `.venv/bin/python -m vigilia.data.opencity`
+3. Add them: `.venv/bin/python -m vigilia.data.opencity --write`. This writes `results/opencity_import.json` and
+   one per-ward CSV for each map file.
+
+**What each file may become** (`src/vigilia/data/opencity.py`, 8 tests on made-up files):
+
+| File | Becomes | Never |
+| --- | --- | --- |
+| Streetlight map (KML, KMZ, or CSV with coordinates) | points per ward of the 369 GBA wards; points outside the city and duplicates are counted | a ward with no points is "none in this file", **never "dark"** |
+| Streetlights by old ward (CSV) | kept with the old BBMP ward numbers | mapped onto the 369 new wards (the boundaries differ) |
+| Crime 2021–2023 (CSV or XLSX) | city-wide totals by crime type and year | divided among wards or streets, or turned into a chance for a place |
+| Police stations (CSV or KML with coordinates) | points per ward, next to the 133 police places in OpenStreetMap | |
+| PDF tables | reported as not importable | guessed from text |
+
+**Real coverage:** **Not measured.** No OpenCity file has been downloaded yet. A timing check with 100,000 random
+points over the real 369 ward outlines took 1.1 s.
