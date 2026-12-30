@@ -55,7 +55,10 @@ HOSTS = {f"{HOST}:{PORT}", f"localhost:{PORT}"}
 WINDOW = 512  # 32 ms at 16 kHz
 HELD_S = 60  # the longest turn while a button is held
 HELD_WINDOWS = HELD_S * 16000 // WINDOW
-PARTIAL_EVERY = 31  # windows: about a second between provisional texts in dictation
+# Windows of 32 ms between provisional texts in dictation: about 0.3 s with tiny.en (about 0.2 s to recognise),
+# about a second with the main recogniser (about 1 s to recognise; Kannada, or tiny.en missing).
+PARTIAL_EVERY = 31
+QUICK_EVERY = 9
 LANGUAGES = {"en": "English", "kn": "Kannada", "hi": "Hindi"}
 SESSION_S = 4 * 3600  # longer than the longest journey, which hands-free may accompany
 FOLLOW_S = 8  # after an answer, no phrase is needed for this long
@@ -195,15 +198,51 @@ def hear(work: Callable[[Any], Any]) -> Any:
     try:
         return work(app.state.whisper)
     except RuntimeError:
-        if app.state.hears != "large-v3-turbo":
+        if app.state.hears != "large-v3-turbo" and "graphics card" not in app.state.hears:
             raise
-        log.warning("the graphics card stopped listening, so the small recogniser takes over")
-        app.state.whisper, app.state.hears = hearing.small()
+        log.warning("the graphics card stopped listening, so the recogniser on the processor takes over")
+        app.state.whisper, app.state.hears = hearing.small(cpu=True)
         return work(app.state.whisper)
+
+
+def said_so_far(raw: str) -> tuple[str, bool]:
+    """The words of {"say": "..."} written so far, and whether the closing quote has come. Never raises."""
+    found = re.search(r'"say"\s*:\s*"', raw)
+    if not found:
+        return "", False
+    tail, out, at = raw[found.end():], [], 0
+    while at < len(tail):
+        char = tail[at]
+        if char == '"':
+            return clean_said("".join(out)), True
+        if char == "\\":
+            piece = tail[at:at + 6] if tail[at + 1:at + 2] == "u" else tail[at:at + 2]
+            if len(piece) < (6 if piece[1:2] == "u" else 2):
+                break  # an escape not finished yet
+            try:
+                out.append(json.loads(f'"{piece}"'))
+            except ValueError:
+                pass
+            at += len(piece)
+            continue
+        out.append(char)
+        at += 1
+    return clean_said("".join(out)), False
+
+
+def clean_said(text: str) -> str:
+    text = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", "", text)
+    return re.sub(r"\b1[ .,-]?1[ .,-]?2\b", "112", text)  # it once said "1.12"
+
+
+def sentences(text: str) -> list[str]:
+    return [part.strip() for part in re.split(r"(?<=[.!?\u0964])\s+", text) if part.strip()]
 
 
 class Qwen:
     """The local language model, through Ollama on this computer only."""
+
+    window = 4096  # tokens; grows to 8,192 for good when a conversation needs it (_body)
 
     def __init__(self) -> None:
         self.http = httpx.AsyncClient(
@@ -234,7 +273,16 @@ class Qwen:
 
     @staticmethod
     def _body(messages: list[dict[str, str]], **options: Any) -> dict[str, Any]:
-        settings = {"temperature": 0.4, "num_ctx": 8192, **options}
+        # A 4,096-token window: on the 4 GB card the plan call takes 2.3 s instead of 3.4 s with 8,192 (30 Dec 2026,
+        # results/evidence/2026-12-30/voice_profile.json). The plan prompt is about 2,200 tokens and up to ~2,900 with
+        # 14 turns of history, so it fits with room for the answer. A longer one gets 8,192 rather than being cut off
+        # (Ollama would drop the start: the rules). Every call uses the same size, since a change reloads the model.
+        text = "".join(m.get("content", "") for m in messages)
+        other = sum(1 for c in text if ord(c) > 0x2FF)  # Kannada and other scripts: up to two tokens a letter
+        size = (len(text) - other) // 3 + other * 2  # a generous guess of the tokens
+        # Once a call needed 8,192 the window stays there, so calls never alternate (each change reloads the model).
+        Qwen.window = max(Qwen.window, 4096 if size + 400 < 4096 else 8192)
+        settings = {"temperature": 0.4, "num_ctx": Qwen.window, **options}
         return {
             "model": MODEL,
             "think": False,
@@ -277,6 +325,37 @@ class Qwen:
         """The request in a sentence that no fixed pattern knew: a name from the list, or chat."""
         messages = [{"role": "system", "content": intents.CLASSIFY}, {"role": "user", "content": text}]
         return intents.validated(await self._ask(messages, intents.SCHEMA, temperature=0, num_predict=16))
+
+    async def talk_stream(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
+        """The answer one sentence at a time, each as soon as Qwen has written it, at most three.
+
+        The same request as ``talk`` with streaming: the first sentence can be spoken while the rest is written.
+        Measured on 30 Dec 2026: the first token comes after about 60 ms, the whole answer after about 1 s.
+        """
+        system, *rest = messages
+        shown = [{"role": role, "content": text} for pair in EXAMPLES for role, text in pair]
+        body = [{**system, "content": system["content"] + FORM}, *shown]
+        body += [m if m["role"] == "user" else {**m, "content": json.dumps({"say": m["content"]}, ensure_ascii=False)} for m in rest]
+        request = self._body(body, num_predict=160) | {"stream": True, "format": SAY}
+        raw, given = "", 0
+        async with self.http.stream("POST", "/api/chat", json=request) as answer:
+            answer.raise_for_status()
+            async for line in answer.aiter_lines():
+                if not line:
+                    continue
+                part = json.loads(line)
+                raw += part.get("message", {}).get("content", "")
+                done = bool(part.get("done"))
+                text, closed = said_so_far(raw)
+                found = sentences(text)
+                ready = found if (done or closed) else found[:-1]  # the last may still be growing
+                for sentence in ready[given:3]:
+                    given += 1
+                    yield sentence
+                if given >= 3 or done:
+                    break
+        if given == 0:
+            yield "I did not find an answer to that. You can ask it another way."
 
     async def talk(self, messages: list[dict[str, str]]) -> list[str]:
         """The answer, in at most three sentences.
@@ -373,6 +452,10 @@ class Talk:
             if quick:
                 return Words(hear(lambda model: glance(model, sound)))
             spoken = self.hearing or self.language
+            if spoken == "kn" and app.state.kannada is not None:  # only when the person chose Kannada
+                return write_down(app.state.kannada, sound, "kn", command=command, names=self.names)
+            if spoken not in hearing_languages():
+                spoken = "en"  # never handed to a model that does not know the language
             return hear(lambda model: write_down(model, sound, None if spoken == "auto" else spoken, command=command, names=self.names))
 
         async with app.state.recognising:
@@ -413,7 +496,8 @@ class Talk:
         if sentence is not None and self.gate.limited:
             self.gate.limited = False
             await self.emit("limit", seconds=HELD_S)
-        if self.dictate and self.gate.hold and self.gate.active and len(self.gate.windows) % PARTIAL_EVERY == 0:
+        every = QUICK_EVERY if self.quick_words() else PARTIAL_EVERY
+        if self.dictate and self.gate.hold and self.gate.active and len(self.gate.windows) % every == 0:
             if not self.partial or self.partial.done():
                 self.partial = asyncio.create_task(self.provisional(np.concatenate(self.gate.windows), self.stamp))
         if before and not self.gate.active and sentence is None and self.command_open:
@@ -526,10 +610,21 @@ class Talk:
         await self.emit("dictated", id=stamp, raw="" if guess else text, sure=sure and not guess)
         await self.emit("state", state="ready")
 
+    def quick_words(self) -> bool:
+        """Whether tiny.en writes the provisional words: English only, and only when it is loaded."""
+        return getattr(app.state, "quick", None) is not None and (self.hearing or self.language) not in ("kn", "auto")
+
     async def provisional(self, sound: np.ndarray, stamp: int) -> None:
-        """Words so far while dictating, marked provisional; the final text comes from the whole recording."""
+        """Words so far while dictating, marked provisional; the final text comes from the whole recording.
+        With tiny.en they run in their own thread, so they never hold up the final text."""
         with suppress(RuntimeError, ValueError, OSError):
-            text, _, guess = await self.write_down(sound[-30 * 16000:])
+            if self.quick_words():
+                clip = sound[-30 * 16000:]
+                text, _, guess = await asyncio.get_running_loop().run_in_executor(
+                    app.state.quick_pool, lambda: write_down(app.state.quick, clip, "en", names=self.names)
+                )
+            else:
+                text, _, guess = await self.write_down(sound[-30 * 16000:])
             if stamp == self.stamp and self.gate.active and not guess:
                 await self.emit("partial", text=text, provisional=True)
 
@@ -574,12 +669,28 @@ class Talk:
         messages = [{"role": "system", "content": system}, *self.history]
         messages.append({"role": "user", "content": text})
         said: list[str] = []
-        for raw in await qwen.talk(messages):
-            sentence = intents.honest(raw)
-            said.append(sentence)
-            await self.speak(sentence, stamp, started, heard_ms, first=len(said) == 1)
-            if sentence is not raw:
-                break
+        # Qwen keeps writing while a sentence is voiced: the sentences wait in a queue, spoken in order.
+        waiting: asyncio.Queue[str | None] = asyncio.Queue()
+
+        async def write() -> None:
+            try:
+                async for raw in qwen.talk_stream(messages):
+                    await waiting.put(raw)
+            finally:
+                await waiting.put(None)
+
+        writer = asyncio.create_task(write())
+        try:
+            while (raw := await waiting.get()) is not None:
+                if stamp != self.stamp:
+                    break  # interrupted: the rest is not spoken
+                sentence = intents.honest(raw)
+                said.append(sentence)
+                await self.speak(sentence, stamp, started, heard_ms, first=len(said) == 1)
+                if sentence is not raw:
+                    break
+        finally:
+            writer.cancel()  # a stale answer stops being written at once
         self.history.append({"role": "user", "content": text})
         self.history.append({"role": "assistant", "content": " ".join(said)})
         await self.emit("done")
@@ -733,6 +844,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     app.state.whisper, app.state.hears = await asyncio.to_thread(hearing.load)
     glance(app.state.whisper, np.zeros(16000, dtype=np.float32))  # the first look is slow
+    app.state.quick = await asyncio.to_thread(hearing.quick)  # provisional English words only; None when missing
+    app.state.quick_pool = ThreadPoolExecutor(1, thread_name_prefix="vigilia-quick")
+    app.state.kannada = await asyncio.to_thread(hearing.kannada)  # None when it is missing or switched off
     app.state.recognising = asyncio.Semaphore(1)
     app.state.pool = ThreadPoolExecutor(1, thread_name_prefix="vigilia-stt")
     app.state.open = 0
@@ -747,6 +861,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await app.state.qwen.http.post("/api/generate", json={"model": MODEL, "keep_alive": 0}, timeout=5)
     await app.state.qwen.http.aclose()
     app.state.pool.shutdown(wait=False, cancel_futures=True)
+    app.state.quick_pool.shutdown(wait=False, cancel_futures=True)
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -778,6 +893,7 @@ async def health() -> dict[str, Any]:
         "problem": qwen.problem,
         "model": MODEL,
         "speech": f"faster-whisper {app.state.hears}",
+        "kannadaSpeech": "vasista22/whisper-kannada-small, int8, experimental" if app.state.kannada is not None else None,
         "voice": app.state.speaker.name,
         "spoken": ["en", *(["kn"] if app.state.speaker.kannada else [])],  # Kannada: espeak-ng, a robotic voice
         "sampleRate": RATE,
@@ -812,10 +928,14 @@ def parts(text: str, most: int = PART_CHARACTERS) -> list[str]:
 
 
 def hearing_languages() -> list[str]:
-    """Only languages that were measured to work. On 29 Dec 2026 faster-whisper small (multilingual) turned three Kannada
-    sentences into repeated nonsense, and with Auto it heard "ನನಗೆ ಸಹಾಯ ಬೇಕು" as an English sentence nobody said
-    (results/evidence/2026-12-29/speech_models.json). So Kannada and Auto stay off, whatever model is loaded."""
-    return ["en"]
+    """Only languages that were measured to work.
+
+    - English: the main recogniser.
+    - Kannada (experimental, 30 Dec 2026): the separate Kannada recogniser, 18% character error on FLEURS.
+    - Auto stays off: the Kannada model cannot detect a language, and faster-whisper small, which can, writes
+      Kannada as nonsense (95% character error) and on 29 Dec heard "ನನಗೆ ಸಹಾಯ ಬೇಕು" as English nobody said.
+    """
+    return ["en", "kn"] if getattr(app.state, "kannada", None) is not None else ["en"]
 
 
 @app.websocket("/ws/voice")

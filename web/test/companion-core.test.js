@@ -93,6 +93,26 @@ test("a waiting check-in takes only a clear answer", async () => {
   assert.equal(sent.filter((m) => m.type === "plan").length, 0, "a check-in was given to the model");
 });
 
+test("a doubtful or spoken Kannada answer never closes a check-in; help still opens", async () => {
+  const answers = [];
+  provide({ journey: () => ({ ...JOURNEY, asked: true }), press: { answer: (meant) => (answers.push(meant), ["Understood."]) } });
+  const { c, pressed } = make();
+  await c.ask("I am okay", { spoken: true, sure: false });
+  await c.ask("ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ", { spoken: true });
+  assert.deepEqual(answers, [], "an uncertain answer closed the check-in");
+  await c.ask("ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ"); // typed by the person: their own words
+  assert.deepEqual(answers, ["okay"]);
+  await c.ask("ಸಹಾಯ ಬೇಕು", { spoken: true });
+  assert.deepEqual(pressed, ["help"]);
+});
+
+test("help and no help together are asked about, with the help options open", async () => {
+  const { c, pressed, words } = make();
+  await c.ask("I don't need help", { spoken: true });
+  assert.deepEqual(pressed, ["help"]);
+  assert.match(words(), /both help and no help/);
+});
+
 test("a spoken yes presses nothing", async () => {
   const pressed = [];
   provide({ press: { start: () => pressed.push("start") } });

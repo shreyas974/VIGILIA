@@ -10,10 +10,10 @@ and models behave. **They are not accuracy for real people**, Indian accents or 
 | Part | Model | Licence | Status |
 | --- | --- | --- | --- |
 | Voice gate | Silero VAD, 32 ms windows, 256 ms pre-roll | MIT | working |
-| English recognition | faster-whisper `small.en` | MIT | **in use** |
-| Kannada recognition | `vasista22/whisper-kannada-small` (converted, int8) | Apache-2.0 | **installed, off**: 18% character error on FLEURS (below); waits for your yes |
+| English recognition | faster-whisper `small.en` (final text), `tiny.en` (live partials only) | MIT | **in use**, both on the CPU |
+| Kannada recognition | `vasista22/whisper-kannada-small` (converted, int8) | Apache-2.0 | **on, experimental** since 30 Dec (your yes): chosen by the person only; spoken Kannada answers never close a check-in without a press |
 | Understanding and replies | qwen3:4b in Ollama, temperature 0 for plans | Apache-2.0 | in use; fixed rules decide safety |
-| English speech | Kokoro | Apache-2.0 | in use |
+| English speech | Kokoro, full-precision ONNX file (int8 file kept as fallback) | Apache-2.0 | in use |
 | Kannada speech | espeak-ng 1.50 | GPL-3.0 | in use since 29 Dec (robotic; approved by you after listening) |
 | Fallbacks | Flite, then text only | | kept |
 
@@ -50,22 +50,81 @@ and models behave. **They are not accuracy for real people**, Indian accents or 
 
 **What this means**
 - **Ordinary Whisper small cannot do Kannada.** Its character error is 95%, and it repeats sounds.
-- **`vasista22/whisper-kannada-small` is the best.** Its character error is 18% and it keeps 39 of 48
+- **`vasista22/whisper-kannada-small` is the best.** Its character error is 18% and it keeps 39 of 48 (a count corrected below to 78 of 106 whole negation words)
   negations, at about 3 s per 12 s clip on the CPU.
 - **Caveat:** both fine-tuned models list FLEURS in their training data, and their cards do not say whether the
   FLEURS test clips were left out. These scores may be optimistic.
 - **Silence:** on 3 s of silence the vasista22 model invented a whole sentence. In the app it must only ever get
   speech that the voice gate has passed.
 - **Language:** it cannot detect a language. Kannada must be chosen by the person, never guessed.
-- **Status:** it is installed under `data/models/` (not in git). It is **not switched on** in the app yet, which
-  needs your yes after you try it. English stays on `small.en`.
+- **Status:** switched on as an **experimental** choice (30 Dec, your yes). Kannada is used only when the person
+  picks it; Auto stays off. English stays on `small.en`.
 - **Not measured:**
   - intent F1 from spoken Kannada (no labelled Kannada intent recordings);
   - code-switching;
   - Indian English;
   - noise.
 
-## Voice speed (30 Dec 2026, computer voices sent in real time)
+## Every lost negation, checked (30 Dec 2026, analysis only, nothing tuned)
+
+Evidence: `results/evidence/2026-12-30/kannada_negations_words.json` and `kannada_negations_lost.json`.
+
+- **The first count (39 of 48) was wrong.** It searched for the letters ಅಲ್ಲ inside any word. The 7 "lost"
+  examples I checked were all ಅಲ್ಲಿ ("there") or ಅಲ್ಲದೇ ("besides"), which are not negations.
+- **Recounted as whole words.** A negation is ಇಲ್ಲ, ಬೇಡ or ಅಲ್ಲ as a word, or one word ending in a negative suffix
+  (for example ಬರುವುದಿಲ್ಲ, ಸಾಧ್ಯವಿಲ್ಲ, ಭೀತರಾಗಬೇಡಿ). This gives 106 negations in 90 FLEURS test clips.
+
+| Model | Same word heard | Still heard as a negation |
+| --- | --- | --- |
+| vasista22 | 78 / 106 (74%) | 83 / 106 (78%) |
+| ARTPARK-IISc | 69 / 106 (65%) | 75 / 106 (71%) |
+
+- **What is lost:** long verbs ending in -ಇಲ್ಲ (ಹೊರತಾಗಿಲ್ಲ, ಪ್ರದರ್ಶಿಸಿಲ್ಲ, ಆಶ್ಚರ್ಯಪಡಬೇಕಾಗಿಲ್ಲ). The model writes the
+  verb without the ending, or another word. Short ಬೇಡ/ಬೇಡಿ was usually kept.
+- **So about one negation in five is lost.** The app therefore never takes a spoken Kannada answer at its word:
+  - a check-in answer in spoken Kannada needs a press;
+  - "help" together with "no help" asks again, with the help buttons open;
+  - "I need help" and "Call 112" stay buttons.
+- **Caveat:** FLEURS may be in the training data, so these figures may be optimistic. Independent recordings are
+  needed (a consented protocol, not yet recorded).
+- **Live check:** three espeak-ng Kannada sentences through the running service: "ನನಗೆ ಸಹಾಯ ಬೇಕು" → "ಗೆ ಸಹಾಯಬೇಕು";
+  "ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ" → "ನಾನು ಚೆನ್ನಾಗಿದೆ"; "ಸಹಾಯ ಬೇಡ" → "ಸಹಯಮೇಲ" (**the negation was lost**). Final text in 1.2–1.7 s.
+
+## Voice speed after the changes (30 Dec 2026, evening)
+
+Evidence: `results/evidence/2026-12-30/voice_latency_after.json` (same script, same questions) and
+`voice_profile.json` (each part on its own). Times in ms.
+
+| Step | Runs | Before p50 / p95 | After p50 / p95 | Target | Met |
+| --- | --- | --- | --- | --- | --- |
+| First partial while dictating | 10 | 2505 / 2995 | **616 / 713** | < 500 | no |
+| Final text after release | 10 | 2020 / 2754 | **1262 / 1328** | < 1000 | no |
+| First sound, typed question (warm) | 4 | 5615 / 5785 | **1621 / 1634** | < 2000 | **yes** |
+| First sound, spoken question (warm) | 4 | 8463 / 14704 | **2857 / 2926** | < 2000 | no |
+| First sound after Qwen was unloaded (cold) | 1 | 10596 | **5240** | < 5000 | no (one run) |
+
+**What changed, and the measurement behind each**
+1. **Kokoro full-precision file.** The int8 file was the slowest part: 1.74 s for 4 words. The full-precision file
+   of the same model takes 0.32 s (325 MB, same repository and revision). The int8 file stays as a fallback.
+2. **Qwen answers are streamed.** The first sentence is spoken while the rest is written. A stale answer stops at
+   once when the person interrupts. No filler speech was added.
+3. **Smaller Qwen window.** 4,096 tokens instead of 8,192: the plan call takes 2.3 s instead of 3.4 s. A longer
+   conversation (or long Kannada history) moves to 8,192 for good, so the rules are never cut off.
+4. **Live partials from `tiny.en`.** 0.18–0.24 s instead of ~1.2 s, in their own thread, so they never delay the
+   final text. The final text is still written by `small.en`. Kannada partials still come from vasista22.
+
+**Tried and not used**
+- **Recognition on the GPU.** `small.en` takes 0.13 s there instead of ~1 s. But the card has only 3.1 GB usable,
+  and Ollama already keeps 7 of Qwen's 37 layers on the CPU. With recognition on the card, Qwen got slower: talk
+  +0.35 s, plan +1.05 s. It stays on the CPU; `VIGILIA_VOICE_STT_DEVICE=cuda` turns it on.
+- **Two Qwen calls at once.** No gain: Ollama answers one at a time here.
+- **More CPU threads for recognition.** 8 threads were slower than 4.
+
+**Why spoken questions still miss 2 s**
+- The final text takes ~1.0–1.2 s on the CPU, then the answer needs ~1.6 s.
+- Reaching < 1 s final needs the GPU, and that costs Qwen speed on a 4 GB card.
+
+## Voice speed before the changes (30 Dec 2026, computer voices sent in real time)
 
 Evidence: `results/evidence/2026-12-30/voice_latency.json`, made by `voice/bench_latency.py`. Times are in ms.
 
@@ -85,10 +144,10 @@ Evidence: `results/evidence/2026-12-30/voice_latency.json`, made by `voice/bench
 
 **Fixed today:** the model stays loaded while the service runs. Before, it unloaded after 30 minutes.
 
-**Next steps, in order of gain**
-1. Stream Qwen's answer and start speaking at the first comma.
-2. Recognise partial text from only the newest audio.
-3. Run recognition on the GPU, if memory allows next to qwen3:4b.
+**Next steps (as planned that morning; done that evening, above)**
+1. Stream Qwen's answer and start speaking at the first sentence.
+2. Faster partial text.
+3. Run recognition on the GPU, if memory allows next to qwen3:4b (measured: it does not pay here).
 
 **Some runs have no sound.** "Is my microphone working?" and "What does the check-in do?" are answered as quick
 actions without speech, so only 4 of the 10 runs have a spoken answer.

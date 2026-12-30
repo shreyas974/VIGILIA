@@ -1,6 +1,8 @@
 /**
  * What a sentence is, in this order, and always without the language model:
  *   help       words of danger. They open the help options at once.
+ *   clarify    help and "no help" together ("I don't need help", "ಸಹಾಯ ಬೇಡ"): the help options open and the person is
+ *              asked which they meant; nothing is decided from the words
  *   answer     a clear answer to a check-in that is waiting (../session/check-answers.js)
  *   hush       "stop", "never mind"
  *   thanks     "thank you": a short fixed reply
@@ -11,7 +13,7 @@
  *   open       anything else. Only this may go to the language model.
  */
 
-import { meaning } from "../session/check-answers.js";
+import { contradicts, meaning } from "../session/check-answers.js";
 import { stepsIn } from "./commands.js";
 import { memoryIn } from "./memory.js";
 
@@ -38,6 +40,7 @@ export const soundsWorried = (reply) => WORRY.test(reply ?? "");
  */
 export function decide(sentence, recognise, { asked = false, held = false, timed = false } = {}) {
   const request = recognise(sentence), meant = meaning(sentence);
+  if ((request === "help" || meant === "help") && contradicts(sentence)) return { kind: "clarify" };
   if (asked) {
     if (meant === "following" || meant === "help" || request === "help") return { kind: "help" };
     if (meant) return { kind: "answer", meant };

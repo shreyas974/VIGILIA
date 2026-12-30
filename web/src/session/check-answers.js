@@ -22,10 +22,44 @@ const REASONS = {
 const QUESTION = /\?\s*$|^(?:which|what|where|who|whose|why|when|how|am i|are you|is (?:it|he|she|that|this|there)|do|does|did|can|could|should)\b/;
 const MOST_WORDS = 14;
 
+/*
+ * Kannada, 30 December 2026: a trial with the Kannada speech recogniser; not yet read by a native speaker. \b does not
+ * work for Kannada letters, so the patterns name whole words. A negation anywhere (ಇಲ್ಲ, ಬೇಡ, ಅಲ್ಲ, or a word ending
+ * in ಲ್ಲ, which also catches ಎಲ್ಲ "all") makes an answer unclear, never "okay": the question is put again.
+ */
+const KN = /[\u0C80-\u0CFF]/;
+const KN_NOT = /ಇಲ್ಲ|ಬೇಡ|ಅಲ್ಲ|ಲ್ಲ(?=[\s.,!?]|$)|ಪರವಾಗಿಲ್ಲ/;
+const KN_FOLLOWED = /ಹಿಂಬಾಲಿಸ|ಹಿಂದೆ(?:ಯೇ)? ಬರ|ಬೆನ್ನಟ್ಟ/;
+const KN_NOBODY = /ಯಾರೂ.{0,24}(?:ಹಿಂಬಾಲಿಸ|ಹಿಂದೆ|ಬೆನ್ನಟ್ಟ)/;
+const KN_NOT_OKAY = /ಚೆನ್ನಾಗಿಲ್ಲ|ಸರಿ ?ಇಲ್ಲ|ಸರಿಯಿಲ್ಲ|ಆರಾಮಿಲ್ಲ|ಆರಾಮ ?ಇಲ್ಲ|ಸುರಕ್ಷಿತವಾಗಿಲ್ಲ/;
+const KN_HELP = /ಸಹಾಯ|ಕಾಪಾಡಿ|ಅಪಾಯ|ಭಯ|ಪೊಲೀಸ್|ಆಂಬುಲೆನ್ಸ್|ಗಾಯ|ತುರ್ತು|112|ನೂರ ?ಹನ್ನೆರಡು/;
+const KN_NO_HELP = /(?:ಸಹಾಯ|ಅಪಾಯ|ಭಯ|ಪೊಲೀಸ್|ತುರ್ತು)\S*\s*(?:ಬೇಡ|ಇಲ್ಲ|ಅಗತ್ಯವಿಲ್ಲ|ಅವಶ್ಯಕತೆ ಇಲ್ಲ)/;
+const KN_OKAY = /^(?:(?:ಹೌದು|ಹಾ|ಹಾಂ)[ ,.!]*)?(?:ನಾನು )?(?:ಚೆನ್ನಾಗಿದ್ದೇನೆ|ಆರಾಮಾಗಿದ್ದೇನೆ|ಸರಿಯಾಗಿದ್ದೇನೆ|ಸುರಕ್ಷಿತವಾಗಿದ್ದೇನೆ|ಸರಿ)[ .,!]*$/;
+const KN_BUS = /ಬಸ್|ಮೆಟ್ರೋ|ರೈಲು/;
+
+function kannada(said) {
+  if (KN_FOLLOWED.test(said) && !KN_NOBODY.test(said)) return "following";
+  if (KN_NOT_OKAY.test(said)) return "help";
+  if (KN_HELP.test(said) && !KN_NO_HELP.test(said)) return "help";
+  if (KN_NOT.test(said) || said.includes("?") || said.split(" ").length > MOST_WORDS) return null;
+  if (KN_BUS.test(said)) return "bus";
+  return KN_OKAY.test(said) ? "okay" : null;
+}
+
+/**
+ * Both "help" and "no help" in one sentence ("I don't need help", "ಸಹಾಯ ಬೇಡ"): the person is asked which, with the
+ * help options in reach. Never silently taken as either.
+ */
+export function contradicts(sentence) {
+  const said = sentence.toLowerCase().replaceAll("’", "'").replace(/\s+/g, " ").trim();
+  return KN.test(said) ? KN_NO_HELP.test(said) : NO_HELP.test(said);
+}
+
 /** "following", "help", "okay", one of the reasons ("bus", "exercise", "other-way", "waiting"), or null. */
 export function meaning(sentence) {
   const said = sentence.toLowerCase().replaceAll("’", "'").replace(/\s+/g, " ").trim();
   if (!said) return null;
+  if (KN.test(said)) return kannada(said);
   if (FOLLOWED.test(said) && !NOBODY.test(said)) return "following";
   if (NOT_OKAY.test(said)) return "help";
   if (HELP.test(said) && !NO_HELP.test(said)) return "help";

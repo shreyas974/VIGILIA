@@ -1048,6 +1048,10 @@ export const KN = {
   "Asking aloud": "ಧ್ವನಿಯಲ್ಲಿ ಕೇಳುತ್ತಿದೆ",
   "Listening for your answer": "ನಿಮ್ಮ ಉತ್ತರ ಆಲಿಸುತ್ತಿದೆ",
   "I did not understand. Please use the buttons.": "ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಬಟನ್‌ಗಳನ್ನು ಬಳಸಿ.",
+  // 30 December 2026, not yet read by a native speaker.
+  "I heard both help and no help.": "ಸಹಾಯ ಮತ್ತು ಸಹಾಯ ಬೇಡ ಎರಡೂ ಕೇಳಿಸಿತು.",
+  "Do you need help?": "ನಿಮಗೆ ಸಹಾಯ ಬೇಕೇ?",
+  "Please choose with the buttons.": "ದಯವಿಟ್ಟು ಬಟನ್‌ಗಳಿಂದ ಆರಿಸಿ.",
   "Nothing is sent if you cancel the countdown.": "ಎಣಿಕೆ ರದ್ದುಮಾಡಿದರೆ ಏನೂ ಕಳುಹಿಸುವುದಿಲ್ಲ.",
   "If you don't answer, VIGILIA asks once more and then goes on observing, and nobody is contacted.": "ನೀವು ಉತ್ತರಿಸದಿದ್ದರೆ, VIGILIA ಇನ್ನೊಮ್ಮೆ ಕೇಳಿ ನಂತರ ಗಮನಿಸುವುದನ್ನು ಮುಂದುವರಿಸುತ್ತದೆ, ಯಾರಿಗೂ ತಿಳಿಸುವುದಿಲ್ಲ.",
   "The signs came in a telling order": "ಸೂಚನೆಗಳು ಅರ್ಥಪೂರ್ಣ ಕ್ರಮದಲ್ಲಿ ಬಂದವು",

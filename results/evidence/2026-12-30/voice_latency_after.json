@@ -1,0 +1,118 @@
+{
+ "health": {
+  "ready": true,
+  "problem": null,
+  "model": "qwen3:4b",
+  "speech": "faster-whisper small.en",
+  "kannadaSpeech": "vasista22/whisper-kannada-small, int8, experimental",
+  "voice": "kokoro",
+  "spoken": [
+   "en",
+   "kn"
+  ],
+  "sampleRate": 24000,
+  "dictate": true,
+  "hearing": [
+   "en",
+   "kn"
+  ],
+  "checkIn": true,
+  "handsFree": true,
+  "loadMs": 4327,
+  "local": true
+ },
+ "runs": 10,
+ "raw": {
+  "partial": [
+   558.6430140010634,
+   682.2126950009988,
+   612.328671000796,
+   560.4397340011928,
+   738.440361999892,
+   639.3875339999795,
+   602.9576649998489,
+   680.9984819992678,
+   619.3153339991113,
+   563.2457270003215
+  ],
+  "final": [
+   1264.1532640009245,
+   1278.1420489991433,
+   1335.9140590000607,
+   1206.5093600012915,
+   1297.451173999434,
+   1260.0523720011552,
+   1196.5259640001022,
+   1317.5530539992906,
+   1105.761168000754,
+   1230.1313530006155
+  ],
+  "spoken": [
+   2834.3221440009074,
+   null,
+   null,
+   2809.3202259988175,
+   null,
+   null,
+   2934.51026799994,
+   null,
+   null,
+   2879.9265580000792
+  ],
+  "typed": [
+   1616.3200809987757,
+   null,
+   null,
+   1577.9265759992995,
+   null,
+   null,
+   1635.9159080002428,
+   null,
+   null,
+   1626.1615610001172
+  ],
+  "cold": [
+   5240.491168000517,
+   null,
+   null
+  ]
+ },
+ "ms": {
+  "partial": {
+   "n": 10,
+   "p50": 616,
+   "p95": 713,
+   "max": 738
+  },
+  "final": {
+   "n": 10,
+   "p50": 1262,
+   "p95": 1328,
+   "max": 1336
+  },
+  "spoken": {
+   "n": 4,
+   "p50": 2857,
+   "p95": 2926,
+   "max": 2935
+  },
+  "typed": {
+   "n": 4,
+   "p50": 1621,
+   "p95": 1634,
+   "max": 1636
+  },
+  "cold": {
+   "n": 1,
+   "p50": 5240,
+   "p95": 5240,
+   "max": 5240
+  }
+ },
+ "targets": {
+  "first partial < 500 ms (p95)": false,
+  "final transcript < 1000 ms (p95)": false,
+  "first spoken response < 2000 ms warm (p95)": false,
+  "first spoken response < 5000 ms cold (p95)": false
+ }
+}

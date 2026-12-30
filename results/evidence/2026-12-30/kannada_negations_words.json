@@ -1,0 +1,501 @@
+{
+ "rule": "whole words: ಇಲ್ಲ/ಬೇಡ/ಅಲ್ಲ, or one word ending in a negative suffix (-ಇಲ್ಲ, -ದಿಲ್ಲ, -ಲಾರ, -ಬೇಡ)",
+ "models": {
+  "whisper-kannada-small (vasista22)": {
+   "clips_with_negation": 90,
+   "negations": 106,
+   "kept_exactly": 78,
+   "lost": [
+    {
+     "id": "1940",
+     "reference_negations": [
+      "ಆಶ್ಚರ್ಯಪಡಬೇಕಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1812",
+     "reference_negations": [
+      "ಪ್ರದರ್ಶಿಸಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1968",
+     "reference_negations": [
+      "ಗೋಚರಿಸುವುದಿಲ್ಲ",
+      "ಸೇರ್ಪಡೆಯಾಗಿರುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1947",
+     "reference_negations": [
+      "ಎದುರಿಸಿರಲಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಎದುರಿಸಲಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1874",
+     "reference_negations": [
+      "ಹೊರತಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1946",
+     "reference_negations": [
+      "ವಿಸ್ತರಿಸುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1873",
+     "reference_negations": [
+      "ಭೀತರಾಗಬೇಡಿ",
+      "ಸರಿಯನಿಸುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಭೀತರಾಗಬೇಡಿ",
+      "ಇಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1874",
+     "reference_negations": [
+      "ಹೊರತಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1942",
+     "reference_negations": [
+      "ಸಾಧ್ಯವಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1795",
+     "reference_negations": [
+      "ಲಕೋಟೆಗಳಿಲ್ಲ",
+      "ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಲಕೋಟೆಗಳಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1835",
+     "reference_negations": [
+      "ನೀಡಿಲ್ಲ",
+      "ನೀಡುವುದಿಲ್ಲ",
+      "ಹೊಂದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ನೀಡಿಲ್ಲ",
+      "ನೀಡುವುದಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1874",
+     "reference_negations": [
+      "ಹೊರತಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1873",
+     "reference_negations": [
+      "ಭೀತರಾಗಬೇಡಿ",
+      "ಸರಿಯನಿಸುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಭೀತರಾಗಬೇಡಿ",
+      "ಇಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1812",
+     "reference_negations": [
+      "ಪ್ರದರ್ಶಿಸಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1940",
+     "reference_negations": [
+      "ಆಶ್ಚರ್ಯಪಡಬೇಕಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1795",
+     "reference_negations": [
+      "ಲಕೋಟೆಗಳಿಲ್ಲ",
+      "ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಲಕೋಟೆಗಳಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1873",
+     "reference_negations": [
+      "ಭೀತರಾಗಬೇಡಿ",
+      "ಸರಿಯನಿಸುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಬೀತರಾಗಬೇಡಿ"
+     ]
+    },
+    {
+     "id": "1670",
+     "reference_negations": [
+      "ಸ್ಥಿರವಾಗಿರುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಉತ್ತಿರವಾಗಿರುವುದಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1835",
+     "reference_negations": [
+      "ನೀಡಿಲ್ಲ",
+      "ನೀಡುವುದಿಲ್ಲ",
+      "ಹೊಂದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ನೀಡಿಲ್ಲ",
+      "ನೀಡುವುದಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1964",
+     "reference_negations": [
+      "ಉಳಿದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1964",
+     "reference_negations": [
+      "ಉಳಿದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1812",
+     "reference_negations": [
+      "ಪ್ರದರ್ಶಿಸಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1964",
+     "reference_negations": [
+      "ಉಳಿದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1968",
+     "reference_negations": [
+      "ಗೋಚರಿಸುವುದಿಲ್ಲ",
+      "ಸೇರ್ಪಡೆಯಾಗಿರುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1942",
+     "reference_negations": [
+      "ಸಾಧ್ಯವಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    }
+   ],
+   "kept_as_negative": 83
+  },
+  "whisper-small-vaani-kannada (ARTPARK-IISc)": {
+   "clips_with_negation": 90,
+   "negations": 106,
+   "kept_exactly": 69,
+   "lost": [
+    {
+     "id": "1940",
+     "reference_negations": [
+      "ಆಶ್ಚರ್ಯಪಡಬೇಕಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1812",
+     "reference_negations": [
+      "ಪ್ರದರ್ಶಿಸಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1791",
+     "reference_negations": [
+      "ತರಬೇಡಿ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1968",
+     "reference_negations": [
+      "ಗೋಚರಿಸುವುದಿಲ್ಲ",
+      "ಸೇರ್ಪಡೆಯಾಗಿರುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1947",
+     "reference_negations": [
+      "ಎದುರಿಸಿರಲಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಎದುರಿಸಲಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1874",
+     "reference_negations": [
+      "ಹೊರತಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1946",
+     "reference_negations": [
+      "ವಿಸ್ತರಿಸುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1865",
+     "reference_negations": [
+      "ಹೊಂದಿರಬೇಕೆಂದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಹೊಂದಿರಬೇಕಂದಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1873",
+     "reference_negations": [
+      "ಭೀತರಾಗಬೇಡಿ",
+      "ಸರಿಯನಿಸುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಬೀತರಾಗಬೇಡಿ"
+     ]
+    },
+    {
+     "id": "1874",
+     "reference_negations": [
+      "ಹೊರತಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1960",
+     "reference_negations": [
+      "ಇರಲಿಲ್ಲ",
+      "ಭಾಗಿಯಾಗಿರಲಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಇರಲಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1942",
+     "reference_negations": [
+      "ಸಾಧ್ಯವಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1795",
+     "reference_negations": [
+      "ಲಕೋಟೆಗಳಿಲ್ಲ",
+      "ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಲಕೋಟೆಗಳಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1981",
+     "reference_negations": [
+      "ಬೀಳುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1981",
+     "reference_negations": [
+      "ಬೀಳುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಬೆಳೆಯುವುದಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1835",
+     "reference_negations": [
+      "ನೀಡಿಲ್ಲ",
+      "ನೀಡುವುದಿಲ್ಲ",
+      "ಹೊಂದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ನೀಡಿಲ್ಲ",
+      "ನೀಡುವುದಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1874",
+     "reference_negations": [
+      "ಹೊರತಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1873",
+     "reference_negations": [
+      "ಭೀತರಾಗಬೇಡಿ",
+      "ಸರಿಯನಿಸುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಭೀತರಾಗಬೇಡಿ"
+     ]
+    },
+    {
+     "id": "1812",
+     "reference_negations": [
+      "ಪ್ರದರ್ಶಿಸಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1760",
+     "reference_negations": [
+      "ಹೆದರುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಎದುರುವುದಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1940",
+     "reference_negations": [
+      "ಆಶ್ಚರ್ಯಪಡಬೇಕಾಗಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1795",
+     "reference_negations": [
+      "ಲಕೋಟೆಗಳಿಲ್ಲ",
+      "ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಲಕೋಟೆಗಳಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1883",
+     "reference_negations": [
+      "ಮುಕ್ತವಾಗಲಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1873",
+     "reference_negations": [
+      "ಭೀತರಾಗಬೇಡಿ",
+      "ಸರಿಯನಿಸುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1883",
+     "reference_negations": [
+      "ಮುಕ್ತವಾಗಲಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1835",
+     "reference_negations": [
+      "ನೀಡಿಲ್ಲ",
+      "ನೀಡುವುದಿಲ್ಲ",
+      "ಹೊಂದಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ನೀಡಿಲ್ಲ",
+      "ನೀಡುವುದಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1964",
+     "reference_negations": [
+      "ಉಳಿದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1964",
+     "reference_negations": [
+      "ಉಳಿದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1812",
+     "reference_negations": [
+      "ಪ್ರದರ್ಶಿಸಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1960",
+     "reference_negations": [
+      "ಇರಲಿಲ್ಲ",
+      "ಭಾಗಿಯಾಗಿರಲಿಲ್ಲ"
+     ],
+     "heard_negations": [
+      "ಇರಲಿಲ್ಲ",
+      "ಬಾಗಿಯಾಗಿರಲಿಲ್ಲ"
+     ]
+    },
+    {
+     "id": "1964",
+     "reference_negations": [
+      "ಉಳಿದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1968",
+     "reference_negations": [
+      "ಗೋಚರಿಸುವುದಿಲ್ಲ",
+      "ಸೇರ್ಪಡೆಯಾಗಿರುವುದಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    },
+    {
+     "id": "1942",
+     "reference_negations": [
+      "ಸಾಧ್ಯವಿಲ್ಲ"
+     ],
+     "heard_negations": []
+    }
+   ],
+   "kept_as_negative": 75
+  }
+ },
+ "note": "FLEURS test clips with a negation word. 'kept_exactly': the same word. 'kept_as_negative': a negative word in the heard text for each negative word said (the meaning kept, perhaps misspelt). The earlier count (39/48) matched ಅಲ್ಲ inside ಅಲ್ಲಿ 'there' and ಅಲ್ಲದೇ 'besides', which are not negations; it is replaced by this one."
+}

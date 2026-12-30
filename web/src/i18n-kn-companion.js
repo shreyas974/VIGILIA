@@ -39,6 +39,10 @@ export const COMPANION = {
   "English": "ಇಂಗ್ಲಿಷ್",
   "Kannada and Auto need a speech model that knows Kannada.": "ಕನ್ನಡ ಮತ್ತು ಸ್ವಯಂಗೆ ಕನ್ನಡ ತಿಳಿದಿರುವ ಮಾತಿನ ಮಾದರಿ ಬೇಕು.",
   "The one on this computer knows English only.": "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವುದಕ್ಕೆ ಇಂಗ್ಲಿಷ್ ಮಾತ್ರ ತಿಳಿದಿದೆ.",
+  // Kannada speech as a trial, 30 December 2026. Not yet read by a native speaker.
+  "Kannada is a trial: about one letter in five may be wrong, so check the text.": "ಕನ್ನಡ ಪ್ರಯೋಗದಲ್ಲಿದೆ: ಐದರಲ್ಲಿ ಒಂದು ಅಕ್ಷರ ತಪ್ಪಾಗಿರಬಹುದು, ಆದ್ದರಿಂದ ಪಠ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "Help, okay and cancel are always asked again before anything happens.": "ಏನಾದರೂ ಆಗುವ ಮೊದಲು ಸಹಾಯ, ಸರಿ ಮತ್ತು ರದ್ದು ಯಾವಾಗಲೂ ಮತ್ತೆ ಕೇಳಲಾಗುತ್ತದೆ.",
+  "Auto is off: it was not reliable in tests.": "ಸ್ವಯಂ ಆಫ್ ಆಗಿದೆ: ಪರೀಕ್ಷೆಗಳಲ್ಲಿ ಅದು ವಿಶ್ವಾಸಾರ್ಹವಾಗಿರಲಿಲ್ಲ.",
   "Spoken replies in Kannada are not available.": "ಕನ್ನಡದಲ್ಲಿ ಮಾತಿನ ಉತ್ತರಗಳು ಲಭ್ಯವಿಲ್ಲ.",
   "Replies are shown as text.": "ಉತ್ತರಗಳನ್ನು ಪಠ್ಯವಾಗಿ ತೋರಿಸಲಾಗುತ್ತದೆ.",
   "Place and contact names to listen for, one on each line.": "ಗುರುತಿಸಬೇಕಾದ ಸ್ಥಳ ಮತ್ತು ಸಂಪರ್ಕಗಳ ಹೆಸರುಗಳು, ಪ್ರತಿ ಸಾಲಿನಲ್ಲಿ ಒಂದು.",

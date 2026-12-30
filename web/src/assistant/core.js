@@ -213,6 +213,9 @@ export class Companion extends EventTarget {
     if (what.kind === "help" || what.kind === "answer") this.talk.private = true;
     // A guess of the recogniser is neither shown nor kept as the person's words, and nothing is done because of it.
     if (!sure && what.kind !== "help" && !journey?.asked) return this.tell([MISSED[(this.missed = (this.missed ?? -1) + 1) % MISSED.length]], { keep: false });
+    // Uncertain speech never answers a check-in: "okay", a reason or a cancel from a doubtful recognition is asked again.
+    // Spoken Kannada counts as uncertain for this (a trial recogniser that loses about one negation in five).
+    if (what.kind === "answer" && (!sure || (spoken && /[\u0C80-\u0CFF]/.test(words)))) return this.act({ kind: "unclear" }, words, { mine: () => true, journey, before: null });
     const before = this.talk.now.lines.filter((l) => l.who === "me").at(-1);
     this.talk.add({ who: "me", text: [words] });
     this.emit("entry", { who: "me", text: [words], spoken });
@@ -233,6 +236,10 @@ export class Companion extends EventTarget {
       const { text, actions } = answerTo("help", await this.state());
       (situation().press.options ?? this.fallback.options ?? this.fallback.help)?.();
       return this.tell([text], { actions, keep: false });
+    }
+    if (what.kind === "clarify") {
+      (situation().press.options ?? this.fallback.options ?? this.fallback.help)?.();
+      return this.tell(["I heard both help and no help. Do you need help? Please choose with the buttons."], { keep: false });
     }
     if (what.kind === "answer") return this.tell(situation().press.answer(what.meant), { keep: false });
     if (what.kind === "unclear") {

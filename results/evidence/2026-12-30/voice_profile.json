@@ -1,0 +1,248 @@
+{
+ "hardware": {
+  "gpu_mb_used_at_start": 2413,
+  "qwen_vram_mb": 2645,
+  "process_peak_rss_mb": 1999
+ },
+ "stt": {
+  "small.en cpu int8 4 threads": {
+   "rss_added_mb": 550,
+   "short (1.2 s)": {
+    "n": 8,
+    "p50": 866,
+    "p95": 889,
+    "min": 832
+   },
+   "medium (4.0 s)": {
+    "n": 8,
+    "p50": 1035,
+    "p95": 1124,
+    "min": 972
+   },
+   "long (8.1 s)": {
+    "n": 8,
+    "p50": 1187,
+    "p95": 1354,
+    "min": 1034
+   }
+  },
+  "small.en cpu int8 8 threads": {
+   "short (1.2 s)": {
+    "n": 8,
+    "p50": 1224,
+    "p95": 1380,
+    "min": 1174
+   },
+   "medium (4.0 s)": {
+    "n": 8,
+    "p50": 1338,
+    "p95": 1349,
+    "min": 1327
+   },
+   "long (8.1 s)": {
+    "n": 8,
+    "p50": 1297,
+    "p95": 1337,
+    "min": 1289
+   }
+  },
+  "small.en gpu int8_float16": {
+   "vram_added_mb": 331,
+   "short (1.2 s)": {
+    "n": 8,
+    "p50": 108,
+    "p95": 118,
+    "min": 107
+   },
+   "medium (4.0 s)": {
+    "n": 8,
+    "p50": 142,
+    "p95": 144,
+    "min": 141
+   },
+   "long (8.1 s)": {
+    "n": 8,
+    "p50": 144,
+    "p95": 148,
+    "min": 143
+   }
+  },
+  "kannada small cpu int8 4 threads": {
+   "sentence (5.1 s)": {
+    "n": 8,
+    "p50": 1131,
+    "p95": 1173,
+    "min": 1113
+   }
+  }
+ },
+ "qwen": {
+  "cold, talk, streamed": {
+   "total_ms": 3815,
+   "first_token_ms": 2669,
+   "load_ms": 2286,
+   "prompt_ms": 378,
+   "prompt_tokens": 287,
+   "tokens": 35,
+   "gen_ms": 1145
+  },
+  "pick (which request), not streamed": {
+   "total": {
+    "n": 8,
+    "p50": 598,
+    "p95": 798,
+    "min": 588
+   },
+   "first_token": null,
+   "prompt_tokens": 415,
+   "prompt_ms_p50": 53.0,
+   "tokens_p50": 13.0
+  },
+  "danger check, not streamed": {
+   "total": {
+    "n": 8,
+    "p50": 385,
+    "p95": 543,
+    "min": 381
+   },
+   "first_token": null,
+   "prompt_tokens": 148,
+   "prompt_ms_p50": 51.5,
+   "tokens_p50": 9.0
+  },
+  "talk, not streamed (as now)": {
+   "total": {
+    "n": 8,
+    "p50": 1142,
+    "p95": 1314,
+    "min": 1055
+   },
+   "first_token": null,
+   "prompt_tokens": 287,
+   "prompt_ms_p50": 53.0,
+   "tokens_p50": 31.0
+  },
+  "talk, streamed": {
+   "total": {
+    "n": 8,
+    "p50": 1162,
+    "p95": 1300,
+    "min": 1122
+   },
+   "first_token": {
+    "n": 8,
+    "p50": 60,
+    "p95": 64,
+    "min": 58
+   },
+   "prompt_tokens": 287,
+   "prompt_ms_p50": 53.0,
+   "tokens_p50": 32.0
+  },
+  "talk, streamed, context 2048": {
+   "total": {
+    "n": 8,
+    "p50": 782,
+    "p95": 2952,
+    "min": 709
+   },
+   "first_token": {
+    "n": 8,
+    "p50": 45,
+    "p95": 2155,
+    "min": 41
+   },
+   "prompt_tokens": 287,
+   "prompt_ms_p50": 39.0,
+   "tokens_p50": 34.5
+  }
+ },
+ "tts": {
+  "flite (backup voice; Kokoro was not chosen in this run): 4 words": {
+   "n": 8,
+   "p50": 59,
+   "p95": 62,
+   "min": 49
+  },
+  "flite (backup voice; Kokoro was not chosen in this run): 12 words": {
+   "n": 8,
+   "p50": 86,
+   "p95": 90,
+   "min": 84
+  },
+  "flite (backup voice; Kokoro was not chosen in this run): first part of a long sentence": {
+   "n": 8,
+   "p50": 60,
+   "p95": 61,
+   "min": 59
+  },
+  "espeak-ng kannada: 4 words": {
+   "n": 8,
+   "p50": 9,
+   "p95": 9,
+   "min": 8
+  }
+ },
+ "tts_kokoro_cpu_p50_ms": {
+  "note": "Kokoro 82M on the processor, 5 runs each, 30 Dec 2026 (scratch timing, same sentences)",
+  "int8 file (model_quantized.onnx), 6 threads": {
+   "4 words (1.7 s of audio)": 1740,
+   "first part, 32 chars (2.5 s)": 2584,
+   "12 words (4.6 s)": 5138
+  },
+  "full precision (model.onnx), 6 threads": {
+   "4 words (1.7 s of audio)": 317,
+   "first part, 32 chars (2.5 s)": 460,
+   "12 words (4.6 s)": 971
+  },
+  "full precision (model.onnx), 4 threads": {
+   "4 words (1.7 s of audio)": 397,
+   "first part, 32 chars (2.5 s)": 590,
+   "12 words (4.6 s)": 1194
+  }
+ },
+ "stt_partials_cpu_p50_ms": {
+  "tiny.en (4 threads)": {
+   "0.5 s": 174,
+   "1 s": 176,
+   "2 s": 230,
+   "4 s": 238
+  },
+  "small.en (4 threads)": {
+   "0.5 s": 952,
+   "1 s": 1174,
+   "2 s": 1265,
+   "4 s": 1268
+  }
+ },
+ "qwen_window": {
+  "note": "plan call (about 2,200 prompt tokens), 6 runs each, Qwen partly on the processor",
+  "8192": {
+   "p50_ms": 3366,
+   "ms_per_token": 46.9
+  },
+  "4096": {
+   "p50_ms": 2330,
+   "ms_per_token": 33.6
+  },
+  "2048 (prompt does not fit)": {
+   "p50_ms": 1543,
+   "ms_per_token": 21.8
+  }
+ },
+ "gpu_sharing": {
+  "note": "Ollama keeps 30 of 37 layers of qwen3:4b on the 4 GB card (3.1 GiB usable); the rest on the processor. small.en on the card (331 MB) took room from Qwen",
+  "small.en on processor": {
+   "talk_p50_ms": 968,
+   "plan_p50_ms": 2497
+  },
+  "small.en on card": {
+   "talk_p50_ms": 1314,
+   "plan_p50_ms": 3549
+  },
+  "decision": "small.en stays on the processor; VIGILIA_VOICE_STT_DEVICE=cuda is opt-in"
+ },
+ "parallel_qwen_calls": {
+  "note": "two calls at once vs one after another: 974 vs 991 ms; Ollama answers one at a time here, so parallel calls gain nothing"
+ }
+}

@@ -82,6 +82,7 @@ export function mountDictation(host, companion) {
     <details class="va-words"><summary class="small">Speech language and names</summary>
       <label class="small">Speech language <select class="va-hearing"><option value="auto">Auto</option><option value="en">English</option><option value="kn">Kannada</option></select></label>
       <p class="va-hearing-note tiny muted" hidden>Kannada and Auto need a speech model that knows Kannada. The one on this computer knows English only.</p>
+      <p class="va-kn-trial tiny muted" hidden>Kannada is a trial: about one letter in five may be wrong, so check the text. Help, okay and cancel are always asked again before anything happens. Auto is off: it was not reliable in tests.</p>
       <p class="tiny muted va-kn-off">Spoken replies in Kannada are not available. Replies are shown as text.</p>
       <p class="tiny muted va-kn-on" hidden>Kannada replies are spoken by a robotic computer voice (espeak-ng), and also shown as text.</p>
       <label class="small" for="va-names">Place and contact names to listen for, one on each line. Kept on this device only.</label>
@@ -207,6 +208,7 @@ export function mountDictation(host, companion) {
       for (const option of hearing.options) option.disabled = !can.includes(option.value);
       if (hearing.selectedOptions[0]?.disabled) hearing.value = "en";
       $(".va-hearing-note").hidden = can.includes("kn");
+      $(".va-kn-trial").hidden = !can.includes("kn");
       const speaks = (detail.spoken ?? ["en"]).includes("kn");
       $(".va-kn-off").hidden = speaks;
       $(".va-kn-on").hidden = !speaks;

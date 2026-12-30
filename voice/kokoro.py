@@ -18,6 +18,9 @@ from numpy.typing import NDArray
 
 REPO, REVISION = "onnx-community/Kokoro-82M-v1.0-ONNX", "1939ad2a8e416c0acfeecc08a694d14ef25f2231"
 FILES = ["tokenizer.json", "config.json", "onnx/model_quantized.onnx", "voices/af_heart.bin"]
+# The full-precision file of the same model (325 MB), when it is on this computer: on this laptop's processor it speaks
+# 4 words in 0.32 s instead of 1.74 s (results/evidence/2026-12-30/voice_profile.json). The int8 file stays as fallback.
+FULL = "onnx/model.onnx"
 RATE = 24000
 LONGEST = 500  # sounds in one piece; Kokoro knows 510
 _TIE = "^"  # joins the two letters of one sound, so that they can be found
@@ -75,7 +78,9 @@ class Kokoro:
         self.style: NDArray[np.float32] = np.fromfile(folder / "voices" / f"{voice}.bin", dtype=np.float32).reshape(-1, 1, 256)
         options: Any = onnxruntime.SessionOptions()
         options.intra_op_num_threads = threads
-        self.model: Any = onnxruntime.InferenceSession(str(folder / "onnx" / "model_quantized.onnx"), options, providers=["CPUExecutionProvider"])
+        chosen = folder / FULL if (folder / FULL).is_file() else folder / "onnx" / "model_quantized.onnx"
+        self.model: Any = onnxruntime.InferenceSession(str(chosen), options, providers=["CPUExecutionProvider"])
+        self.file = chosen.name
         self.sounds = Sounds()
 
     def say(self, words: str, speed: float = 1.0) -> bytes:
