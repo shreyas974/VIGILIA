@@ -257,3 +257,32 @@ test("a live session tells the engine only about the experts it has, so a quiet 
     [SoundSensor.prototype.start, SoundSensor.prototype.update, LocationSensor.prototype.start] = kept;
   }
 });
+
+test("a phone lying still adds no metres walked; a walk does", async () => {
+  // Phone test of 31 Dec 2026: the first GPS readings of a phone on a table added 40 m "walked".
+  const { LiveSession } = await import("../src/session/live.js");
+  const rules = rulesV2FromJson(JSON.parse(readFileSync(new URL("../../docs/models/browser/concern_rules_v2.json", import.meta.url), "utf8")));
+  const { SoundSensor, LocationSensor } = await import("../src/session/sensors.js");
+  const kept = [SoundSensor.prototype.start, LocationSensor.prototype.start];
+  const north = (m) => 12.97 + m / 111195;
+  const wobble = [0, 9, -7, 11, -4, 8, -10, 6, -3, 10, -8, 5, -6, 9, -9, 7, -5, 11, -2, 8];
+  let fixes = [];
+  SoundSensor.prototype.start = async () => { throw new Error("off"); };
+  LocationSensor.prototype.start = async function () {
+    for (const fix of fixes) this.onFix(fix);
+  };
+  try {
+    fixes = wobble.map((m, i) => ({ timeS: i * 2, lat: north(m), lon: 77.59, accuracy: [35, 20, 12][Math.min(i, 2)] }));
+    const still = new LiveSession({ config, rules, listen: false });
+    await still.start();
+    assert.equal(still.walkedM(), 0, "a still phone walked nowhere");
+    fixes = wobble.map((m, i) => ({ timeS: i * 2, lat: north(2.6 * i + m / 3), lon: 77.59, accuracy: 8 }));
+    const walk = new LiveSession({ config, rules, listen: false });
+    await walk.start();
+    assert.ok(walk.walkedM() > 40 && walk.walkedM() < 55, `about 49 m walked, got ${walk.walkedM()}`);
+    walk.stop?.();
+    still.stop?.();
+  } finally {
+    [SoundSensor.prototype.start, LocationSensor.prototype.start] = kept;
+  }
+});

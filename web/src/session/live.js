@@ -20,7 +20,7 @@ import { ConcernMonitorV2 } from "../forecast/concern-v2.js";
 import { MotionSensor } from "../forecast/movement.js";
 import { PaceTracker } from "../forecast/pace.js";
 import { ShortForecast } from "../forecast/short.js";
-import { USABLE_M } from "../nearby.js";
+import { USABLE_M, distanceM } from "../nearby.js";
 import { SessionController, UPDATE_S } from "./controller.js";
 import { worthAsking } from "./decision.js";
 import { RouteTracker, distanceToLine, routeLength } from "./route.js";
@@ -53,6 +53,7 @@ export class LiveSession {
     this.timeS = 0;
     this.events = [{ time_s: 0, kind: "start" }];
     this.path = []; // this journey's positions, for the map and "remember this route"
+    this.keptFix = null; // the last position added to the path
     this.lastFix = null; // the newest position good enough to use (within USABLE_M)
     this.rough = null; // the newest position that was too rough (a laptop's network guess)
     this.offRouteM = null;
@@ -88,7 +89,13 @@ export class LiveSession {
       }
       this.rough = null;
       this.lastFix = fix;
-      this.path.push([fix.lat, fix.lon]);
+      // A position closer to the last kept one than their GPS errors is wobble: keeping it would add metres a phone
+      // lying still never walked.
+      const kept = this.keptFix;
+      if (!kept || distanceM(kept.lat, kept.lon, fix.lat, fix.lon) > Math.max(kept.accuracy, fix.accuracy)) {
+        this.path.push([fix.lat, fix.lon]);
+        this.keptFix = fix;
+      }
       if (corridor) this.offRouteM = toRoute(fix.lat, fix.lon);
       tracker?.addFix(fix.timeS, fix.lat, fix.lon);
       pace.add(fix);

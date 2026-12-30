@@ -133,6 +133,20 @@ test("pace comes from good positions only, and an old position says nothing", ()
   assert.equal(fresh.update(5).available, false, "one position is no pace");
 });
 
+test("GPS wobble is not pace: a still phone reads 0, and a rough one cannot tell", () => {
+  const north = (m) => 12.97 + m / 111195;
+  const wobble = [0, 9, -7, 11, -4, 8, -10, 6, -3, 10, -8, 5, -6, 9, -9, 7, -5, 11, -2, 8, -7, 10, -4, 6, -11, 9, -6, 3, -9, 8, 0];
+  const still = new PaceTracker();
+  wobble.forEach((m, i) => still.add({ timeS: i * 2, lat: north(m), lon: 77.59, accuracy: 12 }));
+  assert.deepEqual(still.update(60), { available: true, speed: 0 }, "a phone lying still under ±12 m GPS");
+  const rough = new PaceTracker();
+  wobble.forEach((m, i) => rough.add({ timeS: i * 2, lat: north(m * 3), lon: 77.59, accuracy: 40 }));
+  assert.equal(rough.update(60).available, false, "±40 m could hide a slow walk, so the pace is unknown, never a stop");
+  const walk = new PaceTracker();
+  for (let t = 0; t <= 60; t += 2) walk.add({ timeS: t, lat: north(1.3 * t + wobble[t / 2] / 3), lon: 77.59, accuracy: 12 });
+  assert.ok(walk.update(60).speed > 1, "a walk still shows through ±12 m");
+});
+
 test("during a walk: an extra update changes nothing, and a pause lets the signs fade", () => {
   const body = { available: true, still: 0, walking: 0.05, running: 0.95 };
   const early = new EarlyForecast({ model, motion: { update: () => body }, dark: () => true });
