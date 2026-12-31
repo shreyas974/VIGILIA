@@ -486,3 +486,18 @@ test("what to wear, walking plans, notes to keep, a doctor in play and 'about yo
   assert.equal(tools("Tell me about yourself."), "request=abilities");
   assert.equal(tools("Tell me about Jayanagar."), "open");
 });
+
+test("a question written in Kannada is answered in Kannada, in writing, while the page is in English (phone test, 31 Dec 2026)", async () => {
+  const { kannada, writtenInKannada } = await import("../src/i18n.js");
+  const { c, said, sent } = make({ plan: () => ({ steps: [], say: "In an emergency, call 112 first." }) });
+  await c.ask("ತುರ್ತು ಸಮಯದಲ್ಲಿ ಏನು ಮಾಡಬೇಕು?");
+  assert.equal(said.at(-1).lang, "kn", "the reply is marked Kannada");
+  assert.equal(c.talk.now.lines.at(-1).lang, "kn", "and stays so when the conversation is drawn again");
+  assert.equal(sent.filter((m) => m.type === "say").length, 0, "the voice speaks English only, so nothing is read aloud");
+  for (const sentence of said.at(-1).text) assert.match(kannada(sentence), /[\u0C80-\u0CFF]/, `Kannada for "${sentence}"`);
+  await c.ask("What should I do in an emergency?");
+  assert.equal(said.at(-1).lang, null, "an English question gets English");
+  assert.equal(sent.filter((m) => m.type === "say").length, 1, "and is spoken");
+  assert.ok(writtenInKannada("ಹತ್ತಿರದ ಪೊಲೀಸ್ ಠಾಣೆ") && !writtenInKannada("police station near me"));
+  assert.equal(kannada("A sentence with no Kannada entry."), "A sentence with no Kannada entry.", "no entry: English, never invented");
+});

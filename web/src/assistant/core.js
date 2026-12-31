@@ -7,7 +7,7 @@
  *   entry { who, text: [sentences], card, actions, note }   state { state }   status { … }
  */
 
-import { language, setLanguage } from "../i18n.js";
+import { kannada, language, setLanguage, writtenInKannada } from "../i18n.js";
 import { loadAreas, searchAreas } from "../area-search.js";
 import { loadPlaces, locate } from "../nearby.js";
 import { oneOfEach } from "../route/planner.js";
@@ -169,11 +169,18 @@ export class Companion extends EventTarget {
     }
     this.inReach = false;
     this.talk.private = this.helping || !keep;
-    this.talk.add({ who: "it", text, ...(card ? { card } : {}) });
+    const lang = !unasked && !note && this.inKannada ? "kn" : null; // asked in Kannada: answered in Kannada
+    this.talk.add({ who: "it", text, ...(card ? { card } : {}), ...(lang ? { lang } : {}) });
     this.talk.set({ held: state === "held" && actions.length > 0 });
-    this.emit("entry", { who: "it", text, card, actions, note });
-    if (aloud) await this.speak(text.join(" "), unasked);
+    this.emit("entry", { who: "it", text, card, actions, note, lang });
+    if (aloud && !lang) await this.speak(text.join(" "), unasked);
+    else if (aloud) this.client.settle(); // the voice speaks English only: a Kannada reply is in writing
     this.changed();
+  }
+
+  /** The last question was written in Kannada while the page is in English (a Kannada page translates by itself). */
+  get inKannada() {
+    return Boolean(this.talk.now.askedIn === "kn" && language() !== "kn");
   }
 
   async speak(words, unasked = false) {
@@ -200,6 +207,7 @@ export class Companion extends EventTarget {
   async ask(sentence, { spoken = false, sure = true } = {}) {
     const words = sentence.trim().slice(0, 300);
     if (!words) return;
+    this.talk.set({ askedIn: writtenInKannada(words) ? "kn" : null }); // kept for the visit: the reply may finish on another page
     const run = (this.run += 1), mine = () => run === this.run;
     this.talk.private = this.helping;
     let recognise;
@@ -379,6 +387,7 @@ export class Companion extends EventTarget {
 
   /** Real work takes a moment: say so once, only while it lasts. */
   working(words) {
+    if (this.inKannada) return this.emit("working", { text: kannada(words) });
     this.emit("working", { text: words });
     if (this.client.state !== "speaking") this.speak(words);
   }
@@ -391,7 +400,7 @@ export class Companion extends EventTarget {
       await this.tell(say);
       await this.spoken(2500);
       if (run !== this.run) return;
-    } else this.emit("working", { text: say[0] });
+    } else this.emit("working", { text: this.inKannada ? kannada(say[0]) : say[0] });
     this.leaving = true;
     location.assign(go.href);
   }

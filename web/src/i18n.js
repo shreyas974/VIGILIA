@@ -51,6 +51,15 @@ function lookup(english) {
   return null;
 }
 
+/** Whether somebody wrote in Kannada letters. */
+export const writtenInKannada = (text) => /[\u0C80-\u0CFF]/.test(text ?? "");
+
+/** The Kannada for an English text whatever the page shows (English when there is no entry): a reply to a question
+ * written in Kannada is in Kannada too (../assistant/view.js). */
+export function kannada(english) {
+  return lookup(english) ?? english;
+}
+
 /** Translate a string for code that builds text itself (English when there is no entry). */
 export function t(english) {
   return current === "kn" ? (lookup(english) ?? english) : english;
