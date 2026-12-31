@@ -221,7 +221,11 @@ export const percent = (p) => (p < 0.01 ? "<1%" : p > 0.99 ? ">99%" : `${Math.ro
 export function nextRows(short) {
   if (!short) return { note: "Needs your location." };
   if (!short.available) {
-    return { note: short.reason === "warming-up" ? "Needs one minute of positions first." : "Needs steady positions, accurate to 50 m." };
+    const notes = {
+      "warming-up": "Needs one minute of positions first.",
+      gap: "Positions stopped for more than 20 seconds, so the minute of positions starts again.",
+    };
+    return { note: notes[short.reason] ?? "Needs steady positions, accurate to 50 m." };
   }
   return {
     rows: short.events.map((event) => ({

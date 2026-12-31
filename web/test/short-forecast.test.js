@@ -45,3 +45,19 @@ test("standing and walking give the matching event, and the route only when ther
   assert.deepEqual(stand.update(90).events.map((e) => e.task), ["stay"]);
   for (const e of moving.events) for (const c of e.chances) assert.ok(c.p > 0 && c.p < 1);
 });
+
+test("a silence of the GPS over 20 s starts the minute again, and says so (phone test, 31 Dec 2026)", async () => {
+  const { nextRows } = await import("../src/ui/journey.js");
+  const { KN } = await import("../src/i18n-kn.js");
+  const f = new ShortForecast(model);
+  for (const s of [0, 10, 20, 30, 40]) f.add({ timeS: s, lat: 12.97, lon: 77.59, accuracy: 8 });
+  assert.equal(f.update(45).reason, "warming-up", "the first minute of the walk");
+  for (const s of [65, 75, 85]) f.add({ timeS: s, lat: 12.97, lon: 77.59, accuracy: 8 }); // 25 s without a position
+  assert.equal(f.path.t[0], 65, "the positions before the silence are not used, as in training");
+  const after = f.update(90);
+  assert.equal(after.reason, "gap");
+  assert.match(nextRows(after).note, /more than 20 seconds/);
+  assert.ok(KN[nextRows(after).note], "in Kannada too");
+  for (const s of [95, 105, 115, 125]) f.add({ timeS: s, lat: 12.97, lon: 77.59, accuracy: 8 });
+  assert.equal(f.update(126).available, true, "a full minute again: the forecast is back");
+});

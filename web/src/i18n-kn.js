@@ -697,6 +697,7 @@ export const KN = {
   "The next minute": "ಮುಂದಿನ ಒಂದು ನಿಮಿಷ",
   "Needs your location.": "ನಿಮ್ಮ ಸ್ಥಳ ಬೇಕು.",
   "Needs one minute of positions first.": "ಮೊದಲು ಒಂದು ನಿಮಿಷದ ಸ್ಥಳ ಮಾಹಿತಿ ಬೇಕು.",
+  "Positions stopped for more than 20 seconds, so the minute of positions starts again.": "20 ಸೆಕೆಂಡುಗಳಿಗಿಂತ ಹೆಚ್ಚು ಕಾಲ ಸ್ಥಳ ಮಾಹಿತಿ ಬರಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಒಂದು ನಿಮಿಷದ ಸ್ಥಳ ಮಾಹಿತಿ ಮತ್ತೆ ಆರಂಭವಾಗುತ್ತದೆ.",
   "Needs steady positions, accurate to 50 m.": "50 ಮೀಟರ್ ನಿಖರತೆಯ ಸ್ಥಿರ ಸ್ಥಳ ಬೇಕು.",
   "Coming to a standstill": "ನಿಲ್ಲುವುದು",
   "Still standing": "ನಿಂತೇ ಇರುವುದು",

@@ -94,15 +94,16 @@ export class ShortForecast {
     this.clear();
   }
 
-  clear() {
+  clear(gap = false) {
     this.path = { t: [], x: [], y: [], d: [] };
     this.origin = null;
+    this.gap = gap; // started again after a silence of the GPS, not at the start of the walk
   }
 
   add({ timeS, lat, lon, accuracy }) {
     const { t } = this.path;
     if (accuracy > PRECISE_M || (t.length && timeS <= t.at(-1))) return;
-    if (t.length && timeS - t.at(-1) > this.model.max_gap_s) this.clear(); // as in training
+    if (t.length && timeS - t.at(-1) > this.model.max_gap_s) this.clear(true); // as in training
     this.origin ??= [lat, lon, Math.cos((lat * Math.PI) / 180)];
     const [lat0, lon0, narrow] = this.origin;
     const to = this.path;
@@ -121,7 +122,7 @@ export class ShortForecast {
     const { t } = this.path;
     if (!t.length || timeS - t.at(-1) > STALE_S) return { available: false, reason: "no-position" };
     const f = paceFeatures(this.path, this.model);
-    if (!f) return { available: false, reason: "warming-up" };
+    if (!f) return { available: false, reason: this.gap ? "gap" : "warming-up" }; // "gap": the minute started again
     const still = f[5] > 0;
     const events = [this.event(still ? "stay" : "stop", f)];
     const r = this.distance && routeFeatures(this.path, this.model);

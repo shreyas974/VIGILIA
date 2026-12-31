@@ -32,7 +32,10 @@ before the raw data was deleted), **Simulated** (made-up journeys or computer vo
   while a journey runs, a link that would leave the page asks first, and Back gets the browser's "Leave site?").
   A question typed in Kannada on an English page was answered in English; now the reply, its card and its buttons
   are in Kannada (from the existing dictionary, not yet reviewed; text without an entry stays English), and it is
-  not read aloud because the voice speaks English only. The sound level could not be measured because a phone call held the
+  not read aloud because the voice speaks English only.
+  "The next minute" still said "Needs one minute of positions" after 90 s standing still. The forecast starts its
+  minute again after any 20 s without a position (as in training, kept), and the note hid that; it now says so.
+  Whether a still phone sends positions that rarely is not yet measured. The sound level could not be measured because a phone call held the
   microphone.
 
 ## Current work
