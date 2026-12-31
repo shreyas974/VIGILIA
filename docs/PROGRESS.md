@@ -35,7 +35,10 @@ before the raw data was deleted), **Simulated** (made-up journeys or computer vo
   not read aloud because the voice speaks English only.
   "The next minute" still said "Needs one minute of positions" after 90 s standing still. The forecast starts its
   minute again after any 20 s without a position (as in training, kept), and the note hid that; it now says so.
-  Whether a still phone sends positions that rarely is not yet measured. The sound level could not be measured because a phone call held the
+  Measured on the phone the same day: during a journey, lying still and untouched for 2 minutes, 134 positions came
+  at most 4.8 s apart (accuracy 3-33 m) and the next minute showed "Still standing". Positions stop only when Chrome
+  leaves the screen (seen once at 85 s when the screen timed out outside a journey). The earlier wait most likely
+  came from the screen or Chrome leaving the foreground during that test. The sound level could not be measured because a phone call held the
   microphone.
 
 ## Current work
