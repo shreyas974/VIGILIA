@@ -85,3 +85,6 @@ data/models/
 
 # Report, slides and viva for the college: not public (names, USNs). Never commit.
 deliverables/
+
+# training and run logs stay on this computer (public repository)
+results/evidence/**/*.log
